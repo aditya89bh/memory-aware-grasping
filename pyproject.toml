@@ -32,8 +32,8 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["D100", "D103"]
-"**/test/**" = ["D100", "D103"]
+"tests/**" = ["D100", "D102", "D103"]
+"**/test/**" = ["D100", "D102", "D103"]
 
 [tool.ruff.lint.isort]
 # Match ament_flake8 (flake8-import-order, google style) used by ROS 2 package
@@ -58,6 +58,8 @@ exclude = ["^ros2_ws/(build|install|log)/", "^\\.venv/"]
 module = [
     "rclpy.*", "launch.*", "launch_ros.*", "launch_testing.*", "ament_index_python.*",
     "xacro.*", "control_msgs.*", "sensor_msgs.*", "mujoco_ros2_control_msgs.*",
+    "controller_manager_msgs.*", "rosgraph_msgs.*", "std_msgs.*", "builtin_interfaces.*",
+    "geometry_msgs.*", "trajectory_msgs.*", "action_msgs.*",
 ]
 ignore_missing_imports = true
 

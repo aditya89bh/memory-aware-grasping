@@ -33,6 +33,17 @@ for arg in "$@"; do
   esac
 done
 
+# Type checking and the repository tests use ROS 2 Python packages. ROS setup scripts reference
+# unset variables, so relax nounset while sourcing.
+if [[ ! -f /opt/ros/jazzy/setup.bash ]]; then
+  echo "error: ROS 2 Jazzy not found at /opt/ros/jazzy" >&2
+  exit 1
+fi
+set +u
+# shellcheck disable=SC1091
+source /opt/ros/jazzy/setup.bash
+set -u
+
 echo "==> ruff check"
 "${python}" -m ruff check .
 echo "==> ruff format --check"
@@ -47,16 +58,6 @@ else
   echo "no C++ sources"
 fi
 
-# The repository tests use ROS 2 Python packages. ROS setup scripts reference
-# unset variables, so relax nounset while sourcing.
-if [[ ! -f /opt/ros/jazzy/setup.bash ]]; then
-  echo "error: ROS 2 Jazzy not found at /opt/ros/jazzy" >&2
-  exit 1
-fi
-set +u
-# shellcheck disable=SC1091
-source /opt/ros/jazzy/setup.bash
-set -u
 
 echo "==> pytest"
 "${python}" -m pytest

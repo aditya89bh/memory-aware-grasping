@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<!--
+  Copyright 2026 Aditya Bhatia
+  SPDX-License-Identifier: MIT
+
+  ros2_control hardware block for a MuJoCo-simulated system
+  (mujoco_ros2_control/MujocoSystemInterface). The joint elements are passed
+  in as a block; joint names must match MuJoCo joint names, and a command
+  interface requires a MuJoCo actuator on that joint (see
+  docs/design-decisions/0003-simulation-architecture.md).
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="mujoco_system" params="name mujoco_model headless sim_speed_factor *joints">
+    <ros2_control name="${name}" type="system">
+      <hardware>
+        <plugin>mujoco_ros2_control/MujocoSystemInterface</plugin>
+        <param name="mujoco_model">${mujoco_model}</param>
+        <param name="headless">${headless}</param>
+        <param name="sim_speed_factor">${sim_speed_factor}</param>
+        <!-- MJCF cameras are for offline rendering; do not publish them. -->
+        <param name="auto_register_cameras">false</param>
+      </hardware>
+      <xacro:insert_block name="joints"/>
+    </ros2_control>
+  </xacro:macro>
+</robot>

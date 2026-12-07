@@ -32,9 +32,12 @@ repos:
         types_or: [python, pyi]
       - id: mypy
         name: mypy
-        entry: mypy
+        # Same invocation as scripts/check.sh: whole repository, with ROS 2
+        # sourced so ROS Python packages are type checked consistently.
+        entry: bash -c 'source /opt/ros/jazzy/setup.bash && mypy .'
         language: system
         types_or: [python, pyi]
+        pass_filenames: false
         require_serial: true
       - id: clang-format
         name: clang-format

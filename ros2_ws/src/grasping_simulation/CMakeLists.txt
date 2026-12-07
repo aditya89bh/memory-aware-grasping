@@ -6,7 +6,7 @@ find_package(ament_cmake_python REQUIRED)
 
 ament_python_install_package(${PROJECT_NAME})
 
-install(DIRECTORY mjcf DESTINATION share/${PROJECT_NAME})
+install(DIRECTORY config mjcf urdf DESTINATION share/${PROJECT_NAME})
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
@@ -15,6 +15,9 @@ if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_world_model test/test_world_model.py TIMEOUT 120)
   ament_add_pytest_test(test_headless test/test_headless.py TIMEOUT 120 ENV MUJOCO_GL=egl)
+
+  find_package(launch_testing_ament_cmake REQUIRED)
+  add_launch_test(test/test_ros2_control_backend.py TIMEOUT 180)
 endif()
 
 ament_package()
