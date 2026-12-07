@@ -6,7 +6,8 @@ find_package(ament_cmake_python REQUIRED)
 
 ament_python_install_package(${PROJECT_NAME})
 
-install(DIRECTORY config DESTINATION share/${PROJECT_NAME})
+install(DIRECTORY config launch DESTINATION share/${PROJECT_NAME})
+install(PROGRAMS scripts/gripper_command_gateway DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
@@ -15,6 +16,27 @@ if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_validation test/test_validation.py)
   ament_add_pytest_test(test_limits test/test_limits.py)
+
+  # ROS 2 launch tests, each in an isolated ROS domain (as in grasping_simulation).
+  find_package(ament_cmake_ros REQUIRED)
+  find_package(launch_testing_ament_cmake REQUIRED)
+  set(isolated_runner "${ament_cmake_ros_DIR}/run_test_isolated.py")
+  function(add_isolated_launch_test filename)
+    cmake_parse_arguments(arg "" "TIMEOUT" "" ${ARGN})
+    get_filename_component(name "${filename}" NAME_WE)
+    set(result "${AMENT_TEST_RESULTS_DIR}/${PROJECT_NAME}/${name}.xunit.xml")
+    ament_add_test("${name}"
+      COMMAND "${PYTHON_EXECUTABLE}" -m launch_testing.launch_test
+        "${CMAKE_CURRENT_SOURCE_DIR}/${filename}"
+        "--junit-xml=${result}" "--package-name=${PROJECT_NAME}"
+      RUNNER "${isolated_runner}"
+      OUTPUT_FILE "${CMAKE_BINARY_DIR}/launch_test/${name}.txt"
+      RESULT_FILE "${result}"
+      TIMEOUT "${arg_TIMEOUT}")
+    set_tests_properties("${name}" PROPERTIES LABELS launch_test)
+  endfunction()
+
+  add_isolated_launch_test(test/test_gateway_ros.py TIMEOUT 240)
 endif()
 
 ament_package()

@@ -4,7 +4,10 @@ Source space of the colcon workspace rooted at `ros2_ws/`. Each subdirectory is
 one ROS 2 package (`ament_cmake` for C++ components such as ros2_control
 controllers and hardware interfaces, `ament_python` for Python nodes).
 
-No packages exist yet; they are introduced from phase P02 onwards.
+| Package | Purpose |
+|---|---|
+| `grasping_simulation` | MuJoCo models, ros2_control configuration, launch files and simulation tests |
+| `grasping_control` | internal gripper command layer: validation, limits and the command gateway |
 
 ```bash
 source /opt/ros/jazzy/setup.bash
