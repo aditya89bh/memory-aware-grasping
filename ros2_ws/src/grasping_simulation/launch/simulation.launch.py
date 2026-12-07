@@ -57,6 +57,11 @@ SYSTEMS: dict[str, dict[str, object]] = {
         'controllers_file': 'config/franka_hand/controllers.yaml',
         'controllers': ['joint_state_broadcaster', 'gripper_controller'],
     },
+    'robotiq_2f85': {
+        'description': 'urdf/robotiq_2f85.urdf.xacro',
+        'controllers_file': 'config/robotiq_2f85/controllers.yaml',
+        'controllers': ['joint_state_broadcaster'],
+    },
 }
 
 

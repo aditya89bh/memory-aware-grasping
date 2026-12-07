@@ -1,0 +1,15 @@
+# Controllers for the simulated Robotiq 2F-85.
+controller_manager:
+  ros__parameters:
+    update_rate: 100  # Hz
+
+joint_state_broadcaster:
+  ros__parameters:
+    type: joint_state_broadcaster/JointStateBroadcaster
+    # Measured driver angle only (rad); velocity and effort are published as
+    # NaN. See docs/simulation/robotiq-2f85.md.
+    joints:
+      - left_driver_joint
+    interfaces:
+      - position
+    frame_id: base

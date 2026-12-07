@@ -41,3 +41,37 @@ Measured with the MuJoCo 3.12.0 Python bindings, timestep 0.002 s
   force limit. The real gripper's speed and force settings (and the
   object-detection status that depends on them) have no simulated counterpart
   in the model itself.
+
+## ROS 2 description
+
+`ros2 launch grasping_simulation simulation.launch.py system:=robotiq_2f85`
+(`test/test_robotiq_description.py`, `test/test_robotiq_ros.py`):
+
+- MJCF for ros2_control: `mjcf/robotiq_2f85/ros2_control_scene.xml` with
+  `2f85_ros2_control.xml`, a copy of the Menagerie model whose only changes
+  are `meshdir` and the actuator: a position actuator named
+  `left_driver_joint`, ctrl 0 … 0.8 rad, kp 100, kv 10, same tendon and
+  forcerange. Upstream rounds its gain (0.3137255), so targets differ by at
+  most 3e-8 rad; trajectories agree within 1e-6 rad in free motion and within
+  2e-4 rad when the pads touch at full close (contact amplifies the
+  difference). A test rejects any other difference from the vendored file.
+- URDF: `urdf/robotiq_2f85.urdf.xacro`. Link and joint names are the MuJoCo
+  names. URDF cannot express the closed four-bar linkages, so the URDF is an
+  open tree in which every joint except `left_driver_joint` is a mimic of it,
+  with the free-motion relation fitted in MuJoCo (right driver ×1, spring
+  links ×1, followers ×−0.96, couplers ×0; residual < 1e-3 rad). The
+  follower joint axis is offset from the MuJoCo follower body frame; a
+  `*_follower_pivot` link on the axis reproduces it. In free motion all
+  frames agree with MuJoCo within 0.2 mm. **During contact the TF does not
+  show the adaptive finger configuration**: it shows the free-motion pose for
+  the measured driver angle.
+- ros2_control interfaces: `left_driver_joint` only. Command: position
+  (rad, 0 … 0.8). State: position, and velocity (simulator-only, for
+  `parallel_gripper_controller` stall detection). The other MuJoCo joints are
+  registered by the hardware interface as passive and are not exported.
+- `/joint_states` (100 Hz, `frame_id: base`) carries `left_driver_joint`
+  only, like the real gripper, which reports a single position; velocity and
+  effort are NaN.
+- Units: the real ROS 2 driver reports the knuckle angle with a different
+  range (about 0 … 0.79 rad per the capability review); an adapter must map
+  between them.

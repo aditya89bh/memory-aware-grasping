@@ -31,9 +31,9 @@ from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
 
+from grasping_simulation.urdf_kinematics import link_poses
 import mujoco
 import numpy as np
-from numpy.typing import NDArray
 import pytest
 import xacro
 
@@ -82,64 +82,13 @@ def _urdf() -> ET.Element:
     return ET.fromstring(xacro.process_file(str(URDF)).toxml())
 
 
-def _rotation(rpy: NDArray[np.float64]) -> NDArray[np.float64]:
-    roll, pitch, yaw = rpy
-    rx = np.array([[1, 0, 0], [0, np.cos(roll), -np.sin(roll)], [0, np.sin(roll), np.cos(roll)]])
-    ry = np.array(
-        [[np.cos(pitch), 0, np.sin(pitch)], [0, 1, 0], [-np.sin(pitch), 0, np.cos(pitch)]]
-    )
-    rz = np.array([[np.cos(yaw), -np.sin(yaw), 0], [np.sin(yaw), np.cos(yaw), 0], [0, 0, 1]])
-    rotation: NDArray[np.float64] = rz @ ry @ rx
-    return rotation
-
-
-def _vector(element: ET.Element | None, attribute: str) -> NDArray[np.float64]:
-    if element is None:
-        return np.zeros(3)
-    return np.array([float(v) for v in element.get(attribute, '0 0 0').split()])
-
-
-def _urdf_link_poses(q: float) -> dict[str, tuple[NDArray[np.float64], NDArray[np.float64]]]:
-    """World poses of the URDF links with both fingers at ``q``."""
-    poses = {'world': (np.zeros(3), np.eye(3))}
-    joints = _urdf().findall('joint')
-    while len(poses) < len(joints) + 1:
-        for joint in joints:
-            parent = joint.find('parent')
-            child = joint.find('child')
-            assert parent is not None and child is not None
-            if parent.get('link') not in poses or child.get('link') in poses:
-                continue
-            origin = joint.find('origin')
-            xyz = (
-                np.array([float(v) for v in origin.get('xyz', '0 0 0').split()])
-                if origin is not None
-                else np.zeros(3)
-            )
-            rpy = (
-                np.array([float(v) for v in origin.get('rpy', '0 0 0').split()])
-                if origin is not None
-                else np.zeros(3)
-            )
-            position, rotation = poses[str(parent.get('link'))]
-            child_rotation = rotation @ _rotation(rpy)
-            child_position = position + rotation @ xyz
-            if joint.get('type') == 'prismatic':
-                axis_element = joint.find('axis')
-                assert axis_element is not None
-                axis = np.array([float(v) for v in str(axis_element.get('xyz')).split()])
-                child_position = child_position + child_rotation @ axis * q
-            poses[str(child.get('link'))] = (child_position, child_rotation)
-    return poses
-
-
 @pytest.mark.parametrize('q', [0.0, 0.02, 0.04])
 def test_urdf_kinematics_match_mujoco(q: float) -> None:
     model = mujoco.MjModel.from_xml_path(str(ROS_SCENE))
     data = mujoco.MjData(model)
     data.qpos[:] = q
     mujoco.mj_kinematics(model, data)
-    urdf = _urdf_link_poses(q)
+    urdf = link_poses(_urdf(), {'finger_joint1': q})
     for body in ('hand', 'left_finger', 'right_finger'):
         position, rotation = urdf[body]
         np.testing.assert_allclose(position, data.body(body).xpos, atol=1e-9)
