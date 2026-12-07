@@ -50,6 +50,29 @@ configurations.
   image stream is not part of the controller's observation space.
 - The ROS clock is driven by the simulation (`/clock`, `use_sim_time`).
 
+### Joint-state feedback
+
+The ros2_control state interfaces exported by the simulation and the topics
+the joint state broadcaster publishes are limited to signals with a real
+hardware counterpart:
+
+| Signal | Simulation source | Exported | Reason |
+|---|---|---|---|
+| joint position | MuJoCo `qpos` | yes, `/joint_states` | measured by both real grippers |
+| joint velocity | MuJoCo `qvel` | state interface only where a standard controller requires it; NaN on `/joint_states` | neither real driver measures it (both publish zero placeholders) |
+| joint effort | MuJoCo `qfrc_actuator` | no | simulator-only quantity; not a measured force or current |
+
+- `joint_state_broadcaster` is configured with both `joints` and
+  `interfaces: [position]`. Only then does the filter apply; unused
+  `velocity`/`effort` fields are published as NaN, the broadcaster's
+  "uninitialised" marker, instead of zeros. `/dynamic_joint_states` then
+  carries only `position`.
+- Header stamps come from the simulation clock; the publication rate equals
+  the controller_manager update rate (100 Hz, simulation time).
+- `mujoco_ros2_control` additionally publishes `/mujoco_actuators_states`
+  (actuator positions, velocities and MuJoCo actuator forces). It is a
+  simulator diagnostic, not a controller observation.
+
 ### Headless execution
 
 - In ROS, `mujoco_ros2_control`'s `headless` hardware parameter disables the

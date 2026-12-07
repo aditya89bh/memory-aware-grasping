@@ -22,14 +22,18 @@
 Integration test: ROS 2 <-> MuJoCo communication through ros2_control.
 
 Launches the single-joint backend fixture headlessly and checks that a ROS 2
-position command moves the MuJoCo joint and that the simulated state and
-clock are published back.
+position command moves the MuJoCo joint, that the simulated clock is
+published, and that joint states follow the observation contract: valid
+names, positions and timestamps, and no simulator-only feedback.
 """
 
+import itertools
+import math
 from pathlib import Path
 import unittest
 
 from ament_index_python.packages import get_package_share_directory
+from control_msgs.msg import DynamicJointState
 from grasping_simulation.ros_testing import (
     JointStateMonitor,
     spin_until,
@@ -45,6 +49,7 @@ import pytest
 import rclpy
 from rclpy.node import Node
 from rosgraph_msgs.msg import Clock
+from sensor_msgs.msg import JointState
 from std_msgs.msg import Float64MultiArray
 
 PACKAGE_SHARE = Path(get_package_share_directory('grasping_simulation'))
@@ -135,3 +140,48 @@ class TestRos2ControlBackend(unittest.TestCase):
         self.node.create_subscription(Clock, '/clock', on_clock, 10)
         self.assertTrue(spin_until(self.node, lambda: len(stamps) >= 20, timeout=15.0))
         self.assertGreater(stamps[-1], stamps[0])
+
+    def test_joint_state_contract(self) -> None:
+        wait_for_active_controllers(self.node, {'joint_state_broadcaster'}, timeout=60.0)
+        messages: list[JointState] = []
+        clock: list[float] = []
+
+        def on_joint_state(message: JointState) -> None:
+            messages.append(message)
+
+        def on_clock(message: Clock) -> None:
+            clock.append(message.clock.sec + message.clock.nanosec * 1e-9)
+
+        self.node.create_subscription(JointState, '/joint_states', on_joint_state, 50)
+        self.node.create_subscription(Clock, '/clock', on_clock, 50)
+        self.assertTrue(spin_until(self.node, lambda: len(messages) >= 50, timeout=15.0))
+
+        stamps = [m.header.stamp.sec + m.header.stamp.nanosec * 1e-9 for m in messages]
+        for message in messages:
+            self.assertEqual(list(message.name), ['slider_joint'])
+            self.assertEqual(message.header.frame_id, 'world')
+            self.assertTrue(math.isfinite(message.position[0]))
+            # Velocity and effort are not exported as observations: they are
+            # published as NaN (unavailable), never as zero or simulator data.
+            self.assertTrue(math.isnan(message.velocity[0]))
+            self.assertTrue(math.isnan(message.effort[0]))
+        # Stamps come from the simulation clock and increase monotonically.
+        self.assertTrue(all(b > a for a, b in itertools.pairwise(stamps)))
+        self.assertGreater(stamps[0], 0.0)
+        self.assertLessEqual(stamps[-1], max(clock) + 0.05)
+        # 100 Hz controller_manager update rate, measured in simulation time.
+        period = (stamps[-1] - stamps[0]) / (len(stamps) - 1)
+        self.assertAlmostEqual(period, 0.01, delta=0.002)
+
+    def test_dynamic_joint_states_expose_position_only(self) -> None:
+        wait_for_active_controllers(self.node, {'joint_state_broadcaster'}, timeout=60.0)
+        received: list[DynamicJointState] = []
+
+        def on_message(message: DynamicJointState) -> None:
+            received.append(message)
+
+        self.node.create_subscription(DynamicJointState, '/dynamic_joint_states', on_message, 10)
+        self.assertTrue(spin_until(self.node, lambda: bool(received), timeout=15.0))
+        message = received[-1]
+        self.assertEqual(list(message.joint_names), ['slider_joint'])
+        self.assertEqual(list(message.interface_values[0].interface_names), ['position'])
