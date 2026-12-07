@@ -145,7 +145,8 @@ def send_gripper_command(
     Send a ParallelGripperCommand goal and wait for its terminal state.
 
     ``position`` may be a list to send an invalid number of values. Raise
-    TimeoutError if the server is unavailable or the goal does not finish.
+    TimeoutError if the server is unavailable or the goal does not finish; a
+    goal that does not finish in time is cancelled first.
     """
     # rclpy's ActionClient is not annotated.
     if not client.wait_for_server(timeout_sec=timeout):  # type: ignore[no-untyped-call]
@@ -169,8 +170,10 @@ def send_gripper_command(
         node, result_future, timeout_sec=max(deadline - time.monotonic(), 0.1)
     )
     if not result_future.done():
-        handle.cancel_goal_async()
-        raise TimeoutError('gripper goal did not finish')
+        # Do not leave the goal running: cancel it and wait for the answer.
+        cancel_future = handle.cancel_goal_async()
+        rclpy.spin_until_future_complete(node, cancel_future, timeout_sec=5.0)
+        raise TimeoutError('gripper goal did not finish; cancel requested')
     response = result_future.result()
     result = response.result
     return GripperCommandOutcome(
