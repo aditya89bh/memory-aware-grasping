@@ -19,7 +19,8 @@ implementation commits.
 
 What the actuator actually applies at a given moment (≤ the limit) is
 simulator state. It is published only under `/evaluator`
-(`/evaluator/mujoco_actuators_states`). The gateway's result keeps its
+(`/evaluator/mujoco_actuators_states`, as the actuated joint's share: half
+the actuator force, see Validation). The gateway's result keeps its
 `effort` field empty, as before, because no effort is measured on the
 policy path.
 
@@ -153,10 +154,60 @@ force. It is documented, not changed.
 
 ## Validation (commit 15)
 
-On both grippers, at three or more efforts: the actuator force (from
-`/evaluator`), the contact force (simulator ground truth), the finger
-position, retention after the pedestal is removed under an added load, and
-object displacement. Ground truth is read only by the tests.
+Both grippers close on `cylinder_d50` towards the closed end at three effort
+limits, at the default speed.
+
+**Headless** (`grasping_simulation/test/test_effort_response.py`,
+deterministic). The force is held for 2 s after the ramp. Contact forces
+and object poses are simulator ground truth, read only by the test.
+*Drop* is the object's fall within 1 s after its pedestal is removed (1 s
+before) and a 5 N downward load is added:
+
+| Gripper | Effort | Actuator force | Normal force per pad (left / right) | Joint position | Object displaced | Drop |
+|---|---|---|---|---|---|---|
+| Franka hand | 5 N | 5.00 N | 2.5 / 2.5 N | 24.8 mm | < 0.01 mm | 117.5 mm (fell) |
+| Franka hand | 20 N | 20.00 N | 10.2 / 10.0 N | 24.5 mm | < 0.01 mm | 0.3 mm |
+| Franka hand | 60 N | 59.67 N | 30.1 / 29.8 N | 24.2 mm | < 0.01 mm | 0.2 mm |
+| Robotiq 2F-85 | 0.5 N·m | 0.50 N·m | 3.2 / 3.2 N | 0.331 rad | 0.26 mm | 52.9 mm (fell) |
+| Robotiq 2F-85 | 2.5 N·m | 2.50 N·m | 15.2 / 15.2 N | 0.339 rad | 0.48 mm | 1.1 mm |
+| Robotiq 2F-85 | 5 N·m | 5.00 N·m | 29.9 / 29.9 N | 0.350 rad | 0.81 mm | 0.8 mm |
+
+The test checks:
+
+- the actuator force is within 2 % of the effort, and never more than 0.1 %
+  above it (the velocity damping adds a little while the fingers move);
+- each Franka pad presses with effort / 2 within 10 %;
+- the Robotiq pad force increases with effort and is symmetric;
+- the object stops the fingers at the same place within 3 % of the stroke;
+- the object moves less than 1 mm;
+- the lowest effort loses the loaded object (> 20 mm), while the others hold
+  it (< 2 mm).
+
+The Robotiq's spring links also touch the cylinder; only the pads are
+listed.
+
+**ROS 2** (`grasping_control/test/test_effort_response_ros.py`). Goals go
+through `/gripper/command` with an effort. Every closing goal ended as
+`succeeded` with `stalled`, because the object stops the fingers short of
+the target. 1 s later, the test (acting as evaluator) read:
+
+| Gripper | Effort | Actuator force | Joint position | Object displaced |
+|---|---|---|---|---|
+| Franka hand | 5 N | 5.001 N | 24.8 mm | 0.00 mm |
+| Franka hand | 20 N | 20.001 N | 24.5 mm | 0.01 mm |
+| Franka hand | 60 N | 59.999 N | 24.2 mm | 0.00 mm |
+| Robotiq 2F-85 | 0.5 N·m | 0.500 N·m | 0.331 rad | 0.26 mm |
+| Robotiq 2F-85 | 2.5 N·m | 2.500 N·m | 0.339 rad | 0.48 mm |
+| Robotiq 2F-85 | 5 N·m | 4.993 N·m | 0.350 rad | 0.81 mm |
+
+`/evaluator/mujoco_actuators_states` reports the **actuated joint's share**
+of the actuator force: the tendon applies the force with coefficient 0.5 to
+each of its two joints, so the published effort is half the actuator force.
+This was checked headless against MuJoCo's `qfrc_actuator`. The table shows
+the actuator force (published value / 0.5). Contact forces and retention
+need simulator access that ROS 2 does not expose (the pedestal cannot be
+removed through ROS 2), so they are validated headless only. The ROS 2
+values agree with the headless ones.
 
 ## Limitations
 
