@@ -31,6 +31,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ElementTree
 
 from grasping_simulation import scenes
+from grasping_simulation.contacts import object_contact_forces
 from grasping_simulation.headless import HeadlessSimulation
 import mujoco
 import numpy as np
@@ -40,56 +41,10 @@ import xacro
 PACKAGE = Path(__file__).resolve().parents[1]
 MJCF = PACKAGE / 'mjcf'
 
-# Open configuration in each gripper's ROS 2 scene (joint name -> position),
-# as set by the initial_value of the ros2_control state interfaces.
-OPEN = {
-    'franka_hand': {'finger_joint1': 0.04, 'finger_joint2': 0.04},
-    'robotiq_2f85': {},  # opens at the MuJoCo default, driver 0 rad
-}
-GRIPPER_BODIES = {'franka_hand': ('hand',), 'robotiq_2f85': ('base_mount',)}
-
-
-def _simulation(gripper: str, object_name: str, directory: Path) -> HeadlessSimulation:
-    sim = HeadlessSimulation(scenes.write_scene(gripper, object_name, directory, MJCF))
-    for joint, position in OPEN[gripper].items():
-        sim.data.joint(joint).qpos[0] = position
-    for actuator in range(sim.model.nu):
-        # Hold the open position.
-        joint_name = sim.model.actuator(actuator).name
-        sim.data.ctrl[actuator] = OPEN[gripper].get(joint_name, 0.0)
-    mujoco.mj_forward(sim.model, sim.data)
-    return sim
-
-
-def _subtree_bodies(model: mujoco.MjModel, root: str) -> set[int]:
-    root_id = model.body(root).id
-    return {
-        body
-        for body in range(model.nbody)
-        if body == root_id or _is_descendant(model, body, root_id)
-    }
-
-
-def _is_descendant(model: mujoco.MjModel, body: int, ancestor: int) -> bool:
-    while body != 0:
-        body = int(model.body_parentid[body])
-        if body == ancestor:
-            return True
-    return False
-
 
 def _object_gripper_contacts(sim: HeadlessSimulation, gripper: str) -> int:
-    model, data = sim.model, sim.data
-    gripper_bodies: set[int] = set()
-    for root in GRIPPER_BODIES[gripper]:
-        gripper_bodies |= _subtree_bodies(model, root)
-    object_id = model.body('object').id
-    count = 0
-    for contact in data.contact[: data.ncon]:
-        bodies = {int(model.geom_bodyid[contact.geom1]), int(model.geom_bodyid[contact.geom2])}
-        if object_id in bodies and bodies & gripper_bodies:
-            count += 1
-    return count
+    root = scenes.GRIPPERS[gripper].root_body
+    return len(object_contact_forces(sim.model, sim.data, 'object', root))
 
 
 @pytest.mark.parametrize('name', sorted(scenes.OBJECTS))
@@ -128,7 +83,7 @@ def test_franka_ros2_description_starts_open() -> None:
         for param in joint.iter('param')
         if param.get('name') == 'initial_value'
     }
-    assert initial == OPEN['franka_hand']
+    assert initial == dict(scenes.GRIPPERS['franka_hand'].open_positions)
 
 
 @pytest.mark.parametrize('gripper', sorted(scenes.GRIPPERS))
@@ -136,7 +91,7 @@ def test_franka_ros2_description_starts_open() -> None:
 def test_object_starts_free_between_open_fingers(
     gripper: str, object_name: str, tmp_path: Path
 ) -> None:
-    sim = _simulation(gripper, object_name, tmp_path)
+    sim = scenes.headless_scene(gripper, object_name, tmp_path, MJCF)
     try:
         start = sim.data.body('object').xpos.copy()
         np.testing.assert_allclose(start, [0.0, 0.0, scenes.GRIPPERS[gripper].grasp_height])

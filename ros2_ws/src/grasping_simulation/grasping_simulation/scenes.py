@@ -31,8 +31,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from ament_index_python.packages import get_package_share_directory
+
+if TYPE_CHECKING:
+    from grasping_simulation.headless import HeadlessSimulation
 
 PEDESTAL_RADIUS = 0.008  # m; well inside the fingers' closing envelope
 
@@ -53,6 +57,11 @@ class GripperScene:
 
     scene: str  # relative to the package's mjcf directory
     grasp_height: float  # m, height of the finger-pad centres above the floor
+    root_body: str  # MuJoCo body whose subtree is the gripper
+    actuator: str  # the single position actuator, named after its joint
+    # Open configuration (joint, position) set at start-up by the ros2_control
+    # initial values; joints not listed start at the MuJoCo default.
+    open_positions: tuple[tuple[str, float], ...] = ()
 
 
 OBJECTS: dict[str, GraspObject] = {
@@ -63,8 +72,19 @@ OBJECTS: dict[str, GraspObject] = {
 }
 
 GRIPPERS: dict[str, GripperScene] = {
-    'franka_hand': GripperScene('franka_hand/ros2_control_scene.xml', grasp_height=0.147),
-    'robotiq_2f85': GripperScene('robotiq_2f85/ros2_control_scene.xml', grasp_height=0.158),
+    'franka_hand': GripperScene(
+        'franka_hand/ros2_control_scene.xml',
+        grasp_height=0.147,
+        root_body='hand',
+        actuator='finger_joint1',
+        open_positions=(('finger_joint1', 0.04), ('finger_joint2', 0.04)),
+    ),
+    'robotiq_2f85': GripperScene(
+        'robotiq_2f85/ros2_control_scene.xml',
+        grasp_height=0.158,
+        root_body='base_mount',
+        actuator='left_driver_joint',
+    ),
 }
 
 
@@ -107,3 +127,27 @@ def write_scene(
     path = directory / f'{gripper}_{object_name}.xml'
     path.write_text(scene_xml(gripper, object_name, mjcf_dir), encoding='utf-8')
     return path
+
+
+def headless_scene(
+    gripper: str, object_name: str, directory: Path, mjcf_dir: Path | None = None
+) -> HeadlessSimulation:
+    """
+    Load a composed scene in the MuJoCo Python bindings, gripper open.
+
+    The gripper starts in the configuration the ROS 2 simulation starts in,
+    with its actuator holding that position.
+    """
+    # Imported here: the launch file uses this module and must not need the
+    # MuJoCo Python bindings (they are installed in the dev virtualenv only).
+    from grasping_simulation.headless import HeadlessSimulation
+    import mujoco
+
+    sim = HeadlessSimulation(write_scene(gripper, object_name, directory, mjcf_dir))
+    open_positions = dict(GRIPPERS[gripper].open_positions)
+    for joint, position in open_positions.items():
+        sim.data.joint(joint).qpos[0] = position
+    actuator = GRIPPERS[gripper].actuator
+    sim.data.actuator(actuator).ctrl[0] = open_positions.get(actuator, 0.0)
+    mujoco.mj_forward(sim.model, sim.data)
+    return sim

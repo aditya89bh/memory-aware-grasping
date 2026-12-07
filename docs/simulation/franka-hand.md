@@ -141,3 +141,34 @@ Exported hardware interfaces: state `finger_joint1/position`,
 actuator forces) is published by the simulator. It is simulator ground truth,
 not feedback, and is isolated for evaluator use (see "Evaluator ground truth"
 in `docs/design-decisions/0003-simulation-architecture.md`).
+
+## Rigid object contact
+
+Verified with the shared grasp test objects (`docs/simulation/grasp-objects.md`)
+by `test/test_franka_object_contact.py` (MuJoCo Python bindings, all objects)
+and `test/test_franka_object_contact_ros.py` (ROS 2, `cylinder_d50`).
+
+Closing fully (goal 0 m) on each object, measured after 1.5 s:
+
+| Object | Finger position (each) | Normal force per finger |
+|---|---|---|
+| `cylinder_d30` | 14.75 mm | 0.73 N |
+| `cube_40` | 19.96 mm | 1.00 N |
+| `cylinder_d50` | 24.82 mm | 1.24 N |
+| `cylinder_d70` | 34.86 mm | 1.75 N |
+
+- The fingers stop symmetrically at the object (within 0.5 mm of half its
+  width; the soft contact lets the pads penetrate by about 0.2 mm).
+- The squeezing force is the position servo's: 100 N/m on the mean finger
+  position, split equally between the fingers. Grip force therefore grows
+  with object width, up to 2 N per finger, and is not set by the goal's
+  effort field. Force-dependent behaviour of the real hand is not reproduced
+  (see "Consequences for grasping experiments").
+- The object is not pushed off centre (< 0.5 mm).
+- When the pedestal is removed, friction on the two pads holds each object;
+  it creeps down by about 0.1 mm in 2 s (soft contact).
+- Through ROS 2, a goal inside the object (0 m or 0.02 m) ends as
+  `SUCCEEDED` with `stalled: true`, `reached_goal: false` and the result
+  position at the object's half width; both fingers report that position on
+  `/joint_states`. A goal short of the object (0.03 m) is reached. Contact
+  itself is not observable through ROS 2: a client infers it from the stall.
