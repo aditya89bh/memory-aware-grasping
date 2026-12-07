@@ -1,0 +1,11 @@
+# Development tooling for repository-level Python code.
+# ROS 2 Python packages (rclpy, launch, ...) come from the ROS 2 Jazzy apt
+# installation; create the virtualenv with --system-site-packages to see them.
+#
+# Formatter and linter versions are pinned so that results are identical
+# locally, in pre-commit and in CI. Keep in sync with .pre-commit-config.yaml.
+ruff==0.17.6
+mypy==2.4.1
+# Lower bound matches the pytest shipped with ROS 2 Jazzy (Ubuntu 24.04).
+pytest>=7.4,<10
+pre-commit==4.7.0

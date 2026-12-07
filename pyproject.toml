@@ -1,0 +1,58 @@
+# Repository-wide tooling configuration.
+#
+# This file does not define an installable package. ROS 2 Python packages live
+# in ros2_ws/src/ and carry their own package.xml / setup.py as required by
+# ament_python. Research code outside the ROS workspace will get its own
+# packaging once it exists.
+
+[tool.ruff]
+target-version = "py312"  # ROS 2 Jazzy on Ubuntu 24.04 ships Python 3.12
+line-length = 99           # ROS 2 Python style guide limit
+extend-exclude = ["ros2_ws/build", "ros2_ws/install", "ros2_ws/log"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",    # pycodestyle
+    "F",         # pyflakes
+    "I",         # isort
+    "N",         # pep8-naming
+    "UP",        # pyupgrade
+    "B",         # flake8-bugbear
+    "A",         # flake8-builtins
+    "C4",        # flake8-comprehensions
+    "SIM",       # flake8-simplify
+    "PTH",       # use pathlib
+    "RUF",       # ruff-specific
+    "ANN",       # type annotations
+    "D",         # pydocstyle
+]
+ignore = [
+    "D203",  # conflicts with D211
+    "D213",  # conflicts with D212
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D100", "D103"]
+"**/test/**" = ["D100", "D103"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
+
+[tool.ruff.format]
+quote-style = "single"  # ROS 2 Python convention (ament_flake8 / flake8-quotes)
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+exclude = ["^ros2_ws/(build|install|log)/", "^\\.venv/"]
+
+[[tool.mypy.overrides]]
+# ROS 2 client libraries do not ship complete type stubs.
+module = ["rclpy.*", "launch.*", "launch_ros.*", "ament_index_python.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+minversion = "7.4"
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config"]
