@@ -43,5 +43,8 @@ python benchmarks/gripper_parameter_response/run.py
 Results go to `results/gripper_parameter_response/<gripper>.json`, with the
 configuration, code revision and environment.
 
+The benchmark tests run each gripper's full grid and check the expected
+trends: `ros2_ws/src/grasping_simulation/test/test_franka_parameter_response.py`.
+
 Limitations: these are measurements of the simulation, not of the real
 grippers. The replica is not the `control_toolbox` PID itself.
