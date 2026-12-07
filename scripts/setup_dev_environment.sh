@@ -37,6 +37,8 @@ echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-a
 http://packages.ros.org/ros2/ubuntu noble main" > /etc/apt/sources.list.d/ros2.list
 apt-get update -q
 
+# make: CMake's default generator for colcon builds (not pulled in by cmake
+# when installing without recommends).
 apt-get install -y -q --no-install-recommends \
   ros-jazzy-ros-base \
   ros-jazzy-ament-cmake ros-jazzy-ament-lint-auto ros-jazzy-ament-lint-common \
@@ -44,7 +46,7 @@ apt-get install -y -q --no-install-recommends \
   ros-jazzy-launch-testing-ament-cmake \
   ros-jazzy-ament-clang-format ros-jazzy-ament-clang-tidy \
   python3-colcon-common-extensions python3-rosdep python3-pytest python3-pip python3-venv \
-  shellcheck clang-format clang-tidy
+  make shellcheck clang-format clang-tidy
 
 # Simulation stack: MuJoCo ros2_control system interface (bundles MuJoCo 3.12.0
 # via mujoco_vendor), the controllers used by the simulation and the
