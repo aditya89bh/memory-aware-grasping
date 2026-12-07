@@ -54,10 +54,14 @@ grippers:
       max: 1.5
       default: 1.0
     effort:
-      supported: false
-      unit: N  # simulated actuator (tendon) force limit, not motor current
+      supported: true
+      # Limit on the simulated actuator torque on the driver tendon; not a
+      # pad force and not the real gripper's motor current
+      # (docs/simulation/effort-control-design.md).
+      unit: N*m
       min: 0.5
       max: 5.0  # MJCF actuator forcerange
+      default: 5.0  # the PID output clamp used before effort was configurable
     completion:
       goal_tolerance: 0.01  # rad; the spring links leave a ~0.003 rad offset
       # Grasps can leave the driver chattering at up to ~0.025 rad/s.

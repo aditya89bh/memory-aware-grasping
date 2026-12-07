@@ -145,6 +145,10 @@ def test_franka_effort_is_supported(shipped: dict[str, GripperLimits]) -> None:
     assert shipped['franka_hand'].effort == Range(2.0, 100.0, 'N', 20.0)
 
 
+def test_robotiq_effort_is_supported(shipped: dict[str, GripperLimits]) -> None:
+    assert shipped['robotiq_2f85'].effort == Range(0.5, 5.0, 'N*m', 5.0)
+
+
 def test_robotiq_speed_is_supported(shipped: dict[str, GripperLimits]) -> None:
     speed = shipped['robotiq_2f85'].speed
     assert speed == Range(0.1, 1.5, 'rad/s', 1.0)

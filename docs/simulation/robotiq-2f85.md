@@ -218,7 +218,11 @@ position loop, and `joint_trajectory_controller`
 (`config/robotiq_2f85/controllers_force_pid.yaml`) ramps the reference. This
 makes the speed (rad/s of the driver joint, 0.1–1.5, default 1.0)
 configurable through the gripper command gateway, which uses this variant by
-default. Everything above describes the default servo model of
+default. The gateway also sets the PID output clamp per goal: the effort
+limit, in N·m of driver tendon torque (0.5–5, default 5). This is not a pad
+force and not the real gripper's force setting, which limits motor current;
+the simulation has no motor current
+([effort-control-design.md](effort-control-design.md)). Everything above describes the default servo model of
 `grasping_simulation`'s launch, which is unchanged. See
 [speed-control-design.md](speed-control-design.md) and
 [control-hardening.md](control-hardening.md).
