@@ -5,12 +5,12 @@
 
   ros2_control hardware block for a MuJoCo-simulated system
   (mujoco_ros2_control/MujocoSystemInterface). The joint elements are passed
-  in as a block; joint names must match MuJoCo joint names, and a command
+  in as the children of a <joints> element; joint names must match MuJoCo joint names, and a command
   interface requires a MuJoCo actuator on that joint (see
   docs/design-decisions/0003-simulation-architecture.md).
 -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
-  <xacro:macro name="mujoco_system" params="name mujoco_model headless sim_speed_factor *joints">
+  <xacro:macro name="mujoco_system" params="name mujoco_model headless sim_speed_factor **joints">
     <ros2_control name="${name}" type="system">
       <hardware>
         <plugin>mujoco_ros2_control/MujocoSystemInterface</plugin>

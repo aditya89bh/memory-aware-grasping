@@ -36,6 +36,7 @@
   <test_depend>rosgraph_msgs</test_depend>
   <test_depend>sensor_msgs</test_depend>
   <test_depend>std_msgs</test_depend>
+  <test_depend>tf2_ros_py</test_depend>
 
   <export>
     <build_type>ament_cmake</build_type>

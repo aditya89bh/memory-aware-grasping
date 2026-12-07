@@ -52,6 +52,11 @@ SYSTEMS: dict[str, dict[str, object]] = {
         'controllers_file': 'config/fixtures/slider_controllers.yaml',
         'controllers': ['joint_state_broadcaster', 'position_controller'],
     },
+    'franka_hand': {
+        'description': 'urdf/franka_hand.urdf.xacro',
+        'controllers_file': 'config/franka_hand/controllers.yaml',
+        'controllers': ['joint_state_broadcaster'],
+    },
 }
 
 

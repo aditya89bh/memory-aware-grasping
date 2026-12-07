@@ -39,3 +39,36 @@ Measured with the MuJoCo 3.12.0 Python bindings, timestep 0.002 s
   behaviour of the real hand is therefore **not** reproduced.
 - Closing speed is fixed by the servo dynamics; the real hand's commanded
   speed has no simulated counterpart.
+
+## ROS 2 description
+
+`ros2 launch grasping_simulation simulation.launch.py system:=franka_hand`
+(`test/test_franka_hand_description.py`, `test/test_franka_hand_ros.py`):
+
+- MJCF for ros2_control: `mjcf/franka_hand/ros2_control_scene.xml` with
+  `hand_ros2_control.xml`, a copy of the Menagerie hand whose only changes are
+  `meshdir` and the actuator. The actuator is expressed in metres per finger
+  (position actuator `finger_joint1`, ctrl 0 … 0.04, kp 100, kv 10, same
+  tendon and forcerange) so that `mujoco_ros2_control` writes ROS position
+  commands directly to it. The motion is identical to the upstream actuator
+  within 1e-12 m. A test rejects any other difference from the vendored file.
+- URDF: `urdf/franka_hand.urdf.xacro`. The hand is fixed to `world` at the
+  scene's mount pose; `finger_joint1` and `finger_joint2` are prismatic,
+  0 … 0.04 m, with `finger_joint2` a URDF mimic of `finger_joint1`. TF frames
+  `hand`, `left_finger` and `right_finger` agree with MuJoCo body poses
+  (< 1e-9 m from the URDF, < 1e-4 m on `/tf`). Inertial values are the
+  Menagerie values; no visual meshes are included (rendering uses MuJoCo).
+  Joint names are the MuJoCo names; `franka_description` uses a `panda_`
+  prefix.
+- ros2_control interfaces:
+
+  | Joint | Command | State |
+  |---|---|---|
+  | `finger_joint1` | position (m per finger, 0 … 0.04) | position; velocity (simulator-only, for `parallel_gripper_controller` stall detection) |
+  | `finger_joint2` | none (mimic of `finger_joint1`) | position, read from its own MuJoCo joint |
+
+  The hardware interface logs a warning that no actuator named
+  `finger_joint2` exists; that is expected for a mimic joint.
+- `/joint_states` (100 Hz, `frame_id: hand`) carries the positions of both
+  fingers (half the total opening width each, as on the real hand);
+  velocity and effort are NaN.

@@ -29,10 +29,12 @@
   <xacro:mujoco_system name="SliderFixture"
     mujoco_model="$(arg mujoco_model)"
     headless="$(arg headless)" sim_speed_factor="$(arg sim_speed_factor)">
-    <joint name="slider_joint">
-      <command_interface name="position"/>
-      <state_interface name="position"/>
-      <state_interface name="velocity"/>
-    </joint>
+    <joints>
+      <joint name="slider_joint">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+      </joint>
+    </joints>
   </xacro:mujoco_system>
 </robot>
