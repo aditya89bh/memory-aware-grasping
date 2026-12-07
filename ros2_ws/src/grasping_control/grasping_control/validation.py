@@ -35,7 +35,8 @@ Rules:
 - ``name``: empty, or exactly the gripper's actuated joint.
 - every value is a real, finite number (no NaN, no +/-inf, no bool).
 
-Range checks against gripper-specific limits are a separate step.
+Range checks against gripper-specific limits are a separate step
+(grasping_control.limits).
 """
 
 from __future__ import annotations
@@ -57,6 +58,7 @@ class ErrorCode(Enum):
     NOT_FINITE = 'not_finite'  # NaN or infinite
     UNSUPPORTED = 'unsupported'  # an input the gripper does not support
     UNKNOWN_JOINT = 'unknown_joint'  # a joint name that is not the gripper's
+    OUT_OF_RANGE = 'out_of_range'  # outside the gripper's configured limits
 
 
 @dataclass(frozen=True)

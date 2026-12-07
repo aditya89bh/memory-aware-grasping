@@ -11,3 +11,4 @@ application-level message, action or API.
 | Module | Purpose |
 |---|---|
 | `validation` | structural and numerical validation of a gripper command |
+| `limits` | gripper-specific ranges from `config/grippers.yaml`; out-of-range commands are rejected, never clipped |

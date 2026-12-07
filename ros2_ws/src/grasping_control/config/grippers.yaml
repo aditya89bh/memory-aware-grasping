@@ -1,0 +1,44 @@
+# Command limits of the simulated grippers, in each gripper's native joint
+# units. Commands outside these ranges are rejected, never clipped.
+#
+# These are limits of the SIMULATION configuration, chosen from the model's
+# joint ranges and from what the simulation can execute. They are not
+# hardware specifications of the real grippers.
+#
+# speed/effort: "supported: false" means the input is rejected as
+# unsupported; the range documents the intended limits once implemented.
+
+grippers:
+  franka_hand:
+    joint: finger_joint1
+    position:
+      unit: m  # opening of one finger; total aperture is twice this
+      min: 0.0
+      max: 0.04  # MJCF joint range
+    speed:
+      supported: false
+      unit: m/s  # of one finger; total aperture speed is twice this
+      min: 0.005
+      max: 0.1
+    effort:
+      supported: false
+      unit: N  # simulated actuator (tendon) force limit, not a grasp force
+      min: 2.0
+      max: 100.0  # MJCF actuator forcerange
+
+  robotiq_2f85:
+    joint: left_driver_joint
+    position:
+      unit: rad  # driver (knuckle) angle; 0 open
+      min: 0.0
+      max: 0.8  # MJCF joint range
+    speed:
+      supported: false
+      unit: rad/s  # of the driver joint
+      min: 0.05
+      max: 1.5
+    effort:
+      supported: false
+      unit: N  # simulated actuator (tendon) force limit, not motor current
+      min: 0.5
+      max: 5.0  # MJCF actuator forcerange
