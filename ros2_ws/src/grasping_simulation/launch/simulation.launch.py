@@ -24,14 +24,18 @@ Launch a simulated system: MuJoCo through ros2_control, headless by default.
     ros2 launch grasping_simulation simulation.launch.py system:=<name>
 
 Starts robot_state_publisher, the mujoco_ros2_control node and the system's
-controllers. The launch exits if the simulation node exits.
+controllers. The launch shuts down if the simulation node exits or if the
+controllers cannot be started (for example because the hardware failed to
+initialise); the failure is reported in the log.
 """
 
 from pathlib import Path
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchContext, LaunchDescription
-from launch.actions import DeclareLaunchArgument, OpaqueFunction, Shutdown
+from launch.actions import DeclareLaunchArgument, OpaqueFunction, RegisterEventHandler, Shutdown
+from launch.event_handlers import OnProcessExit
+from launch.events.process import ProcessExited
 from launch.launch_description_entity import LaunchDescriptionEntity
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
@@ -61,14 +65,29 @@ def _launch_setup(context: LaunchContext) -> list[LaunchDescriptionEntity]:
     controllers_file = str(PACKAGE_SHARE / str(config['controllers_file']))
 
     # Expand xacro here so that errors fail the launch immediately.
+    mappings = {'headless': headless, 'sim_speed_factor': sim_speed_factor}
+    mujoco_model = LaunchConfiguration('mujoco_model').perform(context)
+    if mujoco_model:
+        mappings['mujoco_model'] = mujoco_model
     description = xacro.process_file(
-        str(PACKAGE_SHARE / str(config['description'])),
-        mappings={'headless': headless, 'sim_speed_factor': sim_speed_factor},
+        str(PACKAGE_SHARE / str(config['description'])), mappings=mappings
     ).toxml()
     robot_description = {'robot_description': ParameterValue(description, value_type=str)}
 
     controllers = config['controllers']
     assert isinstance(controllers, list)
+    spawner = Node(
+        package='controller_manager',
+        executable='spawner',
+        arguments=[
+            *controllers,
+            '--param-file',
+            controllers_file,
+            '--controller-manager-timeout',
+            LaunchConfiguration('controller_manager_timeout').perform(context),
+        ],
+        output='screen',
+    )
     return [
         Node(
             package='robot_state_publisher',
@@ -84,19 +103,19 @@ def _launch_setup(context: LaunchContext) -> list[LaunchDescriptionEntity]:
             emulate_tty=True,
             on_exit=Shutdown(reason='simulation node exited'),
         ),
-        Node(
-            package='controller_manager',
-            executable='spawner',
-            arguments=[
-                *controllers,
-                '--param-file',
-                controllers_file,
-                '--controller-manager-timeout',
-                LaunchConfiguration('controller_manager_timeout').perform(context),
-            ],
-            output='screen',
-        ),
+        spawner,
+        RegisterEventHandler(OnProcessExit(target_action=spawner, on_exit=_shutdown_on_failure)),
     ]
+
+
+def _shutdown_on_failure(
+    event: ProcessExited, context: LaunchContext
+) -> list[LaunchDescriptionEntity]:
+    # The mujoco_ros2_control node keeps running when its hardware fails to
+    # initialise; a failed spawner is the observable symptom.
+    if event.returncode == 0:
+        return []
+    return [Shutdown(reason=f'controller spawner failed (exit code {event.returncode})')]
 
 
 def generate_launch_description() -> LaunchDescription:
@@ -116,6 +135,12 @@ def generate_launch_description() -> LaunchDescription:
                 'sim_speed_factor',
                 default_value='1.0',
                 description='Simulation speed relative to wall-clock time',
+            ),
+            DeclareLaunchArgument(
+                'mujoco_model',
+                default_value='',
+                description='MJCF scene to load instead of the system default '
+                '(must contain the same joints and actuators)',
             ),
             DeclareLaunchArgument(
                 'controller_manager_timeout',

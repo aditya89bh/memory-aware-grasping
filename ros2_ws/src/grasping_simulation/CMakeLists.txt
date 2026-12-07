@@ -18,6 +18,8 @@ if(BUILD_TESTING)
 
   find_package(launch_testing_ament_cmake REQUIRED)
   add_launch_test(test/test_ros2_control_backend.py TIMEOUT 180)
+  add_launch_test(test/test_simulation_lifecycle.py TIMEOUT 240)
+  ament_add_pytest_test(test_launch_failures test/test_launch_failures.py TIMEOUT 180)
 endif()
 
 ament_package()

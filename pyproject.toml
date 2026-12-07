@@ -40,6 +40,8 @@ ignore = [
 # tests: stdlib first, then every other import in one alphabetical group.
 force-sort-within-sections = true
 known-third-party = ["grasping_simulation"]
+# flake8-import-order sorts imported names case-insensitively.
+order-by-type = false
 
 [tool.ruff.lint.pydocstyle]
 convention = "pep257"

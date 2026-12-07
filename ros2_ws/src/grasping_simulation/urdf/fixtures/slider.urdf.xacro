@@ -8,6 +8,7 @@
 <robot name="slider_fixture" xmlns:xacro="http://www.ros.org/wiki/xacro">
   <xacro:arg name="headless" default="true"/>
   <xacro:arg name="sim_speed_factor" default="1.0"/>
+  <xacro:arg name="mujoco_model" default="$(find grasping_simulation)/mjcf/fixtures/slider.xml"/>
   <xacro:include filename="$(find grasping_simulation)/urdf/mujoco_system.xacro"/>
 
   <link name="world"/>
@@ -26,7 +27,7 @@
   </joint>
 
   <xacro:mujoco_system name="SliderFixture"
-    mujoco_model="$(find grasping_simulation)/mjcf/fixtures/slider.xml"
+    mujoco_model="$(arg mujoco_model)"
     headless="$(arg headless)" sim_speed_factor="$(arg sim_speed_factor)">
     <joint name="slider_joint">
       <command_interface name="position"/>

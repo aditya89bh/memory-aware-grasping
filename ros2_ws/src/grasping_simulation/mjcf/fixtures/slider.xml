@@ -21,4 +21,11 @@
     <!-- Position servo: ctrl is the target joint position in metres. -->
     <position name="slider_joint" joint="slider_joint" kp="200" dampratio="1" ctrlrange="-0.1 0.1"/>
   </actuator>
+
+  <keyframe>
+    <!-- Start at rest with the servo target already at 0.04 m. Used by the
+         lifecycle test so that a replay does not depend on when the
+         controller first writes its (identical) command after a reset. -->
+    <key name="replay" qpos="0" qvel="0" ctrl="0.04"/>
+  </keyframe>
 </mujoco>

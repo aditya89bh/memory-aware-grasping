@@ -82,6 +82,33 @@ hardware counterpart:
   contact experiments and rendering. Offscreen rendering requires
   `MUJOCO_GL=egl` when no display is available.
 
+### Lifecycle, stepping and determinism
+
+Verified by `test/test_simulation_lifecycle.py` and
+`test/test_launch_failures.py` (mujoco_ros2_control 0.1.4):
+
+- Services on `/mujoco_ros2_control_node`: `set_pause`, `step_simulation`
+  (only while paused, `steps > 0`) and `reset_world` (initial state or a named
+  MJCF keyframe; an unknown keyframe is rejected). The reset preserves
+  simulation time, so `/clock` stays monotonic.
+- Physics runs in its own thread. The controller manager samples state and
+  stages commands asynchronously, so the instant at which a changed command
+  takes effect, and the instants published on `/joint_states`, are not tied to
+  physics steps. Header stamps are not reliable to the single physics step
+  when stepping faster than real time.
+- Physics itself is deterministic: after a reset to a keyframe and with a
+  constant command, every position published through ROS is bit-identical to
+  the reference trajectory computed with the MuJoCo Python bindings on the
+  same MJCF, in order, across replays. Experiments that require reproducible
+  ROS-level timing must hold commands constant across a stepping window or run
+  the physics directly (`HeadlessSimulation`).
+- When the hardware cannot initialise (for example a missing MJCF file), the
+  `mujoco_ros2_control` node logs a fatal error but keeps running; the launch
+  file therefore shuts down when the controller spawner fails. `ros2 launch`
+  exits with code 0 after such a shutdown, and the simulation node aborts
+  (SIGABRT) while shutting down after the failed initialisation; both are
+  upstream behaviours.
+
 ## Consequences
 
 - Gripper models whose actuators use other control ranges (MuJoCo Menagerie
