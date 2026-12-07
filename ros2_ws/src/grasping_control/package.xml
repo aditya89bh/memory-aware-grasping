@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>grasping_control</name>
+  <version>0.1.0</version>
+  <description>
+    Internal gripper command layer for the memory-aware-grasping simulation:
+    command validation, gripper limits, readiness checks and bounded
+    execution. Temporary and replaceable; not the final application interface.
+  </description>
+  <maintainer email="23728117+aditya89bh@users.noreply.github.com">Aditya Bhatia</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_cmake_python</buildtool_depend>
+
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_lint_common</test_depend>
+  <test_depend>ament_cmake_pytest</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
