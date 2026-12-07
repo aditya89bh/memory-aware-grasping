@@ -22,17 +22,21 @@
 Integration test: the simulated Robotiq 2F-85 through ROS 2.
 
 Launches system:=robotiq_2f85 headlessly and checks the published robot
-description: joint states with the single measured driver angle and TF
-frames that agree with the MuJoCo model in free motion.
+description (joint states with the single measured driver angle, TF frames
+that agree with the MuJoCo model in free motion) and gripper control through
+parallel_gripper_controller.
 """
 
 import math
 from pathlib import Path
 import unittest
 
+from action_msgs.msg import GoalStatus
 from ament_index_python.packages import get_package_share_directory
+from control_msgs.action import ParallelGripperCommand
 from grasping_simulation.ros_testing import (
     JointStateMonitor,
+    send_gripper_command,
     spin_until,
     wait_for_active_controllers,
 )
@@ -44,12 +48,14 @@ import launch_testing.markers
 import mujoco
 import pytest
 import rclpy
+from rclpy.action.client import ActionClient
 from rclpy.node import Node
 from rclpy.time import Time
 from tf2_ros import Buffer, TransformListener
 
 PACKAGE_SHARE = Path(get_package_share_directory('grasping_simulation'))
 DRIVER = 'left_driver_joint'
+GOAL_TIMEOUT = 20.0
 FRAMES = [f'{side}_{part}' for side in ('left', 'right') for part in ('driver', 'follower', 'pad')]
 
 
@@ -74,6 +80,7 @@ class TestRobotiqDescription(unittest.TestCase):
     joints: JointStateMonitor
     tf_buffer: Buffer
     tf_listener: TransformListener
+    gripper: ActionClient
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -82,7 +89,12 @@ class TestRobotiqDescription(unittest.TestCase):
         cls.joints = JointStateMonitor(cls.node)
         cls.tf_buffer = Buffer()
         cls.tf_listener = TransformListener(cls.tf_buffer, cls.node)
-        wait_for_active_controllers(cls.node, {'joint_state_broadcaster'}, timeout=60.0)
+        cls.gripper = ActionClient(  # type: ignore[no-untyped-call]
+            cls.node, ParallelGripperCommand, '/gripper_controller/gripper_cmd'
+        )
+        wait_for_active_controllers(
+            cls.node, {'joint_state_broadcaster', 'gripper_controller'}, timeout=60.0
+        )
 
     @classmethod
     def tearDownClass(cls) -> None:
@@ -138,6 +150,29 @@ class TestRobotiqDescription(unittest.TestCase):
                 (translation.x, translation.y, translation.z), data.body(frame).xpos, strict=True
             ):
                 self.assertAlmostEqual(actual, expected, delta=2e-4, msg=frame)
+
+    def test_gripper_moves_to_goals(self) -> None:
+        for target in (0.4, 0.75, 0.0, 0.2):
+            outcome = send_gripper_command(self.node, self.gripper, target, GOAL_TIMEOUT)
+            self.assertTrue(outcome.accepted, target)
+            self.assertEqual(outcome.status, GoalStatus.STATUS_SUCCEEDED, target)
+            self.assertTrue(outcome.reached_goal, target)
+            self.assertFalse(outcome.stalled, target)
+            self.assertTrue(spin_until(self.node, self._driver_at_rest, 10.0))
+            position = self.joints.position(DRIVER)
+            assert position is not None
+            # Steady-state offset from the spring links: 0 to 0.005 rad.
+            self.assertGreaterEqual(position - target, -1e-3, target)
+            self.assertLess(position - target, 0.005, target)
+
+    def test_full_close_without_object_stalls(self) -> None:
+        # The pads meet at about 0.78 rad, before the 0.8 rad goal.
+        outcome = send_gripper_command(self.node, self.gripper, 0.8, GOAL_TIMEOUT)
+        self.assertEqual(outcome.status, GoalStatus.STATUS_SUCCEEDED)
+        self.assertTrue(outcome.stalled)
+        self.assertFalse(outcome.reached_goal)
+        assert outcome.position is not None
+        self.assertAlmostEqual(outcome.position, 0.781, delta=0.01)
 
 
 @launch_testing.post_shutdown_test()

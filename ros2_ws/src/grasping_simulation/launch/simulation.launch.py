@@ -60,7 +60,7 @@ SYSTEMS: dict[str, dict[str, object]] = {
     'robotiq_2f85': {
         'description': 'urdf/robotiq_2f85.urdf.xacro',
         'controllers_file': 'config/robotiq_2f85/controllers.yaml',
-        'controllers': ['joint_state_broadcaster'],
+        'controllers': ['joint_state_broadcaster', 'gripper_controller'],
     },
 }
 

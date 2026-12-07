@@ -75,3 +75,21 @@ Measured with the MuJoCo 3.12.0 Python bindings, timestep 0.002 s
 - Units: the real ROS 2 driver reports the knuckle angle with a different
   range (about 0 … 0.79 rad per the capability review); an adapter must map
   between them.
+
+## Gripper control
+
+`gripper_controller` is the standard `parallel_gripper_controller`
+(`parallel_gripper_action_controller/GripperActionController`, ros2_controllers
+4.43.1) on `left_driver_joint`; no custom controller is used.
+
+- Action: `/gripper_controller/gripper_cmd`
+  (`control_msgs/action/ParallelGripperCommand`). The goal is the driver angle
+  in rad (0 open … 0.8 closed).
+- `goal_tolerance` 0.01 rad (the spring links leave a 0.002–0.003 rad
+  steady-state offset). `allow_stalling: true`: a goal the fingers cannot
+  reach (an object, or the opposite pad) ends `SUCCEEDED` with
+  `stalled=true`, `reached_goal=false` after `stall_timeout` (1 s).
+- Verified (`test/test_robotiq_ros.py`): goals 0.0, 0.2, 0.4, 0.75 rad
+  succeed with `reached_goal=true` and the driver settles 0 … 0.005 rad
+  above the goal. A 0.8 rad goal without an object stalls at 0.781 rad,
+  where the pads meet.
