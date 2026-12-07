@@ -1,0 +1,50 @@
+<!--
+  Copyright 2026 Aditya Bhatia
+  SPDX-License-Identifier: MIT
+
+  Minimal world shared by all simulation scenes: physics options, ground
+  plane, lighting and cameras. Scenes <include> this file and add a gripper
+  and objects.
+
+  Units: SI (m, kg, s, N, rad). +z is up. The world contains no random
+  elements; initial state is fully determined by the model (qpos0 or a
+  named keyframe), so repeated runs from reset are bit-identical on the same
+  build.
+-->
+<mujoco model="grasping_world">
+  <compiler angle="radian" autolimits="true"/>
+
+  <!--
+    timestep: 2 ms (500 Hz physics). implicitfast integrates actuator and
+    joint damping implicitly, which keeps stiff position servos on light
+    finger bodies stable at this step size. elliptic friction cones with
+    impratio > 1 reduce slip in frictional grasps (both choices follow the
+    MuJoCo Menagerie gripper models).
+  -->
+  <option timestep="0.002" integrator="implicitfast" cone="elliptic" impratio="10"
+    gravity="0 0 -9.81"/>
+
+  <visual>
+    <global offwidth="1280" offheight="720" azimuth="135" elevation="-20"/>
+    <headlight ambient="0.3 0.3 0.3" diffuse="0.5 0.5 0.5" specular="0 0 0"/>
+    <quality shadowsize="4096"/>
+  </visual>
+
+  <asset>
+    <texture name="sky" type="skybox" builtin="gradient" rgb1="0.82 0.87 0.93" rgb2="0.42 0.50 0.60"
+      width="512" height="3072"/>
+    <texture name="grid" type="2d" builtin="checker" rgb1="0.78 0.80 0.82" rgb2="0.70 0.72 0.74"
+      width="512" height="512" mark="edge" markrgb="0.6 0.6 0.6"/>
+    <material name="floor" texture="grid" texrepeat="10 10" reflectance="0"/>
+  </asset>
+
+  <worldbody>
+    <geom name="floor" type="plane" size="1 1 0.05" material="floor" friction="1 0.005 0.0001"/>
+    <light name="key" pos="0.5 -0.5 1.5" dir="-0.3 0.3 -1" directional="true" diffuse="0.6 0.6 0.6"
+      castshadow="true"/>
+    <!-- Cameras look at the workspace above the origin, where grippers are mounted. -->
+    <camera name="overview" pos="0.45 -0.45 0.40" xyaxes="0.707 0.707 0 -0.25 0.25 0.935"/>
+    <camera name="front" pos="0 -0.45 0.18" xyaxes="1 0 0 0 0 1"/>
+    <camera name="side" pos="0.45 0 0.18" xyaxes="0 1 0 0 0 1"/>
+  </worldbody>
+</mujoco>
