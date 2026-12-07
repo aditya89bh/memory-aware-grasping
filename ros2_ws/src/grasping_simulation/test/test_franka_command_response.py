@@ -27,6 +27,7 @@ inputs), out-of-range and malformed goals, and preemption. Findings are
 recorded in docs/simulation/franka-hand.md.
 """
 
+from functools import partial
 from pathlib import Path
 import unittest
 
@@ -119,14 +120,20 @@ class TestFrankaCommandResponse(unittest.TestCase):
         controller's first update.
         """
         self.assertTrue(self._command(start).reached_goal)
-        spin_until(self.node, lambda: False, 0.3)
+        self.assertTrue(spin_until(self.node, partial(self._at_rest_near, start), 10.0))
         first_sample = len(self.samples)
         outcome = self._command(target, **kwargs)
         self.assertTrue(outcome.reached_goal, outcome)
         samples = self.samples[first_sample:]
         onset = next(stamp for stamp, finger, _ in samples if abs(finger - start) > 1e-4)
         reached = next(stamp for stamp, finger, _ in samples if abs(finger - target) < TOLERANCE)
+        self.assertGreater(reached, onset, f'samples: {samples[:40]}')
         return reached - onset
+
+    def _at_rest_near(self, position: float) -> bool:
+        """Last ten joint states within 1e-5 m of ``position``."""
+        recent = self.samples[-10:]
+        return len(recent) == 10 and all(abs(f - position) < 1e-5 for _, f, _ in recent)
 
     def test_position_goals_across_stroke(self) -> None:
         for target in (STROKE, 0.0, 0.01, 0.03, 0.02, 0.005, 0.035):
