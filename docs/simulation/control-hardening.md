@@ -151,6 +151,15 @@ the motion rather than the transport. The timeouts can be changed at run time (`
 /gripper_command_gateway execution_timeout 5.0`). Values that are not
 finite and positive are refused. A goal reads the timeouts when it starts.
 
+A wait counts as met only if the gateway observes the completion by its
+deadline. On a loaded host the gateway's deadline timer can run late, and a
+controller result that arrives after the deadline still ends the goal as
+`timeout`, with a detail saying that the controller had already ended it.
+No goal ends as `succeeded` after its execution deadline. This was found on
+the CI runner: goals with a 0.05 s deadline and strokes of 0.45–0.8 s were
+reported as `succeeded` (Robotiq, servo), or the deadline expired only after
+the ramp had ended (Robotiq, `force_pid`).
+
 Every accepted goal ends in exactly one outcome, published as JSON on
 `/gripper/command_outcomes` with its duration:
 

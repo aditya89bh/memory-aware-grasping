@@ -263,7 +263,12 @@ class TestCancellationRecovery(unittest.TestCase):
             self.assertEqual(outcome.status, GoalStatus.STATUS_ABORTED, index)
             report = self._outcome_after(count)
             self.assertEqual(report['outcome'], 'timeout', index)
-            self.assertIn('cancelled', str(report['detail']), index)
+            # The forwarded goal was cancelled, or (on a loaded host, where the
+            # deadline is enforced late) it had already ended; either way the
+            # gateway confirmed its end.
+            self.assertRegex(
+                str(report['detail']), 'cancelled|before the cancellation took effect', index
+            )
             self.assertNotIn('not confirmed', str(report['detail']), index)
         self._set('execution_timeout', EXECUTION_TIMEOUT)
         self._assert_recovered(system, closed)

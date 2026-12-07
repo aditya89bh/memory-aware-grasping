@@ -268,14 +268,18 @@ class GripperCommandGateway(Node):
         """
         Return a future that completes when ``future`` does or at ``deadline``.
 
-        Its result is True if ``future`` completed first, False on expiry.
+        Its result is True if ``future`` completed by ``deadline``, False
+        otherwise. A completion observed only after the deadline counts as
+        expiry: on a loaded host the deadline timer can run late, and a
+        result that arrives late must not count as in time.
         """
         waiter = Future()
 
         def complete(_: Future) -> None:
+            in_time = time.monotonic() <= deadline
             with self._waits_lock:
                 if not waiter.done():
-                    waiter.set_result(True)
+                    waiter.set_result(in_time)
 
         with self._waits_lock:
             self._waits.append((deadline, waiter))
@@ -519,10 +523,17 @@ class GripperCommandGateway(Node):
                 # JTC holds the current position when its goal is cancelled.
                 forwarded.cancel_goal_async()
                 confirm = time.monotonic() + self._timeout('cancel_timeout')
-                confirmed = await self._bounded(finished, confirm)
-                detail = 'execution deadline expired during the ramp; ' + (
-                    'trajectory cancelled' if confirmed else 'cancellation not confirmed'
-                )
+                if not await self._bounded(finished, confirm):
+                    detail = (
+                        'execution deadline expired during the ramp; cancellation not confirmed'
+                    )
+                elif finished.result().status == STATUS_SUCCEEDED:
+                    detail = (
+                        'execution deadline expired; the trajectory had ended before the '
+                        'cancellation took effect'
+                    )
+                else:
+                    detail = 'execution deadline expired during the ramp; trajectory cancelled'
                 return Outcome.TIMEOUT, detail, self._result(command.position, None)
             response = finished.result()
         finally:
@@ -579,6 +590,11 @@ class GripperCommandGateway(Node):
             if goal_handle.is_cancel_requested:
                 await self._hold()
                 return Outcome.CANCELED, '', self._result(target, None)
+            # The deadline first: a goal never succeeds after it.
+            if time.monotonic() >= deadline:
+                await self._hold()
+                detail = 'execution deadline expired before the joint settled; position held'
+                return Outcome.TIMEOUT, detail, self._result(target, None)
             samples = [sample for sample in self._history if sample[0] >= ramp_end]
             state = settled(samples, target, self.limits.completion)
             if state is not None:
@@ -586,10 +602,6 @@ class GripperCommandGateway(Node):
             feedback = ParallelGripperCommand.Feedback()
             feedback.state = self._result(target, None).state
             goal_handle.publish_feedback(feedback)
-            if time.monotonic() >= deadline:
-                await self._hold()
-                detail = 'execution deadline expired before the joint settled; position held'
-                return Outcome.TIMEOUT, detail, self._result(target, None)
             await self._sleep(SETTLE_PERIOD)
 
     def _trajectory(self, target: float, duration: float) -> FollowJointTrajectory.Goal:

@@ -161,6 +161,10 @@ class TestGateway(unittest.TestCase):
             durations[speed] = time.monotonic() - start
             self.assertEqual(outcome.status, GoalStatus.STATUS_SUCCEEDED)
             self.assertTrue(outcome.reached_goal)
-        # Ramps of 2.0 s and 0.4 s (wall time; the simulation runs at 100 %).
+        # Ramps of 2.0 s and 0.4 s in simulation time. The simulation never
+        # runs faster than real time, so the slow ramp takes at least 1.8 s of
+        # wall time; on a loaded host both take longer, so the fast one is
+        # only compared with the slow one (test_speed_response_ros.py
+        # measures in simulation time).
         self.assertGreater(durations[0.02], 1.8)
-        self.assertLess(durations[0.1], 1.0)
+        self.assertGreater(durations[0.02], durations[0.1] + 1.0)
