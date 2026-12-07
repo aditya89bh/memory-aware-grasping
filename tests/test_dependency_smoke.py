@@ -1,4 +1,5 @@
-"""Smoke tests for the simulation dependency stack.
+"""
+Smoke tests for the simulation dependency stack.
 
 Check that the pinned versions in dependencies.yaml are the ones installed,
 that required Python modules import, that ROS 2 packages are discoverable and
@@ -6,10 +7,10 @@ that MuJoCo runs headlessly. Requires ROS 2 Jazzy to be sourced.
 """
 
 import os
+from pathlib import Path
 import re
 import subprocess
 import sys
-from pathlib import Path
 from typing import Any
 
 import pytest

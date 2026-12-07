@@ -28,12 +28,18 @@ select = [
 ]
 ignore = [
     "D203",  # conflicts with D211
-    "D213",  # conflicts with D212
+    "D212",  # conflicts with D213, which ament_pep257 enforces for ROS 2 packages
 ]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["D100", "D103"]
 "**/test/**" = ["D100", "D103"]
+
+[tool.ruff.lint.isort]
+# Match ament_flake8 (flake8-import-order, google style) used by ROS 2 package
+# tests: stdlib first, then every other import in one alphabetical group.
+force-sort-within-sections = true
+known-third-party = ["grasping_simulation"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "pep257"

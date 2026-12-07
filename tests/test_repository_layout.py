@@ -1,7 +1,7 @@
 """Guard the repository skeleton and tooling configuration against regressions."""
 
-import tomllib
 from pathlib import Path
+import tomllib
 
 import pytest
 
