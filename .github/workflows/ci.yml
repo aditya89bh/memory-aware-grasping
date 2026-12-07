@@ -15,6 +15,9 @@ jobs:
     # A plain Ubuntu image: the job installs everything with the repository's
     # setup script, so every run also validates a fresh installation.
     container: ubuntu:24.04
+    # A run takes about 5 minutes; a hung simulation must not hold the
+    # runner for the 6 h default.
+    timeout-minutes: 30
     steps:
       - name: Install git
         run: |
@@ -29,3 +32,14 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           source .venv/bin/activate
           scripts/check.sh --ros
+      - name: Keep test reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            ros2_ws/build/*/test_results/
+            ros2_ws/build/*/launch_test/
+            ros2_ws/log/latest_test/
+          if-no-files-found: warn
+          retention-days: 14

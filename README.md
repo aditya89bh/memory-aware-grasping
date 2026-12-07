@@ -138,12 +138,20 @@ Run the repository checks:
 scripts/check.sh
 ```
 
-Build the ROS 2 workspace (once packages exist):
+Additionally build and test the ROS 2 workspace (simulation tests included;
+about 3 minutes):
 
 ```bash
-source /opt/ros/jazzy/setup.bash
-cd ros2_ws && colcon build --symlink-install && colcon test
+scripts/check.sh --ros
 ```
+
+Tests that start a simulation run on their own ROS domain, chosen by
+`domain_coordinator`, so they do not interfere with each other or with other
+ROS 2 processes on the host. A `ROS_DOMAIN_ID` already set in the
+environment is respected; `DISABLE_ROS_ISOLATION=1` turns isolation off for
+debugging. CI (`.github/workflows/ci.yml`) runs `scripts/check.sh --ros` in a
+fresh Ubuntu 24.04 container on every push and pull request and keeps the
+test reports as a workflow artifact.
 
 ## Contributing
 

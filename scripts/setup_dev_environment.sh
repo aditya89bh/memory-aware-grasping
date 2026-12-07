@@ -42,7 +42,7 @@ apt-get update -q
 apt-get install -y -q --no-install-recommends \
   ros-jazzy-ros-base \
   ros-jazzy-ament-cmake ros-jazzy-ament-lint-auto ros-jazzy-ament-lint-common \
-  ros-jazzy-ament-cmake-gtest ros-jazzy-ament-cmake-pytest \
+  ros-jazzy-ament-cmake-gtest ros-jazzy-ament-cmake-pytest ros-jazzy-ament-cmake-ros \
   ros-jazzy-launch-testing-ament-cmake \
   ros-jazzy-ament-clang-format ros-jazzy-ament-clang-tidy \
   python3-colcon-common-extensions python3-rosdep python3-pytest python3-pip python3-venv \
