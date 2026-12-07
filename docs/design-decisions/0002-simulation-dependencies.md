@@ -79,3 +79,28 @@ building `mujoco_ros2_control` from source.
   the exact versions in use are recorded and checked by the smoke tests.
 - Upgrading MuJoCo requires a matching `mujoco_vendor` release on the ROS
   build farm.
+
+## Installation and verification
+
+`scripts/setup_dev_environment.sh` installs, from the ROS 2 apt repository:
+`ros-jazzy-mujoco-ros2-control`, `-msgs` (services such as `ResetWorld`),
+`controller-manager`, `ros2controlcli`, `joint-state-broadcaster`,
+`parallel-gripper-controller`, `position-controllers`, `xacro`,
+`robot-state-publisher` and `launch-testing-ros`. Only the controllers that
+are used are installed, not the `ros2_controllers` metapackage.
+`ros-jazzy-mujoco-ros2-control-plugins` is pulled in as a dependency of
+`mujoco-ros2-control`.
+
+Verified on 2026-12-07:
+
+- `ros2 pkg prefix` resolves every package above to `/opt/ros/jazzy`.
+- `mujoco_ros2_control` provides the `ros2_control_node` executable and
+  registers `mujoco_ros2_control::MujocoSystemInterface` as a
+  `hardware_interface::SystemInterface` pluginlib plugin.
+- `libmujoco_ros2_control.so` links against
+  `/opt/ros/jazzy/opt/mujoco_vendor/lib/libmujoco.so.3.12.0`, `ldd` reports no
+  missing libraries, and the library loads with `dlopen`.
+- `ros2 interface list` shows the `mujoco_ros2_control_msgs` messages and
+  services.
+- The upstream headless demo (see above) loaded the plugin through the
+  controller manager and activated controllers.

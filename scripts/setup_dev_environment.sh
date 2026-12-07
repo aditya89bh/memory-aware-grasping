@@ -43,6 +43,16 @@ apt-get install -y -q --no-install-recommends \
   python3-colcon-common-extensions python3-rosdep python3-pytest python3-pip python3-venv \
   shellcheck clang-format clang-tidy
 
+# Simulation stack: MuJoCo ros2_control system interface (bundles MuJoCo 3.12.0
+# via mujoco_vendor), the controllers used by the simulation and the
+# description/launch tooling. See docs/design-decisions/0002-simulation-dependencies.md.
+apt-get install -y -q --no-install-recommends \
+  ros-jazzy-mujoco-ros2-control ros-jazzy-mujoco-ros2-control-msgs \
+  ros-jazzy-controller-manager ros-jazzy-ros2controlcli \
+  ros-jazzy-joint-state-broadcaster ros-jazzy-parallel-gripper-controller \
+  ros-jazzy-position-controllers \
+  ros-jazzy-xacro ros-jazzy-robot-state-publisher ros-jazzy-launch-testing-ros
+
 # ROS 2 Jazzy is built for Python 3.12 (Ubuntu's default). Some images point
 # /usr/bin/python3 at another interpreter, which breaks rclpy; restore it.
 if [[ "$(readlink -f /usr/bin/python3)" != "/usr/bin/python3.12" ]]; then
