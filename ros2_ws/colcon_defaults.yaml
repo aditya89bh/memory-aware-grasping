@@ -1,0 +1,11 @@
+# Default colcon arguments for this workspace. Used automatically when
+# COLCON_DEFAULTS_FILE points here, which scripts/check.sh sets; otherwise pass
+# the equivalent flags by hand.
+build:
+  symlink-install: true
+  cmake-args:
+    - -DCMAKE_BUILD_TYPE=RelWithDebInfo
+    - -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+test:
+  event-handlers:
+    - console_direct+
