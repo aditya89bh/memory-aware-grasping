@@ -15,6 +15,16 @@ cd "${repo_root}"
 # the virtualenv are used, not whatever happens to be first on PATH.
 python="${PYTHON:-python3}"
 
+# ROS 2 Jazzy's Python packages are built for Python 3.12. Some images put a
+# different python3 first on PATH, so fail early instead of producing
+# confusing import errors (activate .venv, see README.md).
+python_version="$("${python}" -c 'import sys; print(f"{sys.version_info[0]}.{sys.version_info[1]}")')"
+if [[ "${python_version}" != "3.12" ]]; then
+  echo "error: ${python} is Python ${python_version}; ROS 2 Jazzy needs 3.12." >&2
+  echo "       Activate the virtualenv: source .venv/bin/activate" >&2
+  exit 1
+fi
+
 run_ros=false
 for arg in "$@"; do
   case "${arg}" in

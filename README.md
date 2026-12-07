@@ -123,11 +123,14 @@ for the reasoning behind the layout.
 Target platform: Ubuntu 24.04 with ROS 2 Jazzy (Python 3.12).
 
 ```bash
-python3 -m venv --system-site-packages .venv
+sudo scripts/setup_dev_environment.sh
 source .venv/bin/activate
-pip install -r requirements-dev.txt
 pre-commit install
 ```
+
+Always work with `.venv` activated; see
+[docs/tutorials/development-environment.md](docs/tutorials/development-environment.md)
+for why, and for the fresh-environment validation record.
 
 Run the repository checks:
 

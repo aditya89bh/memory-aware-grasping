@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Install the development environment for memory-aware-grasping on Ubuntu 24.04.
+#
+# Installs ROS 2 Jazzy (ros-base), build/lint/test tooling and the repository's
+# Python virtualenv. Idempotent: safe to re-run. Must run as root or with sudo.
+#
+# Usage: sudo scripts/setup_dev_environment.sh
+#
+# The cloud environment used for this project runs the same steps as its
+# setup script; keep the two in sync (see docs/tutorials/development-environment.md).
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+if [[ "$(id -u)" -ne 0 ]]; then
+  echo "run as root (sudo $0)" >&2
+  exit 1
+fi
+
+# shellcheck disable=SC1091
+source /etc/os-release
+if [[ "${VERSION_ID}" != "24.04" ]]; then
+  echo "ROS 2 Jazzy binaries require Ubuntu 24.04 (found ${PRETTY_NAME})" >&2
+  exit 1
+fi
+
+export DEBIAN_FRONTEND=noninteractive
+
+# ROS 2 apt repository. The repository is served over plain HTTP; packages
+# are verified against the ROS signing key.
+curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key \
+  -o /usr/share/keyrings/ros-archive-keyring.gpg
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] \
+http://packages.ros.org/ros2/ubuntu noble main" > /etc/apt/sources.list.d/ros2.list
+apt-get update -q
+
+apt-get install -y -q --no-install-recommends \
+  ros-jazzy-ros-base \
+  ros-jazzy-ament-cmake ros-jazzy-ament-lint-auto ros-jazzy-ament-lint-common \
+  ros-jazzy-ament-cmake-gtest ros-jazzy-ament-cmake-pytest \
+  ros-jazzy-launch-testing-ament-cmake \
+  ros-jazzy-ament-clang-format ros-jazzy-ament-clang-tidy \
+  python3-colcon-common-extensions python3-rosdep python3-pytest python3-pip python3-venv \
+  shellcheck clang-format clang-tidy
+
+# ROS 2 Jazzy is built for Python 3.12 (Ubuntu's default). Some images point
+# /usr/bin/python3 at another interpreter, which breaks rclpy; restore it.
+if [[ "$(readlink -f /usr/bin/python3)" != "/usr/bin/python3.12" ]]; then
+  ln -sf python3.12 /usr/bin/python3
+fi
+
+python3.12 -m venv --system-site-packages "${repo_root}/.venv"
+"${repo_root}/.venv/bin/pip" install -q -r "${repo_root}/requirements-dev.txt"
+
+echo "development environment ready: source ${repo_root}/.venv/bin/activate"
