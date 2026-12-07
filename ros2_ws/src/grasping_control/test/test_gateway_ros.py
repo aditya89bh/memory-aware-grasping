@@ -21,8 +21,9 @@
 """
 The gripper command gateway forwards valid goals and blocks invalid ones.
 
-Launches the simulated Franka hand with the gateway. A valid goal moves the
-fingers through ``/gripper/command``. Invalid goals are rejected, their
+Launches the simulated Franka hand (default actuation force_pid) with the
+gateway. A valid goal moves the fingers through ``/gripper/command``, and its
+speed limit changes the motion duration. Invalid goals are rejected, their
 reasons are published on ``/gripper/command_rejections``, and the fingers do
 not move. The full matrix of invalid and boundary commands for both grippers
 is in test_command_rejection_ros.py.
@@ -30,12 +31,13 @@ is in test_command_rejection_ros.py.
 
 import json
 from pathlib import Path
+import time
 import unittest
 
 from action_msgs.msg import GoalStatus
 from ament_index_python.packages import get_package_share_directory
 from control_msgs.action import ParallelGripperCommand
-from grasping_control.ros_testing import wait_for_gateway_ready
+from grasping_control.ros_testing import wait_at_rest, wait_for_gateway_ready
 from grasping_simulation.ros_testing import (
     JointStateMonitor,
     send_gripper_command,
@@ -111,8 +113,7 @@ class TestGateway(unittest.TestCase):
     def _assert_rejected_without_motion(
         self, code: str, position: float | list[float], **kwargs: float
     ) -> None:
-        self._settle(0.3)
-        before = self.joints.position(JOINT)
+        before = wait_at_rest(self.node, self.joints, JOINT, STILL / 2)
         count = len(self.rejections)
         outcome = send_gripper_command(self.node, self.gateway, position, GOAL_TIMEOUT, **kwargs)
         self.assertFalse(outcome.accepted, position)
@@ -125,7 +126,6 @@ class TestGateway(unittest.TestCase):
         for _ in range(20):
             self._settle(0.05)
             positions.append(self.joints.position(JOINT))
-        assert before is not None
         for position_now in positions:
             assert position_now is not None
             self.assertAlmostEqual(position_now, before, delta=STILL)
@@ -148,4 +148,26 @@ class TestGateway(unittest.TestCase):
         self._assert_rejected_without_motion('out_of_range', 0.06)
         self._assert_rejected_without_motion('out_of_range', -0.01)
         self._assert_rejected_without_motion('wrong_dimension', [0.01, 0.02])
-        self._assert_rejected_without_motion('unsupported', 0.01, velocity=0.05)
+        # Speed is supported with the force-actuated hand (default actuation),
+        # effort not yet.
+        self._assert_rejected_without_motion('out_of_range', 0.01, velocity=0.5)
+        self._assert_rejected_without_motion('unsupported', 0.01, effort=10.0)
+
+    def test_speed_changes_the_motion_duration(self) -> None:
+        # Force-actuated hand (default actuation): speed limits the ramp.
+        durations = {}
+        for speed in (0.02, 0.1):
+            self.assertTrue(
+                send_gripper_command(self.node, self.gateway, 0.04, GOAL_TIMEOUT).reached_goal
+            )
+            wait_at_rest(self.node, self.joints, JOINT, STILL)
+            start = time.monotonic()
+            outcome = send_gripper_command(
+                self.node, self.gateway, 0.0, GOAL_TIMEOUT, velocity=speed
+            )
+            durations[speed] = time.monotonic() - start
+            self.assertEqual(outcome.status, GoalStatus.STATUS_SUCCEEDED)
+            self.assertTrue(outcome.reached_goal)
+        # Ramps of 2.0 s and 0.4 s (wall time; the simulation runs at 100 %).
+        self.assertGreater(durations[0.02], 1.8)
+        self.assertLess(durations[0.1], 1.0)

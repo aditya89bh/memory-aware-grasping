@@ -22,7 +22,7 @@ differently inside the ROS 2 simulation.
 |---|---|---|
 | `ros-jazzy-mujoco-ros2-control` | 0.1.4 (apt binary) | `apt-cache policy`; upstream tag `0.1.4` = commit `3067827c09ca9eeefd33b960a127d46599466752` |
 | `ros-jazzy-mujoco-vendor` | 0.1.2, bundles MuJoCo **3.12.0** | package description; `mjVERSION_HEADER 3012000` in the vendored `mujoco.h`; `libmujoco.so.3.12.0` |
-| `ros-jazzy-ros2-controllers` | 4.43.1 (provides `parallel_gripper_controller`, `joint_state_broadcaster`) | `dpkg -l`; upstream tag `4.43.1` = commit `bee185cbb98815116af9cfb00ff595b0b800e91a` |
+| `ros-jazzy-ros2-controllers` | 4.43.1 (provides `parallel_gripper_controller`, `joint_state_broadcaster`, `joint_trajectory_controller`) | `dpkg -l`; upstream tag `4.43.1` = commit `bee185cbb98815116af9cfb00ff595b0b800e91a` |
 | Python | 3.12.3 (Ubuntu system interpreter used by Jazzy) | `python3 --version` |
 | PyPI `mujoco` | 3.12.0 available for CPython 3.12; latest is 4.1.0 | `pip index versions mujoco` |
 | numpy | 1.26.4 (Ubuntu `python3-numpy`, shared with ROS 2) | `python -c "import numpy"` in the dev virtualenv |
@@ -85,7 +85,8 @@ building `mujoco_ros2_control` from source.
 `scripts/setup_dev_environment.sh` installs, from the ROS 2 apt repository:
 `ros-jazzy-mujoco-ros2-control`, `-msgs` (services such as `ResetWorld`),
 `controller-manager`, `ros2controlcli`, `joint-state-broadcaster`,
-`parallel-gripper-controller`, `position-controllers`, `xacro`,
+`parallel-gripper-controller`, `joint-trajectory-controller` (added for the
+force-actuated grippers, assignment 02), `position-controllers`, `xacro`,
 `robot-state-publisher` and `launch-testing-ros`. Only the controllers that
 are used are installed, not the `ros2_controllers` metapackage.
 `ros-jazzy-mujoco-ros2-control-plugins` is pulled in as a dependency of

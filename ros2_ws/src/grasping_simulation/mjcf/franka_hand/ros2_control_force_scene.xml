@@ -1,0 +1,18 @@
+<!--
+  Franka hand for ROS 2 / mujoco_ros2_control: same mounting as scene.xml, with
+  the force actuator of hand_force_ros2_control.xml (actuation force_pid).
+-->
+<mujoco model="franka_hand_ros2_control_scene">
+  <include file="../world.xml"/>
+
+  <asset>
+    <model name="franka_hand" file="hand_force_ros2_control.xml"/>
+  </asset>
+
+  <worldbody>
+    <!-- Rotate 180 degrees about x so the fingers point down (-z). -->
+    <body name="mount" pos="0 0 0.25" quat="0 1 0 0">
+      <attach model="franka_hand" body="hand" prefix=""/>
+    </body>
+  </worldbody>
+</mujoco>

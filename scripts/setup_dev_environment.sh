@@ -55,6 +55,7 @@ apt-get install -y -q --no-install-recommends \
   ros-jazzy-mujoco-ros2-control ros-jazzy-mujoco-ros2-control-msgs \
   ros-jazzy-controller-manager ros-jazzy-ros2controlcli \
   ros-jazzy-joint-state-broadcaster ros-jazzy-parallel-gripper-controller \
+  ros-jazzy-joint-trajectory-controller \
   ros-jazzy-position-controllers \
   ros-jazzy-xacro ros-jazzy-robot-state-publisher ros-jazzy-launch-testing-ros
 

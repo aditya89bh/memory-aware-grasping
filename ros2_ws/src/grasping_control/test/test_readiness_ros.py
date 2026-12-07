@@ -71,7 +71,10 @@ def generate_test_description() -> launch.LaunchDescription:
         [
             launch.actions.IncludeLaunchDescription(
                 str(LAUNCH / 'gripper_control.launch.py'),
-                launch_arguments={'system': 'franka_hand'}.items(),
+                # Readiness does not depend on the actuation. With force_pid a
+                # deactivated controller leaves the last actuator force applied
+                # (control-hardening.md), which would mask the no-motion check.
+                launch_arguments={'system': 'franka_hand', 'actuation': 'servo'}.items(),
             ),
             launch_testing.actions.ReadyToTest(),
         ]

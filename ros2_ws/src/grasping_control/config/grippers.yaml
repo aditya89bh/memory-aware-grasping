@@ -6,7 +6,14 @@
 # hardware specifications of the real grippers.
 #
 # speed/effort: "supported: false" means the input is rejected as
-# unsupported; the range documents the intended limits once implemented.
+# unsupported; the range documents the intended limits once implemented. A
+# supported input needs a default, used when a command omits it. Speed and
+# effort are only available with the trajectory backend (actuation
+# force_pid); with the parallel_gripper backend the gateway rejects them.
+#
+# completion: when an executed command counts as reached or stalled
+# (trajectory backend; the same values as the parallel_gripper_controller
+# configuration of the servo model).
 
 grippers:
   franka_hand:
@@ -16,15 +23,20 @@ grippers:
       min: 0.0
       max: 0.04  # MJCF joint range
     speed:
-      supported: false
+      supported: true
       unit: m/s  # of one finger; total aperture speed is twice this
       min: 0.005
       max: 0.1
+      default: 0.05
     effort:
       supported: false
       unit: N  # simulated actuator (tendon) force limit, not a grasp force
       min: 2.0
       max: 100.0  # MJCF actuator forcerange
+    completion:
+      goal_tolerance: 0.002  # m
+      stall_velocity_threshold: 0.001  # m/s
+      stall_timeout: 1.0  # s
 
   robotiq_2f85:
     joint: left_driver_joint

@@ -55,14 +55,31 @@ class Range:
     low: float
     high: float
     unit: str
+    default: float | None = None  # used when a command does not give the input
 
     def contains(self, value: float) -> bool:
         """Return whether ``value`` lies in the range, bounds included."""
         return self.low <= value <= self.high
 
     def __str__(self) -> str:
-        """Return ``[min, max] unit``."""
+        """Return ``[min, max] unit`` (the default is not shown)."""
         return f'[{self.low}, {self.high}] {self.unit}'
+
+
+@dataclass(frozen=True)
+class Completion:
+    """
+    When an executed position command counts as finished (trajectory backend).
+
+    Reached: within ``goal_tolerance`` of the target. Stalled: moved less
+    than ``stall_velocity_threshold`` x ``stall_timeout`` during the last
+    ``stall_timeout`` seconds without reaching the target. Same semantics
+    as parallel_gripper_controller's goal_tolerance and stall parameters.
+    """
+
+    goal_tolerance: float
+    stall_velocity_threshold: float
+    stall_timeout: float  # s, simulation time
 
 
 @dataclass(frozen=True)
@@ -74,6 +91,7 @@ class GripperLimits:
     position: Range
     speed: Range | None = None
     effort: Range | None = None
+    completion: Completion | None = None
 
     @property
     def interface(self) -> CommandInterface:
@@ -106,12 +124,42 @@ def _range(data: object, where: str, positive: bool) -> Range:
     return Range(low, high, unit)
 
 
+def _positive(data: dict[str, object], key: str, where: str) -> float:
+    value = data.get(key)
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ConfigurationError(f'{where}.{key}: needs a number')
+    number = float(value)
+    if not math.isfinite(number) or number <= 0.0:
+        raise ConfigurationError(f'{where}.{key}: must be finite and positive, got {number}')
+    return number
+
+
+def _completion(data: object, where: str) -> Completion | None:
+    if data is None:
+        return None
+    if not isinstance(data, dict):
+        raise ConfigurationError(f'{where}: expected a mapping')
+    return Completion(
+        goal_tolerance=_positive(data, 'goal_tolerance', where),
+        stall_velocity_threshold=_positive(data, 'stall_velocity_threshold', where),
+        stall_timeout=_positive(data, 'stall_timeout', where),
+    )
+
+
 def _optional_range(data: object, where: str) -> Range | None:
     if data is None:
         return None
     if not isinstance(data, dict) or not isinstance(data.get('supported'), bool):
         raise ConfigurationError(f'{where}: needs supported: true or false')
-    return _range(data, where, positive=True) if data['supported'] else None
+    if not data['supported']:
+        return None
+    allowed = _range(data, where, positive=True)
+    default = data.get('default')
+    if isinstance(default, bool) or not isinstance(default, (int, float)):
+        raise ConfigurationError(f'{where}: a supported input needs a numeric default')
+    if not allowed.contains(float(default)):
+        raise ConfigurationError(f'{where}: default {default} is outside {allowed}')
+    return Range(allowed.low, allowed.high, allowed.unit, float(default))
 
 
 def parse_limits(data: object) -> dict[str, GripperLimits]:
@@ -128,6 +176,7 @@ def parse_limits(data: object) -> dict[str, GripperLimits]:
             position=_range(entry.get('position'), f'{name}.position', positive=False),
             speed=_optional_range(entry.get('speed'), f'{name}.speed'),
             effort=_optional_range(entry.get('effort'), f'{name}.effort'),
+            completion=_completion(entry.get('completion'), f'{name}.completion'),
         )
     return limits
 

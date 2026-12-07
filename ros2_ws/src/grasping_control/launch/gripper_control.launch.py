@@ -21,57 +21,84 @@
 """
 Launch a simulated gripper with the gripper command gateway.
 
-    ros2 launch grasping_control gripper_control.launch.py system:=<gripper> [object:=<name>]
+    ros2 launch grasping_control gripper_control.launch.py system:=<gripper>
+        [object:=<name>] [actuation:=servo|force_pid]
 
-Includes grasping_simulation's simulation.launch.py with the same ``system``
-and ``object`` and starts the gateway for that gripper. Clients command
-the gripper through ``/gripper/command``.
+Includes grasping_simulation's simulation.launch.py with the same ``system``,
+``object`` and ``actuation`` and starts the gateway for that gripper with the
+matching backend: ``force_pid`` uses the trajectory backend (speed and effort
+inputs), ``servo`` the parallel_gripper backend. Without ``actuation``, each
+gripper uses its default (ACTUATION below). Clients command the gripper
+through ``/gripper/command``.
 """
 
 from pathlib import Path
 
 from ament_index_python.packages import get_package_share_directory
-from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch import LaunchContext, LaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction
+from launch.launch_description_entity import LaunchDescriptionEntity
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
 SIMULATION_LAUNCH = (
     Path(get_package_share_directory('grasping_simulation')) / 'launch' / 'simulation.launch.py'
 )
+# Default actuation per gripper: the force-actuated model where one exists.
+ACTUATION = {'franka_hand': 'force_pid', 'robotiq_2f85': 'servo'}
+BACKEND = {'force_pid': 'trajectory', 'servo': 'parallel_gripper'}
+
+
+def _launch_setup(context: LaunchContext) -> list[LaunchDescriptionEntity]:
+    system = LaunchConfiguration('system').perform(context)
+    if system not in ACTUATION:
+        raise ValueError(f'unknown gripper {system!r}; choose one of {sorted(ACTUATION)}')
+    actuation = LaunchConfiguration('actuation').perform(context) or ACTUATION[system]
+    if actuation not in BACKEND:
+        raise ValueError(f'unknown actuation {actuation!r}; choose one of {sorted(BACKEND)}')
+    return [
+        IncludeLaunchDescription(
+            str(SIMULATION_LAUNCH),
+            launch_arguments={
+                'system': system,
+                'object': LaunchConfiguration('object').perform(context),
+                'actuation': actuation,
+            }.items(),
+        ),
+        Node(
+            package='grasping_control',
+            executable='gripper_command_gateway',
+            parameters=[
+                {
+                    'gripper': system,
+                    'backend': BACKEND[actuation],
+                    'limits_file': LaunchConfiguration('limits_file').perform(context),
+                    'use_sim_time': True,
+                }
+            ],
+            output='screen',
+        ),
+    ]
 
 
 def generate_launch_description() -> LaunchDescription:
-    """Include the simulation and start the gateway."""
+    """Declare the arguments; include the simulation and start the gateway."""
     return LaunchDescription(
         [
-            DeclareLaunchArgument('system', description='Simulated gripper'),
+            DeclareLaunchArgument('system', description=f'Simulated gripper: {sorted(ACTUATION)}'),
             DeclareLaunchArgument(
                 'object', default_value='', description='Grasp test object (optional)'
+            ),
+            DeclareLaunchArgument(
+                'actuation',
+                default_value='',
+                description=f'servo or force_pid; default per gripper: {ACTUATION}',
             ),
             DeclareLaunchArgument(
                 'limits_file',
                 default_value='',
                 description='Gripper limits YAML; empty for the installed config/grippers.yaml',
             ),
-            IncludeLaunchDescription(
-                str(SIMULATION_LAUNCH),
-                launch_arguments={
-                    'system': LaunchConfiguration('system'),
-                    'object': LaunchConfiguration('object'),
-                }.items(),
-            ),
-            Node(
-                package='grasping_control',
-                executable='gripper_command_gateway',
-                parameters=[
-                    {
-                        'gripper': LaunchConfiguration('system'),
-                        'limits_file': LaunchConfiguration('limits_file'),
-                        'use_sim_time': True,
-                    }
-                ],
-                output='screen',
-            ),
+            OpaqueFunction(function=_launch_setup),
         ]
     )

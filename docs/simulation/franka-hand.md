@@ -172,3 +172,14 @@ Closing fully (goal 0 m) on each object, measured after 1.5 s:
   position at the object's half width; both fingers report that position on
   `/joint_states`. A goal short of the object (0.03 m) is reached. Contact
   itself is not observable through ROS 2: a client infers it from the stall.
+
+## Force-actuated variant (`actuation:=force_pid`)
+
+`mjcf/franka_hand/hand_force_ros2_control.xml` replaces the position servo
+with a unit-gain tendon force, keeping the upstream damping and force range.
+`mujoco_ros2_control`'s PID (`config/franka_hand/pids.yaml`) closes the
+position loop, and `joint_trajectory_controller` ramps the reference, which
+makes the speed configurable through the gripper command gateway. Everything
+above describes the default servo model, which is unchanged. See
+[speed-control-design.md](speed-control-design.md) and
+[control-hardening.md](control-hardening.md).

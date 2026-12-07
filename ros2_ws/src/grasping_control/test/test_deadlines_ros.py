@@ -66,6 +66,7 @@ LAUNCH = Path(get_package_share_directory('grasping_control')) / 'launch'
 GOAL_TIMEOUT = 20.0
 JOINT = 'finger_joint1'
 OPEN, CLOSED = 0.04, 0.0
+FAST = 0.1  # m/s, the configured maximum speed
 
 
 @pytest.mark.launch_test
@@ -149,15 +150,19 @@ class TestDeadlines(unittest.TestCase):
 
     def test_expired_deadline_cancels_the_goal(self) -> None:
         self._move(OPEN)
-        # A full stroke takes about 0.3 s; 0.05 s after acceptance expires
-        # during the motion.
+        # At the maximum speed (0.1 m/s per finger) the stroke takes 0.4 s; a
+        # deadline of 0.05 s after acceptance expires during the motion.
         self.assertTrue(self._set('execution_timeout', 0.05))
         count = len(self.outcomes)
-        outcome = send_gripper_command(self.node, self.gateway, CLOSED, GOAL_TIMEOUT)
+        outcome = send_gripper_command(
+            self.node, self.gateway, CLOSED, GOAL_TIMEOUT, velocity=FAST
+        )
         self.assertEqual(outcome.status, GoalStatus.STATUS_ABORTED)
         report = self._next_outcome(count)
         self.assertEqual(report['outcome'], 'timeout')
-        self.assertIn('forwarded goal cancelled', str(report['detail']))
+        # The forwarded goal (or trajectory) was cancelled and confirmed.
+        self.assertIn('cancelled', str(report['detail']))
+        self.assertNotIn('not confirmed', str(report['detail']))
         duration = report['duration']
         assert isinstance(duration, float)
         self.assertGreaterEqual(duration, 0.05)
@@ -166,8 +171,9 @@ class TestDeadlines(unittest.TestCase):
         spin_until(self.node, lambda: False, 1.0)
         position = self.joints.position(JOINT)
         assert position is not None
-        self.assertGreater(position, CLOSED + 0.003)
+        # Stopped mid-stroke: it had moved, and it is far from the target.
         self.assertLess(position, OPEN - 0.003)
+        self.assertGreater(position, CLOSED + 0.01)
 
     def test_preempted_goal_is_distinguished(self) -> None:
         self._move(OPEN)

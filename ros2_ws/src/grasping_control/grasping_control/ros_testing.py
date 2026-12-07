@@ -25,7 +25,8 @@ from __future__ import annotations
 import time
 
 from grasping_control.gateway import READY_SERVICE
-from grasping_simulation.ros_testing import call_service
+from grasping_simulation.ros_testing import call_service, JointStateMonitor
+import rclpy
 from rclpy.node import Node
 from std_srvs.srv import Trigger
 
@@ -55,3 +56,31 @@ def wait_for_gateway_ready(node: Node, timeout: float) -> None:
     finally:
         node.destroy_client(client)
     raise TimeoutError(f'gripper not ready: {message}')
+
+
+def wait_at_rest(
+    node: Node,
+    joints: JointStateMonitor,
+    joint: str,
+    tolerance: float,
+    window: float = 0.3,
+    timeout: float = 5.0,
+) -> float:
+    """
+    Wait until ``joint`` moved less than ``tolerance`` for ``window`` seconds.
+
+    Return the position at rest; raise TimeoutError if it keeps moving.
+    """
+    deadline = time.monotonic() + timeout
+    recent: list[tuple[float, float]] = []
+    while time.monotonic() < deadline:
+        rclpy.spin_once(node, timeout_sec=0.01)
+        position = joints.position(joint)
+        if position is None:
+            continue
+        now = time.monotonic()
+        recent = [(t, p) for t, p in recent if t >= now - window] + [(now, position)]
+        values = [p for _, p in recent]
+        if recent[0][0] <= now - window + 0.02 and max(values) - min(values) < tolerance:
+            return position
+    raise TimeoutError(f'{joint} did not come to rest within {timeout} s')

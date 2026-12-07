@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any
 
 from grasping_control.limits import (
+    Completion,
     ConfigurationError,
     GripperLimits,
     load_limits,
@@ -113,21 +114,38 @@ def test_structural_errors_come_before_range_checks() -> None:
 def test_unsupported_inputs_in_the_shipped_configuration(
     shipped: dict[str, GripperLimits],
 ) -> None:
-    # Speed and effort have no effect in the current simulation; they are
-    # rejected as unsupported rather than accepted and ignored.
+    # Inputs the simulation cannot execute are rejected as unsupported
+    # rather than accepted and ignored.
     for limits in shipped.values():
-        result = validate(limits, [limits.position.low], [limits.position.high], [1.0])
-        assert {(e.code, e.field) for e in result.errors} == {
-            (ErrorCode.UNSUPPORTED, 'velocity'),
-            (ErrorCode.UNSUPPORTED, 'effort'),
+        result = validate(limits, [limits.position.low], [1e-3], [1.0])
+        unsupported = {e.field for e in result.errors if e.code is ErrorCode.UNSUPPORTED}
+        expected = {
+            field
+            for field, allowed in (('velocity', limits.speed), ('effort', limits.effort))
+            if allowed is None
         }
+        assert unsupported == expected
+
+
+def test_supported_inputs_have_defaults_in_range(shipped: dict[str, GripperLimits]) -> None:
+    for limits in shipped.values():
+        for allowed in (limits.speed, limits.effort):
+            if allowed is not None:
+                assert allowed.default is not None
+                assert allowed.contains(allowed.default)
+
+
+def test_franka_speed_is_supported(shipped: dict[str, GripperLimits]) -> None:
+    speed = shipped['franka_hand'].speed
+    assert speed == Range(0.005, 0.1, 'm/s', 0.05)
+    assert shipped['franka_hand'].completion == Completion(0.002, 0.001, 1.0)
 
 
 def _config(**overrides: object) -> dict[str, Any]:
     entry: dict[str, Any] = {
         'joint': 'j',
         'position': {'unit': 'm', 'min': 0.0, 'max': 1.0},
-        'speed': {'supported': True, 'unit': 'm/s', 'min': 0.1, 'max': 1.0},
+        'speed': {'supported': True, 'unit': 'm/s', 'min': 0.1, 'max': 1.0, 'default': 0.5},
         'effort': {'supported': False, 'unit': 'N', 'min': 1.0, 'max': 2.0},
     }
     entry.update(overrides)
@@ -136,7 +154,8 @@ def _config(**overrides: object) -> dict[str, Any]:
 
 def test_parse_valid_configuration() -> None:
     limits = parse_limits(_config())['g']
-    assert limits.speed == Range(0.1, 1.0, 'm/s')
+    assert limits.speed == Range(0.1, 1.0, 'm/s', 0.5)
+    assert limits.completion is None
     assert limits.effort is None
     assert limits.interface.supports_speed and not limits.interface.supports_effort
 
@@ -152,6 +171,12 @@ def test_parse_valid_configuration() -> None:
         {'speed': {'supported': 'yes', 'unit': 'm/s', 'min': 0.1, 'max': 1.0}},
         {'speed': {'supported': True, 'unit': 'm/s', 'min': 0.0, 'max': 1.0}},
         {'effort': {'supported': True, 'unit': 'N', 'min': 'x', 'max': 2.0}},
+        {'speed': {'supported': True, 'unit': 'm/s', 'min': 0.1, 'max': 1.0}},
+        {'speed': {'supported': True, 'unit': 'm/s', 'min': 0.1, 'max': 1.0, 'default': 2.0}},
+        {'speed': {'supported': True, 'unit': 'm/s', 'min': 0.1, 'max': 1.0, 'default': None}},
+        {'completion': 'x'},
+        {'completion': {'goal_tolerance': 0.0, 'stall_velocity_threshold': 1, 'stall_timeout': 1}},
+        {'completion': {'goal_tolerance': 0.1, 'stall_velocity_threshold': 1}},
     ],
 )
 def test_invalid_configuration_is_refused(overrides: dict[str, Any]) -> None:

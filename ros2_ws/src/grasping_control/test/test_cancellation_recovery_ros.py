@@ -29,9 +29,10 @@ For each simulated gripper (launch parametrised by ``system``):
 - after a timeout, repeated timeouts, a cancellation or a controller
   deactivated during execution, the gateway reports ready again and the next
   goal reaches its target;
-- a goal whose controller is deactivated during execution is not ended by
-  the controller; it ends as ``timeout`` at the execution deadline instead
-  of waiting forever.
+- a goal whose controller is deactivated during execution ends: at once as
+  ``execution_failed`` (joint_trajectory_controller aborts it), or as
+  ``timeout`` at the execution deadline (parallel_gripper_controller does not
+  end it), instead of waiting forever.
 """
 
 from functools import partial
@@ -45,7 +46,7 @@ from ament_index_python.packages import get_package_share_directory
 from control_msgs.action import ParallelGripperCommand
 from controller_manager_msgs.srv import SwitchController
 from grasping_control.limits import load_limits
-from grasping_control.ros_testing import wait_for_gateway_ready
+from grasping_control.ros_testing import wait_at_rest, wait_for_gateway_ready
 from grasping_simulation.ros_testing import (
     call_service,
     JointStateMonitor,
@@ -71,6 +72,8 @@ LAUNCH = Path(get_package_share_directory('grasping_control')) / 'launch'
 GOAL_TIMEOUT = 20.0
 EXECUTION_TIMEOUT = 3.0  # s, set for every test
 CANCEL_TIMEOUT = 2.0  # s, the default
+# Grippers whose default actuation (gripper_control.launch.py) is force_pid.
+FORCE_PID = {'franka_hand'}
 # Tolerances on the final position after recovery (native units).
 TOLERANCE = {'franka_hand': 1e-3, 'robotiq_2f85': 0.02}
 
@@ -208,7 +211,7 @@ class TestCancellationRecovery(unittest.TestCase):
         self._open(system)
         count = len(self.outcomes)
         handle = self._start(closed)
-        self._settle(0.1)
+        self._settle(0.2)
         cancel = handle.cancel_goal_async()  # type: ignore[no-untyped-call]
         rclpy.spin_until_future_complete(self.node, cancel, timeout_sec=5.0)
         self.assertEqual(self._wait_result(handle, 5.0), GoalStatus.STATUS_CANCELED)
@@ -239,14 +242,19 @@ class TestCancellationRecovery(unittest.TestCase):
         _, opened, closed = self._limits(system)
         self._open(system)
         self._set('execution_timeout', 0.05)
+        joint = self._limits(system)[0]
         for index in range(5):
             count = len(self.outcomes)
-            target = closed if index % 2 == 0 else opened
+            # The far end, so that the motion lasts longer than the deadline.
+            position = wait_at_rest(self.node, self.joints, joint, TOLERANCE[system])
+            middle = (opened + closed) / 2
+            target = closed if position < middle else opened
             outcome = send_gripper_command(self.node, self.gateway, target, GOAL_TIMEOUT)
             self.assertEqual(outcome.status, GoalStatus.STATUS_ABORTED, index)
             report = self._outcome_after(count)
             self.assertEqual(report['outcome'], 'timeout', index)
-            self.assertIn('forwarded goal cancelled', str(report['detail']), index)
+            self.assertIn('cancelled', str(report['detail']), index)
+            self.assertNotIn('not confirmed', str(report['detail']), index)
         self._set('execution_timeout', EXECUTION_TIMEOUT)
         self._assert_recovered(system, closed)
         self._assert_recovered(system, opened)
@@ -263,11 +271,16 @@ class TestCancellationRecovery(unittest.TestCase):
             status = self._wait_result(handle, EXECUTION_TIMEOUT + CANCEL_TIMEOUT + 5.0)
             elapsed = time.monotonic() - started
             report = self._outcome_after(count)
-            # parallel_gripper_controller 4.43.1 does not end its goal when it
-            # is deactivated; the gateway's execution deadline ends it.
             self.assertEqual(status, GoalStatus.STATUS_ABORTED, report)
-            self.assertEqual(report['outcome'], 'timeout')
-            self.assertGreaterEqual(elapsed, EXECUTION_TIMEOUT - 0.5)
+            if system in FORCE_PID:
+                # joint_trajectory_controller aborts its goal when deactivated.
+                self.assertEqual(report['outcome'], 'execution_failed')
+                self.assertLess(elapsed, 1.0)
+            else:
+                # parallel_gripper_controller 4.43.1 does not end its goal when
+                # deactivated; the gateway's execution deadline ends it.
+                self.assertEqual(report['outcome'], 'timeout')
+                self.assertGreaterEqual(elapsed, EXECUTION_TIMEOUT - 0.5)
             self.assertLess(
                 elapsed, EXECUTION_TIMEOUT + CANCEL_TIMEOUT + 1.0
             )  # + acceptance latency

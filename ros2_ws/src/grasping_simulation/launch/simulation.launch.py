@@ -22,13 +22,17 @@
 Launch a simulated system: MuJoCo through ros2_control, headless by default.
 
     ros2 launch grasping_simulation simulation.launch.py system:=<name> [object:=<name>]
+        [actuation:=servo|force_pid]
 
 Starts robot_state_publisher, the mujoco_ros2_control node and the system's
 controllers. The launch shuts down if the simulation node exits or if the
 controllers cannot be started (for example because the hardware failed to
 initialise); the failure is reported in the log. With ``object``, a gripper
 scene is composed with a shared grasp test object (grasping_simulation.scenes)
-and written to a temporary directory.
+and written to a temporary directory. ``actuation`` selects the gripper model
+variant: ``servo`` (MuJoCo position servo, default) or ``force_pid`` (force
+actuator with mujoco_ros2_control's position PID and
+joint_trajectory_controller; docs/simulation/speed-control-design.md).
 """
 
 from pathlib import Path
@@ -49,7 +53,8 @@ import xacro
 PACKAGE_SHARE = Path(get_package_share_directory('grasping_simulation'))
 
 # Simulated systems: robot description (xacro), controller configuration and
-# the controllers to start, in order.
+# the controllers to start, in order. 'force_pid' holds the overrides of the
+# force-actuated variant, if the system has one.
 SYSTEMS: dict[str, dict[str, object]] = {
     'slider_fixture': {
         'description': 'urdf/fixtures/slider.urdf.xacro',
@@ -60,6 +65,10 @@ SYSTEMS: dict[str, dict[str, object]] = {
         'description': 'urdf/franka_hand.urdf.xacro',
         'controllers_file': 'config/franka_hand/controllers.yaml',
         'controllers': ['joint_state_broadcaster', 'gripper_controller'],
+        'force_pid': {
+            'controllers_file': 'config/franka_hand/controllers_force_pid.yaml',
+            'pids_config_file': 'config/franka_hand/pids.yaml',
+        },
     },
     'robotiq_2f85': {
         'description': 'urdf/robotiq_2f85.urdf.xacro',
@@ -74,6 +83,14 @@ def _launch_setup(context: LaunchContext) -> list[LaunchDescriptionEntity]:
     if system not in SYSTEMS:
         raise ValueError(f'unknown system {system!r}; choose one of {sorted(SYSTEMS)}')
     config = SYSTEMS[system]
+    actuation = LaunchConfiguration('actuation').perform(context)
+    if actuation not in scenes.ACTUATIONS:
+        raise ValueError(f'unknown actuation {actuation!r}; choose one of {scenes.ACTUATIONS}')
+    if actuation == 'force_pid':
+        overrides = config.get('force_pid')
+        if not isinstance(overrides, dict):
+            raise ValueError(f'{system} has no force_pid variant')
+        config = {**config, **overrides}
     headless = LaunchConfiguration('headless').perform(context)
     sim_speed_factor = LaunchConfiguration('sim_speed_factor').perform(context)
     controllers_file = str(PACKAGE_SHARE / str(config['controllers_file']))
@@ -86,9 +103,13 @@ def _launch_setup(context: LaunchContext) -> list[LaunchDescriptionEntity]:
         if mujoco_model:
             raise ValueError('set either object or mujoco_model, not both')
         directory = Path(tempfile.mkdtemp(prefix='grasping_simulation_'))
-        mujoco_model = str(scenes.write_scene(system, object_name, directory))
+        mujoco_model = str(scenes.write_scene(system, object_name, directory, actuation=actuation))
+    elif not mujoco_model and actuation != 'servo':
+        mujoco_model = str(PACKAGE_SHARE / 'mjcf' / scenes.gripper_scene_file(system, actuation))
     if mujoco_model:
         mappings['mujoco_model'] = mujoco_model
+    if 'pids_config_file' in config:
+        mappings['pids_config_file'] = str(PACKAGE_SHARE / str(config['pids_config_file']))
     description = xacro.process_file(
         str(PACKAGE_SHARE / str(config['description'])), mappings=mappings
     ).toxml()
@@ -170,6 +191,11 @@ def generate_launch_description() -> LaunchDescription:
                 default_value='',
                 description='Shared grasp test object to place between the fingers: '
                 f'one of {sorted(scenes.OBJECTS)} (gripper systems only)',
+            ),
+            DeclareLaunchArgument(
+                'actuation',
+                default_value='servo',
+                description=f'Gripper model variant: one of {list(scenes.ACTUATIONS)}',
             ),
             DeclareLaunchArgument(
                 'controller_manager_timeout',

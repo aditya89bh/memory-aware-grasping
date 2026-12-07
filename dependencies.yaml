@@ -23,6 +23,9 @@ apt:
   ros-jazzy-mujoco-vendor: "0.1.2"
   ros-jazzy-controller-manager: "4.50.0"
   ros-jazzy-joint-state-broadcaster: "4.43.1"
+  # Added in assignment 02 (force_pid actuation, configurable speed); same
+  # ros2_controllers release as the other controllers.
+  ros-jazzy-joint-trajectory-controller: "4.43.1"
   ros-jazzy-parallel-gripper-controller: "4.43.1"
   ros-jazzy-position-controllers: "4.43.1"
   ros-jazzy-xacro: "2.1.1"

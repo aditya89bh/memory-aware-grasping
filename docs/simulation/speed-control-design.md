@@ -1,6 +1,10 @@
 # Configurable gripper speed: design
 
-Status: design for WP-C (commits 09–11). Measurements marked *prototype*
+Status: design for WP-C (commits 09–11). Implemented for the Franka hand in
+commit 09. Changes made during implementation: the PI gains were retuned
+(p = 500, i = 1000) after the prototype gains (100, 2000) settled too slowly
+in ROS. They had about 0.8 s of oscillatory settling; the headless replica
+(`grasping_simulation.force_control`) was used for the tuning. Measurements marked *prototype*
 come from a throw-away ROS 2 prototype; the implementation re-measures them
 (`docs/simulation/control-hardening.md`).
 

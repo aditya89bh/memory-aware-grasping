@@ -28,7 +28,7 @@ exactly at the configured limits are accepted and executed. Limits come from
 the installed config/grippers.yaml.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import partial
 import json
 import math
@@ -40,7 +40,7 @@ from action_msgs.msg import GoalStatus
 from ament_index_python.packages import get_package_share_directory
 from control_msgs.action import ParallelGripperCommand
 from grasping_control.limits import GripperLimits, load_limits
-from grasping_control.ros_testing import wait_for_gateway_ready
+from grasping_control.ros_testing import wait_at_rest, wait_for_gateway_ready
 from grasping_simulation.ros_testing import (
     JointStateMonitor,
     spin_until,
@@ -64,6 +64,8 @@ GOAL_TIMEOUT = 20.0
 STILL = {'franka_hand': 1e-4, 'robotiq_2f85': 1e-3}
 WATCH = 1.0  # s of joint states observed after each rejection
 EPSILON = 1e-6  # native units beyond a bound
+# Grippers whose default actuation (gripper_control.launch.py) is force_pid.
+FORCE_PID = {'franka_hand'}
 
 
 @dataclass(frozen=True)
@@ -92,11 +94,42 @@ def rejected_goals(limits: GripperLimits) -> list[tuple[str, Goal, str]]:
         ('missing position', Goal([]), 'missing'),
         ('two positions', Goal([middle, middle]), 'wrong_dimension'),
         ('two velocities', Goal([middle], velocity=[0.1, 0.1]), 'wrong_dimension'),
-        ('unsupported speed', Goal([middle], velocity=[0.1]), 'unsupported'),
-        ('unsupported effort', Goal([middle], effort=[1.0]), 'unsupported'),
+        *optional_input_cases(limits, middle),
         ('unknown joint', Goal([middle], name=['not_a_joint']), 'unknown_joint'),
         ('two joint names', Goal([middle], name=[limits.joint, limits.joint]), 'unknown_joint'),
     ]
+
+
+def with_input(name: str, middle: float, value: float) -> Goal:
+    """Return a goal at ``middle`` with ``value`` as its speed or effort."""
+    if name == 'velocity':
+        return Goal([middle], velocity=[value])
+    return Goal([middle], effort=[value])
+
+
+def optional_input_cases(limits: GripperLimits, middle: float) -> list[tuple[str, Goal, str]]:
+    """Speed and effort: unsupported, or outside their range if supported."""
+    cases = []
+    for name, allowed in (('velocity', limits.speed), ('effort', limits.effort)):
+        if allowed is None:
+            cases.append((f'unsupported {name}', with_input(name, middle, 1.0), 'unsupported'))
+            continue
+        for label, value in (
+            ('just above max', allowed.high * (1 + EPSILON)),
+            ('just below min', allowed.low * (1 - EPSILON)),
+            ('zero', 0.0),
+            ('negative', -allowed.default if allowed.default else -1.0),
+        ):
+            cases.append((f'{name} {label}', with_input(name, middle, value), 'out_of_range'))
+    return cases
+
+
+def effective_limits(system: str) -> GripperLimits:
+    """Limits the gateway applies: speed and effort only with actuation force_pid."""
+    limits = load_limits()[system]
+    if system in FORCE_PID:
+        return limits
+    return replace(limits, speed=None, effort=None)
 
 
 @pytest.mark.launch_test
@@ -183,14 +216,13 @@ class TestCommandRejection(unittest.TestCase):
         return positions
 
     def test_invalid_goals_are_rejected_without_motion(self, system: str) -> None:
-        limits = load_limits()[system]
+        limits = effective_limits(system)
         middle = (limits.position.low + limits.position.high) / 2
         accepted, status = self._send(Goal([middle]))
         self.assertEqual((accepted, status), (True, GoalStatus.STATUS_SUCCEEDED))
-        self._watch(limits.joint, 0.5)  # settle
         for label, goal, code in rejected_goals(limits):
             with self.subTest(label):
-                before = self._position(limits.joint)
+                before = wait_at_rest(self.node, self.joints, limits.joint, STILL[system] / 2)
                 count = len(self.rejections)
                 accepted, _ = self._send(goal)
                 self.assertFalse(accepted)
@@ -201,7 +233,7 @@ class TestCommandRejection(unittest.TestCase):
                 self.assertLess(moved, STILL[system])
 
     def test_goals_at_the_limits_are_executed(self, system: str) -> None:
-        limits = load_limits()[system]
+        limits = effective_limits(system)
         joint = limits.joint
         for target in (limits.position.low, limits.position.high, limits.position.low):
             with self.subTest(target=target):
