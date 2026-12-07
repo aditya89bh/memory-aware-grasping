@@ -117,3 +117,27 @@ Measured with the MuJoCo 3.12.0 Python bindings, timestep 0.002 s
 | Grasp epsilon (inner/outer tolerance) | unavailable; only `goal_tolerance` |
 | `Homing` | unavailable (no calibration in simulation) |
 | Range check of goals | not enforced by the controller; out-of-range goals stall at the limit |
+
+## Feedback
+
+`test/test_franka_feedback.py`. Compared with the real hand as reviewed in
+`research/p02/04-franka-hand-capability-review.md` (research branch):
+
+| Signal | Real hand | Simulation (ROS 2) |
+|---|---|---|
+| Finger positions | `JointState`, half-width per finger | **available**: `/joint_states` `finger_joint1`, `finger_joint2` (m), 100 Hz simulation time; each read from its own MuJoCo joint |
+| Finger velocity | zero placeholder | **unavailable**: NaN on `/joint_states`. A velocity state interface exists only for the controller's stall detection |
+| Finger effort / grasp force | zero placeholder; commanded force is an input, not a measurement | **unavailable**: NaN; no effort interface exported |
+| Motor current, temperature | not provided | **unavailable** |
+| Grasp success (`Grasp` result) | result of a native action | **unavailable**: `ParallelGripperCommand` reports `reached_goal` / `stalled`, which are command results, not grasp outcomes |
+| Action feedback during a goal | native actions publish feedback | **unavailable**: `parallel_gripper_controller` publishes none |
+| `/dynamic_joint_states` | — | position only |
+
+Exported hardware interfaces: state `finger_joint1/position`,
+`finger_joint1/velocity`, `finger_joint2/position`; command
+`finger_joint1/position`.
+
+`/mujoco_actuators_states` (actuator positions, velocities and MuJoCo
+actuator forces) is published by the simulator. It is simulator ground truth,
+not feedback, and is isolated for evaluator use (see "Evaluator ground truth"
+in `docs/design-decisions/0003-simulation-architecture.md`).
