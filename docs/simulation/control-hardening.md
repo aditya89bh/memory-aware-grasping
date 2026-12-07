@@ -61,3 +61,11 @@ gateway:
 
 The vendored upstream packages are not modified to close these paths.
 Tests and clients in this project use `/gripper/command`.
+
+## Tests
+
+| Test | Covers |
+|---|---|
+| `test_validation.py`, `test_limits.py` | unit tests of validation and limits: NaN, ±inf, non-numbers, missing, wrong dimension, unsupported inputs, unknown joints, inclusive boundaries, configuration errors |
+| `test_gateway_ros.py` | Franka hand through the gateway: valid goals move the fingers; invalid goals are rejected without motion |
+| `test_command_rejection_ros.py` | both grippers: 15 invalid goals (NaN/±inf per field, just outside each bound, far out of range, missing position, extra values, unsupported speed and effort, unknown joint names), each rejected with the expected code, its reason published, and the joint watched for 1 s without motion (< 1e-4 m Franka, < 1e-3 rad Robotiq); goals exactly at each limit are executed |

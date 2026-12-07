@@ -37,6 +37,7 @@ if(BUILD_TESTING)
   endfunction()
 
   add_isolated_launch_test(test/test_gateway_ros.py TIMEOUT 240)
+  add_isolated_launch_test(test/test_command_rejection_ros.py TIMEOUT 400)
 endif()
 
 ament_package()
