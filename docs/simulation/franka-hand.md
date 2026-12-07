@@ -91,3 +91,29 @@ Measured with the MuJoCo 3.12.0 Python bindings, timestep 0.002 s
 - Verified: open (0.04), close (0.0) and half-open (0.02) goals succeed with
   `reached_goal=true`, and both measured finger positions reach the target
   within 0.002 m (`test/test_franka_hand_ros.py`).
+
+## Command response
+
+`test/test_franka_command_response.py`, simulation time, controller at
+100 Hz (values from one run on 2026-12-07; the tests assert ranges):
+
+| Behaviour | Result |
+|---|---|
+| Position goals 0, 0.005, 0.01, 0.02, 0.03, 0.035, 0.04 m | all `SUCCEEDED`, `reached_goal=true`; settled finger positions within 1e-4 m of the goal (both fingers) |
+| Result timing | the goal succeeds as soon as the finger is within `goal_tolerance` (2 mm), while it is still moving: `result.state.position` is that instantaneous position (e.g. 0.0381 for goal 0.04), not the settled position |
+| Full stroke, to within 2 mm | closing 0.330 s, opening 0.326 s |
+| Goal `velocity` (0.005 vs 0.2 m/s) and `effort` (1 vs 100) | **no effect**: closing 0.322 / 0.328 / 0.330 s (default), equal within sampling jitter |
+| Goal outside 0 … 0.04 (0.06, −0.01) | accepted and forwarded unchanged; MuJoCo clamps the actuator to its range, the fingers stop at the limit, and after `stall_timeout` the goal `SUCCEEDED` with `stalled=true`, `reached_goal=false` |
+| Goal with 0 or 2 positions | rejected |
+| New goal while one is active | the active goal is `CANCELED`; the new goal executes |
+| `result.state.effort` | always 0.0: `parallel_gripper_controller` 4.43.1 never assigns the value it reports there. It is neither a force nor a current and must not be used |
+
+### Unsupported capabilities (simulation)
+
+| Real-hand capability | Simulation |
+|---|---|
+| Commanded speed (`Move`/`Grasp` speed, m/s) | unavailable: ignored; speed fixed by servo dynamics (peak 0.26 m/s per finger) |
+| Commanded grasp force (`Grasp` force, N) | unavailable: ignored; force is position-error dependent, at most 2 N per finger |
+| Grasp epsilon (inner/outer tolerance) | unavailable; only `goal_tolerance` |
+| `Homing` | unavailable (no calibration in simulation) |
+| Range check of goals | not enforced by the controller; out-of-range goals stall at the limit |

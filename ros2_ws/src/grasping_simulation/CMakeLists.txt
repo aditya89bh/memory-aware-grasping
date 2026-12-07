@@ -23,6 +23,7 @@ if(BUILD_TESTING)
   add_launch_test(test/test_ros2_control_backend.py TIMEOUT 180)
   add_launch_test(test/test_simulation_lifecycle.py TIMEOUT 240)
   add_launch_test(test/test_franka_hand_ros.py TIMEOUT 240)
+  add_launch_test(test/test_franka_command_response.py TIMEOUT 300)
   ament_add_pytest_test(test_launch_failures test/test_launch_failures.py TIMEOUT 180)
 endif()
 
