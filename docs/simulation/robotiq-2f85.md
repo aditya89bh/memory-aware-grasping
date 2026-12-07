@@ -88,7 +88,9 @@ Measured with the MuJoCo 3.12.0 Python bindings, timestep 0.002 s
 - `goal_tolerance` 0.01 rad (the spring links leave a 0.002–0.003 rad
   steady-state offset). `allow_stalling: true`: a goal the fingers cannot
   reach (an object, or the opposite pad) ends `SUCCEEDED` with
-  `stalled=true`, `reached_goal=false` after `stall_timeout` (1 s).
+  `stalled=true`, `reached_goal=false` after `stall_timeout` (1 s) below
+  `stall_velocity_threshold` (0.05 rad/s; see "Rigid object contact" for why
+  it is not lower).
 - Verified (`test/test_robotiq_ros.py`): goals 0.0, 0.2, 0.4, 0.75 rad
   succeed with `reached_goal=true` and the driver settles 0 … 0.005 rad
   above the goal. A 0.8 rad goal without an object stalls at 0.781 rad,
@@ -165,3 +167,42 @@ insufficient:
 Object status is therefore marked **unavailable** in simulation. Any later
 adapter that derives a status from these results must label it as an
 inference, not as gripper-reported object detection.
+
+## Rigid object contact
+
+Verified with the shared grasp test objects (`docs/simulation/grasp-objects.md`)
+by `test/test_robotiq_object_contact.py` (MuJoCo Python bindings, all objects)
+and `test/test_robotiq_object_contact_ros.py` (ROS 2, `cylinder_d50`).
+
+Closing fully (driver goal 0.8 rad) on each object, measured after 3 s:
+
+| Object | Driver angle | Links touching the object (> 0.5 N) | Normal force per pad | Without pedestal (4 s) |
+|---|---|---|---|---|
+| `cylinder_d30` | 0.536 rad | pads, spring links (1.3 N) | 42.5 N | held (< 0.5 mm) |
+| `cube_40` | 0.446 rad | pads | 40.6 N | held (< 0.5 mm) |
+| `cylinder_d50` | 0.340 rad | pads, spring links (4.4 N) | 35.7 N | slips 2.4 mm |
+| `cylinder_d70` | 0.149 rad | pads, spring links (19.9 N) | 33.5 N | slips 3.3 mm |
+
+- The actuator saturates at its 5 N force limit while squeezing; the linkage
+  multiplies that to 33–43 N normal force per pad. Both sides are symmetric
+  (within 1 %) and the object is not pushed sideways (< 0.5 mm).
+- Wider objects stop the linkage at smaller driver angles. On the 30 mm
+  cylinder and the cube the pads stay parallel; on the 70 mm cylinder the
+  spring links reach the object first and the fingers wrap around it
+  (follower −0.05 rad at driver 0.15 rad), the adaptive behaviour of the
+  underactuated linkage.
+- The closing pads push the object down: its pedestal carries 20–39 N and
+  yields by 0.5–3 mm (soft contact). A grasp on a support is therefore not
+  load-free for the support in this model.
+- Without the pedestal, the pad-only grasps hold. The grasps that also load
+  the spring links (`cylinder_d50`, `cylinder_d70`) keep the object but let it
+  slip slowly (0.2–0.3 mm/s), and for `cylinder_d50` the driver keeps
+  chattering at up to 0.025 rad/s and creeps (0.340 → 0.351 rad over 12 s).
+  This is a property of the simulated contact; it has not been compared with
+  the real gripper.
+- Because of that chatter, `stall_velocity_threshold` is 0.05 rad/s; with the
+  earlier 0.001 rad/s a goal on `cylinder_d50` never finished.
+- Through ROS 2, goals inside the object (0.8 rad, 0.6 rad) end as
+  `SUCCEEDED` with `stalled: true`, `reached_goal: false` and the result
+  position at 0.34 rad; a goal short of the object (0.25 rad) is reached.
+  Contact is not observable through ROS 2 beyond this stall.

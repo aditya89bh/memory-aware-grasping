@@ -26,7 +26,10 @@ gripper_controller:
     # succeeds with stalled=true and reached_goal=false. The action status is
     # a command result, not a grasp outcome.
     allow_stalling: true
-    stall_velocity_threshold: 0.001  # rad/s
+    # Some grasps (e.g. the 50 mm cylinder, held by pads and spring links)
+    # leave the driver chattering at up to ~0.025 rad/s; a lower threshold
+    # never detects the stall. Free motion is ~1.7 rad/s on average.
+    stall_velocity_threshold: 0.05  # rad/s
     stall_timeout: 1.0  # s
     # No max_effort_interface / max_velocity_interface: the simulated
     # hardware has no speed or force input. Goal velocity and effort are
