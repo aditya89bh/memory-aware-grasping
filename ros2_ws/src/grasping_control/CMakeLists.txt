@@ -44,6 +44,7 @@ if(BUILD_TESTING)
   add_isolated_launch_test(test/test_deadlines_ros.py TIMEOUT 240)
   add_isolated_launch_test(test/test_cancellation_recovery_ros.py TIMEOUT 400)
   add_isolated_launch_test(test/test_command_rejection_ros.py TIMEOUT 400)
+  add_isolated_launch_test(test/test_speed_response_ros.py TIMEOUT 600)
 endif()
 
 ament_package()

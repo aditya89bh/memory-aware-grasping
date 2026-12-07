@@ -127,14 +127,60 @@ for WP-D.
 
 ## Validation (commit 11)
 
-On both grippers, at least three speeds: closing and opening duration
-(motion onset to 90 % of the stroke), finger displacement over time,
-tracking error against the ramp, and the time of first contact with a grasp
-object. Ground truth (contacts) is used only by the evaluation.
+Two tests measure the response on both grippers at three speeds each.
+
+**Headless** (`grasping_simulation/test/test_speed_response.py`, the
+replica of the loop, deterministic). Durations run from the start of the
+ramp to 90 % of the stroke (Franka 0.04 ↔ 0 m per finger; Robotiq 0 ↔
+0.75 rad). Tracking is the largest |reference − position| during the ramp.
+First contact with `cylinder_d50` comes from simulator contacts (ground
+truth, used only by the test):
+
+| Gripper | Speed | Close 90 % (s) | Open 90 % (s) | Ideal (s) | Tracking error | First contact (s) | Position at contact |
+|---|---|---|---|---|---|---|---|
+| Franka hand | 0.01 m/s | 3.60 | 3.60 | 3.60 | 0.2 mm | 1.52 | 24.8 mm |
+| Franka hand | 0.05 m/s | 0.72 | 0.73 | 0.72 | 1.0 mm | 0.32 | 24.7 mm |
+| Franka hand | 0.1 m/s | 0.37 | 0.37 | 0.36 | 2.1 mm | 0.18 | 24.2 mm |
+| Robotiq 2F-85 | 0.2 rad/s | 3.37 | 3.37 | 3.38 | 0.002 rad | 1.41 | 0.282 rad |
+| Robotiq 2F-85 | 1.0 rad/s | 0.67 | 0.68 | 0.68 | 0.007 rad | 0.30 | 0.291 rad |
+| Robotiq 2F-85 | 1.5 rad/s | 0.45 | 0.45 | 0.45 | 0.010 rad | 0.20 | 0.285 rad |
+
+The test also checks that the displacement at a quarter, half and three
+quarters of the ramp is speed × time within 3 % of the stroke, and that the
+contact time equals the travel to the object divided by the speed, within
+the tracking lag plus 0.02 s.
+
+**ROS 2** (`grasping_control/test/test_speed_response_ros.py`). Goals go
+through `/gripper/command` with a speed, and the response is read from
+`/joint_states` (simulation-time stamps) only. Durations run from motion
+onset (1 % of the stroke) to 90 %. One run on the development container:
+
+| Gripper | Speed | Close 90 % (s) | Open 90 % (s) | Ideal (s) | Stop on `cylinder_d50` after (s) | Travel / speed (s) |
+|---|---|---|---|---|---|---|
+| Franka hand | 0.02 m/s | 1.746 | 1.702 | 1.800 | 0.682 | 0.775 |
+| Franka hand | 0.05 m/s | 0.680 | 0.674 | 0.720 | 0.292 | 0.310 |
+| Franka hand | 0.1 m/s | 0.340 | 0.340 | 0.360 | 0.260 | 0.155 |
+| Robotiq 2F-85 | 0.2 rad/s | 3.320 | 3.316 | 3.375 | 1.706 | 1.748 |
+| Robotiq 2F-85 | 0.8 rad/s | 0.810 | 0.820 | 0.844 | 0.432 | 0.436 |
+| Robotiq 2F-85 | 1.5 rad/s | 0.430 | 0.440 | 0.450 | 0.210 | 0.233 |
+
+The fingers stopped at the same position at every speed: Franka 24.5 mm
+per finger, Robotiq 0.349–0.350 rad. Measured durations are slightly below
+the ideal because onset is taken at 1 % of the stroke. "Stopped" is the
+first sample within 2 % of the stroke of the final position. On the Franka
+at 0.1 m/s the fingers reached that band after 0.26 s in this run and after
+0.17 s in the next, later than the travel predicts (0.155 s). The cause,
+for example a brief rebound at impact, was not investigated. The test accepts 0.15 s + 15 %;
+timing in ROS depends on the host's load.
 
 ## Limitations
 
 - Speeds are simulation behaviour, not calibrated against hardware.
+- In the headless loop, closing the Franka force model at 1 m/s (ten
+  times the configured maximum) locks the fingers in each other's
+  collision geometry. Speeds within the configured range do not, but the
+  `follow_joint_trajectory` bypass (`control-hardening.md`) does not
+  enforce the range.
 - The Robotiq force model's damping differs from the upstream model; its
   free-motion dynamics differ from the servo model's.
 - The PID gains are tuned for the simulated mechanism and give no

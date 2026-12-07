@@ -34,6 +34,7 @@ control_toolbox implementation; ROS 2 tests measure the real loop.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 import math
 from pathlib import Path
@@ -42,6 +43,8 @@ from grasping_simulation.headless import HeadlessSimulation
 import yaml
 
 CONTROL_PERIOD = 0.01  # s: controller-manager update rate 100 Hz
+
+Sample = tuple[float, float, float]  # (simulation time, reference, position)
 
 
 @dataclass(frozen=True)
@@ -103,17 +106,15 @@ class RampController:
         self.sim.data.actuator(self.actuator).ctrl[0] = output
         return output
 
-    def move(
-        self, target: float, speed: float, duration: float
-    ) -> list[tuple[float, float, float]]:
+    def ramp(self, target: float, speed: float, duration: float) -> Iterator[Sample]:
         """
         Ramp the reference to ``target`` at ``speed`` and run for ``duration`` s.
 
-        Return (time, reference, position) samples, one per control period.
+        Yield a (time, reference, position) sample after each control period,
+        so that a caller can inspect the simulation (e.g. contacts) as it runs.
         """
         start = self.reference
         ramp = max(abs(target - start) / speed, CONTROL_PERIOD)
-        samples = []
         elapsed = 0.0
         for _ in range(math.ceil(duration / CONTROL_PERIOD)):
             fraction = min(elapsed / ramp, 1.0)
@@ -121,5 +122,8 @@ class RampController:
             self.update()
             self.sim.step(self._steps)
             elapsed += CONTROL_PERIOD
-            samples.append((self.sim.time, self.reference, self.position()))
-        return samples
+            yield (self.sim.time, self.reference, self.position())
+
+    def move(self, target: float, speed: float, duration: float) -> list[Sample]:
+        """Run :meth:`ramp` to the end; return its samples."""
+        return list(self.ramp(target, speed, duration))
