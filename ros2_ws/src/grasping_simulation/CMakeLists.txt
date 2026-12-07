@@ -35,6 +35,7 @@ if(BUILD_TESTING)
   add_launch_test(test/test_robotiq_command_response.py TIMEOUT 300)
   add_launch_test(test/test_robotiq_feedback.py TIMEOUT 240)
   add_launch_test(test/test_robotiq_object_contact_ros.py TIMEOUT 240)
+  add_launch_test(test/test_evaluator_ground_truth.py TIMEOUT 300)
   ament_add_pytest_test(test_launch_failures test/test_launch_failures.py TIMEOUT 180)
 endif()
 

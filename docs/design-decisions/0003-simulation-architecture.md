@@ -70,9 +70,32 @@ hardware counterpart:
   carries only `position`.
 - Header stamps come from the simulation clock; the publication rate equals
   the controller_manager update rate (100 Hz, simulation time).
-- `mujoco_ros2_control` additionally publishes `/mujoco_actuators_states`
-  (actuator positions, velocities and MuJoCo actuator forces). It is a
-  simulator diagnostic, not a controller observation.
+- `mujoco_ros2_control` additionally publishes the MuJoCo actuator states
+  and forces. They are simulator ground truth, not a controller observation,
+  and are remapped to the evaluator namespace (below).
+
+### Evaluator ground truth
+
+Simulator-only quantities are published under `/evaluator` and nowhere
+else, so that what a controller may observe (`/joint_states`, the gripper
+action, TF) stays separate from what an evaluator may use to score a trial:
+
+| Topic | Type | Content | Source |
+|---|---|---|---|
+| `/evaluator/object_odometry` | `nav_msgs/Odometry` | pose and twist of the grasp test object's free joint (`object_joint`), in the MuJoCo world frame; only when the scene has an object | upstream floating-base odometry (`odom_free_joint_name`, `odom_topic` hardware parameters) |
+| `/evaluator/mujoco_actuators_states` | `sensor_msgs/JointState` | per ros2_control joint: MuJoCo position, velocity and actuator force | upstream `/mujoco_actuators_states`, remapped by the launch file |
+
+- Upstream fixes `header.frame_id` of the odometry to `odom`; the values are
+  in the MuJoCo world frame, which coincides with the URDF `world` frame.
+- Neither topic is a ros2_control interface, so no controller can claim it;
+  the hardware exports only the gripper joint interfaces.
+- Contact forces between the object and the gripper are not published; the
+  evaluator computes them offline with `grasping_simulation.contacts` and the
+  MuJoCo Python bindings.
+- Convention: nodes under test must not subscribe to `/evaluator/*`. This is
+  a namespace convention checked by `test/test_evaluator_ground_truth.py`
+  (no node subscribes in the simulation launch), not an access control: any
+  ROS 2 node on the same domain could still subscribe.
 
 ### Headless execution
 

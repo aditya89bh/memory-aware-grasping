@@ -137,9 +137,9 @@ Exported hardware interfaces: state `finger_joint1/position`,
 `finger_joint1/velocity`, `finger_joint2/position`; command
 `finger_joint1/position`.
 
-`/mujoco_actuators_states` (actuator positions, velocities and MuJoCo
-actuator forces) is published by the simulator. It is simulator ground truth,
-not feedback, and is isolated for evaluator use (see "Evaluator ground truth"
+`/evaluator/mujoco_actuators_states` (actuator positions, velocities and
+MuJoCo actuator forces) is published by the simulator. It is simulator ground
+truth, not feedback, and is isolated for evaluator use (see "Evaluator ground truth"
 in `docs/design-decisions/0003-simulation-architecture.md`).
 
 ## Rigid object contact

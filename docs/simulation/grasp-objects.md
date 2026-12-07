@@ -41,7 +41,9 @@ ros2 launch grasping_simulation simulation.launch.py system:=franka_hand object:
 
 The composed scene is written to a new temporary directory and passed to the
 simulation as `mujoco_model`; `object` and `mujoco_model` are mutually
-exclusive.
+exclusive. The object's pose is published for evaluation only, on
+`/evaluator/object_odometry` (see "Evaluator ground truth" in
+`docs/design-decisions/0003-simulation-architecture.md`).
 
 ## Verified (`test/test_grasp_objects.py`)
 

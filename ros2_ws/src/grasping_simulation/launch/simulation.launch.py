@@ -119,6 +119,9 @@ def _launch_setup(context: LaunchContext) -> list[LaunchDescriptionEntity]:
             package='mujoco_ros2_control',
             executable='ros2_control_node',
             parameters=[{'use_sim_time': True}, controllers_file],
+            # Simulator ground truth goes to the evaluator namespace, away from
+            # the topics a controller may observe.
+            remappings=[('/mujoco_actuators_states', '/evaluator/mujoco_actuators_states')],
             output='screen',
             emulate_tty=True,
             on_exit=Shutdown(reason='simulation node exited'),

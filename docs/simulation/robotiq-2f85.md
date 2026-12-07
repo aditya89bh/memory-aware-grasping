@@ -117,7 +117,7 @@ Measured with the MuJoCo 3.12.0 Python bindings, timestep 0.002 s
 On the real 2F-85 the effort setting is a motor-current threshold, not a
 measured contact force (`research/p02/03-robotiq-2f85-capability-review.md`).
 In this simulation the goal effort is ignored entirely, and the MuJoCo
-actuator force (`/mujoco_actuators_states`) is simulator ground truth.
+actuator force (`/evaluator/mujoco_actuators_states`) is simulator ground truth.
 Neither may be reported as a measured grip force.
 
 ### Unsupported capabilities (simulation)
@@ -138,7 +138,7 @@ in `research/p02/03-robotiq-2f85-capability-review.md` (research branch):
 |---|---|---|
 | Position | knuckle angle (rad) / register 0–255 | **available**: `/joint_states` `left_driver_joint` (rad, 0 … 0.8), 100 Hz simulation time |
 | Velocity | not reported | **unavailable**: NaN on `/joint_states`; a velocity state interface exists only for the controller's stall detection |
-| Motor current (A) | reported (`gCU`) | **unavailable**: no motor or current model. The MuJoCo actuator force on `/mujoco_actuators_states` is simulator ground truth; converting it to a current would fabricate a measurement |
+| Motor current (A) | reported (`gCU`) | **unavailable**: no motor or current model. The MuJoCo actuator force on `/evaluator/mujoco_actuators_states` is simulator ground truth; converting it to a current would fabricate a measurement |
 | Object status (`gOBJ` 0–3) | reported continuously | **unavailable**: see below |
 | Fault / activation status | reported | **unavailable** |
 | Action feedback during a goal | — | **unavailable**: `parallel_gripper_controller` publishes none |

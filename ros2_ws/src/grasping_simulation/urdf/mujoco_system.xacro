@@ -19,6 +19,12 @@
         <param name="sim_speed_factor">${sim_speed_factor}</param>
         <!-- MJCF cameras are for offline rendering; do not publish them. -->
         <param name="auto_register_cameras">false</param>
+        <!-- Evaluator ground truth: the pose and twist of a grasp test object's
+             free joint, if the scene has one (upstream "floating base" odometry).
+             Not a ros2_control interface; see "Evaluator ground truth" in
+             docs/design-decisions/0003-simulation-architecture.md. -->
+        <param name="odom_free_joint_name">object_joint</param>
+        <param name="odom_topic">/evaluator/object_odometry</param>
       </hardware>
       <xacro:insert_block name="joints"/>
     </ros2_control>

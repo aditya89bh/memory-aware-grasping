@@ -155,13 +155,16 @@ class TestRobotiqFeedback(unittest.TestCase):
             self.assertTrue(result.done())
         self.assertEqual(feedback, [])
 
-    def test_simulator_only_topics_are_listed(self) -> None:
-        # The only additional state topic is the simulator diagnostic
-        # /mujoco_actuators_states (actuator forces: ground truth, not a
-        # motor current). No current, temperature or object-status topic.
+    def test_simulator_only_topics_are_isolated(self) -> None:
+        # The only additional state topic is the simulator diagnostic of
+        # actuator states and forces (ground truth, not a motor current),
+        # remapped to the evaluator namespace. Without a grasp object there
+        # is no object pose. No current, temperature or object-status topic.
         spin_until(self.node, lambda: False, 1.0)
         topics = {name for name, _ in self.node.get_topic_names_and_types()}
-        self.assertIn('/mujoco_actuators_states', topics)
+        self.assertIn('/evaluator/mujoco_actuators_states', topics)
+        self.assertNotIn('/mujoco_actuators_states', topics)
+        self.assertNotIn('/evaluator/object_odometry', topics)
         for word in ('current', 'temperature', 'grasp', 'object'):
             self.assertFalse([t for t in topics if word in t], word)
 
