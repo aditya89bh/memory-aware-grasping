@@ -28,6 +28,7 @@ using the single-joint backend fixture.
 
 from collections.abc import Iterator
 import contextlib
+from functools import partial
 from pathlib import Path
 import time
 import unittest
@@ -109,6 +110,13 @@ class TestSimulationLifecycle(unittest.TestCase):
         cls.node.destroy_node()  # type: ignore[no-untyped-call]
         rclpy.shutdown()
 
+    def test_0_controller_spawner_finished(
+        self, proc_info: launch_testing.ActiveProcInfoHandler
+    ) -> None:
+        # The spawner exits after activating the controllers; wait for it so
+        # that the launch is not shut down while it is still exiting.
+        proc_info.assertWaitForShutdown(process='spawner', timeout=60)
+
     @classmethod
     def _on_clock(cls, message: Clock) -> None:
         cls.clock.append(message.clock.sec + message.clock.nanosec * 1e-9)
@@ -149,24 +157,39 @@ class TestSimulationLifecycle(unittest.TestCase):
         self._settle_messages(0.5)
         self.assertGreater(self._latest_clock(), first)
 
-    def _settled_clock(self) -> float:
-        """Return the clock once it has stopped changing (simulation paused)."""
-        self._settle_messages()
-        value = self._latest_clock()
-        self._settle_messages(0.5)
-        self.assertEqual(self._latest_clock(), value, 'time advanced while paused')
-        return value
+    def _clock_count_exceeds(self, count: int) -> bool:
+        return len(self.clock) > count
+
+    def _clock_by_stepping(self) -> tuple[float, int]:
+        """
+        Read the simulation time while paused; return (time, steps taken).
+
+        While paused, /clock is published only when a step runs, and the
+        publisher drops a message if the previous one is still in flight.
+        Single steps are taken until one published value is received; that
+        value is the exact time after those steps.
+        """
+        for steps in range(1, 51):
+            received = len(self.clock)
+            self.assertTrue(self._step(1).success)
+            if spin_until(self.node, partial(self._clock_count_exceeds, received), timeout=1.0):
+                self._settle_messages(0.1)
+                return self.clock[-1], steps
+        self.fail('no /clock message received after 50 single steps')
 
     def test_2_pause_and_step(self) -> None:
         self._pause(True)
         try:
-            paused_at = self._settled_clock()
+            before, _ = self._clock_by_stepping()
+            # Paused: no time passes and no clock is published.
+            received = len(self.clock)
+            self._settle_messages(0.5)
+            self.assertEqual(len(self.clock), received, 'clock published while paused')
+
             response = self._step(50)
             self.assertTrue(response.success, response.message)
-            # /clock is published asynchronously; wait for the final value.
-            expected = paused_at + 50 * TIMESTEP
-            spin_until(self.node, lambda: abs(self._latest_clock() - expected) < 1e-9, timeout=5.0)
-            self.assertAlmostEqual(self._settled_clock() - paused_at, 50 * TIMESTEP, places=9)
+            after, extra_steps = self._clock_by_stepping()
+            self.assertAlmostEqual(after - before, (50 + extra_steps) * TIMESTEP, places=9)
         finally:
             self._pause(False)
 
@@ -193,7 +216,7 @@ class TestSimulationLifecycle(unittest.TestCase):
         self.assertTrue(spin_until(self.node, at_target, timeout=15.0))
         self._pause(True)
         try:
-            before = self._settled_clock()
+            before, _ = self._clock_by_stepping()
             with self._recorded_positions() as positions:
                 self.assertTrue(self._reset().success)
                 self.assertTrue(self._step(50).success)
@@ -204,7 +227,8 @@ class TestSimulationLifecycle(unittest.TestCase):
             self.assertTrue(positions, 'no joint states after reset')
             self.assertLess(min(positions), 2e-3)
             # Simulation time is preserved by the reset (ROS clock continuity).
-            self.assertGreater(self._settled_clock(), before)
+            after, _ = self._clock_by_stepping()
+            self.assertGreater(after, before)
         finally:
             self._pause(False)
 

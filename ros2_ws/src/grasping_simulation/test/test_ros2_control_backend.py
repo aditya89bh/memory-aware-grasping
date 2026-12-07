@@ -30,6 +30,7 @@ names, positions and timestamps, and no simulator-only feedback.
 import itertools
 import math
 from pathlib import Path
+import statistics
 import unittest
 
 from ament_index_python.packages import get_package_share_directory
@@ -81,6 +82,13 @@ class TestRos2ControlBackend(unittest.TestCase):
     def tearDownClass(cls) -> None:
         cls.node.destroy_node()  # type: ignore[no-untyped-call]
         rclpy.shutdown()
+
+    def test_0_controller_spawner_finished(
+        self, proc_info: launch_testing.ActiveProcInfoHandler
+    ) -> None:
+        # The spawner exits after activating the controllers; wait for it so
+        # that the launch is not shut down while it is still exiting.
+        proc_info.assertWaitForShutdown(process='spawner', timeout=60)
 
     def test_position_command_moves_simulated_joint(self) -> None:
         wait_for_active_controllers(
@@ -146,8 +154,12 @@ class TestRos2ControlBackend(unittest.TestCase):
         self.assertGreater(stamps[0], 0.0)
         self.assertLessEqual(stamps[-1], max(clock) + 0.05)
         # 100 Hz controller_manager update rate, measured in simulation time.
-        period = (stamps[-1] - stamps[0]) / (len(stamps) - 1)
-        self.assertAlmostEqual(period, 0.01, delta=0.002)
+        # The controller manager may skip cycles when the host is loaded
+        # (overrun handling), so intervals are never shorter than the period
+        # and typically equal to it.
+        intervals = [b - a for a, b in itertools.pairwise(stamps)]
+        self.assertGreaterEqual(min(intervals), 0.01 - 0.002)
+        self.assertAlmostEqual(statistics.median(intervals), 0.01, delta=0.002)
 
     def test_dynamic_joint_states_expose_position_only(self) -> None:
         wait_for_active_controllers(self.node, {'joint_state_broadcaster'}, timeout=60.0)

@@ -91,6 +91,12 @@ Verified by `test/test_simulation_lifecycle.py` and
   (only while paused, `steps > 0`) and `reset_world` (initial state or a named
   MJCF keyframe; an unknown keyframe is rejected). The reset preserves
   simulation time, so `/clock` stays monotonic.
+- `/clock` is published by the physics thread with a realtime publisher that
+  drops a message while the previous one is in flight; while paused it is
+  published only when a step runs. Tests read exact times from single steps.
+- The controller manager can skip update cycles when the host is loaded
+  (overrun handling), so `/joint_states` intervals are at least, and usually
+  exactly, one update period.
 - Physics runs in its own thread. The controller manager samples state and
   stages commands asynchronously, so the instant at which a changed command
   takes effect, and the instants published on `/joint_states`, are not tied to
