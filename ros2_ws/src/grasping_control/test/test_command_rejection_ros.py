@@ -40,6 +40,7 @@ from action_msgs.msg import GoalStatus
 from ament_index_python.packages import get_package_share_directory
 from control_msgs.action import ParallelGripperCommand
 from grasping_control.limits import GripperLimits, load_limits
+from grasping_control.ros_testing import wait_for_gateway_ready
 from grasping_simulation.ros_testing import (
     JointStateMonitor,
     spin_until,
@@ -137,6 +138,7 @@ class TestCommandRejection(unittest.TestCase):
             cls.node, {'joint_state_broadcaster', 'gripper_controller'}, timeout=60.0
         )
         assert cls.gateway.wait_for_server(timeout_sec=30.0)  # type: ignore[no-untyped-call]
+        wait_for_gateway_ready(cls.node, timeout=30.0)
 
     @classmethod
     def _on_rejection(cls, message: String) -> None:

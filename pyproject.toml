@@ -68,6 +68,7 @@ module = [
     "xacro.*", "control_msgs.*", "sensor_msgs.*", "mujoco_ros2_control_msgs.*",
     "controller_manager_msgs.*", "rosgraph_msgs.*", "std_msgs.*", "builtin_interfaces.*",
     "geometry_msgs.*", "trajectory_msgs.*", "action_msgs.*", "tf2_ros.*", "nav_msgs.*",
+    "std_srvs.*",
 ]
 ignore_missing_imports = true
 

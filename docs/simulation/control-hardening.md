@@ -69,3 +69,31 @@ Tests and clients in this project use `/gripper/command`.
 | `test_validation.py`, `test_limits.py` | unit tests of validation and limits: NaN, ±inf, non-numbers, missing, wrong dimension, unsupported inputs, unknown joints, inclusive boundaries, configuration errors |
 | `test_gateway_ros.py` | Franka hand through the gateway: valid goals move the fingers; invalid goals are rejected without motion |
 | `test_command_rejection_ros.py` | both grippers: 15 invalid goals (NaN/±inf per field, just outside each bound, far out of range, missing position, extra values, unsupported speed and effort, unknown joint names), each rejected with the expected code, its reason published, and the joint watched for 1 s without motion (< 1e-4 m Franka, < 1e-3 rad Robotiq); goals exactly at each limit are executed |
+
+## Readiness
+
+The gateway accepts a goal only while the gripper is ready
+(`grasping_control.readiness`):
+
+| Code | Condition |
+|---|---|
+| `action_unavailable` | the controller's action server is not available |
+| `controller_status_unknown` | no answer from `controller_manager/list_controllers` in the last `controller_status_timeout` (default 1.0 s) |
+| `controller_missing` | the gripper controller is not loaded |
+| `controller_inactive` | the gripper controller is loaded but not `active` |
+| `joint_states_stale` | no `/joint_states` message in the last `joint_state_timeout` (default 0.5 s) |
+
+The controller status is polled every 0.2 s, and ages are measured on a
+monotonic wall clock. A controller deactivated between two polls can
+therefore still be reported as ready for up to 0.2 s. A goal accepted in
+that window is rejected by the controller and aborted by the gateway, so it
+does not reach the actuator either. `ros2 service call /gripper/ready
+std_srvs/srv/Trigger` returns the current assessment, and transitions are
+logged.
+
+`test_readiness_ros.py` deactivates the gripper controller and then the
+joint state broadcaster through `controller_manager`. In each case it checks
+that `/gripper/ready` reports the cause within 3 s and that a goal is
+rejected as `not ready` without moving the fingers. After reactivation,
+goals are accepted again. Deactivating the controller itself leaves a
+transient of about 0.3 mm, so the motion check starts after 1 s of settling.
