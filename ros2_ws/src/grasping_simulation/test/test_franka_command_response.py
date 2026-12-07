@@ -48,7 +48,6 @@ import pytest
 import rclpy
 from rclpy.action.client import ActionClient
 from rclpy.node import Node
-from rosgraph_msgs.msg import Clock
 from sensor_msgs.msg import JointState
 
 PACKAGE_SHARE = Path(get_package_share_directory('grasping_simulation'))
@@ -77,7 +76,6 @@ class TestFrankaCommandResponse(unittest.TestCase):
 
     node: Node
     gripper: ActionClient
-    clock: list[float]
     samples: list[tuple[float, float, float]]  # (stamp, finger_joint1, finger_joint2)
 
     @classmethod
@@ -87,9 +85,7 @@ class TestFrankaCommandResponse(unittest.TestCase):
         cls.gripper = ActionClient(  # type: ignore[no-untyped-call]
             cls.node, ParallelGripperCommand, GRIPPER_ACTION
         )
-        cls.clock = []
         cls.samples = []
-        cls.node.create_subscription(Clock, '/clock', cls._on_clock, 50)
         cls.node.create_subscription(JointState, '/joint_states', cls._on_joint_state, 500)
         wait_for_active_controllers(
             cls.node, {'joint_state_broadcaster', 'gripper_controller'}, timeout=60.0
@@ -99,10 +95,6 @@ class TestFrankaCommandResponse(unittest.TestCase):
     def tearDownClass(cls) -> None:
         cls.node.destroy_node()  # type: ignore[no-untyped-call]
         rclpy.shutdown()
-
-    @classmethod
-    def _on_clock(cls, message: Clock) -> None:
-        cls.clock.append(message.clock.sec + message.clock.nanosec * 1e-9)
 
     @classmethod
     def _on_joint_state(cls, message: JointState) -> None:
@@ -118,20 +110,23 @@ class TestFrankaCommandResponse(unittest.TestCase):
         return send_gripper_command(self.node, self.gripper, position, GOAL_TIMEOUT, **kwargs)
 
     def _time_to_reach(self, start: float, target: float, **kwargs: float) -> float:
-        """Move to ``start``, then command ``target``; return seconds (sim time) to tolerance."""
+        """
+        Move to ``start``, then command ``target``; return seconds to tolerance.
+
+        Measured in simulation time from motion onset (first joint state that
+        left ``start``) to the first joint state within the goal tolerance,
+        which excludes the latency between sending the goal and the
+        controller's first update.
+        """
         self.assertTrue(self._command(start).reached_goal)
-        spin_until(self.node, lambda: False, 0.3)  # let clock samples arrive
-        sent_at = self.clock[-1]
+        spin_until(self.node, lambda: False, 0.3)
         first_sample = len(self.samples)
         outcome = self._command(target, **kwargs)
         self.assertTrue(outcome.reached_goal, outcome)
-        reached = [
-            stamp
-            for stamp, finger, _ in self.samples[first_sample:]
-            if stamp >= sent_at and abs(finger - target) < TOLERANCE
-        ]
-        self.assertTrue(reached, 'no joint state within tolerance')
-        return reached[0] - sent_at
+        samples = self.samples[first_sample:]
+        onset = next(stamp for stamp, finger, _ in samples if abs(finger - start) > 1e-4)
+        reached = next(stamp for stamp, finger, _ in samples if abs(finger - target) < TOLERANCE)
+        return reached - onset
 
     def test_position_goals_across_stroke(self) -> None:
         for target in (STROKE, 0.0, 0.01, 0.03, 0.02, 0.005, 0.035):
@@ -146,21 +141,22 @@ class TestFrankaCommandResponse(unittest.TestCase):
             self.assertAlmostEqual(finger2, target, delta=1e-4)
 
     def test_full_stroke_response_time(self) -> None:
-        # Python model characterisation: 99 % of the stroke in 0.468 s.
+        # Python model characterisation: 99 % of the stroke in 0.468 s; the
+        # 2 mm tolerance is 95 % of the stroke.
         closing = self._time_to_reach(STROKE, 0.0)
         opening = self._time_to_reach(0.0, STROKE)
-        self.assertGreater(closing, 0.15)
-        self.assertLess(closing, 0.6)
-        self.assertGreater(opening, 0.15)
-        self.assertLess(opening, 0.6)
+        self.assertGreater(closing, 0.2)
+        self.assertLess(closing, 0.45)
+        self.assertGreater(opening, 0.2)
+        self.assertLess(opening, 0.45)
 
     def test_goal_speed_and_effort_have_no_effect(self) -> None:
         slow_weak = self._time_to_reach(STROKE, 0.0, velocity=0.005, effort=1.0)
         fast_strong = self._time_to_reach(STROKE, 0.0, velocity=0.2, effort=100.0)
         default = self._time_to_reach(STROKE, 0.0)
-        # Equal within the controller/clock sampling jitter (a few cycles).
-        self.assertAlmostEqual(slow_weak, fast_strong, delta=0.03)
-        self.assertAlmostEqual(slow_weak, default, delta=0.03)
+        # Equal within the joint-state sampling period (10 ms) plus one cycle.
+        self.assertAlmostEqual(slow_weak, fast_strong, delta=0.021)
+        self.assertAlmostEqual(slow_weak, default, delta=0.021)
 
     def test_out_of_range_goals_stall_at_the_limit(self) -> None:
         # The controller forwards the goal unchanged; MuJoCo clamps ctrl to the

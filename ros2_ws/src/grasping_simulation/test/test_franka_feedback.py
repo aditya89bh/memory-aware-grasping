@@ -139,7 +139,8 @@ class TestFrankaFeedback(unittest.TestCase):
 
     def test_gripper_action_publishes_no_feedback(self) -> None:
         feedback: list[object] = []
-        self.assertTrue(self.gripper.wait_for_server(timeout_sec=10.0))  # type: ignore[no-untyped-call]
+        ready = self.gripper.wait_for_server(timeout_sec=10.0)  # type: ignore[no-untyped-call]
+        self.assertTrue(ready)
         for target in (0.0, 0.04):
             goal = ParallelGripperCommand.Goal(command=JointState(position=[target]))
             future = self.gripper.send_goal_async(  # type: ignore[no-untyped-call]

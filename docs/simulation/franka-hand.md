@@ -101,8 +101,8 @@ Measured with the MuJoCo 3.12.0 Python bindings, timestep 0.002 s
 |---|---|
 | Position goals 0, 0.005, 0.01, 0.02, 0.03, 0.035, 0.04 m | all `SUCCEEDED`, `reached_goal=true`; settled finger positions within 1e-4 m of the goal (both fingers) |
 | Result timing | the goal succeeds as soon as the finger is within `goal_tolerance` (2 mm), while it is still moving: `result.state.position` is that instantaneous position (e.g. 0.0381 for goal 0.04), not the settled position |
-| Full stroke, to within 2 mm | closing 0.330 s, opening 0.326 s |
-| Goal `velocity` (0.005 vs 0.2 m/s) and `effort` (1 vs 100) | **no effect**: closing 0.322 / 0.328 / 0.330 s (default), equal within sampling jitter |
+| Full stroke, motion onset to within 2 mm | closing 0.310–0.312 s, opening 0.310–0.312 s (three runs) |
+| Goal `velocity` (0.005 vs 0.2 m/s) and `effort` (1 vs 100) | **no effect**: closing 0.310–0.312 s in all cases, equal within the 2 ms physics step |
 | Goal outside 0 … 0.04 (0.06, −0.01) | accepted and forwarded unchanged; MuJoCo clamps the actuator to its range, the fingers stop at the limit, and after `stall_timeout` the goal `SUCCEEDED` with `stalled=true`, `reached_goal=false` |
 | Goal with 0 or 2 positions | rejected |
 | New goal while one is active | the active goal is `CANCELED`; the new goal executes |
