@@ -4,11 +4,14 @@ A ROS 2-native, hardware-independent adaptive grasping framework that uses
 persistent experience memory to improve the reliability of existing robotic
 grippers.
 
-> **Status: P01 (repository setup) complete; simulation foundation in
-> progress.** The repository skeleton, workspace configuration and quality
-> tooling are in place and were reviewed. No controllers, memory algorithms or
-> experimental results exist yet. Nothing in this repository should be read as
-> a performance claim.
+> **Status: P01 (repository setup) complete; simulation foundation
+> implemented, awaiting review.** The Franka hand and the Robotiq 2F-85 run in
+> MuJoCo behind ros2_control with standard controllers; what was verified, and
+> what is unavailable, is recorded in
+> [docs/simulation/validation-results.md](docs/simulation/validation-results.md).
+> No grasping policies, memory algorithms or experimental results exist yet.
+> Nothing in this repository should be read as a performance claim about the
+> real grippers.
 
 ## Research objective
 
@@ -103,7 +106,7 @@ review before the next one begins.
 ## Repository layout
 
 ```
-docs/              architecture, design decisions, tutorials
+docs/              architecture, design decisions, simulation, tutorials
 research/          research specifications (supplied separately)
 ros2_ws/src/       ROS 2 packages (colcon workspace)
 simulation/        MuJoCo models, worlds and experiment configurations
