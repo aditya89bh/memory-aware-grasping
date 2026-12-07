@@ -51,7 +51,13 @@ quote-style = "single"  # ROS 2 Python convention (ament_flake8 / flake8-quotes)
 python_version = "3.12"
 strict = true
 warn_unreachable = true
-exclude = ["^ros2_ws/(build|install|log)/", "^\\.venv/"]
+# ROS 2 packages have launch/ (and similar) directories without __init__.py.
+# As namespace packages they would shadow the real ROS 2 "launch" module, so
+# only directories with __init__.py are packages. launch/ directories are not
+# crawled because *.launch.py files are not valid module names; launch files
+# are still linted by ruff and ament_flake8.
+namespace_packages = false
+exclude = ["^ros2_ws/(build|install|log)/", "^\\.venv/", "/launch/"]
 
 [[tool.mypy.overrides]]
 # ROS 2 client libraries do not ship complete type stubs.

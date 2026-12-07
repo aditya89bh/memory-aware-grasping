@@ -40,9 +40,7 @@ from grasping_simulation.ros_testing import (
     wait_for_active_controllers,
 )
 import launch
-from launch.substitutions import Command
-import launch_ros.actions
-from launch_ros.parameter_descriptions import ParameterValue
+import launch.actions
 import launch_testing.actions
 import launch_testing.markers
 import pytest
@@ -53,38 +51,16 @@ from sensor_msgs.msg import JointState
 from std_msgs.msg import Float64MultiArray
 
 PACKAGE_SHARE = Path(get_package_share_directory('grasping_simulation'))
-CONTROLLERS = str(PACKAGE_SHARE / 'config' / 'fixtures' / 'slider_controllers.yaml')
 
 
 @pytest.mark.launch_test
 @launch_testing.markers.keep_alive  # type: ignore[untyped-decorator]
 def generate_test_description() -> launch.LaunchDescription:
-    description = ParameterValue(
-        Command(['xacro ', str(PACKAGE_SHARE / 'urdf' / 'fixtures' / 'slider.urdf.xacro')]),
-        value_type=str,
-    )
     return launch.LaunchDescription(
         [
-            launch_ros.actions.Node(
-                package='robot_state_publisher',
-                executable='robot_state_publisher',
-                parameters=[{'robot_description': description, 'use_sim_time': True}],
-            ),
-            launch_ros.actions.Node(
-                package='mujoco_ros2_control',
-                executable='ros2_control_node',
-                parameters=[{'use_sim_time': True}, CONTROLLERS],
-                output='screen',
-            ),
-            launch_ros.actions.Node(
-                package='controller_manager',
-                executable='spawner',
-                arguments=[
-                    'joint_state_broadcaster',
-                    'position_controller',
-                    '--param-file',
-                    CONTROLLERS,
-                ],
+            launch.actions.IncludeLaunchDescription(
+                str(PACKAGE_SHARE / 'launch' / 'simulation.launch.py'),
+                launch_arguments={'system': 'slider_fixture'}.items(),
             ),
             launch_testing.actions.ReadyToTest(),
         ]
