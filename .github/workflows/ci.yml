@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'engineering/**']
   pull_request:
 
 permissions:
@@ -12,17 +12,17 @@ jobs:
   checks:
     name: Lint, type check and tests
     runs-on: ubuntu-24.04
-    container: ros:jazzy-ros-base-noble
+    # A plain Ubuntu image: the job installs everything with the repository's
+    # setup script, so every run also validates a fresh installation.
+    container: ubuntu:24.04
     steps:
-      - uses: actions/checkout@v4
-      - name: Install system tools
+      - name: Install git
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends clang-format python3-venv
-      - name: Install Python tooling
-        run: |
-          python3 -m venv --system-site-packages .venv
-          .venv/bin/pip install -r requirements-dev.txt
+          apt-get install -y --no-install-recommends git ca-certificates
+      - uses: actions/checkout@v4
+      - name: Set up development environment
+        run: scripts/setup_dev_environment.sh
       - name: Run checks
         shell: bash
         run: |

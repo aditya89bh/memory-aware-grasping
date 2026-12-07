@@ -26,6 +26,9 @@ fi
 
 export DEBIAN_FRONTEND=noninteractive
 
+apt-get update -q
+apt-get install -y -q --no-install-recommends curl ca-certificates
+
 # ROS 2 apt repository. The repository is served over plain HTTP; packages
 # are verified against the ROS signing key.
 curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key \
@@ -52,6 +55,9 @@ apt-get install -y -q --no-install-recommends \
   ros-jazzy-joint-state-broadcaster ros-jazzy-parallel-gripper-controller \
   ros-jazzy-position-controllers \
   ros-jazzy-xacro ros-jazzy-robot-state-publisher ros-jazzy-launch-testing-ros
+
+# Headless offscreen rendering for MuJoCo (MUJOCO_GL=egl) via Mesa.
+apt-get install -y -q --no-install-recommends libegl1 libgl1-mesa-dri
 
 # ROS 2 Jazzy is built for Python 3.12 (Ubuntu's default). Some images point
 # /usr/bin/python3 at another interpreter, which breaks rclpy; restore it.

@@ -4,8 +4,8 @@
 # Usage: scripts/check.sh            # Python/C++ checks and repository tests
 #        scripts/check.sh --ros      # additionally build and test ros2_ws
 #
-# Expects the dev virtualenv to be active (see README.md). The --ros step
-# expects ROS 2 Jazzy at /opt/ros/jazzy.
+# Expects the dev virtualenv to be active and ROS 2 Jazzy installed at
+# /opt/ros/jazzy (see docs/tutorials/development-environment.md).
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -46,16 +46,23 @@ if ((${#cpp_files[@]})); then
 else
   echo "no C++ sources"
 fi
+
+# The repository tests use ROS 2 Python packages. ROS setup scripts reference
+# unset variables, so relax nounset while sourcing.
+if [[ ! -f /opt/ros/jazzy/setup.bash ]]; then
+  echo "error: ROS 2 Jazzy not found at /opt/ros/jazzy" >&2
+  exit 1
+fi
+set +u
+# shellcheck disable=SC1091
+source /opt/ros/jazzy/setup.bash
+set -u
+
 echo "==> pytest"
 "${python}" -m pytest
 
 if [[ "${run_ros}" == true ]]; then
   echo "==> colcon build / test"
-  # ROS setup scripts reference unset variables; relax nounset while sourcing.
-  set +u
-  # shellcheck disable=SC1091
-  source /opt/ros/jazzy/setup.bash
-  set -u
   export COLCON_DEFAULTS_FILE="${repo_root}/ros2_ws/colcon_defaults.yaml"
   cd ros2_ws
   colcon build

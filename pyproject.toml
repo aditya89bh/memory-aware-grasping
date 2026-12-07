@@ -49,7 +49,15 @@ exclude = ["^ros2_ws/(build|install|log)/", "^\\.venv/"]
 
 [[tool.mypy.overrides]]
 # ROS 2 client libraries do not ship complete type stubs.
-module = ["rclpy.*", "launch.*", "launch_ros.*", "ament_index_python.*"]
+module = [
+    "rclpy.*", "launch.*", "launch_ros.*", "launch_testing.*", "ament_index_python.*",
+    "xacro.*", "control_msgs.*", "sensor_msgs.*", "mujoco_ros2_control_msgs.*",
+]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# The MuJoCo Python bindings ship no py.typed marker or stubs.
+module = ["mujoco", "mujoco.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
