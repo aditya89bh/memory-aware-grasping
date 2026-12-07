@@ -60,8 +60,9 @@ from std_srvs.srv import Trigger
 LAUNCH = Path(get_package_share_directory('grasping_control')) / 'launch'
 GOAL_TIMEOUT = 20.0
 JOINT = 'finger_joint1'
-# Polling period 0.2 s plus the 1.0 s status / 0.5 s joint state timeouts.
-DETECTION_TIMEOUT = 3.0
+# Polling period 0.2 s plus the 2.0 s status / 1.0 s joint state timeouts,
+# with margin for loaded machines.
+DETECTION_TIMEOUT = 5.0
 
 
 @pytest.mark.launch_test

@@ -25,8 +25,14 @@ from __future__ import annotations
 import time
 
 from grasping_control.gateway import READY_SERVICE
-from grasping_simulation.ros_testing import call_service, JointStateMonitor
+from grasping_simulation.ros_testing import (
+    call_service,
+    GripperCommandOutcome,
+    JointStateMonitor,
+    send_gripper_command,
+)
 import rclpy
+from rclpy.action.client import ActionClient
 from rclpy.node import Node
 from std_srvs.srv import Trigger
 
@@ -84,3 +90,21 @@ def wait_at_rest(
         if recent[0][0] <= now - window + 0.02 and max(values) - min(values) < tolerance:
             return position
     raise TimeoutError(f'{joint} did not come to rest within {timeout} s')
+
+
+def send_command(
+    node: Node,
+    client: ActionClient,
+    position: float | list[float],
+    timeout: float,
+    velocity: float | None = None,
+    effort: float | None = None,
+) -> GripperCommandOutcome:
+    """
+    Wait until the gateway is ready, then send a goal and wait for its end.
+
+    For goals that are meant to execute: under load the gateway can be
+    briefly not ready (and then rightly rejects goals).
+    """
+    wait_for_gateway_ready(node, timeout)
+    return send_gripper_command(node, client, position, timeout, velocity, effort)

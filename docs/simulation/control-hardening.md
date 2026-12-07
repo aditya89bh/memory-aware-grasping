@@ -98,10 +98,19 @@ The gateway accepts a goal only while the gripper is ready
 | Code | Condition |
 |---|---|
 | `action_unavailable` | the controller's action server is not available |
-| `controller_status_unknown` | no answer from `controller_manager/list_controllers` in the last `controller_status_timeout` (default 1.0 s) |
+| `controller_status_unknown` | no answer from `controller_manager/list_controllers` in the last `controller_status_timeout` (default 2.0 s) |
 | `controller_missing` | the gripper controller is not loaded |
 | `controller_inactive` | the gripper controller is loaded but not `active` |
-| `joint_states_stale` | no `/joint_states` message in the last `joint_state_timeout` (default 0.5 s) |
+| `joint_states_stale` | no `/joint_states` message in the last `joint_state_timeout` (default 1.0 s) |
+
+The defaults were first 1.0 s and 0.5 s. On the GitHub-hosted CI runner,
+`list_controllers` answers took up to 1.85 s and joint-state gaps reached
+1.85 s while simulations ran, so the gateway was transiently not ready and
+rejected goals. A gap that long means the simulation itself stalled, and
+rejecting is then correct. Tests that need a goal executed therefore wait
+for `/gripper/ready` first. The timeouts were raised so that ordinary
+scheduling delays are not reported as faults. Detection is slower by the
+same amount.
 
 The controller status is polled every 0.2 s, and ages are measured on a
 monotonic wall clock. A controller deactivated between two polls can
@@ -114,7 +123,7 @@ logged.
 `test_readiness_ros.py` (servo actuation; see Bypass paths for `force_pid`)
 deactivates the gripper controller and then the joint state broadcaster
 through `controller_manager`. In each case it checks
-that `/gripper/ready` reports the cause within 3 s and that a goal is
+that `/gripper/ready` reports the cause within 5 s and that a goal is
 rejected as `not ready` without moving the fingers. After reactivation,
 goals are accepted again. Deactivating the controller itself leaves a
 transient of about 0.3 mm, so the motion check starts after 1 s of settling.

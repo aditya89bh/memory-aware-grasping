@@ -37,10 +37,9 @@ import unittest
 from action_msgs.msg import GoalStatus
 from ament_index_python.packages import get_package_share_directory
 from control_msgs.action import ParallelGripperCommand
-from grasping_control.ros_testing import wait_at_rest, wait_for_gateway_ready
+from grasping_control.ros_testing import send_command, wait_at_rest, wait_for_gateway_ready
 from grasping_simulation.ros_testing import (
     JointStateMonitor,
-    send_gripper_command,
     spin_until,
     wait_for_active_controllers,
 )
@@ -115,7 +114,7 @@ class TestGateway(unittest.TestCase):
     ) -> None:
         before = wait_at_rest(self.node, self.joints, JOINT, STILL / 2)
         count = len(self.rejections)
-        outcome = send_gripper_command(self.node, self.gateway, position, GOAL_TIMEOUT, **kwargs)
+        outcome = send_command(self.node, self.gateway, position, GOAL_TIMEOUT, **kwargs)
         self.assertFalse(outcome.accepted, position)
         self.assertTrue(spin_until(self.node, lambda: len(self.rejections) > count, 5.0))
         errors = self.rejections[-1]['errors']
@@ -132,7 +131,7 @@ class TestGateway(unittest.TestCase):
 
     def test_valid_goal_moves_the_fingers(self) -> None:
         for target in (0.01, 0.035):
-            outcome = send_gripper_command(self.node, self.gateway, target, GOAL_TIMEOUT)
+            outcome = send_command(self.node, self.gateway, target, GOAL_TIMEOUT)
             self.assertEqual(outcome.status, GoalStatus.STATUS_SUCCEEDED)
             self.assertTrue(outcome.reached_goal)
             self._settle(0.5)
@@ -141,9 +140,7 @@ class TestGateway(unittest.TestCase):
             self.assertAlmostEqual(position, target, delta=1e-3)
 
     def test_invalid_goals_are_rejected_without_motion(self) -> None:
-        self.assertTrue(
-            send_gripper_command(self.node, self.gateway, 0.02, GOAL_TIMEOUT).reached_goal
-        )
+        self.assertTrue(send_command(self.node, self.gateway, 0.02, GOAL_TIMEOUT).reached_goal)
         self._assert_rejected_without_motion('not_finite', float('nan'))
         self._assert_rejected_without_motion('out_of_range', 0.06)
         self._assert_rejected_without_motion('out_of_range', -0.01)
@@ -157,14 +154,10 @@ class TestGateway(unittest.TestCase):
         # Force-actuated hand (default actuation): speed limits the ramp.
         durations = {}
         for speed in (0.02, 0.1):
-            self.assertTrue(
-                send_gripper_command(self.node, self.gateway, 0.04, GOAL_TIMEOUT).reached_goal
-            )
+            self.assertTrue(send_command(self.node, self.gateway, 0.04, GOAL_TIMEOUT).reached_goal)
             wait_at_rest(self.node, self.joints, JOINT, STILL)
             start = time.monotonic()
-            outcome = send_gripper_command(
-                self.node, self.gateway, 0.0, GOAL_TIMEOUT, velocity=speed
-            )
+            outcome = send_command(self.node, self.gateway, 0.0, GOAL_TIMEOUT, velocity=speed)
             durations[speed] = time.monotonic() - start
             self.assertEqual(outcome.status, GoalStatus.STATUS_SUCCEEDED)
             self.assertTrue(outcome.reached_goal)

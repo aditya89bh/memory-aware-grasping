@@ -46,11 +46,10 @@ from ament_index_python.packages import get_package_share_directory
 from control_msgs.action import ParallelGripperCommand
 from controller_manager_msgs.srv import SwitchController
 from grasping_control.limits import load_limits
-from grasping_control.ros_testing import wait_at_rest, wait_for_gateway_ready
+from grasping_control.ros_testing import send_command, wait_at_rest, wait_for_gateway_ready
 from grasping_simulation.ros_testing import (
     call_service,
     JointStateMonitor,
-    send_gripper_command,
     spin_until,
 )
 import launch
@@ -169,6 +168,7 @@ class TestCancellationRecovery(unittest.TestCase):
         spin_until(self.node, lambda: False, seconds)
 
     def _start(self, target: float) -> ClientGoalHandle:
+        wait_for_gateway_ready(self.node, timeout=10.0)
         future = self.gateway.send_goal_async(  # type: ignore[no-untyped-call]
             ParallelGripperCommand.Goal(command=JointState(position=[target]))
         )
@@ -195,7 +195,7 @@ class TestCancellationRecovery(unittest.TestCase):
         joint = self._limits(system)[0]
         wait_for_gateway_ready(self.node, timeout=5.0)
         count = len(self.outcomes)
-        outcome = send_gripper_command(self.node, self.gateway, target, GOAL_TIMEOUT)
+        outcome = send_command(self.node, self.gateway, target, GOAL_TIMEOUT)
         self.assertEqual(outcome.status, GoalStatus.STATUS_SUCCEEDED)
         self.assertEqual(self._outcome_after(count)['outcome'], 'succeeded')
         self._settle(0.5)
@@ -249,7 +249,7 @@ class TestCancellationRecovery(unittest.TestCase):
             position = wait_at_rest(self.node, self.joints, joint, TOLERANCE[system])
             middle = (opened + closed) / 2
             target = closed if position < middle else opened
-            outcome = send_gripper_command(self.node, self.gateway, target, GOAL_TIMEOUT)
+            outcome = send_command(self.node, self.gateway, target, GOAL_TIMEOUT)
             self.assertEqual(outcome.status, GoalStatus.STATUS_ABORTED, index)
             report = self._outcome_after(count)
             self.assertEqual(report['outcome'], 'timeout', index)

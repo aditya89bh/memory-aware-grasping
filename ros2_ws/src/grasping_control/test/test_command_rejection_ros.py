@@ -184,6 +184,9 @@ class TestCommandRejection(unittest.TestCase):
 
     def _send(self, goal: Goal) -> tuple[bool, int | None]:
         """Send ``goal``; return (accepted, terminal status or None)."""
+        # Validation precedes readiness, so invalid goals are still rejected
+        # for their errors; valid goals must not meet a transient not-ready.
+        wait_for_gateway_ready(self.node, timeout=10.0)
         message = ParallelGripperCommand.Goal(
             command=JointState(
                 name=goal.name, position=goal.position, velocity=goal.velocity, effort=goal.effort

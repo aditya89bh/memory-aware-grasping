@@ -65,8 +65,8 @@ class Observations:
 class ReadinessLimits:
     """How old observations may be before they are not trusted."""
 
-    controller_status_timeout: float = 1.0  # s
-    joint_state_timeout: float = 0.5  # s
+    controller_status_timeout: float = 2.0  # s
+    joint_state_timeout: float = 1.0  # s
 
 
 def assess(

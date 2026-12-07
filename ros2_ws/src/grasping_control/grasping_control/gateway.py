@@ -150,9 +150,9 @@ class GripperCommandGateway(Node):
         )
         self._readiness_limits = ReadinessLimits(
             controller_status_timeout=float(
-                self.declare_parameter('controller_status_timeout', 1.0).value
+                self.declare_parameter('controller_status_timeout', 2.0).value
             ),
-            joint_state_timeout=float(self.declare_parameter('joint_state_timeout', 0.5).value),
+            joint_state_timeout=float(self.declare_parameter('joint_state_timeout', 1.0).value),
         )
         for name, default in TIMEOUTS.items():
             check_timeout(name, self.declare_parameter(name, default).value)
