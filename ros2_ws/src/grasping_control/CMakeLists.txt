@@ -17,6 +17,7 @@ if(BUILD_TESTING)
   ament_add_pytest_test(test_validation test/test_validation.py)
   ament_add_pytest_test(test_limits test/test_limits.py)
   ament_add_pytest_test(test_readiness test/test_readiness.py)
+  ament_add_pytest_test(test_execution test/test_execution.py)
 
   # ROS 2 launch tests, each in an isolated ROS domain (as in grasping_simulation).
   find_package(ament_cmake_ros REQUIRED)
@@ -39,6 +40,7 @@ if(BUILD_TESTING)
 
   add_isolated_launch_test(test/test_gateway_ros.py TIMEOUT 240)
   add_isolated_launch_test(test/test_readiness_ros.py TIMEOUT 240)
+  add_isolated_launch_test(test/test_deadlines_ros.py TIMEOUT 240)
   add_isolated_launch_test(test/test_command_rejection_ros.py TIMEOUT 400)
 endif()
 

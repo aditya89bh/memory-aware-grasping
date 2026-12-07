@@ -68,9 +68,15 @@ module = [
     "xacro.*", "control_msgs.*", "sensor_msgs.*", "mujoco_ros2_control_msgs.*",
     "controller_manager_msgs.*", "rosgraph_msgs.*", "std_msgs.*", "builtin_interfaces.*",
     "geometry_msgs.*", "trajectory_msgs.*", "action_msgs.*", "tf2_ros.*", "nav_msgs.*",
-    "std_srvs.*",
+    "std_srvs.*", "rcl_interfaces.*",
 ]
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# The gateway node is built on rclpy actions, futures and loggers, which are
+# not annotated; calls into them cannot be type checked.
+module = ["grasping_control.gateway"]
+disallow_untyped_calls = false
 
 [[tool.mypy.overrides]]
 # The MuJoCo Python bindings ship no py.typed marker or stubs.

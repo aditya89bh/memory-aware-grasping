@@ -36,8 +36,15 @@ are stale. Readiness is polled; ``/gripper/ready`` (std_srvs/Trigger) reports
 the current assessment.
 
 Accepted goals are forwarded unchanged to the controller action (by default
-``/gripper_controller/gripper_cmd``). Feedback, result and terminal status are
-relayed; cancelling a gateway goal cancels the forwarded goal.
+``/gripper_controller/gripper_cmd``); feedback and result are relayed. Every
+wait is bounded on a monotonic clock: the controller must accept the
+forwarded goal within ``acceptance_timeout`` and finish it within
+``execution_timeout`` of the gateway starting it. Otherwise the forwarded
+goal is cancelled (waiting at most ``cancel_timeout`` for confirmation) and
+the goal ends as ``timeout``. Cancelling a gateway goal cancels the forwarded
+goal. Each accepted goal ends in one grasping_control.execution outcome,
+published as JSON on ``/gripper/command_outcomes``. The timeouts are
+parameters and can be changed at run time.
 
 The controller action itself remains reachable. The gateway is the supported
 path, not an access control mechanism; the bypass paths are listed in
@@ -48,21 +55,28 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import threading
 import time
 from typing import Any
 
 from control_msgs.action import ParallelGripperCommand
 from controller_manager_msgs.srv import ListControllers
+from grasping_control.execution import check_timeout, classify, Outcome
 from grasping_control.limits import GripperLimits, load_limits, validate
 from grasping_control.readiness import assess, Observations, ReadinessIssue, ReadinessLimits
 from grasping_control.validation import ValidationResult
+from rcl_interfaces.msg import SetParametersResult
 import rclpy
 from rclpy.action.client import ActionClient
 from rclpy.action.server import ActionServer, CancelResponse, GoalResponse, ServerGoalHandle
 from rclpy.callback_groups import ReentrantCallbackGroup
+from rclpy.clock import Clock
+from rclpy.clock_type import ClockType
 from rclpy.executors import ExternalShutdownException, MultiThreadedExecutor
 from rclpy.node import Node
+from rclpy.parameter import Parameter
 from rclpy.qos import qos_profile_sensor_data
+from rclpy.task import Future
 from rclpy.utilities import try_shutdown
 from sensor_msgs.msg import JointState
 from std_msgs.msg import String
@@ -70,12 +84,13 @@ from std_srvs.srv import Trigger
 
 COMMAND_ACTION = '/gripper/command'
 REJECTIONS_TOPIC = '/gripper/command_rejections'
+OUTCOMES_TOPIC = '/gripper/command_outcomes'
 READY_SERVICE = '/gripper/ready'
 STATUS_PERIOD = 0.2  # s between controller status requests
+DEADLINE_PERIOD = 0.01  # s between deadline checks
+# Default timeouts (s), all on a monotonic wall clock.
+TIMEOUTS = {'acceptance_timeout': 2.0, 'execution_timeout': 10.0, 'cancel_timeout': 2.0}
 DEFAULT_CONTROLLER_ACTION = '/gripper_controller/gripper_cmd'
-
-# action_msgs/GoalStatus terminal codes.
-_SUCCEEDED, _CANCELED, _ABORTED = 4, 5, 6
 
 
 def validate_goal(limits: GripperLimits, goal: ParallelGripperCommand.Goal) -> ValidationResult:
@@ -96,8 +111,8 @@ class GripperCommandGateway(Node):
     def __init__(self) -> None:
         """Read parameters, load the gripper limits and create the interfaces."""
         super().__init__('gripper_command_gateway')
-        # get_logger and RcutilsLogger are not annotated.
-        self._log: Any = self.get_logger()  # type: ignore[no-untyped-call]
+        # RcutilsLogger is not annotated.
+        self._log: Any = self.get_logger()
         gripper = str(self.declare_parameter('gripper', '').value)
         limits_file = str(self.declare_parameter('limits_file', '').value)
         controller_action = str(
@@ -115,13 +130,16 @@ class GripperCommandGateway(Node):
             ),
             joint_state_timeout=float(self.declare_parameter('joint_state_timeout', 0.5).value),
         )
+        for name, default in TIMEOUTS.items():
+            check_timeout(name, self.declare_parameter(name, default).value)
+        self.add_on_set_parameters_callback(self._on_set_parameters)
         all_limits = load_limits(Path(limits_file) if limits_file else None)
         if gripper not in all_limits:
             raise ValueError(f'unknown gripper {gripper!r}; choose one of {sorted(all_limits)}')
         self.limits = all_limits[gripper]
         group = ReentrantCallbackGroup()
         self._rejections = self.create_publisher(String, REJECTIONS_TOPIC, 10)
-        self._controller = ActionClient(  # type: ignore[no-untyped-call]
+        self._controller = ActionClient(
             self, ParallelGripperCommand, controller_action, callback_group=group
         )
         # Readiness observations (monotonic times; None until first observed).
@@ -142,9 +160,19 @@ class GripperCommandGateway(Node):
         )
         self.create_timer(STATUS_PERIOD, self._poll_status, callback_group=group)
         self.create_service(Trigger, READY_SERVICE, self._on_ready, callback_group=group)
+        # Bounded waits: (monotonic deadline, waiter), checked on a steady clock.
+        self._waits: list[tuple[float, Future]] = []
+        self._waits_lock = threading.Lock()
+        self.create_timer(
+            DEADLINE_PERIOD,
+            self._expire_waits,
+            callback_group=group,
+            clock=Clock(clock_type=ClockType.STEADY_TIME),
+        )
+        self._outcomes = self.create_publisher(String, OUTCOMES_TOPIC, 10)
         # Forwarded goal handles by gateway goal id, for cancellation.
         self._forwarded: dict[bytes, object] = {}
-        self._server = ActionServer(  # type: ignore[no-untyped-call]
+        self._server = ActionServer(
             self,
             ParallelGripperCommand,
             COMMAND_ACTION,
@@ -158,6 +186,44 @@ class GripperCommandGateway(Node):
             f'joint {self.limits.joint}, position {self.limits.position}'
         )
 
+    def _on_set_parameters(self, parameters: list[Parameter]) -> SetParametersResult:
+        for parameter in parameters:
+            if parameter.name in TIMEOUTS:
+                try:
+                    check_timeout(parameter.name, parameter.value)
+                except ValueError as error:
+                    return SetParametersResult(successful=False, reason=str(error))
+        return SetParametersResult(successful=True)
+
+    def _timeout(self, name: str) -> float:
+        return float(self.get_parameter(name).value)
+
+    def _bounded(self, future: Future, deadline: float) -> Future:
+        """
+        Return a future that completes when ``future`` does or at ``deadline``.
+
+        Its result is True if ``future`` completed first, False on expiry.
+        """
+        waiter = Future()
+
+        def complete(_: Future) -> None:
+            with self._waits_lock:
+                if not waiter.done():
+                    waiter.set_result(True)
+
+        with self._waits_lock:
+            self._waits.append((deadline, waiter))
+        future.add_done_callback(complete)
+        return waiter
+
+    def _expire_waits(self) -> None:
+        now = time.monotonic()
+        with self._waits_lock:
+            for deadline, waiter in self._waits:
+                if deadline <= now and not waiter.done():
+                    waiter.set_result(False)
+            self._waits = [(d, w) for d, w in self._waits if not w.done()]
+
     def _on_joint_state(self, _message: JointState) -> None:
         self._joint_state_time = time.monotonic()
 
@@ -165,7 +231,7 @@ class GripperCommandGateway(Node):
         if not self._status_pending and self._list_controllers.service_is_ready():
             self._status_pending = True
             future = self._list_controllers.call_async(ListControllers.Request())
-            future.add_done_callback(self._on_status)  # type: ignore[no-untyped-call]
+            future.add_done_callback(self._on_status)
         self._log_readiness_change()
 
     def _on_status(self, future: Any) -> None:  # noqa: ANN401 (rclpy Future is untyped)
@@ -179,7 +245,7 @@ class GripperCommandGateway(Node):
 
     def readiness_issues(self) -> list[ReadinessIssue]:
         """Return why the gripper is not ready now (empty if ready)."""
-        server_ready = bool(self._controller.server_is_ready())  # type: ignore[no-untyped-call]
+        server_ready = bool(self._controller.server_is_ready())
         now = time.monotonic()
         observations = Observations(
             action_server_ready=server_ready,
@@ -243,39 +309,85 @@ class GripperCommandGateway(Node):
         return CancelResponse.ACCEPT
 
     async def _execute(self, goal_handle: ServerGoalHandle) -> ParallelGripperCommand.Result:
-        key = bytes(goal_handle.goal_id.uuid)
-        result = ParallelGripperCommand.Result()
-        if not self._controller.server_is_ready():  # type: ignore[no-untyped-call]
-            self._log.error('controller action server is not available')
-            goal_handle.abort()  # type: ignore[no-untyped-call]
-            return result
+        start = time.monotonic()
+        deadline = start + self._timeout('execution_timeout')
+        outcome, detail, result = await self._forward(goal_handle, deadline)
+        if outcome is Outcome.SUCCEEDED:
+            goal_handle.succeed()
+        elif outcome is Outcome.CANCELED:
+            goal_handle.canceled()
+        else:
+            goal_handle.abort()
+        duration = time.monotonic() - start
+        report = f'goal {outcome.value} after {duration:.3f} s' + (f': {detail}' if detail else '')
+        if outcome in (Outcome.SUCCEEDED, Outcome.CANCELED):
+            self._log.info(report)
+        else:
+            self._log.warning(report)
+        message = String()
+        message.data = json.dumps(
+            {
+                'goal_id': bytes(goal_handle.goal_id.uuid).hex(),
+                'outcome': outcome.value,
+                'detail': detail,
+                'duration': round(duration, 4),
+            }
+        )
+        self._outcomes.publish(message)
+        return result
+
+    async def _forward(
+        self, goal_handle: ServerGoalHandle, deadline: float
+    ) -> tuple[Outcome, str, ParallelGripperCommand.Result]:
+        """Forward the goal to the controller; return (outcome, detail, result)."""
+        empty = ParallelGripperCommand.Result()
+        if not self._controller.server_is_ready():
+            return Outcome.EXECUTION_FAILED, 'controller action server is not available', empty
 
         def relay(message: ParallelGripperCommand.Impl.FeedbackMessage) -> None:
-            goal_handle.publish_feedback(message.feedback)  # type: ignore[no-untyped-call]
+            goal_handle.publish_feedback(message.feedback)
 
         # Forward exactly the validated goal.
-        forwarded = await self._controller.send_goal_async(  # type: ignore[no-untyped-call]
-            goal_handle.request, feedback_callback=relay
-        )
+        sent = self._controller.send_goal_async(goal_handle.request, feedback_callback=relay)
+        acceptance = min(deadline, time.monotonic() + self._timeout('acceptance_timeout'))
+        if not await self._bounded(sent, acceptance):
+            # Cancel the forwarded goal if the controller accepts it later.
+            sent.add_done_callback(self._cancel_if_accepted)
+            return Outcome.TIMEOUT, 'controller did not answer the goal request', empty
+        forwarded = sent.result()
         if not forwarded.accepted:
-            self._log.error('controller rejected the forwarded goal')
-            goal_handle.abort()  # type: ignore[no-untyped-call]
-            return result
+            return Outcome.EXECUTION_FAILED, 'controller rejected the goal', empty
+        key = bytes(goal_handle.goal_id.uuid)
         self._forwarded[key] = forwarded
         try:
             if goal_handle.is_cancel_requested:
                 forwarded.cancel_goal_async()
-            response = await forwarded.get_result_async()
+            finished = forwarded.get_result_async()
+            if await self._bounded(finished, deadline):
+                response = finished.result()
+                outcome = classify(response.status, goal_handle.is_cancel_requested)
+                detail = (
+                    f'controller ended the goal with status {response.status}'
+                    if outcome in (Outcome.PREEMPTED, Outcome.EXECUTION_FAILED)
+                    else ''
+                )
+                return outcome, detail, response.result
+            # Deadline expired: cancel and wait (bounded) for confirmation.
+            forwarded.cancel_goal_async()
+            confirm = time.monotonic() + self._timeout('cancel_timeout')
+            if await self._bounded(finished, confirm):
+                detail = 'execution deadline expired; forwarded goal cancelled'
+                return Outcome.TIMEOUT, detail, finished.result().result
+            detail = 'execution deadline expired; cancellation not confirmed by the controller'
+            return Outcome.TIMEOUT, detail, empty
         finally:
             del self._forwarded[key]
-        result = response.result
-        if response.status == _SUCCEEDED:
-            goal_handle.succeed()  # type: ignore[no-untyped-call]
-        elif response.status == _CANCELED and goal_handle.is_cancel_requested:
-            goal_handle.canceled()  # type: ignore[no-untyped-call]
-        else:
-            goal_handle.abort()  # type: ignore[no-untyped-call]
-        return result
+
+    @staticmethod
+    def _cancel_if_accepted(sent: Future) -> None:
+        handle = sent.result()
+        if handle is not None and handle.accepted:
+            handle.cancel_goal_async()
 
 
 def main(args: list[str] | None = None) -> None:

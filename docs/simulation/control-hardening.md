@@ -97,3 +97,40 @@ that `/gripper/ready` reports the cause within 3 s and that a goal is
 rejected as `not ready` without moving the fingers. After reactivation,
 goals are accepted again. Deactivating the controller itself leaves a
 transient of about 0.3 mm, so the motion check starts after 1 s of settling.
+
+## Deadlines and outcomes
+
+Every wait in the gateway is bounded and measured on a monotonic wall clock,
+not simulation time. With the default `sim_speed_factor` of 100 % the two
+advance at the same rate.
+
+| Parameter | Default | Bound |
+|---|---|---|
+| `acceptance_timeout` | 2.0 s | the controller must accept or reject the forwarded goal |
+| `execution_timeout` | 10.0 s | the forwarded goal must finish, counted from the start of execution |
+| `cancel_timeout` | 2.0 s | after a deadline expires, how long to wait for the controller to confirm the cancellation |
+
+The timeouts can be changed at run time (`ros2 param set
+/gripper_command_gateway execution_timeout 5.0`). Values that are not
+finite and positive are refused. A goal reads the timeouts when it starts.
+
+Every accepted goal ends in exactly one outcome, published as JSON on
+`/gripper/command_outcomes` with its duration:
+
+| Outcome | Meaning | Action status |
+|---|---|---|
+| `succeeded` | the controller finished the goal | SUCCEEDED |
+| `canceled` | cancelled at the client's request | CANCELED |
+| `preempted` | replaced at the controller by a newer goal | ABORTED |
+| `timeout` | a deadline expired; the forwarded goal was cancelled (the detail says whether the cancellation was confirmed) | ABORTED |
+| `execution_failed` | the controller was unavailable, or it rejected or aborted the forwarded goal | ABORTED |
+
+Rejection is separate: a goal that fails validation or readiness is refused
+at the request and never executes (`/gripper/command_rejections`).
+
+Measured on the Franka hand (`test_deadlines_ros.py`): with
+`execution_timeout` 0.1 s, a full closing stroke (about 0.3 s) ended as
+`timeout` 0.227 s after the start. Confirming the cancellation took about
+0.12 s, because `parallel_gripper_controller` checks for cancellation at
+20 Hz. The fingers stopped mid-stroke. A preempted goal was reported as
+`preempted`, distinct from `canceled`.
