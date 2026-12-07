@@ -47,4 +47,41 @@ scripts/check.sh          # lint, type check, format check, repository tests
 scripts/check.sh --ros    # additionally colcon build + colcon test
 ```
 
-`pre-commit install` runs the same linters on each commit.
+### pre-commit
+
+`pre-commit install` registers a Git hook that runs the linters on each
+commit. Requirements:
+
+- The ruff, mypy and clang-format hooks are `language: system` hooks: they
+  run whatever `ruff`, `mypy` and `clang-format` are on `PATH` at commit time.
+  Activate the virtualenv (`source .venv/bin/activate`) before committing, and
+  install `clang-format` from apt (Ubuntu 24.04 ships version 18, the same
+  as the ROS 2 Jazzy tooling). If a tool is missing the hook fails rather
+  than silently skipping.
+- The generic file checks come from `github.com/pre-commit/pre-commit-hooks`
+  and are downloaded into `~/.cache/pre-commit` on first use, which needs
+  network access to github.com once.
+- Hooks only check staged files. `pre-commit run --all-files` checks the
+  whole tree; `scripts/check.sh` is the authoritative check and is what CI
+  runs.
+
+### clang-tidy
+
+`.clang-tidy` defines the static-analysis checks, but clang-tidy is **not
+currently executed** by `scripts/check.sh`, pre-commit or CI, because the
+repository contains no first-party C++ yet. When C++ is introduced, run it
+against the colcon compile database:
+
+```bash
+clang-tidy -p ros2_ws/build/<package> <source files>
+```
+
+and add it to `scripts/check.sh` and CI in the same change.
+
+### What the current tests cover
+
+`tests/test_repository_layout.py` checks the repository skeleton and tooling
+configuration (required files and directories exist, licence, Python target
+version, executable check script). It does not test any robotics
+functionality. `colcon test` runs the ament linters and tests of the packages
+in `ros2_ws/src`; a passing result with zero packages tests nothing.
