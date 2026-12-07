@@ -39,7 +39,7 @@ from pathlib import Path
 import tempfile
 
 from ament_index_python.packages import get_package_share_directory
-from grasping_simulation import scenes
+from grasping_simulation import observations, scenes
 from launch import LaunchContext, LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction, RegisterEventHandler, Shutdown
 from launch.event_handlers import OnProcessExit
@@ -145,8 +145,15 @@ def _launch_setup(context: LaunchContext) -> list[LaunchDescriptionEntity]:
             executable='ros2_control_node',
             parameters=[{'use_sim_time': True}, controllers_file],
             # Simulator ground truth goes to the evaluator namespace, away from
-            # the topics a controller may observe.
-            remappings=[('/mujoco_actuators_states', '/evaluator/mujoco_actuators_states')],
+            # the topics a controller may observe (grasping_simulation.observations).
+            # The rule names the publishing node, so it does not apply to the
+            # controllers in this process. controller_manager still warns that
+            # remapping arguments are deprecated; no remap-free alternative
+            # exists (docs/simulation/evaluator-separation.md).
+            remappings=[
+                (f'{observations.SIMULATOR_NODE}:{source}', target)
+                for source, target in observations.EVALUATOR_REMAPPINGS.items()
+            ],
             output='screen',
             emulate_tty=True,
             on_exit=Shutdown(reason='simulation node exited'),
