@@ -141,6 +141,12 @@ def test_franka_speed_is_supported(shipped: dict[str, GripperLimits]) -> None:
     assert shipped['franka_hand'].completion == Completion(0.002, 0.001, 1.0)
 
 
+def test_robotiq_speed_is_supported(shipped: dict[str, GripperLimits]) -> None:
+    speed = shipped['robotiq_2f85'].speed
+    assert speed == Range(0.1, 1.5, 'rad/s', 1.0)
+    assert shipped['robotiq_2f85'].completion == Completion(0.01, 0.05, 1.0)
+
+
 def _config(**overrides: object) -> dict[str, Any]:
     entry: dict[str, Any] = {
         'joint': 'j',

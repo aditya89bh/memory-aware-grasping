@@ -93,6 +93,7 @@ GRIPPERS: dict[str, GripperScene] = {
         grasp_height=0.158,
         root_body='base_mount',
         actuator='left_driver_joint',
+        force_scene='robotiq_2f85/ros2_control_force_scene.xml',
     ),
 }
 

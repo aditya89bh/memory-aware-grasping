@@ -45,12 +45,18 @@ grippers:
       min: 0.0
       max: 0.8  # MJCF joint range
     speed:
-      supported: false
-      unit: rad/s  # of the driver joint
-      min: 0.05
+      supported: true
+      unit: rad/s  # of the driver joint; no mapping to mm/s is claimed
+      min: 0.1  # a full stroke (0.8 rad) takes 8 s
       max: 1.5
+      default: 1.0
     effort:
       supported: false
       unit: N  # simulated actuator (tendon) force limit, not motor current
       min: 0.5
       max: 5.0  # MJCF actuator forcerange
+    completion:
+      goal_tolerance: 0.01  # rad; the spring links leave a ~0.003 rad offset
+      # Grasps can leave the driver chattering at up to ~0.025 rad/s.
+      stall_velocity_threshold: 0.05  # rad/s
+      stall_timeout: 1.0  # s

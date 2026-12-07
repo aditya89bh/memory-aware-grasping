@@ -1,0 +1,40 @@
+# Controllers for the force-actuated Robotiq 2F-85 (actuation force_pid).
+# joint_trajectory_controller ramps the position reference (speed);
+# mujoco_ros2_control's PID tracks it (config/robotiq_2f85/pids.yaml).
+controller_manager:
+  ros__parameters:
+    update_rate: 100  # Hz
+
+joint_state_broadcaster:
+  ros__parameters:
+    type: joint_state_broadcaster/JointStateBroadcaster
+    # Measured driver angle only (rad), as with the servo.
+    joints:
+      - left_driver_joint
+    interfaces:
+      - position
+    frame_id: base
+
+gripper_controller:
+  ros__parameters:
+    type: joint_trajectory_controller/JointTrajectoryController
+    # Action: /gripper_controller/follow_joint_trajectory, used by the
+    # gripper command gateway (grasping_control). Driver angle in rad
+    # (0 open ... 0.8 closed; with no object the pads meet at about
+    # 0.78 rad).
+    joints:
+      - left_driver_joint
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+      - velocity
+    # Tolerances are not checked (0): fingers blocked by an object or by the
+    # opposite pad must not abort the trajectory. The gateway decides reached
+    # or stalled from the measured position.
+    constraints:
+      stopped_velocity_tolerance: 0.0
+      goal_time: 0.0
+      left_driver_joint:
+        trajectory: 0.0
+        goal: 0.0

@@ -43,20 +43,30 @@ import xacro
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 MJCF = PACKAGE_ROOT / 'mjcf'
 CONFIG = PACKAGE_ROOT / 'config'
+MENAGERIE = MJCF / 'third_party' / 'menagerie'
 UPSTREAM = {
-    'franka_hand': MJCF / 'third_party' / 'menagerie' / 'franka_emika_panda' / 'hand.xml',
+    'franka_hand': MENAGERIE / 'franka_emika_panda' / 'hand.xml',
+    'robotiq_2f85': MENAGERIE / 'robotiq_2f85' / '2f85.xml',
 }
 FORCE_MODEL = {
     'franka_hand': MJCF / 'franka_hand' / 'hand_force_ros2_control.xml',
+    'robotiq_2f85': MJCF / 'robotiq_2f85' / '2f85_force_ros2_control.xml',
 }
 SERVO_MODEL = {
     'franka_hand': MJCF / 'franka_hand' / 'hand_ros2_control.xml',
+    'robotiq_2f85': MJCF / 'robotiq_2f85' / '2f85_ros2_control.xml',
 }
-# Upstream actuator damping and force range (biasprm[2], forcerange).
-UPSTREAM_DAMPING = {'franka_hand': -10.0}
-UPSTREAM_FORCERANGE = {'franka_hand': (-100.0, 100.0)}
-STROKE = {'franka_hand': (0.04, 0.0)}  # (open, closed) in joint units
-TOLERANCE = {'franka_hand': 0.002}  # gateway goal tolerance
+# Actuator velocity damping (biasprm[2]) and force range. Franka: the
+# upstream values. Robotiq: the upstream force range; the damping is reduced
+# from -10 so that low effort limits can still move the fingers (see the
+# model's header comment).
+DAMPING = {'franka_hand': -10.0, 'robotiq_2f85': -2.0}
+FORCERANGE = {'franka_hand': (-100.0, 100.0), 'robotiq_2f85': (-5.0, 5.0)}
+# (open, closed) in joint units; the Robotiq pads meet at about 0.78 rad.
+STROKE = {'franka_hand': (0.04, 0.0), 'robotiq_2f85': (0.0, 0.75)}
+TOLERANCE = {'franka_hand': 0.002, 'robotiq_2f85': 0.01}  # gateway goal tolerance
+# Three speeds within each gripper's configured range (config/grippers.yaml).
+SPEEDS = {'franka_hand': (0.01, 0.05, 0.1), 'robotiq_2f85': (0.2, 1.0, 1.5)}
 
 
 def _without_actuator(path: Path) -> str:
@@ -84,12 +94,14 @@ def test_actuator_is_a_damped_tendon_force(gripper: str) -> None:
     assert actuator.gaintype[0] == mujoco.mjtGain.mjGAIN_FIXED
     assert actuator.gainprm[0] == 1.0
     assert actuator.biastype[0] == mujoco.mjtBias.mjBIAS_AFFINE
-    assert list(actuator.biasprm[:3]) == [0.0, 0.0, UPSTREAM_DAMPING[gripper]]
-    assert tuple(actuator.forcerange) == UPSTREAM_FORCERANGE[gripper]
+    assert list(actuator.biasprm[:3]) == [0.0, 0.0, DAMPING[gripper]]
+    assert tuple(actuator.forcerange) == FORCERANGE[gripper]
 
 
-@pytest.mark.parametrize('gripper', sorted(FORCE_MODEL))
-@pytest.mark.parametrize('speed', [0.01, 0.05, 0.1])
+@pytest.mark.parametrize(
+    ('gripper', 'speed'),
+    [(gripper, speed) for gripper in sorted(SPEEDS) for speed in SPEEDS[gripper]],
+)
 def test_follows_ramps_and_holds_the_target(gripper: str, speed: float, tmp_path: Path) -> None:
     opened, closed = STROKE[gripper]
     joint = scenes.GRIPPERS[gripper].actuator
@@ -107,28 +119,29 @@ def test_follows_ramps_and_holds_the_target(gripper: str, speed: float, tmp_path
         assert all(abs(pos - closed) < TOLERANCE[gripper] for pos in after)
 
 
-def test_slower_ramps_take_longer(tmp_path: Path) -> None:
-    gripper = 'franka_hand'
+@pytest.mark.parametrize('gripper', sorted(SPEEDS))
+def test_slower_ramps_take_longer(gripper: str, tmp_path: Path) -> None:
     opened, closed = STROKE[gripper]
     joint = scenes.GRIPPERS[gripper].actuator
     gains = load_gains(CONFIG / gripper / 'pids.yaml', joint)
     durations = []
-    for speed in (0.02, 0.05, 0.1):
+    for speed in SPEEDS[gripper]:
         with scenes.headless_scene(gripper, None, tmp_path, MJCF, 'force_pid') as sim:
             controller = RampController(sim, joint, gains)
             controller.move(opened, 1.0, 0.5)
-            samples = controller.move(closed, speed, 3.0)
+            samples = controller.move(closed, speed, abs(closed - opened) / speed + 1.0)
             start = samples[0][0]
             ninety = opened + 0.9 * (closed - opened)
-            reached = next(t for t, _, pos in samples if pos <= ninety)
+            reached = next(t for t, _, pos in samples if (pos - ninety) * (closed - opened) >= 0)
             durations.append(reached - start)
             # Within 0.1 s of the ideal 90 % time.
             assert reached - start == pytest.approx(0.9 * abs(opened - closed) / speed, abs=0.1)
     assert durations[0] > durations[1] > durations[2]
 
 
-def test_xacro_passes_the_pid_file_only_when_given() -> None:
-    urdf = PACKAGE_ROOT / 'urdf' / 'franka_hand.urdf.xacro'
+@pytest.mark.parametrize('gripper', sorted(FORCE_MODEL))
+def test_xacro_passes_the_pid_file_only_when_given(gripper: str) -> None:
+    urdf = PACKAGE_ROOT / 'urdf' / f'{gripper}.urdf.xacro'
 
     def hardware_params(mappings: dict[str, str]) -> dict[str, str]:
         root = ET.fromstring(xacro.process_file(str(urdf), mappings=mappings).toxml())

@@ -21,7 +21,8 @@
 """
 Cancellation and recovery through the gripper command gateway, on both grippers.
 
-For each simulated gripper (launch parametrised by ``system``):
+For each simulated gripper with its default actuation, and for the Robotiq
+with the servo (launch parametrised by ``system`` and ``actuation``):
 
 - a client cancellation during motion ends the goal as ``canceled`` and the
   joint stops short of the target;
@@ -71,23 +72,29 @@ LAUNCH = Path(get_package_share_directory('grasping_control')) / 'launch'
 GOAL_TIMEOUT = 20.0
 EXECUTION_TIMEOUT = 3.0  # s, set for every test
 CANCEL_TIMEOUT = 2.0  # s, the default
-# Grippers whose default actuation (gripper_control.launch.py) is force_pid.
-FORCE_PID = {'franka_hand'}
+# (system, actuation) launched: each gripper with its default (force_pid,
+# trajectory backend), and the Robotiq with the servo (parallel_gripper
+# backend), which gripper_control.launch.py still supports.
+CONFIGURATIONS = [
+    ('franka_hand', 'force_pid'),
+    ('robotiq_2f85', 'force_pid'),
+    ('robotiq_2f85', 'servo'),
+]
 # Tolerances on the final position after recovery (native units).
 TOLERANCE = {'franka_hand': 1e-3, 'robotiq_2f85': 0.02}
 
 
 @pytest.mark.launch_test
 @launch_testing.parametrize(  # type: ignore[untyped-decorator]
-    'system', ['franka_hand', 'robotiq_2f85']
+    'system, actuation', CONFIGURATIONS
 )
 @launch_testing.markers.keep_alive  # type: ignore[untyped-decorator]
-def generate_test_description(system: str) -> launch.LaunchDescription:
+def generate_test_description(system: str, actuation: str) -> launch.LaunchDescription:
     return launch.LaunchDescription(
         [
             launch.actions.IncludeLaunchDescription(
                 str(LAUNCH / 'gripper_control.launch.py'),
-                launch_arguments={'system': system}.items(),
+                launch_arguments={'system': system, 'actuation': actuation}.items(),
             ),
             launch_testing.actions.ReadyToTest(),
         ]
@@ -259,7 +266,7 @@ class TestCancellationRecovery(unittest.TestCase):
         self._assert_recovered(system, closed)
         self._assert_recovered(system, opened)
 
-    def test_controller_lost_during_execution(self, system: str) -> None:
+    def test_controller_lost_during_execution(self, system: str, actuation: str) -> None:
         _, opened, closed = self._limits(system)
         self._open(system)
         count = len(self.outcomes)
@@ -272,7 +279,7 @@ class TestCancellationRecovery(unittest.TestCase):
             elapsed = time.monotonic() - started
             report = self._outcome_after(count)
             self.assertEqual(status, GoalStatus.STATUS_ABORTED, report)
-            if system in FORCE_PID:
+            if actuation == 'force_pid':
                 # joint_trajectory_controller aborts its goal when deactivated.
                 self.assertEqual(report['outcome'], 'execution_failed')
                 self.assertLess(elapsed, 1.0)
@@ -284,7 +291,7 @@ class TestCancellationRecovery(unittest.TestCase):
             self.assertLess(
                 elapsed, EXECUTION_TIMEOUT + CANCEL_TIMEOUT + 1.0
             )  # + acceptance latency
-            print(f'{system}: controller lost -> {report} after {elapsed:.2f} s')
+            print(f'{system} ({actuation}): controller lost -> {report} after {elapsed:.2f} s')
         finally:
             self._switch(['gripper_controller'], [])
         self._assert_recovered(system, opened)

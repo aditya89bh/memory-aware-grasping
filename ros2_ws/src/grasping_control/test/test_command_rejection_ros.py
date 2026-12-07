@@ -21,7 +21,8 @@
 """
 Invalid and boundary commands through the gateway, on both simulated grippers.
 
-For each gripper (launch parametrised by ``system``), every invalid goal in
+For each gripper with its default actuation, and for the Robotiq with the
+servo (launch parametrised by ``system`` and ``actuation``), every invalid goal in
 REJECTED is refused with the expected error code, the reason is published on
 ``/gripper/command_rejections``, and the actuated joint does not move. Goals
 exactly at the configured limits are accepted and executed. Limits come from
@@ -64,8 +65,14 @@ GOAL_TIMEOUT = 20.0
 STILL = {'franka_hand': 1e-4, 'robotiq_2f85': 1e-3}
 WATCH = 1.0  # s of joint states observed after each rejection
 EPSILON = 1e-6  # native units beyond a bound
-# Grippers whose default actuation (gripper_control.launch.py) is force_pid.
-FORCE_PID = {'franka_hand'}
+# (system, actuation) launched: each gripper with its default (force_pid,
+# trajectory backend), and the Robotiq with the servo (parallel_gripper
+# backend), which gripper_control.launch.py still supports.
+CONFIGURATIONS = [
+    ('franka_hand', 'force_pid'),
+    ('robotiq_2f85', 'force_pid'),
+    ('robotiq_2f85', 'servo'),
+]
 
 
 @dataclass(frozen=True)
@@ -124,25 +131,25 @@ def optional_input_cases(limits: GripperLimits, middle: float) -> list[tuple[str
     return cases
 
 
-def effective_limits(system: str) -> GripperLimits:
+def effective_limits(system: str, actuation: str) -> GripperLimits:
     """Limits the gateway applies: speed and effort only with actuation force_pid."""
     limits = load_limits()[system]
-    if system in FORCE_PID:
+    if actuation == 'force_pid':
         return limits
     return replace(limits, speed=None, effort=None)
 
 
 @pytest.mark.launch_test
 @launch_testing.parametrize(  # type: ignore[untyped-decorator]
-    'system', ['franka_hand', 'robotiq_2f85']
+    'system, actuation', CONFIGURATIONS
 )
 @launch_testing.markers.keep_alive  # type: ignore[untyped-decorator]
-def generate_test_description(system: str) -> launch.LaunchDescription:
+def generate_test_description(system: str, actuation: str) -> launch.LaunchDescription:
     return launch.LaunchDescription(
         [
             launch.actions.IncludeLaunchDescription(
                 str(LAUNCH / 'gripper_control.launch.py'),
-                launch_arguments={'system': system}.items(),
+                launch_arguments={'system': system, 'actuation': actuation}.items(),
             ),
             launch_testing.actions.ReadyToTest(),
         ]
@@ -218,8 +225,8 @@ class TestCommandRejection(unittest.TestCase):
             positions.append(self._position(joint))
         return positions
 
-    def test_invalid_goals_are_rejected_without_motion(self, system: str) -> None:
-        limits = effective_limits(system)
+    def test_invalid_goals_are_rejected_without_motion(self, system: str, actuation: str) -> None:
+        limits = effective_limits(system, actuation)
         middle = (limits.position.low + limits.position.high) / 2
         accepted, status = self._send(Goal([middle]))
         self.assertEqual((accepted, status), (True, GoalStatus.STATUS_SUCCEEDED))
@@ -235,8 +242,8 @@ class TestCommandRejection(unittest.TestCase):
                 moved = max(abs(p - before) for p in self._watch(limits.joint, WATCH))
                 self.assertLess(moved, STILL[system])
 
-    def test_goals_at_the_limits_are_executed(self, system: str) -> None:
-        limits = effective_limits(system)
+    def test_goals_at_the_limits_are_executed(self, system: str, actuation: str) -> None:
+        limits = effective_limits(system, actuation)
         joint = limits.joint
         for target in (limits.position.low, limits.position.high, limits.position.low):
             with self.subTest(target=target):

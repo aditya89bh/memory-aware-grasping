@@ -4,7 +4,10 @@ Status: design for WP-C (commits 09–11). Implemented for the Franka hand in
 commit 09. Changes made during implementation: the PI gains were retuned
 (p = 500, i = 1000) after the prototype gains (100, 2000) settled too slowly
 in ROS. They had about 0.8 s of oscillatory settling; the headless replica
-(`grasping_simulation.force_control`) was used for the tuning. Measurements marked *prototype*
+(`grasping_simulation.force_control`) was used for the tuning. Implemented
+for the Robotiq 2F-85 in commit 10, with one further change: its actuator
+damping is 2 instead of the upstream 10 N·m·s/rad (see Coupling below);
+PI gains p = 150, i = 300. Measurements marked *prototype*
 come from a throw-away ROS 2 prototype; the implementation re-measures them
 (`docs/simulation/control-hardening.md`).
 
@@ -53,7 +56,8 @@ uses the gripper's configured default speed.
    only change from the existing derived models is the actuator. A `general`
    actuator with unit gain (ctrl is the tendon force, or torque for the
    Robotiq) keeps the upstream velocity damping (`biasprm 0 0 -10`), so the
-   passive behaviour matches the servo. The existing models, their
+   passive behaviour matches the servo. Exception, found during
+   implementation: the Robotiq uses `biasprm 0 0 -2` (see Coupling below). The existing models, their
    regression baseline and every existing test keep using the position servo.
 2. **Hardware PID.** `mujoco_ros2_control` closes the position loop on the
    actuated joint with `control_toolbox` PID gains from a `pids_config_file`
@@ -84,12 +88,26 @@ uses the gripper's configured default speed.
 
 ## Coupling with effort
 
-The actuator's velocity damping (10 N·s/m or N·m·s/rad on the tendon) acts
-inside the same force budget as the effort limit (WP-D). In free motion the
-finger cannot go faster than about effort / 10 in joint units: at 2 N, about
-0.2 m/s per finger. The configured speed and effort ranges are chosen so
-that the default effort does not limit the speed range. Low efforts combined
-with high speeds are effort-limited, and the benchmarks report this.
+The actuator's velocity damping acts inside the same force budget as the
+effort limit (WP-D). In free motion the finger cannot go faster than about
+effort / damping in joint units.
+
+- Franka hand: damping 10 N·s/m (upstream). At 2 N, about 0.2 m/s per
+  finger, above the configured maximum of 0.1 m/s.
+- Robotiq 2F-85: with the upstream 10 N·m·s/rad inside its ±5 N·m force
+  range, the headless loop (`grasping_simulation.force_control`) could not
+  reach 0.5 rad/s even at 2 N·m, and at 0.5 N·m it did not close the
+  fingers at all. The force model therefore uses 2 N·m·s/rad. Measured in
+  the headless loop, effort 5 N·m: 90 % of a 0.75 rad close at 0.2, 1.0 and
+  1.5 rad/s took 3.37, 0.67 and 0.45 s (ideal 3.38, 0.68, 0.45 s), with a
+  tracking lag of at most 0.02 rad. At 2 N·m speeds up to 1.0 rad/s were
+  tracked; at 0.5 N·m the motion was effort-limited above about 0.2 rad/s.
+  The servo model keeps the upstream damping; the two variants are not
+  dynamically identical.
+
+The configured speed ranges are chosen so that the default effort does not
+limit them. Low efforts combined with high speeds are effort-limited, and
+the benchmarks report this.
 
 ## Prototype measurements (Franka hand, ROS 2)
 
@@ -117,6 +135,8 @@ object. Ground truth (contacts) is used only by the evaluation.
 ## Limitations
 
 - Speeds are simulation behaviour, not calibrated against hardware.
+- The Robotiq force model's damping differs from the upstream model; its
+  free-motion dynamics differ from the servo model's.
 - The PID gains are tuned for the simulated mechanism and give no
   information about the real controllers.
 - The ramp runs in simulation time; deadlines stay on the wall clock

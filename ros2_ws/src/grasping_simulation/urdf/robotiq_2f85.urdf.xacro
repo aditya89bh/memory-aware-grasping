@@ -22,6 +22,7 @@
   <xacro:arg name="sim_speed_factor" default="1.0"/>
   <xacro:arg name="mujoco_model"
     default="$(find grasping_simulation)/mjcf/robotiq_2f85/ros2_control_scene.xml"/>
+  <xacro:arg name="pids_config_file" default=""/>
   <xacro:include filename="$(find grasping_simulation)/urdf/mujoco_system.xacro"/>
 
   <xacro:property name="driver_range" value="0.8"/>
@@ -102,7 +103,7 @@
   <xacro:finger side="left" y_sign="-1" yaw="${pi}"/>
 
   <xacro:mujoco_system name="Robotiq2F85"
-    mujoco_model="$(arg mujoco_model)"
+    mujoco_model="$(arg mujoco_model)" pids_config_file="$(arg pids_config_file)"
     headless="$(arg headless)" sim_speed_factor="$(arg sim_speed_factor)">
     <joints>
       <joint name="left_driver_joint">

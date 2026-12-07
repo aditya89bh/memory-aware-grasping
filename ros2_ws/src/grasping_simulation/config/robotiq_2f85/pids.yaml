@@ -1,0 +1,21 @@
+# Position PID of the force-actuated Robotiq 2F-85 (actuation force_pid),
+# closed by mujoco_ros2_control at the controller-manager rate (100 Hz).
+# Output: tendon torque in N*m (actuator left_driver_joint, unit gain). The
+# output clamp u_clamp_max / u_clamp_min is the effort limit; the actuator
+# force range (+-5 N*m) bounds it in any case. See
+# docs/simulation/speed-control-design.md.
+/**:
+  ros__parameters:
+    pid_gains:
+      position:
+        left_driver_joint:
+          # Tuned in the headless model with the same discrete PI at 100 Hz:
+          # loop gain p * dt / damping = 0.75; at 1.0 rad/s the overshoot is
+          # about 0.013 rad and the driver settles within 0.01 rad 0.04 s
+          # after the ramp ends.
+          p: 150.0  # N*m/rad
+          i: 300.0  # N*m/(rad s): removes the steady-state error under load
+          d: 0.0  # damping comes from the actuator bias (2 N*m*s/rad)
+          u_clamp_max: 5.0  # N*m, default effort (the actuator force range)
+          u_clamp_min: -5.0
+          antiwindup_strategy: conditional_integration

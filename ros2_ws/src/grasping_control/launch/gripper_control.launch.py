@@ -45,7 +45,7 @@ SIMULATION_LAUNCH = (
     Path(get_package_share_directory('grasping_simulation')) / 'launch' / 'simulation.launch.py'
 )
 # Default actuation per gripper: the force-actuated model where one exists.
-ACTUATION = {'franka_hand': 'force_pid', 'robotiq_2f85': 'servo'}
+ACTUATION = {'franka_hand': 'force_pid', 'robotiq_2f85': 'force_pid'}
 BACKEND = {'force_pid': 'trajectory', 'servo': 'parallel_gripper'}
 
 

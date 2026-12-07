@@ -43,8 +43,9 @@ error field, so each rejection is logged and published as JSON on
 ```
 
 Accepted goals are executed by one of two backends, chosen by the
-gripper's actuation (`gripper_control.launch.py`; Franka hand: `force_pid`,
-Robotiq 2F-85: `servo` for now):
+gripper's actuation (`gripper_control.launch.py`: `force_pid` by default for
+both grippers; `actuation:=servo` selects the servo and the
+`parallel_gripper` backend):
 
 | Backend | Actuation | Execution | Speed / effort |
 |---|---|---|---|
@@ -65,7 +66,8 @@ gateway:
 
 | Path | What reaches the actuator |
 |---|---|
-| `/gripper_controller/gripper_cmd` action | goals are forwarded unchanged: out-of-range goals stall at the MuJoCo control range, and NaN is not filtered by `parallel_gripper_controller` 4.43.1 |
+| `/gripper_controller/gripper_cmd` action (`servo`) | goals are forwarded unchanged: out-of-range goals stall at the MuJoCo control range, and NaN is not filtered by `parallel_gripper_controller` 4.43.1 |
+| `/gripper_controller/follow_joint_trajectory` action (`force_pid`) | trajectories are executed as sent: joint_trajectory_controller enforces neither the gateway's position limits nor its speed range; the command interface limits in the URDF and the MuJoCo control range still apply |
 | controller_manager services (`switch_controller`, `load_controller`, …) | a client can deactivate the gripper controller or activate another controller on the same command interface |
 | `mujoco_ros2_control` services and parameters | simulation reset and node parameters |
 | a different launch without the gateway | `grasping_simulation` launches remain usable on their own |
@@ -88,7 +90,7 @@ Tests and clients in this project use `/gripper/command`.
 |---|---|
 | `test_validation.py`, `test_limits.py` | unit tests of validation and limits: NaN, ±inf, non-numbers, missing, wrong dimension, unsupported inputs, unknown joints, inclusive boundaries, configuration errors |
 | `test_gateway_ros.py` | Franka hand through the gateway: valid goals move the fingers; invalid goals are rejected without motion |
-| `test_command_rejection_ros.py` | both grippers: 15 invalid goals (NaN/±inf per field, just outside each bound, far out of range, missing position, extra values, unsupported speed and effort, unknown joint names), each rejected with the expected code, its reason published, and the joint watched for 1 s without motion (< 1e-4 m Franka, < 1e-3 rad Robotiq); goals exactly at each limit are executed |
+| `test_command_rejection_ros.py` | both grippers with `force_pid`, and the Robotiq with `servo`: every invalid goal (NaN/±inf per field, just outside each bound, far out of range, missing position, extra values, speed outside its range or zero or negative, unsupported speed (servo) and effort, unknown joint names), each rejected with the expected code, its reason published, and the joint watched for 1 s without motion (< 1e-4 m Franka, < 1e-3 rad Robotiq); goals exactly at each limit are executed |
 
 ## Readiness
 
@@ -174,15 +176,17 @@ acceptance now has its own bound. A preempted goal was reported as
 
 ### Cancellation and recovery
 
-`test_cancellation_recovery_ros.py` runs on both grippers with
-`execution_timeout` set to 3 s:
+`test_cancellation_recovery_ros.py` runs on both grippers with `force_pid`,
+and on the Robotiq with `servo` (the `parallel_gripper` backend), with
+`execution_timeout` set to 3 s. Times in the first rows were measured before
+the Robotiq's default became `force_pid` (commit 10):
 
 | Scenario | Observed |
 |---|---|
 | client cancel 0.1 s into a full closing stroke | `canceled` (CANCELED) after 0.155 s (Franka) and 0.176 s (Robotiq); the joint stops mid-stroke |
 | cancel request for a finished goal | nothing is cancelled; the joint does not move |
 | five consecutive goals with `execution_timeout` 0.05 s | all `timeout` (ABORTED), each with the forwarded goal cancelled during the motion |
-| gripper controller deactivated 0.05 s into a goal | servo (Robotiq): `parallel_gripper_controller` 4.43.1 does not end its goal; the gateway ends it as `timeout` at the 3 s deadline (3.06–3.08 s), and the cancellation is confirmed. `force_pid` (Franka): `joint_trajectory_controller` aborts its goal at deactivation, and the gateway reports `execution_failed` at once |
+| gripper controller deactivated 0.05 s into a goal | `servo` (Robotiq): `parallel_gripper_controller` 4.43.1 does not end its goal; the gateway ends it as `timeout` at the 3 s deadline (3.05–3.08 s), and the cancellation is confirmed. `force_pid` (both grippers): `joint_trajectory_controller` aborts its goal at deactivation, and the gateway reports `execution_failed` within 0.07–0.14 s |
 
 After every scenario, `/gripper/ready` reports ready again (after
 reactivation, in the last case), and the next goal reaches its target.
