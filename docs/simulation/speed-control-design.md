@@ -7,7 +7,10 @@ in ROS. They had about 0.8 s of oscillatory settling; the headless replica
 (`grasping_simulation.force_control`) was used for the tuning. Implemented
 for the Robotiq 2F-85 in commit 10, with one further change: its actuator
 damping is 2 instead of the upstream 10 N·m·s/rad (see Coupling below);
-PI gains p = 150, i = 300. Measurements marked *prototype*
+PI gains p = 150, i = 300. Commit 13 raised the Franka integral gain to
+3000 so that grasp force builds up quickly (effort-control-design.md); the
+Franka measurements in the Validation section were taken with i = 1000, and
+the speed tests pass with both. Measurements marked *prototype*
 come from a throw-away ROS 2 prototype; the implementation re-measures them
 (`docs/simulation/control-hardening.md`).
 

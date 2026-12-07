@@ -29,10 +29,13 @@ grippers:
       max: 0.1
       default: 0.05
     effort:
-      supported: false
-      unit: N  # simulated actuator (tendon) force limit, not a grasp force
+      supported: true
+      # Limit on the simulated actuator (tendon) force, shared by the two
+      # fingers; not a grasp force (docs/simulation/effort-control-design.md).
+      unit: N
       min: 2.0
       max: 100.0  # MJCF actuator forcerange
+      default: 20.0  # the PID output clamp used before effort was configurable
     completion:
       goal_tolerance: 0.002  # m
       stall_velocity_threshold: 0.001  # m/s

@@ -179,7 +179,10 @@ Closing fully (goal 0 m) on each object, measured after 1.5 s:
 with a unit-gain tendon force, keeping the upstream damping and force range.
 `mujoco_ros2_control`'s PID (`config/franka_hand/pids.yaml`) closes the
 position loop, and `joint_trajectory_controller` ramps the reference, which
-makes the speed configurable through the gripper command gateway. Everything
+makes the speed configurable through the gripper command gateway. The
+gateway also sets the PID output clamp per goal, which makes the effort
+configurable (N of tendon force shared by both fingers, 2–100, default 20;
+[effort-control-design.md](effort-control-design.md)). Everything
 above describes the default servo model, which is unchanged. See
 [speed-control-design.md](speed-control-design.md) and
 [control-hardening.md](control-hardening.md).

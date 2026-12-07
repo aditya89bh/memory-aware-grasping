@@ -50,9 +50,11 @@ both grippers; `actuation:=servo` selects the servo and the
 | Backend | Actuation | Execution | Speed / effort |
 |---|---|---|---|
 | `parallel_gripper` | `servo` (MuJoCo position servo) | the goal is forwarded unchanged to `/gripper_controller/gripper_cmd`; feedback, result and status are relayed | rejected as unsupported: the servo has no such inputs |
-| `trajectory` | `force_pid` (force actuator, PID in `mujoco_ros2_control`) | a reference ramp at the commanded speed (or the default) on `/gripper_controller/follow_joint_trajectory`; after the ramp the gateway decides *reached* (within `goal_tolerance`) or *stalled* (moved less than `stall_velocity_threshold` × `stall_timeout` in the last `stall_timeout`) from the measured position | speed supported (`speed-control-design.md`) |
+| `trajectory` | `force_pid` (force actuator, PID in `mujoco_ros2_control`) | a reference ramp at the commanded speed (or the default) on `/gripper_controller/follow_joint_trajectory`; after the ramp the gateway decides *reached* (within `goal_tolerance`) or *stalled* (moved less than `stall_velocity_threshold` × `stall_timeout` in the last `stall_timeout`) from the measured position | speed supported (`speed-control-design.md`); effort supported where `config/grippers.yaml` says so: before the ramp the gateway sets the PID output clamp, and a failure ends the goal as `execution_failed` without motion (`effort-control-design.md`) |
 
-Cancelling a gateway goal cancels the forwarded goal. With the trajectory
+Each outcome message also reports the speed and effort limits applied
+(`null` where the gripper does not support them). Cancelling a gateway goal
+cancels the forwarded goal. With the trajectory
 backend, the joint is then held at its measured position. The result
 reports the measured position, `reached_goal` and `stalled`. Its effort
 field is left empty, because no effort is measured.

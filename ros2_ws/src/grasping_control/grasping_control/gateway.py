@@ -47,8 +47,13 @@ Accepted goals are executed through one of two backends (parameter
   (``/gripper_controller/follow_joint_trajectory``); after the ramp the gateway
   decides from the measured position whether the goal was reached or stalled
   (grasping_control.trajectory). See docs/simulation/speed-control-design.md.
- Every
-wait is bounded on a monotonic clock: the controller must accept the
+  Before the ramp, the goal's effort limit (or the configured default) is
+  set as the output clamp of mujoco_ros2_control's position PID (parameters
+  of ``effort_parameters_node``); if that fails, the goal ends as
+  ``execution_failed`` without moving. See
+  docs/simulation/effort-control-design.md.
+
+Every wait is bounded on a monotonic clock: the controller must accept the
 forwarded goal within ``acceptance_timeout`` and then finish it within
 ``execution_timeout``. Otherwise the forwarded
 goal is cancelled (waiting at most ``cancel_timeout`` for confirmation) and
@@ -80,7 +85,9 @@ from grasping_control.limits import GripperLimits, load_limits, validate
 from grasping_control.readiness import assess, Observations, ReadinessIssue, ReadinessLimits
 from grasping_control.trajectory import ramp_duration, Settled, settled
 from grasping_control.validation import ValidationResult
-from rcl_interfaces.msg import SetParametersResult
+from rcl_interfaces.msg import Parameter as ParameterMessage
+from rcl_interfaces.msg import ParameterType, ParameterValue, SetParametersResult
+from rcl_interfaces.srv import SetParameters
 import rclpy
 from rclpy.action.client import ActionClient
 from rclpy.action.server import ActionServer, CancelResponse, GoalResponse, ServerGoalHandle
@@ -111,7 +118,21 @@ BACKENDS = {
     'trajectory': '/gripper_controller/follow_joint_trajectory',
 }
 SETTLE_PERIOD = 0.02  # s between completion checks after a ramp
+# Node whose position PID (pid_gains.position.<joint>) closes the force_pid
+# loop; its output clamp is the effort limit.
+EFFORT_PARAMETERS_NODE = '/mujoco_ros2_control_node'
 HISTORY = 1000  # joint state samples kept (10 s at 100 Hz)
+
+
+def effort_parameters(joint: str, effort: float) -> list[ParameterMessage]:
+    """Return the PID output clamp parameters that limit ``joint`` to ``effort``."""
+    return [
+        ParameterMessage(
+            name=f'pid_gains.position.{joint}.{name}',
+            value=ParameterValue(type=ParameterType.PARAMETER_DOUBLE, double_value=value),
+        )
+        for name, value in (('u_clamp_max', effort), ('u_clamp_min', -effort))
+    ]
 
 
 def validate_goal(limits: GripperLimits, goal: ParallelGripperCommand.Goal) -> ValidationResult:
@@ -154,6 +175,9 @@ class GripperCommandGateway(Node):
             ),
             joint_state_timeout=float(self.declare_parameter('joint_state_timeout', 1.0).value),
         )
+        effort_node = str(
+            self.declare_parameter('effort_parameters_node', EFFORT_PARAMETERS_NODE).value
+        )
         for name, default in TIMEOUTS.items():
             check_timeout(name, self.declare_parameter(name, default).value)
         self.add_on_set_parameters_callback(self._on_set_parameters)
@@ -194,6 +218,9 @@ class GripperCommandGateway(Node):
         )
         self._list_controllers = self.create_client(
             ListControllers, f'{controller_manager}/list_controllers', callback_group=group
+        )
+        self._set_effort = self.create_client(
+            SetParameters, f'{effort_node}/set_parameters', callback_group=group
         )
         self.create_timer(STATUS_PERIOD, self._poll_status, callback_group=group)
         self.create_service(Trigger, READY_SERVICE, self._on_ready, callback_group=group)
@@ -381,6 +408,7 @@ class GripperCommandGateway(Node):
             self._log.info(report)
         else:
             self._log.warning(report)
+        speed, effort = self._inputs(goal_handle.request)
         message = String()
         message.data = json.dumps(
             {
@@ -388,6 +416,9 @@ class GripperCommandGateway(Node):
                 'outcome': outcome.value,
                 'detail': detail,
                 'duration': round(duration, 4),
+                # The speed and effort limits applied (None: not supported).
+                'speed': speed,
+                'effort': effort,
             }
         )
         self._outcomes.publish(message)
@@ -457,13 +488,18 @@ class GripperCommandGateway(Node):
         key = bytes(goal_handle.goal_id.uuid)
         command = validate_goal(self.limits, goal_handle.request).command
         assert command is not None  # validated when the goal was accepted
-        assert self.limits.speed is not None and self.limits.speed.default is not None
-        assert self.limits.completion is not None
-        speed = command.speed if command.speed is not None else self.limits.speed.default
+        speed, effort = self._inputs(goal_handle.request)
+        assert speed is not None and self.limits.completion is not None
         if not self._controller.server_is_ready():
             return Outcome.EXECUTION_FAILED, 'controller action server is not available', empty
         if not self._history:
             return Outcome.EXECUTION_FAILED, 'no measured position of the joint', empty
+        if effort is not None:
+            failure = await self._apply_effort(effort)
+            if failure:
+                return Outcome.EXECUTION_FAILED, f'effort limit not applied: {failure}', empty
+            if key in self._preempted:
+                return Outcome.PREEMPTED, 'replaced by a newer goal', empty
         start_position = self._history[-1][1]
         duration = ramp_duration(start_position, command.position, speed)
         sent = self._controller.send_goal_async(self._trajectory(command.position, duration))
@@ -502,6 +538,29 @@ class GripperCommandGateway(Node):
             )
             return Outcome.EXECUTION_FAILED, detail, empty
         return await self._settle(goal_handle, command.position, deadline)
+
+    def _inputs(self, goal: ParallelGripperCommand.Goal) -> tuple[float | None, float | None]:
+        """Return the (speed, effort) limits applied to ``goal``: given or default."""
+        command = validate_goal(self.limits, goal).command
+        assert command is not None  # validated when the goal was accepted
+        speed = command.speed
+        if speed is None and self.limits.speed is not None:
+            speed = self.limits.speed.default
+        effort = command.effort
+        if effort is None and self.limits.effort is not None:
+            effort = self.limits.effort.default
+        return speed, effort
+
+    async def _apply_effort(self, effort: float) -> str:
+        """Set the PID output clamp to ``effort``; return '' or why it failed."""
+        if not self._set_effort.service_is_ready():
+            return f'{self._set_effort.srv_name} is not available'
+        request = SetParameters.Request(parameters=effort_parameters(self.limits.joint, effort))
+        call = self._set_effort.call_async(request)
+        if not await self._bounded(call, time.monotonic() + self._timeout('acceptance_timeout')):
+            return f'{self._set_effort.srv_name} did not answer'
+        refused = [result.reason for result in call.result().results if not result.successful]
+        return '; '.join(refused) or ('' if call.result().results else 'no result')
 
     async def _settle(
         self, goal_handle: ServerGoalHandle, target: float, deadline: float

@@ -145,10 +145,10 @@ class TestGateway(unittest.TestCase):
         self._assert_rejected_without_motion('out_of_range', 0.06)
         self._assert_rejected_without_motion('out_of_range', -0.01)
         self._assert_rejected_without_motion('wrong_dimension', [0.01, 0.02])
-        # Speed is supported with the force-actuated hand (default actuation),
-        # effort not yet.
+        # Speed and effort are supported with the force-actuated hand (default
+        # actuation), within their ranges.
         self._assert_rejected_without_motion('out_of_range', 0.01, velocity=0.5)
-        self._assert_rejected_without_motion('unsupported', 0.01, effort=10.0)
+        self._assert_rejected_without_motion('out_of_range', 0.01, effort=150.0)
 
     def test_speed_changes_the_motion_duration(self) -> None:
         # Force-actuated hand (default actuation): speed limits the ramp.

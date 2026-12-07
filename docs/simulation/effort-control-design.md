@@ -1,6 +1,7 @@
 # Configurable gripper effort: design
 
-Status: design for WP-D (commits 13–15). It builds on the force-actuated
+Status: design for WP-D (commits 13–15). Implemented for the Franka hand in
+commit 13 (gateway mechanism, limits, integral gain 3000). It builds on the force-actuated
 models and the `trajectory` backend of the speed design
 ([speed-control-design.md](speed-control-design.md)). Headless measurements
 come from the replica of the position loop
