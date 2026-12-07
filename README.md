@@ -154,7 +154,12 @@ ROS 2 processes on the host. A `ROS_DOMAIN_ID` already set in the
 environment is respected; `DISABLE_ROS_ISOLATION=1` turns isolation off for
 debugging. CI (`.github/workflows/ci.yml`) runs `scripts/check.sh --ros` in a
 fresh Ubuntu 24.04 container on every push and pull request and keeps the
-test reports as a workflow artifact.
+test reports as a workflow artifact. The same job then runs the gripper
+parameter response benchmark on the committed code
+(`run.py --require-clean`) and keeps its results as the
+`gripper-parameter-response` artifact. A second job runs the
+`grasping_control` launch tests three times in a row, to catch timing-dependent
+failures.
 
 ## Contributing
 

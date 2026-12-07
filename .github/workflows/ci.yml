@@ -15,9 +15,9 @@ jobs:
     # A plain Ubuntu image: the job installs everything with the repository's
     # setup script, so every run also validates a fresh installation.
     container: ubuntu:24.04
-    # A run takes about 5 minutes; a hung simulation must not hold the
+    # A run takes about 10 minutes; a hung simulation must not hold the
     # runner for the 6 h default.
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - name: Install git
         run: |
@@ -32,6 +32,35 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           source .venv/bin/activate
           scripts/check.sh --ros
+      - name: Summarise test results
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          {
+            echo '### Test results'
+            echo '```'
+            colcon test-result --test-result-base ros2_ws/build | tail -n 1
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      # The parameter response experiments on the committed code, in a fresh
+      # environment. The benchmark tests (part of the checks) assert the
+      # trends; this records the measurements with their provenance.
+      - name: Run gripper parameter response benchmark
+        shell: bash
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          source ros2_ws/install/setup.bash
+          source .venv/bin/activate
+          python benchmarks/gripper_parameter_response/run.py --require-clean \
+            --output "$RUNNER_TEMP/gripper_parameter_response"
+      - name: Keep benchmark results
+        uses: actions/upload-artifact@v4
+        with:
+          name: gripper-parameter-response
+          path: ${{ runner.temp }}/gripper_parameter_response/
+          if-no-files-found: error
+          retention-days: 30
       - name: Keep test reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
@@ -40,6 +69,53 @@ jobs:
           path: |
             ros2_ws/build/*/test_results/
             ros2_ws/build/*/launch_test/
+            ros2_ws/log/latest_test/
+          if-no-files-found: warn
+          retention-days: 14
+
+  gripper-control-repeat:
+    # The gripper control launch tests depend on timing (deadlines, readiness,
+    # cancellation). Each is run three times on a fresh runner, so that a
+    # flaky test fails here rather than intermittently.
+    name: Gripper control launch tests, repeated
+    runs-on: ubuntu-24.04
+    container: ubuntu:24.04
+    timeout-minutes: 60
+    env:
+      # The workspace's colcon defaults, as scripts/check.sh uses them.
+      COLCON_DEFAULTS_FILE: ${{ github.workspace }}/ros2_ws/colcon_defaults.yaml
+    steps:
+      - name: Install git
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates
+      - uses: actions/checkout@v4
+      - name: Set up development environment
+        run: scripts/setup_dev_environment.sh
+      - name: Build
+        shell: bash
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          source .venv/bin/activate
+          cd ros2_ws
+          colcon build
+      - name: Run the launch tests three times
+        shell: bash
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          source .venv/bin/activate
+          cd ros2_ws
+          source install/setup.bash
+          colcon test --packages-select grasping_control \
+            --ctest-args -R '_ros$' --repeat until-fail:3
+          colcon test-result --verbose
+      - name: Keep test reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: gripper-control-repeat-results
+          path: |
+            ros2_ws/build/grasping_control/test_results/
             ros2_ws/log/latest_test/
           if-no-files-found: warn
           retention-days: 14

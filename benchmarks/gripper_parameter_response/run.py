@@ -32,6 +32,10 @@ dev virtualenv (MuJoCo Python bindings):
 
     source /opt/ros/jazzy/setup.bash && source ros2_ws/install/setup.bash
     python benchmarks/gripper_parameter_response/run.py [--gripper franka_hand]
+
+``--require-clean`` refuses to run on a working tree with uncommitted
+changes, so that the recorded code revision describes the code that ran
+(used by CI).
 """
 
 from __future__ import annotations
@@ -65,7 +69,12 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument('--config', type=Path, default=HERE / 'config.yaml')
     parser.add_argument('--gripper', action='append', help='only this gripper (repeatable)')
     parser.add_argument('--output', type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument(
+        '--require-clean', action='store_true', help='fail if the working tree has changes'
+    )
     arguments = parser.parse_args(argv)
+    if arguments.require_clean and _git('status', '--porcelain'):
+        parser.error('the working tree has uncommitted changes')
     share = Path(get_package_share_directory('grasping_simulation'))
     grids = parameter_response.load_grid(arguments.config)
     selected = arguments.gripper or sorted(grids)
