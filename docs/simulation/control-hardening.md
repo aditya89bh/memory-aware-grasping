@@ -134,3 +134,23 @@ Measured on the Franka hand (`test_deadlines_ros.py`): with
 0.12 s, because `parallel_gripper_controller` checks for cancellation at
 20 Hz. The fingers stopped mid-stroke. A preempted goal was reported as
 `preempted`, distinct from `canceled`.
+
+### Cancellation and recovery
+
+`test_cancellation_recovery_ros.py` runs on both grippers with
+`execution_timeout` set to 3 s:
+
+| Scenario | Observed |
+|---|---|
+| client cancel 0.1 s into a full closing stroke | `canceled` (CANCELED) after 0.155 s (Franka) and 0.176 s (Robotiq); the joint stops mid-stroke |
+| cancel request for a finished goal | nothing is cancelled; the joint does not move |
+| five consecutive goals with `execution_timeout` 0.05 s | all `timeout` (ABORTED). Most expire during the motion, so the forwarded goal is cancelled. Some expire before the controller accepted the forwarded goal; that goal is then cancelled as soon as it is accepted |
+| gripper controller deactivated 0.05 s into a goal | `parallel_gripper_controller` 4.43.1 does not end its goal; the gateway ends it as `timeout` at the 3 s deadline (3.06–3.08 s), and the cancellation is confirmed |
+
+After every scenario, `/gripper/ready` reports ready again (after
+reactivation, in the last case), and the next goal reaches its target.
+
+Limitation: when the deadline expires before the controller has accepted
+the forwarded goal, the controller can start moving briefly before the
+gateway's cancellation reaches it. Deadlines shorter than the controller's
+response time (a few tens of milliseconds here) are not meaningful.

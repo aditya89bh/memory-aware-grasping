@@ -1,0 +1,284 @@
+# Copyright 2026 Aditya Bhatia
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in
+# all copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+# THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+# THE SOFTWARE.
+
+"""
+Cancellation and recovery through the gripper command gateway, on both grippers.
+
+For each simulated gripper (launch parametrised by ``system``):
+
+- a client cancellation during motion ends the goal as ``canceled`` and the
+  joint stops short of the target;
+- cancelling a finished goal changes nothing;
+- after a timeout, repeated timeouts, a cancellation or a controller
+  deactivated during execution, the gateway reports ready again and the next
+  goal reaches its target;
+- a goal whose controller is deactivated during execution is not ended by
+  the controller; it ends as ``timeout`` at the execution deadline instead
+  of waiting forever.
+"""
+
+from functools import partial
+import json
+from pathlib import Path
+import time
+import unittest
+
+from action_msgs.msg import GoalStatus
+from ament_index_python.packages import get_package_share_directory
+from control_msgs.action import ParallelGripperCommand
+from controller_manager_msgs.srv import SwitchController
+from grasping_control.limits import load_limits
+from grasping_control.ros_testing import wait_for_gateway_ready
+from grasping_simulation.ros_testing import (
+    call_service,
+    JointStateMonitor,
+    send_gripper_command,
+    spin_until,
+)
+import launch
+import launch.actions
+import launch_testing
+import launch_testing.actions
+import launch_testing.markers
+import pytest
+from rcl_interfaces.srv import SetParameters
+import rclpy
+from rclpy.action.client import ActionClient, ClientGoalHandle
+from rclpy.client import Client
+from rclpy.node import Node
+from rclpy.parameter import Parameter
+from sensor_msgs.msg import JointState
+from std_msgs.msg import String
+
+LAUNCH = Path(get_package_share_directory('grasping_control')) / 'launch'
+GOAL_TIMEOUT = 20.0
+EXECUTION_TIMEOUT = 3.0  # s, set for every test
+CANCEL_TIMEOUT = 2.0  # s, the default
+# Tolerances on the final position after recovery (native units).
+TOLERANCE = {'franka_hand': 1e-3, 'robotiq_2f85': 0.02}
+
+
+@pytest.mark.launch_test
+@launch_testing.parametrize(  # type: ignore[untyped-decorator]
+    'system', ['franka_hand', 'robotiq_2f85']
+)
+@launch_testing.markers.keep_alive  # type: ignore[untyped-decorator]
+def generate_test_description(system: str) -> launch.LaunchDescription:
+    return launch.LaunchDescription(
+        [
+            launch.actions.IncludeLaunchDescription(
+                str(LAUNCH / 'gripper_control.launch.py'),
+                launch_arguments={'system': system}.items(),
+            ),
+            launch_testing.actions.ReadyToTest(),
+        ]
+    )
+
+
+class TestCancellationRecovery(unittest.TestCase):
+    """Cancellation, timeout and controller-loss recovery."""
+
+    node: Node
+    gateway: ActionClient
+    joints: JointStateMonitor
+    parameters: Client
+    switch: Client
+    outcomes: list[dict[str, object]]
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        rclpy.init()
+        cls.node = rclpy.create_node('test_cancellation_recovery')
+        cls.gateway = ActionClient(  # type: ignore[no-untyped-call]
+            cls.node, ParallelGripperCommand, '/gripper/command'
+        )
+        cls.joints = JointStateMonitor(cls.node)
+        cls.outcomes = []
+        cls.node.create_subscription(String, '/gripper/command_outcomes', cls._on_outcome, 20)
+        cls.parameters = cls.node.create_client(
+            SetParameters, '/gripper_command_gateway/set_parameters'
+        )
+        cls.switch = cls.node.create_client(
+            SwitchController, '/controller_manager/switch_controller'
+        )
+        wait_for_gateway_ready(cls.node, timeout=60.0)
+
+    @classmethod
+    def _on_outcome(cls, message: String) -> None:
+        cls.outcomes.append(json.loads(message.data))
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls.node.destroy_node()  # type: ignore[no-untyped-call]
+        rclpy.shutdown()
+
+    def setUp(self) -> None:
+        self._set('execution_timeout', EXECUTION_TIMEOUT)
+
+    # Helpers -------------------------------------------------------------
+
+    def _set(self, name: str, value: float) -> None:
+        parameter = Parameter(name, value=value)  # type: ignore[no-untyped-call]
+        message = parameter.to_parameter_msg()  # type: ignore[no-untyped-call]
+        response = call_service(
+            self.node, self.parameters, SetParameters.Request(parameters=[message]), 5.0
+        )
+        assert isinstance(response, SetParameters.Response)
+        self.assertTrue(response.results[0].successful)
+
+    def _switch(self, activate: list[str], deactivate: list[str]) -> None:
+        request = SwitchController.Request(
+            activate_controllers=activate,
+            deactivate_controllers=deactivate,
+            strictness=SwitchController.Request.STRICT,
+        )
+        response = call_service(self.node, self.switch, request, 10.0)
+        assert isinstance(response, SwitchController.Response)
+        self.assertTrue(response.ok)
+
+    def _limits(self, system: str) -> tuple[str, float, float]:
+        limits = load_limits()[system]
+        return limits.joint, limits.position.low, limits.position.high
+
+    def _position(self, joint: str) -> float:
+        position = self.joints.position(joint)
+        assert position is not None
+        return position
+
+    def _settle(self, seconds: float) -> None:
+        spin_until(self.node, lambda: False, seconds)
+
+    def _start(self, target: float) -> ClientGoalHandle:
+        future = self.gateway.send_goal_async(  # type: ignore[no-untyped-call]
+            ParallelGripperCommand.Goal(command=JointState(position=[target]))
+        )
+        rclpy.spin_until_future_complete(self.node, future, timeout_sec=5.0)
+        handle: ClientGoalHandle = future.result()
+        self.assertTrue(handle.accepted)
+        return handle
+
+    def _wait_result(self, handle: ClientGoalHandle, timeout: float) -> int:
+        future = handle.get_result_async()  # type: ignore[no-untyped-call]
+        rclpy.spin_until_future_complete(self.node, future, timeout_sec=timeout)
+        self.assertTrue(future.done(), 'goal did not end')
+        return int(future.result().status)
+
+    def _outcome_after(self, count: int) -> dict[str, object]:
+        self.assertTrue(spin_until(self.node, partial(self._outcomes_exceed, count), 5.0))
+        return self.outcomes[-1]
+
+    def _outcomes_exceed(self, count: int) -> bool:
+        return len(self.outcomes) > count
+
+    def _assert_recovered(self, system: str, target: float) -> None:
+        """Check that the gateway is ready and the next goal reaches ``target``."""
+        joint = self._limits(system)[0]
+        wait_for_gateway_ready(self.node, timeout=5.0)
+        count = len(self.outcomes)
+        outcome = send_gripper_command(self.node, self.gateway, target, GOAL_TIMEOUT)
+        self.assertEqual(outcome.status, GoalStatus.STATUS_SUCCEEDED)
+        self.assertEqual(self._outcome_after(count)['outcome'], 'succeeded')
+        self._settle(0.5)
+        self.assertAlmostEqual(self._position(joint), target, delta=TOLERANCE[system])
+
+    def _open(self, system: str) -> None:
+        self._assert_recovered(system, self._limits(system)[1])
+
+    # Tests ---------------------------------------------------------------
+
+    def test_cancel_during_motion(self, system: str) -> None:
+        joint, opened, closed = self._limits(system)
+        self._open(system)
+        count = len(self.outcomes)
+        handle = self._start(closed)
+        self._settle(0.1)
+        cancel = handle.cancel_goal_async()  # type: ignore[no-untyped-call]
+        rclpy.spin_until_future_complete(self.node, cancel, timeout_sec=5.0)
+        self.assertEqual(self._wait_result(handle, 5.0), GoalStatus.STATUS_CANCELED)
+        self.assertEqual(self._outcome_after(count)['outcome'], 'canceled')
+        self._settle(1.0)
+        stopped = self._position(joint)
+        span = closed - opened
+        self.assertGreater(stopped, opened + 0.1 * span)
+        self.assertLess(stopped, closed - 0.1 * span)
+        self._assert_recovered(system, opened)
+
+    def test_cancel_after_completion_has_no_effect(self, system: str) -> None:
+        joint, opened, closed = self._limits(system)
+        middle = (opened + closed) / 2
+        self._open(system)
+        handle = self._start(middle)
+        self.assertEqual(self._wait_result(handle, GOAL_TIMEOUT), GoalStatus.STATUS_SUCCEEDED)
+        self._settle(0.3)
+        before = self._position(joint)
+        cancel = handle.cancel_goal_async()  # type: ignore[no-untyped-call]
+        rclpy.spin_until_future_complete(self.node, cancel, timeout_sec=5.0)
+        # The goal is already terminal: nothing is cancelled.
+        self.assertEqual(len(cancel.result().goals_canceling), 0)
+        self._settle(0.5)
+        self.assertAlmostEqual(self._position(joint), before, delta=TOLERANCE[system])
+
+    def test_recovery_after_repeated_timeouts(self, system: str) -> None:
+        _, opened, closed = self._limits(system)
+        self._open(system)
+        self._set('execution_timeout', 0.05)
+        for index in range(5):
+            count = len(self.outcomes)
+            target = closed if index % 2 == 0 else opened
+            outcome = send_gripper_command(self.node, self.gateway, target, GOAL_TIMEOUT)
+            self.assertEqual(outcome.status, GoalStatus.STATUS_ABORTED, index)
+            report = self._outcome_after(count)
+            self.assertEqual(report['outcome'], 'timeout', index)
+            # 0.05 s can expire before the controller has accepted the
+            # forwarded goal (it is then cancelled once accepted) or during
+            # the motion; both are timeouts.
+            self.assertTrue(
+                any(
+                    text in str(report['detail'])
+                    for text in ('forwarded goal cancelled', 'did not answer the goal request')
+                ),
+                report,
+            )
+        self._set('execution_timeout', EXECUTION_TIMEOUT)
+        self._assert_recovered(system, closed)
+        self._assert_recovered(system, opened)
+
+    def test_controller_lost_during_execution(self, system: str) -> None:
+        _, opened, closed = self._limits(system)
+        self._open(system)
+        count = len(self.outcomes)
+        handle = self._start(closed)
+        self._settle(0.05)
+        started = time.monotonic()
+        self._switch([], ['gripper_controller'])
+        try:
+            status = self._wait_result(handle, EXECUTION_TIMEOUT + CANCEL_TIMEOUT + 5.0)
+            elapsed = time.monotonic() - started
+            report = self._outcome_after(count)
+            # parallel_gripper_controller 4.43.1 does not end its goal when it
+            # is deactivated; the gateway's execution deadline ends it.
+            self.assertEqual(status, GoalStatus.STATUS_ABORTED, report)
+            self.assertEqual(report['outcome'], 'timeout')
+            self.assertGreaterEqual(elapsed, EXECUTION_TIMEOUT - 0.5)
+            self.assertLess(elapsed, EXECUTION_TIMEOUT + CANCEL_TIMEOUT + 1.0)
+            print(f'{system}: controller lost -> {report} after {elapsed:.2f} s')
+        finally:
+            self._switch(['gripper_controller'], [])
+        self._assert_recovered(system, opened)
