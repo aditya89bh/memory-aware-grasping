@@ -106,11 +106,14 @@ advance at the same rate.
 
 | Parameter | Default | Bound |
 |---|---|---|
-| `acceptance_timeout` | 2.0 s | the controller must accept or reject the forwarded goal |
-| `execution_timeout` | 10.0 s | the forwarded goal must finish, counted from the start of execution |
+| `acceptance_timeout` | 2.0 s | the controller must accept or reject the forwarded goal; expiry ends the goal as `timeout` and the forwarded goal is cancelled if it is accepted later |
+| `execution_timeout` | 10.0 s | the forwarded goal must finish, counted from its acceptance by the controller |
 | `cancel_timeout` | 2.0 s | after a deadline expires, how long to wait for the controller to confirm the cancellation |
 
-The timeouts can be changed at run time (`ros2 param set
+A goal therefore ends within `acceptance_timeout` + `execution_timeout` +
+`cancel_timeout` of starting, whatever the controller does. The acceptance
+latency is excluded from the execution deadline, so a short deadline bounds
+the motion rather than the transport. The timeouts can be changed at run time (`ros2 param set
 /gripper_command_gateway execution_timeout 5.0`). Values that are not
 finite and positive are refused. A goal reads the timeouts when it starts.
 
@@ -122,17 +125,20 @@ Every accepted goal ends in exactly one outcome, published as JSON on
 | `succeeded` | the controller finished the goal | SUCCEEDED |
 | `canceled` | cancelled at the client's request | CANCELED |
 | `preempted` | replaced at the controller by a newer goal | ABORTED |
-| `timeout` | a deadline expired; the forwarded goal was cancelled (the detail says whether the cancellation was confirmed) | ABORTED |
+| `timeout` | a deadline expired; the forwarded goal was cancelled. The detail says whether the cancellation was confirmed, or whether the controller ended the goal first | ABORTED |
 | `execution_failed` | the controller was unavailable, or it rejected or aborted the forwarded goal | ABORTED |
 
 Rejection is separate: a goal that fails validation or readiness is refused
 at the request and never executes (`/gripper/command_rejections`).
 
 Measured on the Franka hand (`test_deadlines_ros.py`): with
-`execution_timeout` 0.1 s, a full closing stroke (about 0.3 s) ended as
-`timeout` 0.227 s after the start. Confirming the cancellation took about
-0.12 s, because `parallel_gripper_controller` checks for cancellation at
-20 Hz. The fingers stopped mid-stroke. A preempted goal was reported as
+`execution_timeout` 0.05 s, a full closing stroke (about 0.3 s) ends as
+`timeout` with the fingers stopped mid-stroke. Confirming the cancellation
+takes up to about 0.12 s, because `parallel_gripper_controller` checks for
+cancellation at 20 Hz. An earlier version counted the acceptance latency
+against the execution deadline. On the slower CI runner a 0.1 s deadline
+then expired before the controller had even accepted the goal, so
+acceptance now has its own bound. A preempted goal was reported as
 `preempted`, distinct from `canceled`.
 
 ### Cancellation and recovery
@@ -144,13 +150,15 @@ Measured on the Franka hand (`test_deadlines_ros.py`): with
 |---|---|
 | client cancel 0.1 s into a full closing stroke | `canceled` (CANCELED) after 0.155 s (Franka) and 0.176 s (Robotiq); the joint stops mid-stroke |
 | cancel request for a finished goal | nothing is cancelled; the joint does not move |
-| five consecutive goals with `execution_timeout` 0.05 s | all `timeout` (ABORTED). Most expire during the motion, so the forwarded goal is cancelled. Some expire before the controller accepted the forwarded goal; that goal is then cancelled as soon as it is accepted |
+| five consecutive goals with `execution_timeout` 0.05 s | all `timeout` (ABORTED), each with the forwarded goal cancelled during the motion |
 | gripper controller deactivated 0.05 s into a goal | `parallel_gripper_controller` 4.43.1 does not end its goal; the gateway ends it as `timeout` at the 3 s deadline (3.06–3.08 s), and the cancellation is confirmed |
 
 After every scenario, `/gripper/ready` reports ready again (after
 reactivation, in the last case), and the next goal reaches its target.
 
-Limitation: when the deadline expires before the controller has accepted
-the forwarded goal, the controller can start moving briefly before the
-gateway's cancellation reaches it. Deadlines shorter than the controller's
-response time (a few tens of milliseconds here) are not meaningful.
+Limitations: if `acceptance_timeout` expires and the controller accepts the
+goal afterwards, the controller can start moving briefly before the
+gateway's cancellation reaches it. A deadline shorter than the controller's
+cancellation latency (up to about 0.12 s here) can expire after the motion
+has already finished; the detail then reports the controller's final
+status.

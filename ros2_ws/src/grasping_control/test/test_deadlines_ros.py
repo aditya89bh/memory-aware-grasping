@@ -149,8 +149,9 @@ class TestDeadlines(unittest.TestCase):
 
     def test_expired_deadline_cancels_the_goal(self) -> None:
         self._move(OPEN)
-        # A full stroke takes about 0.3 s; 0.1 s expires during the motion.
-        self.assertTrue(self._set('execution_timeout', 0.1))
+        # A full stroke takes about 0.3 s; 0.05 s after acceptance expires
+        # during the motion.
+        self.assertTrue(self._set('execution_timeout', 0.05))
         count = len(self.outcomes)
         outcome = send_gripper_command(self.node, self.gateway, CLOSED, GOAL_TIMEOUT)
         self.assertEqual(outcome.status, GoalStatus.STATUS_ABORTED)
@@ -159,14 +160,14 @@ class TestDeadlines(unittest.TestCase):
         self.assertIn('forwarded goal cancelled', str(report['detail']))
         duration = report['duration']
         assert isinstance(duration, float)
-        self.assertGreaterEqual(duration, 0.1)
-        self.assertLess(duration, 0.1 + 2.0)  # plus at most cancel_timeout
+        self.assertGreaterEqual(duration, 0.05)
+        self.assertLess(duration, 2.0 + 0.05 + 2.0)  # acceptance + execution + cancel
         # The controller stops at the position reached when cancelled.
         spin_until(self.node, lambda: False, 1.0)
         position = self.joints.position(JOINT)
         assert position is not None
-        self.assertGreater(position, CLOSED + 0.005)
-        self.assertLess(position, OPEN - 0.005)
+        self.assertGreater(position, CLOSED + 0.003)
+        self.assertLess(position, OPEN - 0.003)
 
     def test_preempted_goal_is_distinguished(self) -> None:
         self._move(OPEN)

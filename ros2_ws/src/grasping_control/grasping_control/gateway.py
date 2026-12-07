@@ -38,8 +38,8 @@ the current assessment.
 Accepted goals are forwarded unchanged to the controller action (by default
 ``/gripper_controller/gripper_cmd``); feedback and result are relayed. Every
 wait is bounded on a monotonic clock: the controller must accept the
-forwarded goal within ``acceptance_timeout`` and finish it within
-``execution_timeout`` of the gateway starting it. Otherwise the forwarded
+forwarded goal within ``acceptance_timeout`` and then finish it within
+``execution_timeout``. Otherwise the forwarded
 goal is cancelled (waiting at most ``cancel_timeout`` for confirmation) and
 the goal ends as ``timeout``. Cancelling a gateway goal cancels the forwarded
 goal. Each accepted goal ends in one grasping_control.execution outcome,
@@ -310,8 +310,7 @@ class GripperCommandGateway(Node):
 
     async def _execute(self, goal_handle: ServerGoalHandle) -> ParallelGripperCommand.Result:
         start = time.monotonic()
-        deadline = start + self._timeout('execution_timeout')
-        outcome, detail, result = await self._forward(goal_handle, deadline)
+        outcome, detail, result = await self._forward(goal_handle)
         if outcome is Outcome.SUCCEEDED:
             goal_handle.succeed()
         elif outcome is Outcome.CANCELED:
@@ -337,7 +336,7 @@ class GripperCommandGateway(Node):
         return result
 
     async def _forward(
-        self, goal_handle: ServerGoalHandle, deadline: float
+        self, goal_handle: ServerGoalHandle
     ) -> tuple[Outcome, str, ParallelGripperCommand.Result]:
         """Forward the goal to the controller; return (outcome, detail, result)."""
         empty = ParallelGripperCommand.Result()
@@ -349,7 +348,7 @@ class GripperCommandGateway(Node):
 
         # Forward exactly the validated goal.
         sent = self._controller.send_goal_async(goal_handle.request, feedback_callback=relay)
-        acceptance = min(deadline, time.monotonic() + self._timeout('acceptance_timeout'))
+        acceptance = time.monotonic() + self._timeout('acceptance_timeout')
         if not await self._bounded(sent, acceptance):
             # Cancel the forwarded goal if the controller accepts it later.
             sent.add_done_callback(self._cancel_if_accepted)
@@ -357,6 +356,8 @@ class GripperCommandGateway(Node):
         forwarded = sent.result()
         if not forwarded.accepted:
             return Outcome.EXECUTION_FAILED, 'controller rejected the goal', empty
+        # The execution deadline starts once the controller has accepted.
+        deadline = time.monotonic() + self._timeout('execution_timeout')
         key = bytes(goal_handle.goal_id.uuid)
         self._forwarded[key] = forwarded
         try:
@@ -376,8 +377,15 @@ class GripperCommandGateway(Node):
             forwarded.cancel_goal_async()
             confirm = time.monotonic() + self._timeout('cancel_timeout')
             if await self._bounded(finished, confirm):
-                detail = 'execution deadline expired; forwarded goal cancelled'
-                return Outcome.TIMEOUT, detail, finished.result().result
+                response = finished.result()
+                if classify(response.status, True) is Outcome.CANCELED:
+                    detail = 'execution deadline expired; forwarded goal cancelled'
+                else:
+                    detail = (
+                        'execution deadline expired; the controller ended the goal with '
+                        f'status {response.status} before the cancellation took effect'
+                    )
+                return Outcome.TIMEOUT, detail, response.result
             detail = 'execution deadline expired; cancellation not confirmed by the controller'
             return Outcome.TIMEOUT, detail, empty
         finally:

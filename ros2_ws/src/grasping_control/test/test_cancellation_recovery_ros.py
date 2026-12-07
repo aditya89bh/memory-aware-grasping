@@ -246,16 +246,7 @@ class TestCancellationRecovery(unittest.TestCase):
             self.assertEqual(outcome.status, GoalStatus.STATUS_ABORTED, index)
             report = self._outcome_after(count)
             self.assertEqual(report['outcome'], 'timeout', index)
-            # 0.05 s can expire before the controller has accepted the
-            # forwarded goal (it is then cancelled once accepted) or during
-            # the motion; both are timeouts.
-            self.assertTrue(
-                any(
-                    text in str(report['detail'])
-                    for text in ('forwarded goal cancelled', 'did not answer the goal request')
-                ),
-                report,
-            )
+            self.assertIn('forwarded goal cancelled', str(report['detail']), index)
         self._set('execution_timeout', EXECUTION_TIMEOUT)
         self._assert_recovered(system, closed)
         self._assert_recovered(system, opened)
@@ -277,7 +268,9 @@ class TestCancellationRecovery(unittest.TestCase):
             self.assertEqual(status, GoalStatus.STATUS_ABORTED, report)
             self.assertEqual(report['outcome'], 'timeout')
             self.assertGreaterEqual(elapsed, EXECUTION_TIMEOUT - 0.5)
-            self.assertLess(elapsed, EXECUTION_TIMEOUT + CANCEL_TIMEOUT + 1.0)
+            self.assertLess(
+                elapsed, EXECUTION_TIMEOUT + CANCEL_TIMEOUT + 1.0
+            )  # + acceptance latency
             print(f'{system}: controller lost -> {report} after {elapsed:.2f} s')
         finally:
             self._switch(['gripper_controller'], [])
