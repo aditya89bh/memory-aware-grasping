@@ -1,0 +1,47 @@
+# colcon workspace artefacts
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# C++ / CMake
+compile_commands.json
+CMakeLists.txt.user
+.cache/
+
+# MuJoCo
+MUJOCO_LOG.TXT
+
+# Runtime data: experience databases and raw recordings are produced by runs,
+# not versioned. Curated, reproducible results are committed explicitly.
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+rosbag2_*/
+*.mcap
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Secrets
+.env
+*.pem
+*.key
