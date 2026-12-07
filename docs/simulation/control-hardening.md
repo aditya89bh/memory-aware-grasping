@@ -185,7 +185,7 @@ the Robotiq's default became `force_pid` (commit 10):
 
 | Scenario | Observed |
 |---|---|
-| client cancel 0.1 s into a full closing stroke | `canceled` (CANCELED) after 0.155 s (Franka) and 0.176 s (Robotiq); the joint stops mid-stroke |
+| client cancel 0.1 s (`servo`) or 0.2 s (`force_pid`) into a full closing stroke | `canceled` (CANCELED) after 0.155 s (Franka) and 0.176 s (Robotiq); the joint stops mid-stroke |
 | cancel request for a finished goal | nothing is cancelled; the joint does not move |
 | five consecutive goals with `execution_timeout` 0.05 s | all `timeout` (ABORTED), each with the forwarded goal cancelled during the motion |
 | gripper controller deactivated 0.05 s into a goal | `servo` (Robotiq): `parallel_gripper_controller` 4.43.1 does not end its goal; the gateway ends it as `timeout` at the 3 s deadline (3.05–3.08 s), and the cancellation is confirmed. `force_pid` (both grippers): `joint_trajectory_controller` aborts its goal at deactivation, and the gateway reports `execution_failed` within 0.07–0.14 s |

@@ -80,6 +80,9 @@ CONFIGURATIONS = [
     ('robotiq_2f85', 'force_pid'),
     ('robotiq_2f85', 'servo'),
 ]
+# Time into a full closing stroke at which a client cancels: the servo closes
+# the Robotiq in about 0.45 s; force_pid strokes take 0.8 s at default speed.
+CANCEL_AFTER = {'servo': 0.1, 'force_pid': 0.2}
 # Tolerances on the final position after recovery (native units).
 TOLERANCE = {'franka_hand': 1e-3, 'robotiq_2f85': 0.02}
 
@@ -213,12 +216,12 @@ class TestCancellationRecovery(unittest.TestCase):
 
     # Tests ---------------------------------------------------------------
 
-    def test_cancel_during_motion(self, system: str) -> None:
+    def test_cancel_during_motion(self, system: str, actuation: str) -> None:
         joint, opened, closed = self._limits(system)
         self._open(system)
         count = len(self.outcomes)
         handle = self._start(closed)
-        self._settle(0.2)
+        self._settle(CANCEL_AFTER[actuation])
         cancel = handle.cancel_goal_async()  # type: ignore[no-untyped-call]
         rclpy.spin_until_future_complete(self.node, cancel, timeout_sec=5.0)
         self.assertEqual(self._wait_result(handle, 5.0), GoalStatus.STATUS_CANCELED)

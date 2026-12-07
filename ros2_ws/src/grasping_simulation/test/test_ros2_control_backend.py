@@ -155,10 +155,11 @@ class TestRos2ControlBackend(unittest.TestCase):
         self.assertLessEqual(stamps[-1], max(clock) + 0.05)
         # 100 Hz controller_manager update rate, measured in simulation time.
         # The controller manager may skip cycles when the host is loaded
-        # (overrun handling), so intervals are never shorter than the period
-        # and typically equal to it.
+        # (overrun handling), and an update can fall one simulation step
+        # (2 ms) early, so intervals are at least the period minus one step
+        # (with a margin for floating-point stamps) and typically equal to it.
         intervals = [b - a for a, b in itertools.pairwise(stamps)]
-        self.assertGreaterEqual(min(intervals), 0.01 - 0.002)
+        self.assertGreaterEqual(min(intervals), 0.01 - 0.002 - 1e-9)
         self.assertAlmostEqual(statistics.median(intervals), 0.01, delta=0.002)
 
     def test_dynamic_joint_states_expose_position_only(self) -> None:

@@ -36,6 +36,8 @@ from rclpy.action.client import ActionClient
 from rclpy.node import Node
 from std_srvs.srv import Trigger
 
+READY_ATTEMPT = 2.0  # s per /gripper/ready request
+
 
 def wait_for_gateway_ready(node: Node, timeout: float) -> None:
     """
@@ -48,12 +50,13 @@ def wait_for_gateway_ready(node: Node, timeout: float) -> None:
     message = 'no answer'
     try:
         while time.monotonic() < deadline:
+            # Each attempt is short: a request sent while the service is still
+            # being discovered can be lost, and is then sent again.
+            attempt = min(READY_ATTEMPT, max(deadline - time.monotonic(), 0.1))
             try:
-                response = call_service(
-                    node, client, Trigger.Request(), max(deadline - time.monotonic(), 0.1)
-                )
+                response = call_service(node, client, Trigger.Request(), attempt)
             except TimeoutError:
-                break
+                continue
             assert isinstance(response, Trigger.Response)
             if response.success:
                 return
