@@ -104,3 +104,15 @@ Verified on 2026-12-07:
   services.
 - The upstream headless demo (see above) loaded the plugin through the
   controller manager and activated controllers.
+
+## Pinning
+
+- `requirements.txt` pins the Python bindings (`mujoco==3.12.0`);
+  `requirements-dev.txt` includes it.
+- `dependencies.yaml` records the expected upstream versions of the apt
+  packages, the MuJoCo version and the upstream source revisions. The ROS 2 apt
+  repository only serves the latest build of each package, so these versions
+  cannot be enforced by apt; the dependency smoke tests compare the installed
+  versions against this file and fail on drift.
+- Model sources (MuJoCo Menagerie) are pinned per model where they are
+  imported.

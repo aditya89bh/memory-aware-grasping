@@ -1,4 +1,5 @@
 # Development tooling for repository-level Python code.
+-r requirements.txt
 # ROS 2 Python packages (rclpy, launch, ...) come from the ROS 2 Jazzy apt
 # installation; create the virtualenv with --system-site-packages to see them.
 #

@@ -1,0 +1,41 @@
+# Pinned simulation dependency versions and upstream revisions.
+#
+# The ROS 2 apt repository serves only the latest build of each package, so
+# apt cannot lock these versions. They are recorded here and checked by
+# tests/test_dependency_smoke.py, which fails when the installed versions drift.
+# Update this file deliberately, in a reviewed change, after re-validation.
+# Rationale: docs/design-decisions/0002-simulation-dependencies.md
+
+platform:
+  ubuntu: "24.04"
+  ros_distro: jazzy
+  python: "3.12"
+
+mujoco:
+  # C++ library vendored by ros-jazzy-mujoco-vendor and the PyPI bindings
+  # (requirements.txt) must be identical.
+  version: "3.12.0"
+
+apt:
+  # Upstream package version (the part before the Debian revision).
+  ros-jazzy-mujoco-ros2-control: "0.1.4"
+  ros-jazzy-mujoco-ros2-control-msgs: "0.1.4"
+  ros-jazzy-mujoco-vendor: "0.1.2"
+  ros-jazzy-controller-manager: "4.50.0"
+  ros-jazzy-joint-state-broadcaster: "4.43.1"
+  ros-jazzy-parallel-gripper-controller: "4.43.1"
+  ros-jazzy-position-controllers: "4.43.1"
+  ros-jazzy-xacro: "2.1.1"
+  ros-jazzy-robot-state-publisher: "3.3.4"
+
+upstream_sources:
+  # Source revisions matching the installed binaries, used when reading or
+  # citing upstream behaviour.
+  mujoco_ros2_control:
+    url: https://github.com/ros-controls/mujoco_ros2_control
+    tag: "0.1.4"
+    commit: 3067827c09ca9eeefd33b960a127d46599466752
+  ros2_controllers:
+    url: https://github.com/ros-controls/ros2_controllers
+    tag: "4.43.1"
+    commit: bee185cbb98815116af9cfb00ff595b0b800e91a
