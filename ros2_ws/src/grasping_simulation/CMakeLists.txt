@@ -23,6 +23,7 @@ if(BUILD_TESTING)
   ament_add_pytest_test(test_franka_object_contact test/test_franka_object_contact.py TIMEOUT 120)
   ament_add_pytest_test(test_robotiq_object_contact test/test_robotiq_object_contact.py TIMEOUT 120)
   ament_add_pytest_test(test_regression test/test_regression.py TIMEOUT 180)
+  ament_add_pytest_test(test_demo test/test_demo.py TIMEOUT 180 ENV MUJOCO_GL=egl)
   ament_add_pytest_test(test_headless test/test_headless.py TIMEOUT 120 ENV MUJOCO_GL=egl)
 
   # Tests that start a simulation run on their own ROS domain (picked by
