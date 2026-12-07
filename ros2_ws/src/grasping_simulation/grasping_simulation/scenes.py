@@ -1,0 +1,159 @@
+# Copyright 2026 Aditya Bhatia
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in
+# all copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+# THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+# THE SOFTWARE.
+
+"""
+Compose simulation scenes: a gripper scene plus one shared grasp test object.
+
+The object rests on a thin static pedestal so that its centre is at the
+height of the gripper's finger pads, between the open fingers. Composed
+scenes are written as MJCF files that include the gripper scene and attach
+the object, so mujoco_ros2_control can load them like any other model.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+from ament_index_python.packages import get_package_share_directory
+
+if TYPE_CHECKING:
+    from grasping_simulation.headless import HeadlessSimulation
+
+PEDESTAL_RADIUS = 0.008  # m; well inside the fingers' closing envelope
+
+
+@dataclass(frozen=True)
+class GraspObject:
+    """A shared test object: MJCF file and its geometry."""
+
+    file: str  # relative to the package's mjcf/objects directory
+    width: float  # m, across the closing direction (any horizontal direction)
+    height: float  # m
+    mass: float  # kg
+
+
+@dataclass(frozen=True)
+class GripperScene:
+    """A gripper's ROS 2 scene and where its finger pads close."""
+
+    scene: str  # relative to the package's mjcf directory
+    grasp_height: float  # m, height of the finger-pad centres above the floor
+    root_body: str  # MuJoCo body whose subtree is the gripper
+    actuator: str  # the single position actuator, named after its joint
+    # Open configuration (joint, position) set at start-up by the ros2_control
+    # initial values; joints not listed start at the MuJoCo default.
+    open_positions: tuple[tuple[str, float], ...] = ()
+
+
+OBJECTS: dict[str, GraspObject] = {
+    'cylinder_d30': GraspObject('cylinder_d30.xml', width=0.03, height=0.06, mass=0.05),
+    'cylinder_d50': GraspObject('cylinder_d50.xml', width=0.05, height=0.06, mass=0.10),
+    'cylinder_d70': GraspObject('cylinder_d70.xml', width=0.07, height=0.06, mass=0.15),
+    'cube_40': GraspObject('cube_40.xml', width=0.04, height=0.04, mass=0.08),
+}
+
+GRIPPERS: dict[str, GripperScene] = {
+    'franka_hand': GripperScene(
+        'franka_hand/ros2_control_scene.xml',
+        grasp_height=0.147,
+        root_body='hand',
+        actuator='finger_joint1',
+        open_positions=(('finger_joint1', 0.04), ('finger_joint2', 0.04)),
+    ),
+    'robotiq_2f85': GripperScene(
+        'robotiq_2f85/ros2_control_scene.xml',
+        grasp_height=0.158,
+        root_body='base_mount',
+        actuator='left_driver_joint',
+    ),
+}
+
+
+def mjcf_directory() -> Path:
+    """Return the installed mjcf directory of this package."""
+    return Path(get_package_share_directory('grasping_simulation')) / 'mjcf'
+
+
+def scene_xml(gripper: str, object_name: str, mjcf_dir: Path | None = None) -> str:
+    """Return the MJCF text of ``gripper``'s scene with ``object_name`` added."""
+    if gripper not in GRIPPERS:
+        raise ValueError(f'unknown gripper {gripper!r}; choose one of {sorted(GRIPPERS)}')
+    if object_name not in OBJECTS:
+        raise ValueError(f'unknown object {object_name!r}; choose one of {sorted(OBJECTS)}')
+    base = (mjcf_dir or mjcf_directory()).resolve()
+    gripper_scene = GRIPPERS[gripper]
+    grasp_object = OBJECTS[object_name]
+    pedestal_height = gripper_scene.grasp_height - grasp_object.height / 2
+    return f"""<mujoco model="{gripper}_{object_name}">
+  <include file="{base / gripper_scene.scene}"/>
+  <asset>
+    <model name="grasp_object" file="{base / 'objects' / grasp_object.file}"/>
+  </asset>
+  <worldbody>
+    <geom name="pedestal" type="cylinder" size="{PEDESTAL_RADIUS} {pedestal_height / 2}"
+      pos="0 0 {pedestal_height / 2}" rgba="0.5 0.5 0.5 1"/>
+    <frame pos="0 0 {gripper_scene.grasp_height}">
+      <attach model="grasp_object" body="object" prefix=""/>
+    </frame>
+  </worldbody>
+</mujoco>
+"""
+
+
+def write_scene(
+    gripper: str, object_name: str, directory: Path, mjcf_dir: Path | None = None
+) -> Path:
+    """Write the composed scene into ``directory`` and return its path."""
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / f'{gripper}_{object_name}.xml'
+    path.write_text(scene_xml(gripper, object_name, mjcf_dir), encoding='utf-8')
+    return path
+
+
+def headless_scene(
+    gripper: str, object_name: str | None, directory: Path, mjcf_dir: Path | None = None
+) -> HeadlessSimulation:
+    """
+    Load a gripper scene in the MuJoCo Python bindings, gripper open.
+
+    With ``object_name``, the scene composed with that object (written into
+    ``directory``); with None, the gripper's own ROS 2 scene. The gripper
+    starts in the configuration the ROS 2 simulation starts in, with its
+    actuator holding that position.
+    """
+    # Imported here: the launch file uses this module and must not need the
+    # MuJoCo Python bindings (they are installed in the dev virtualenv only).
+    from grasping_simulation.headless import HeadlessSimulation
+    import mujoco
+
+    if object_name is None:
+        path = (mjcf_dir or mjcf_directory()) / GRIPPERS[gripper].scene
+    else:
+        path = write_scene(gripper, object_name, directory, mjcf_dir)
+    sim = HeadlessSimulation(path)
+    open_positions = dict(GRIPPERS[gripper].open_positions)
+    for joint, position in open_positions.items():
+        sim.data.joint(joint).qpos[0] = position
+    actuator = GRIPPERS[gripper].actuator
+    sim.data.actuator(actuator).ctrl[0] = open_positions.get(actuator, 0.0)
+    mujoco.mj_forward(sim.model, sim.data)
+    return sim

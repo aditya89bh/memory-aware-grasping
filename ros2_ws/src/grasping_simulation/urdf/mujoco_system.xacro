@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<!--
+  Copyright 2026 Aditya Bhatia
+  SPDX-License-Identifier: MIT
+
+  ros2_control hardware block for a MuJoCo-simulated system
+  (mujoco_ros2_control/MujocoSystemInterface). The joint elements are passed
+  in as the children of a <joints> element; joint names must match MuJoCo joint names, and a command
+  interface requires a MuJoCo actuator on that joint (see
+  docs/design-decisions/0003-simulation-architecture.md).
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="mujoco_system" params="name mujoco_model headless sim_speed_factor **joints">
+    <ros2_control name="${name}" type="system">
+      <hardware>
+        <plugin>mujoco_ros2_control/MujocoSystemInterface</plugin>
+        <param name="mujoco_model">${mujoco_model}</param>
+        <param name="headless">${headless}</param>
+        <param name="sim_speed_factor">${sim_speed_factor}</param>
+        <!-- MJCF cameras are for offline rendering; do not publish them. -->
+        <param name="auto_register_cameras">false</param>
+        <!-- Evaluator ground truth: the pose and twist of a grasp test object's
+             free joint, if the scene has one (upstream "floating base" odometry).
+             Not a ros2_control interface; see "Evaluator ground truth" in
+             docs/design-decisions/0003-simulation-architecture.md. -->
+        <param name="odom_free_joint_name">object_joint</param>
+        <param name="odom_topic">/evaluator/object_odometry</param>
+      </hardware>
+      <xacro:insert_block name="joints"/>
+    </ros2_control>
+  </xacro:macro>
+</robot>

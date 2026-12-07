@@ -1,0 +1,23 @@
+# Controllers for the backend test fixture.
+controller_manager:
+  ros__parameters:
+    update_rate: 100  # Hz
+
+joint_state_broadcaster:
+  ros__parameters:
+    type: joint_state_broadcaster/JointStateBroadcaster
+    # Publish only measured joint positions. Both 'joints' and 'interfaces'
+    # must be set for the filter to apply; velocity and effort fields are then
+    # published as NaN ("not available") instead of simulator values. See
+    # docs/design-decisions/0003-simulation-architecture.md.
+    joints:
+      - slider_joint
+    interfaces:
+      - position
+    frame_id: world
+
+position_controller:
+  ros__parameters:
+    type: position_controllers/JointGroupPositionController
+    joints:
+      - slider_joint

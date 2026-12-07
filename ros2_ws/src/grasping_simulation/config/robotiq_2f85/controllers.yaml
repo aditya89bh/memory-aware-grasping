@@ -1,0 +1,36 @@
+# Controllers for the simulated Robotiq 2F-85.
+controller_manager:
+  ros__parameters:
+    update_rate: 100  # Hz
+
+joint_state_broadcaster:
+  ros__parameters:
+    type: joint_state_broadcaster/JointStateBroadcaster
+    # Measured driver angle only (rad); velocity and effort are published as
+    # NaN. See docs/simulation/robotiq-2f85.md.
+    joints:
+      - left_driver_joint
+    interfaces:
+      - position
+    frame_id: base
+
+gripper_controller:
+  ros__parameters:
+    type: parallel_gripper_action_controller/GripperActionController
+    # Action: /gripper_controller/gripper_cmd (control_msgs/ParallelGripperCommand).
+    # Position goal: driver angle in rad (0 open ... 0.8 closed). With no
+    # object the pads meet at about 0.78 rad, so a goal of 0.8 stalls.
+    joint: left_driver_joint
+    goal_tolerance: 0.01  # rad; the spring links leave a ~0.003 rad offset
+    # Blocked fingers (object or the opposite pad) stall: the action then
+    # succeeds with stalled=true and reached_goal=false. The action status is
+    # a command result, not a grasp outcome.
+    allow_stalling: true
+    # Some grasps (e.g. the 50 mm cylinder, held by pads and spring links)
+    # leave the driver chattering at up to ~0.025 rad/s; a lower threshold
+    # never detects the stall. Free motion is ~1.7 rad/s on average.
+    stall_velocity_threshold: 0.05  # rad/s
+    stall_timeout: 1.0  # s
+    # No max_effort_interface / max_velocity_interface: the simulated
+    # hardware has no speed or force input. Goal velocity and effort are
+    # ignored; see docs/simulation/robotiq-2f85.md.

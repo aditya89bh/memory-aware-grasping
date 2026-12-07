@@ -1,0 +1,31 @@
+<!--
+  Copyright 2026 Aditya Bhatia
+  SPDX-License-Identifier: MIT
+
+  Backend test fixture: one prismatic joint driven by a MuJoCo position
+  actuator. Used to validate the ros2_control <-> MuJoCo path independently
+  of any gripper model. Not a gripper.
+-->
+<mujoco model="slider_fixture">
+  <include file="../world.xml"/>
+
+  <worldbody>
+    <body name="slider" pos="0 0 0.1">
+      <joint name="slider_joint" type="slide" axis="1 0 0" range="-0.1 0.1" damping="5"/>
+      <geom type="box" size="0.02 0.02 0.02" mass="0.2" rgba="0.2 0.4 0.8 1" contype="0"
+        conaffinity="0"/>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <!-- Position servo: ctrl is the target joint position in metres. -->
+    <position name="slider_joint" joint="slider_joint" kp="200" dampratio="1" ctrlrange="-0.1 0.1"/>
+  </actuator>
+
+  <keyframe>
+    <!-- Start at rest with the servo target already at 0.04 m. Used by the
+         lifecycle test so that a replay does not depend on when the
+         controller first writes its (identical) command after a reset. -->
+    <key name="replay" qpos="0" qvel="0" ctrl="0.04"/>
+  </keyframe>
+</mujoco>

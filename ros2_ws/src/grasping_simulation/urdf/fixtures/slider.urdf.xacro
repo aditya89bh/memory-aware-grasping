@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<!--
+  Copyright 2026 Aditya Bhatia
+  SPDX-License-Identifier: MIT
+
+  Description of the backend test fixture mjcf/fixtures/slider.xml.
+-->
+<robot name="slider_fixture" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="headless" default="true"/>
+  <xacro:arg name="sim_speed_factor" default="1.0"/>
+  <xacro:arg name="mujoco_model" default="$(find grasping_simulation)/mjcf/fixtures/slider.xml"/>
+  <xacro:include filename="$(find grasping_simulation)/urdf/mujoco_system.xacro"/>
+
+  <link name="world"/>
+  <link name="slider">
+    <inertial>
+      <mass value="0.2"/>
+      <inertia ixx="5.3e-5" ixy="0" ixz="0" iyy="5.3e-5" iyz="0" izz="5.3e-5"/>
+    </inertial>
+  </link>
+  <joint name="slider_joint" type="prismatic">
+    <parent link="world"/>
+    <child link="slider"/>
+    <origin xyz="0 0 0.1"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-0.1" upper="0.1" effort="20" velocity="1.0"/>
+  </joint>
+
+  <xacro:mujoco_system name="SliderFixture"
+    mujoco_model="$(arg mujoco_model)"
+    headless="$(arg headless)" sim_speed_factor="$(arg sim_speed_factor)">
+    <joints>
+      <joint name="slider_joint">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+      </joint>
+    </joints>
+  </xacro:mujoco_system>
+</robot>

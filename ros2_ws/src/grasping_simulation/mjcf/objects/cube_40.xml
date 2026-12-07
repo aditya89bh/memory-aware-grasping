@@ -1,0 +1,16 @@
+<!--
+  Copyright 2026 Aditya Bhatia
+  SPDX-License-Identifier: MIT
+
+  Grasp test object "cube_40": rigid box, size (MuJoCo half-sizes) 0.02 0.02 0.02 m,
+  mass 0.08 kg, default MuJoCo friction. The body is named "object" and
+  carries a free joint; scenes attach it with grasping_simulation.scenes.
+-->
+<mujoco model="cube_40">
+  <worldbody>
+    <body name="object">
+      <freejoint name="object_joint"/>
+      <geom name="object_geom" type="box" size="0.02 0.02 0.02" mass="0.08" rgba="0.7 0.3 0.6 1"/>
+    </body>
+  </worldbody>
+</mujoco>

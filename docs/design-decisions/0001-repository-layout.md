@@ -1,6 +1,6 @@
 # 0001: Repository layout and tooling
 
-- Status: proposed
+- Status: accepted (P01 review)
 - Date: 2026-12-07
 
 ## Context

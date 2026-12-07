@@ -1,7 +1,7 @@
 """Guard the repository skeleton and tooling configuration against regressions."""
 
-import tomllib
 from pathlib import Path
+import tomllib
 
 import pytest
 
@@ -15,7 +15,10 @@ REQUIRED_FILES = (
     'CLAUDE.md',
     '.gitignore',
     'pyproject.toml',
+    'requirements.txt',
     'requirements-dev.txt',
+    'dependencies.yaml',
+    'scripts/setup_dev_environment.sh',
     '.pre-commit-config.yaml',
     '.clang-format',
     '.clang-tidy',

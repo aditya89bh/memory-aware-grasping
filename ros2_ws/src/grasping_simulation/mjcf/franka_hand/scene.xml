@@ -1,0 +1,19 @@
+<!--
+  Franka Emika Panda hand (MuJoCo Menagerie, unmodified) mounted in the shared
+  world, fingers pointing down. The hand is fixed to the world (no arm); the
+  mount height leaves room for test objects on the floor.
+-->
+<mujoco model="franka_hand_scene">
+  <include file="../world.xml"/>
+
+  <asset>
+    <model name="franka_hand" file="../third_party/menagerie/franka_emika_panda/hand.xml"/>
+  </asset>
+
+  <worldbody>
+    <!-- Rotate 180 degrees about x so the fingers point down (-z). -->
+    <body name="mount" pos="0 0 0.25" quat="0 1 0 0">
+      <attach model="franka_hand" body="hand" prefix=""/>
+    </body>
+  </worldbody>
+</mujoco>

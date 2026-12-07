@@ -1,0 +1,72 @@
+# Multi-gripper rendering demo
+
+`grasping_simulation.demo` renders the Franka hand and the Robotiq 2F-85
+grasping every shared test object, side by side, offscreen with the MuJoCo
+Python bindings. Renders are generated on demand and are **not** stored in
+the repository.
+
+## Reproduce
+
+From the repository root, with the dev virtualenv active and the workspace
+built (`scripts/check.sh --ros` or `colcon build` in `ros2_ws`):
+
+```bash
+source /opt/ros/jazzy/setup.bash
+```
+
+```bash
+source ros2_ws/install/setup.bash
+```
+
+```bash
+MUJOCO_GL=egl python3 -m grasping_simulation.demo --output /tmp/grasp_demo
+```
+
+Options: `--objects cylinder_d50 cube_40` (default: all four),
+`--width`/`--height` (pixels per gripper view, default 480 × 360), `--fps`
+(default 30). All four objects take about 50 s.
+
+Output in the chosen directory:
+
+| File | Content |
+|---|---|
+| `<object>/frame_NNNN.png` | frame sequence; left: Franka hand (camera `side`), right: Robotiq 2F-85 (camera `front`) |
+| `<object>.mp4` | the same as H.264 video, written only if `ffmpeg` is installed (it is not a project dependency) |
+| `summary.png` | one row per object; columns: Franka open, closed, pedestal removed, then the same for the Robotiq |
+
+## Scripted trial
+
+Identical for both grippers and every object (simulation time):
+
+1. 0.3 s open, the object resting on its pedestal;
+2. 1.5 s with the gripper commanded fully closed (Franka 0 m, Robotiq
+   0.8 rad);
+3. 1.5 s still closed, with the pedestal removed (made non-colliding and
+   invisible), so the object is held by the fingers alone.
+
+What the renders show corresponds to the tested behaviour in
+`franka-hand.md` and `robotiq-2f85.md` ("Rigid object contact"): the Franka
+fingers stop at the object; the Robotiq linkage wraps around the larger
+cylinders; the objects stay in the grasp after the pedestal is removed (the
+Robotiq's slow slip on the 50 and 70 mm cylinders, at most a few
+millimetres, is barely visible at this scale).
+
+## The same scene through ROS 2
+
+The demo runs the physics directly. To drive the same scene through
+ROS 2 instead (with a viewer window if a display is available):
+
+```bash
+ros2 launch grasping_simulation simulation.launch.py system:=robotiq_2f85 object:=cylinder_d50 headless:=false
+```
+
+```bash
+ros2 action send_goal /gripper_controller/gripper_cmd control_msgs/action/ParallelGripperCommand "{command: {position: [0.8]}}"
+```
+
+## Verified (`test/test_demo.py`)
+
+PNG encoding round-trips; a demo run writes the expected number of frames
+of the expected size, both views show a scene, the frames change over the
+trial and the summary has one column per phase and gripper. Video encoding
+is tested only where `ffmpeg` is installed (skipped in CI).

@@ -1,0 +1,95 @@
+<?xml version="1.0"?>
+<!--
+  Copyright 2026 Aditya Bhatia
+  SPDX-License-Identifier: MIT
+
+  Simulated Franka hand (mjcf/franka_hand/ros2_control_scene.xml): kinematics
+  for TF and the ros2_control interfaces. Frames, joint origins and axes match
+  the MJCF (checked by test/test_franka_hand_description.py); inertial values
+  are copied from the Menagerie model. Joint names are the MuJoCo names
+  (franka_description uses a panda_ prefix).
+
+  finger_joint1 is the commanded joint (metres per finger, 0 to 0.04).
+  finger_joint2 mirrors it through a MuJoCo equality constraint; it is exported
+  as a state-only mimic joint so that /joint_states carries both measured
+  finger positions, as on the real hand.
+-->
+<robot name="franka_hand" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="headless" default="true"/>
+  <xacro:arg name="sim_speed_factor" default="1.0"/>
+  <xacro:arg name="mujoco_model"
+    default="$(find grasping_simulation)/mjcf/franka_hand/ros2_control_scene.xml"/>
+  <xacro:include filename="$(find grasping_simulation)/urdf/mujoco_system.xacro"/>
+
+  <xacro:property name="finger_stroke" value="0.04"/>
+  <xacro:macro name="finger_inertial">
+    <inertial>
+      <mass value="0.015"/>
+      <inertia ixx="2.375e-6" ixy="0" ixz="0" iyy="2.375e-6" iyz="0" izz="7.5e-7"/>
+    </inertial>
+  </xacro:macro>
+
+  <link name="world"/>
+  <link name="hand">
+    <inertial>
+      <origin xyz="-0.01 0 0.03"/>
+      <mass value="0.73"/>
+      <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.0025" iyz="0" izz="0.0017"/>
+    </inertial>
+  </link>
+  <!-- MJCF: mount at z 0.25 rotated pi about x, hand rotated pi about z. -->
+  <joint name="hand_mount" type="fixed">
+    <parent link="world"/>
+    <child link="hand"/>
+    <origin xyz="0 0 0.25" rpy="0 ${pi} 0"/>
+  </joint>
+
+  <link name="left_finger">
+    <xacro:finger_inertial/>
+  </link>
+  <joint name="finger_joint1" type="prismatic">
+    <parent link="hand"/>
+    <child link="left_finger"/>
+    <origin xyz="0 0 0.0584"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0" upper="${finger_stroke}" effort="100" velocity="0.3"/>
+  </joint>
+
+  <link name="right_finger">
+    <xacro:finger_inertial/>
+  </link>
+  <joint name="finger_joint2" type="prismatic">
+    <parent link="hand"/>
+    <child link="right_finger"/>
+    <origin xyz="0 0 0.0584" rpy="0 0 ${pi}"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0" upper="${finger_stroke}" effort="100" velocity="0.3"/>
+    <mimic joint="finger_joint1"/>
+  </joint>
+
+  <xacro:mujoco_system name="FrankaHand"
+    mujoco_model="$(arg mujoco_model)"
+    headless="$(arg headless)" sim_speed_factor="$(arg sim_speed_factor)">
+    <joints>
+      <joint name="finger_joint1">
+        <command_interface name="position">
+          <param name="min">0</param>
+          <param name="max">${finger_stroke}</param>
+        </command_interface>
+        <!-- Start open, so that a grasp object between the fingers is free. -->
+        <state_interface name="position">
+          <param name="initial_value">${finger_stroke}</param>
+        </state_interface>
+        <!-- Exported only because parallel_gripper_controller requires it (stall
+             detection); the real hand does not measure finger velocity. -->
+        <state_interface name="velocity"/>
+      </joint>
+      <joint name="finger_joint2">
+        <param name="mimic">finger_joint1</param>
+        <state_interface name="position">
+          <param name="initial_value">${finger_stroke}</param>
+        </state_interface>
+      </joint>
+    </joints>
+  </xacro:mujoco_system>
+</robot>

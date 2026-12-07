@@ -1,0 +1,16 @@
+<!--
+  Copyright 2026 Aditya Bhatia
+  SPDX-License-Identifier: MIT
+
+  Grasp test object "cylinder_d30": rigid cylinder, size (MuJoCo half-sizes) 0.015 0.03 m,
+  mass 0.05 kg, default MuJoCo friction. The body is named "object" and
+  carries a free joint; scenes attach it with grasping_simulation.scenes.
+-->
+<mujoco model="cylinder_d30">
+  <worldbody>
+    <body name="object">
+      <freejoint name="object_joint"/>
+      <geom name="object_geom" type="cylinder" size="0.015 0.03" mass="0.05" rgba="0.2 0.5 0.8 1"/>
+    </body>
+  </worldbody>
+</mujoco>

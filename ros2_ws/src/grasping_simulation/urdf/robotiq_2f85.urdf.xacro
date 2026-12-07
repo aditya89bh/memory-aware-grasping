@@ -1,0 +1,120 @@
+<?xml version="1.0"?>
+<!--
+  Copyright 2026 Aditya Bhatia
+  SPDX-License-Identifier: MIT
+
+  Simulated Robotiq 2F-85 (mjcf/robotiq_2f85/ros2_control_scene.xml):
+  kinematics for TF and the ros2_control interfaces. Link and joint names are
+  the MuJoCo body and joint names; frames and axes match the MJCF (checked by
+  test/test_robotiq_description.py). Physics comes from MuJoCo only; no
+  inertial or visual data is included.
+
+  left_driver_joint (driver angle, 0 to 0.8 rad) is the only commanded and
+  the only reported joint, as the real gripper reports a single position. URDF
+  cannot express the closed four-bar linkages, so every other joint is a mimic
+  of left_driver_joint with the free-motion relation measured in MuJoCo
+  (right driver 1, spring link 1, follower -0.96, coupler 0). TF is therefore
+  exact in free motion but does not show the adaptive finger configuration
+  during contact.
+-->
+<robot name="robotiq_2f85" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="headless" default="true"/>
+  <xacro:arg name="sim_speed_factor" default="1.0"/>
+  <xacro:arg name="mujoco_model"
+    default="$(find grasping_simulation)/mjcf/robotiq_2f85/ros2_control_scene.xml"/>
+  <xacro:include filename="$(find grasping_simulation)/urdf/mujoco_system.xacro"/>
+
+  <xacro:property name="driver_range" value="0.8"/>
+
+  <xacro:macro name="mimic_revolute" params="name parent child xyz rpy lower upper multiplier">
+    <joint name="${name}" type="revolute">
+      <parent link="${parent}"/>
+      <child link="${child}"/>
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+      <axis xyz="1 0 0"/>
+      <limit lower="${lower}" upper="${upper}" effort="5" velocity="10"/>
+      <mimic joint="left_driver_joint" multiplier="${multiplier}"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- One finger: y_sign and yaw place the right (+1, 0) or left (-1, pi) side. -->
+  <xacro:macro name="finger" params="side y_sign yaw">
+    <link name="${side}_driver"/>
+    <link name="${side}_coupler"/>
+    <link name="${side}_spring_link"/>
+    <link name="${side}_follower_pivot"/>
+    <link name="${side}_follower"/>
+    <link name="${side}_pad"/>
+
+    <xacro:if value="${side == 'left'}">
+      <joint name="left_driver_joint" type="revolute">
+        <parent link="base"/>
+        <child link="left_driver"/>
+        <origin xyz="0 ${y_sign * 0.0306011} 0.054904" rpy="0 0 ${yaw}"/>
+        <axis xyz="1 0 0"/>
+        <limit lower="0" upper="${driver_range}" effort="5" velocity="10"/>
+      </joint>
+    </xacro:if>
+    <xacro:if value="${side == 'right'}">
+      <xacro:mimic_revolute name="right_driver_joint" parent="base" child="right_driver"
+        xyz="0 ${y_sign * 0.0306011} 0.054904" rpy="0 0 ${yaw}"
+        lower="0" upper="${driver_range}" multiplier="1"/>
+    </xacro:if>
+    <xacro:mimic_revolute name="${side}_coupler_joint" parent="${side}_driver"
+      child="${side}_coupler" xyz="0 0.0315 -0.0041" rpy="0 0 0"
+      lower="-1.57" upper="0" multiplier="0"/>
+    <xacro:mimic_revolute name="${side}_spring_link_joint" parent="base"
+      child="${side}_spring_link" xyz="0 ${y_sign * 0.0132} 0.0609" rpy="0 0 ${yaw}"
+      lower="-0.29670597283" upper="0.8" multiplier="1"/>
+    <!-- The MuJoCo follower joint axis passes through (0 -0.018 0.0065) in the
+         follower body frame: the pivot link sits on the axis. -->
+    <xacro:mimic_revolute name="${side}_follower_joint" parent="${side}_spring_link"
+      child="${side}_follower_pivot" xyz="0 0.037 0.044" rpy="0 0 0"
+      lower="-0.872664" upper="0.872664" multiplier="-0.96"/>
+    <joint name="${side}_follower_body" type="fixed">
+      <parent link="${side}_follower_pivot"/>
+      <child link="${side}_follower"/>
+      <origin xyz="0 0.018 -0.0065"/>
+    </joint>
+    <joint name="${side}_pad_mount" type="fixed">
+      <parent link="${side}_follower"/>
+      <child link="${side}_pad"/>
+      <origin xyz="0 -0.0189 0.01352"/>
+    </joint>
+  </xacro:macro>
+
+  <link name="world"/>
+  <link name="base_mount"/>
+  <link name="base"/>
+  <!-- MJCF: mount at z 0.3 rotated pi about x; base_mount 0.007 below it. -->
+  <joint name="gripper_mount" type="fixed">
+    <parent link="world"/>
+    <child link="base_mount"/>
+    <origin xyz="0 0 0.293" rpy="${pi} 0 0"/>
+  </joint>
+  <joint name="base_joint" type="fixed">
+    <parent link="base_mount"/>
+    <child link="base"/>
+    <origin xyz="0 0 0.0038" rpy="0 0 ${-pi / 2}"/>
+  </joint>
+
+  <xacro:finger side="right" y_sign="1" yaw="0"/>
+  <xacro:finger side="left" y_sign="-1" yaw="${pi}"/>
+
+  <xacro:mujoco_system name="Robotiq2F85"
+    mujoco_model="$(arg mujoco_model)"
+    headless="$(arg headless)" sim_speed_factor="$(arg sim_speed_factor)">
+    <joints>
+      <joint name="left_driver_joint">
+        <command_interface name="position">
+          <param name="min">0</param>
+          <param name="max">${driver_range}</param>
+        </command_interface>
+        <state_interface name="position"/>
+        <!-- Exported only because parallel_gripper_controller requires it (stall
+             detection); the real gripper does not report velocity. -->
+        <state_interface name="velocity"/>
+      </joint>
+    </joints>
+  </xacro:mujoco_system>
+</robot>

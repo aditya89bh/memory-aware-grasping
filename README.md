@@ -4,11 +4,14 @@ A ROS 2-native, hardware-independent adaptive grasping framework that uses
 persistent experience memory to improve the reliability of existing robotic
 grippers.
 
-> **Status: early setup (phase P01).** The repository skeleton, workspace
-> configuration and quality tooling are in place. No controllers, simulation
-> models or memory algorithms have been implemented yet, and no experimental
-> results exist. Nothing in this repository should be read as a performance
-> claim.
+> **Status: P01 (repository setup) complete; simulation foundation
+> implemented, awaiting review.** The Franka hand and the Robotiq 2F-85 run in
+> MuJoCo behind ros2_control with standard controllers; what was verified, and
+> what is unavailable, is recorded in
+> [docs/simulation/validation-results.md](docs/simulation/validation-results.md).
+> No grasping policies, memory algorithms or experimental results exist yet.
+> Nothing in this repository should be read as a performance claim about the
+> real grippers.
 
 ## Research objective
 
@@ -64,8 +67,8 @@ later.
 | Phase | Title | Status |
 |-------|-------|--------|
 | P00 | Research foundation | Handled separately |
-| P01 | Architecture and repository setup | In progress |
-| P02 | ROS 2-native infrastructure | Not started |
+| P01 | Architecture and repository setup | Complete (reviewed) |
+| P02 | ROS 2-native infrastructure | Research and architecture in progress |
 | P03 | MuJoCo simulation environment | Not started |
 | P04 | Franka Hand integration | Not started |
 | P05 | Robotiq 2F-85 integration | Not started |
@@ -87,10 +90,23 @@ later.
 Phases are worked sequentially, each with explicit acceptance criteria and a
 review before the next one begins.
 
+## Responsibilities
+
+- **Research and architecture** (research questions, prior-art review,
+  architecture and interface specifications) are produced separately and
+  delivered on `research/*` branches. Those documents are authoritative
+  requirements for implementation and are not edited by implementation work.
+- **Implementation** (repository setup, programming, builds, tests,
+  simulation runs, debugging and implementation-level documentation) happens
+  on `engineering/*` branches and is merged into `main` only after review.
+- Implementation work does not invent research findings, literature
+  references or performance claims; every reported result must be
+  reproducible from the repository.
+
 ## Repository layout
 
 ```
-docs/              architecture, design decisions, tutorials
+docs/              architecture, design decisions, simulation, tutorials
 research/          research specifications (supplied separately)
 ros2_ws/src/       ROS 2 packages (colcon workspace)
 simulation/        MuJoCo models, worlds and experiment configurations
@@ -110,11 +126,14 @@ for the reasoning behind the layout.
 Target platform: Ubuntu 24.04 with ROS 2 Jazzy (Python 3.12).
 
 ```bash
-python3 -m venv --system-site-packages .venv
+sudo scripts/setup_dev_environment.sh
 source .venv/bin/activate
-pip install -r requirements-dev.txt
 pre-commit install
 ```
+
+Always work with `.venv` activated; see
+[docs/tutorials/development-environment.md](docs/tutorials/development-environment.md)
+for why, and for the fresh-environment validation record.
 
 Run the repository checks:
 
@@ -122,12 +141,20 @@ Run the repository checks:
 scripts/check.sh
 ```
 
-Build the ROS 2 workspace (once packages exist):
+Additionally build and test the ROS 2 workspace (simulation tests included;
+about 3 minutes):
 
 ```bash
-source /opt/ros/jazzy/setup.bash
-cd ros2_ws && colcon build --symlink-install && colcon test
+scripts/check.sh --ros
 ```
+
+Tests that start a simulation run on their own ROS domain, chosen by
+`domain_coordinator`, so they do not interfere with each other or with other
+ROS 2 processes on the host. A `ROS_DOMAIN_ID` already set in the
+environment is respected; `DISABLE_ROS_ISOLATION=1` turns isolation off for
+debugging. CI (`.github/workflows/ci.yml`) runs `scripts/check.sh --ros` in a
+fresh Ubuntu 24.04 container on every push and pull request and keeps the
+test reports as a workflow artifact.
 
 ## Contributing
 
@@ -136,3 +163,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 ## License
 
 [MIT](LICENSE) © Aditya Bhatia
+
+Vendored third-party models keep their own licences; see
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

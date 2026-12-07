@@ -1,0 +1,7 @@
+# Runtime Python dependencies of repository tooling (simulation validation,
+# headless execution, rendering). ROS 2 Python packages and numpy come from the
+# ROS 2 Jazzy / Ubuntu 24.04 apt installation.
+#
+# Must equal the MuJoCo version vendored by ros-jazzy-mujoco-vendor (see
+# dependencies.yaml and docs/design-decisions/0002-simulation-dependencies.md).
+mujoco==3.12.0
