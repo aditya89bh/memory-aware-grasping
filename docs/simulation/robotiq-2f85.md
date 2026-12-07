@@ -126,3 +126,42 @@ Neither may be reported as a measured grip force.
 | Force (current threshold) setting | unavailable: ignored; fixed actuator force limit (±5 on the tendon) |
 | Goal range check | not enforced by the controller; out-of-range goals stall |
 | Activation / reset sequence | unavailable (no activation state in simulation) |
+
+## Feedback
+
+`test/test_robotiq_feedback.py`. Compared with the real gripper as reviewed
+in `research/p02/03-robotiq-2f85-capability-review.md` (research branch):
+
+| Signal | Real gripper | Simulation (ROS 2) |
+|---|---|---|
+| Position | knuckle angle (rad) / register 0–255 | **available**: `/joint_states` `left_driver_joint` (rad, 0 … 0.8), 100 Hz simulation time |
+| Velocity | not reported | **unavailable**: NaN on `/joint_states`; a velocity state interface exists only for the controller's stall detection |
+| Motor current (A) | reported (`gCU`) | **unavailable**: no motor or current model. The MuJoCo actuator force on `/mujoco_actuators_states` is simulator ground truth; converting it to a current would fabricate a measurement |
+| Object status (`gOBJ` 0–3) | reported continuously | **unavailable**: see below |
+| Fault / activation status | reported | **unavailable** |
+| Action feedback during a goal | — | **unavailable**: `parallel_gripper_controller` publishes none |
+| `/dynamic_joint_states` | — | position only |
+
+Exported hardware interfaces: state `left_driver_joint/position`,
+`left_driver_joint/velocity`; command `left_driver_joint/position`.
+
+### Object-status emulation (investigated, not implemented)
+
+The only simulation signals related to object detection are the
+`ParallelGripperCommand` result fields. A mapping `reached_goal` → 3
+(requested position reached), `stalled` while closing → 2 (object detected
+while closing), `stalled` while opening → 1 was examined and found
+insufficient:
+
+- it is available only when a goal ends, after `stall_timeout` (1 s), not
+  continuously while the fingers move (status 0 cannot be reproduced from
+  the result alone);
+- it is ambiguous: closing fully without an object also stalls, because the
+  pads meet at 0.781 rad before the 0.8 rad goal (verified by the test), so
+  "stalled while closing" does not imply an object;
+- the real status depends on the current threshold (effort setting), which
+  the simulation does not model.
+
+Object status is therefore marked **unavailable** in simulation. Any later
+adapter that derives a status from these results must label it as an
+inference, not as gripper-reported object detection.
