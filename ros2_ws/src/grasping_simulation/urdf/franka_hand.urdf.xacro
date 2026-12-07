@@ -76,14 +76,19 @@
           <param name="min">0</param>
           <param name="max">${finger_stroke}</param>
         </command_interface>
-        <state_interface name="position"/>
+        <!-- Start open, so that a grasp object between the fingers is free. -->
+        <state_interface name="position">
+          <param name="initial_value">${finger_stroke}</param>
+        </state_interface>
         <!-- Exported only because parallel_gripper_controller requires it (stall
              detection); the real hand does not measure finger velocity. -->
         <state_interface name="velocity"/>
       </joint>
       <joint name="finger_joint2">
         <param name="mimic">finger_joint1</param>
-        <state_interface name="position"/>
+        <state_interface name="position">
+          <param name="initial_value">${finger_stroke}</param>
+        </state_interface>
       </joint>
     </joints>
   </xacro:mujoco_system>

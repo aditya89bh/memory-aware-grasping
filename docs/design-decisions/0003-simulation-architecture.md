@@ -23,6 +23,7 @@ directory:
 |---|---|
 | `mjcf/world.xml` | shared world: physics options, floor, lights, cameras |
 | `mjcf/fixtures/` | non-gripper fixtures used to test the backend |
+| `mjcf/objects/` | shared grasp test objects (see `docs/simulation/grasp-objects.md`) |
 | `urdf/` | robot descriptions (xacro) with the ros2_control hardware block |
 | `config/` | controller_manager and controller configuration |
 | `grasping_simulation/` | Python: headless execution and test helpers |
