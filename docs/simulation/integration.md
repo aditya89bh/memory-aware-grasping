@@ -49,3 +49,34 @@ Consequences for clients (the future application adapter):
 - Treat `stalled` as "stopped before the goal", not as a grasp: it is also
   reported for out-of-range and non-finite goals and, on the Robotiq, when
   the empty pads meet.
+
+## Simulation regression baseline
+
+`test/test_regression.py` recomputes a fixed set of physics results for both
+grippers with the MuJoCo Python bindings and compares them with
+`ros2_ws/src/grasping_simulation/test/data/regression_baseline.json`:
+
+- free closing and opening of the actuated joint in the gripper-only scene,
+  sampled 0.05–1.0 s after the command changes;
+- for every shared grasp test object: where the actuated joint comes to
+  rest, where the object ends up and the contact normal force per gripper
+  body.
+
+MuJoCo is deterministic, so positions must agree within 1e-6 (m or rad) and
+forces within 0.1 %. A 1 % change of the Franka actuator gain moves the
+closing trajectory by 1.6e-4 m and is detected. The baseline records the
+MuJoCo version (3.12.0); a different version fails the test explicitly.
+
+After an intended change (model, scene or MuJoCo upgrade), regenerate the
+baseline and review the diff in the same change:
+
+```bash
+python3 -m grasping_simulation.regression \
+  --mjcf ros2_ws/src/grasping_simulation/mjcf \
+  --output ros2_ws/src/grasping_simulation/test/data/regression_baseline.json
+```
+
+The ROS 2 path is not part of the baseline: its timing depends on
+asynchronous command staging (see "Lifecycle, stepping and determinism" in
+`docs/design-decisions/0003-simulation-architecture.md`). It is covered by
+the launch tests, with tolerances.

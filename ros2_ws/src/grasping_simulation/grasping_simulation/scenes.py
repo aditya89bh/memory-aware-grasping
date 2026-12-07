@@ -130,20 +130,26 @@ def write_scene(
 
 
 def headless_scene(
-    gripper: str, object_name: str, directory: Path, mjcf_dir: Path | None = None
+    gripper: str, object_name: str | None, directory: Path, mjcf_dir: Path | None = None
 ) -> HeadlessSimulation:
     """
-    Load a composed scene in the MuJoCo Python bindings, gripper open.
+    Load a gripper scene in the MuJoCo Python bindings, gripper open.
 
-    The gripper starts in the configuration the ROS 2 simulation starts in,
-    with its actuator holding that position.
+    With ``object_name``, the scene composed with that object (written into
+    ``directory``); with None, the gripper's own ROS 2 scene. The gripper
+    starts in the configuration the ROS 2 simulation starts in, with its
+    actuator holding that position.
     """
     # Imported here: the launch file uses this module and must not need the
     # MuJoCo Python bindings (they are installed in the dev virtualenv only).
     from grasping_simulation.headless import HeadlessSimulation
     import mujoco
 
-    sim = HeadlessSimulation(write_scene(gripper, object_name, directory, mjcf_dir))
+    if object_name is None:
+        path = (mjcf_dir or mjcf_directory()) / GRIPPERS[gripper].scene
+    else:
+        path = write_scene(gripper, object_name, directory, mjcf_dir)
+    sim = HeadlessSimulation(path)
     open_positions = dict(GRIPPERS[gripper].open_positions)
     for joint, position in open_positions.items():
         sim.data.joint(joint).qpos[0] = position

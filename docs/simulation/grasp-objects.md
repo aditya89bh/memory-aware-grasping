@@ -24,7 +24,9 @@ included as a near-limit object.
 `grasping_simulation.scenes.write_scene(gripper, object)` writes an MJCF that
 includes the gripper's unmodified ROS 2 scene and adds:
 
-- a static pedestal (radius 8 mm, inside the fingers' closing envelope); and
+- a static pedestal (radius 8 mm, inside the fingers' closing envelope; if
+  the object leaves, the Robotiq pads close on the pedestal at 0.72 rad
+  instead of meeting at 0.78 rad); and
 - the object, centred on the gripper axis at the height of the finger-pad
   centres (Franka 0.147 m, Robotiq 0.158 m above the floor), resting on the
   pedestal.
