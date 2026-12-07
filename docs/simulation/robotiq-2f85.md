@@ -93,3 +93,36 @@ Measured with the MuJoCo 3.12.0 Python bindings, timestep 0.002 s
   succeed with `reached_goal=true` and the driver settles 0 … 0.005 rad
   above the goal. A 0.8 rad goal without an object stalls at 0.781 rad,
   where the pads meet.
+
+## Command response
+
+`test/test_robotiq_command_response.py`, simulation time, controller at
+100 Hz (values from runs on 2026-12-07; the tests assert ranges):
+
+| Behaviour | Result |
+|---|---|
+| Driver goals 0, 0.1, 0.2, 0.3, 0.5, 0.65, 0.75 rad | all `SUCCEEDED`, `reached_goal=true`; the driver settles 0.002–0.003 rad above the goal (spring-link load) |
+| Result timing | the goal succeeds when the driver is within `goal_tolerance` (0.01 rad), while still moving: e.g. 0.7407 reported for goal 0.75, settled 0.7519 |
+| 0 → 0.75 rad, motion onset to within 0.01 rad | closing 0.430–0.432 s, opening 0.480–0.484 s (the tendon force is saturated at ±5 for most of the motion) |
+| Goal `velocity` (0.01 vs 10) and `effort` (0 vs 255) | **no effect**: 0.430–0.432 s in all cases |
+| Goal 1.0 rad / −0.1 rad | accepted and forwarded unchanged; the driver stops where the pads meet (0.781 rad) / at its limit plus the spring offset (0.003 rad); `SUCCEEDED` with `stalled=true`, `reached_goal=false` |
+| Goal with 0 or 2 positions | rejected |
+| New goal while one is active | the active goal is `CANCELED`; the new goal executes |
+| `result.state.effort` | always 0.0 (never assigned by `parallel_gripper_controller` 4.43.1) |
+
+### Effort is not force
+
+On the real 2F-85 the effort setting is a motor-current threshold, not a
+measured contact force (`research/p02/03-robotiq-2f85-capability-review.md`).
+In this simulation the goal effort is ignored entirely, and the MuJoCo
+actuator force (`/mujoco_actuators_states`) is simulator ground truth.
+Neither may be reported as a measured grip force.
+
+### Unsupported capabilities (simulation)
+
+| Real-gripper capability | Simulation |
+|---|---|
+| Speed setting | unavailable: ignored; speed fixed by the servo and its force limit |
+| Force (current threshold) setting | unavailable: ignored; fixed actuator force limit (±5 on the tendon) |
+| Goal range check | not enforced by the controller; out-of-range goals stall |
+| Activation / reset sequence | unavailable (no activation state in simulation) |
