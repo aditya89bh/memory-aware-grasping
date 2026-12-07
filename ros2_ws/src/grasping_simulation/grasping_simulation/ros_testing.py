@@ -23,11 +23,14 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import dataclass
 import time
 from typing import TypeVar
 
+from control_msgs.action import ParallelGripperCommand
 from controller_manager_msgs.srv import ListControllers
 import rclpy
+from rclpy.action.client import ActionClient
 from rclpy.client import Client
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
@@ -114,3 +117,67 @@ class JointStateMonitor:
         if self.latest is None or joint not in self.latest.name:
             return None
         return float(self.latest.position[self.latest.name.index(joint)])
+
+
+@dataclass(frozen=True)
+class GripperCommandOutcome:
+    """Terminal action status and result of a ParallelGripperCommand goal."""
+
+    accepted: bool
+    status: int | None = None  # action_msgs/GoalStatus code; None if rejected
+    position: float | None = None  # result.state.position[0]
+    effort: float | None = (
+        None  # result.state.effort[0]: the controller's command, not a measurement
+    )
+    stalled: bool | None = None
+    reached_goal: bool | None = None
+
+
+def send_gripper_command(
+    node: Node,
+    client: ActionClient,
+    position: float | list[float],
+    timeout: float,
+    velocity: float | None = None,
+    effort: float | None = None,
+) -> GripperCommandOutcome:
+    """
+    Send a ParallelGripperCommand goal and wait for its terminal state.
+
+    ``position`` may be a list to send an invalid number of values. Raise
+    TimeoutError if the server is unavailable or the goal does not finish.
+    """
+    # rclpy's ActionClient is not annotated.
+    if not client.wait_for_server(timeout_sec=timeout):  # type: ignore[no-untyped-call]
+        raise TimeoutError('gripper action server not available')
+    goal = ParallelGripperCommand.Goal()
+    goal.command.position = position if isinstance(position, list) else [position]
+    if velocity is not None:
+        goal.command.velocity = [velocity]
+    if effort is not None:
+        goal.command.effort = [effort]
+    deadline = time.monotonic() + timeout
+    send_future = client.send_goal_async(goal)  # type: ignore[no-untyped-call]
+    rclpy.spin_until_future_complete(node, send_future, timeout_sec=timeout)
+    if not send_future.done():
+        raise TimeoutError('no response to the gripper goal')
+    handle = send_future.result()
+    if not handle.accepted:
+        return GripperCommandOutcome(accepted=False)
+    result_future = handle.get_result_async()
+    rclpy.spin_until_future_complete(
+        node, result_future, timeout_sec=max(deadline - time.monotonic(), 0.1)
+    )
+    if not result_future.done():
+        handle.cancel_goal_async()
+        raise TimeoutError('gripper goal did not finish')
+    response = result_future.result()
+    result = response.result
+    return GripperCommandOutcome(
+        accepted=True,
+        status=response.status,
+        position=float(result.state.position[0]) if result.state.position else None,
+        effort=float(result.state.effort[0]) if result.state.effort else None,
+        stalled=bool(result.stalled),
+        reached_goal=bool(result.reached_goal),
+    )

@@ -72,3 +72,22 @@ Measured with the MuJoCo 3.12.0 Python bindings, timestep 0.002 s
 - `/joint_states` (100 Hz, `frame_id: hand`) carries the positions of both
   fingers (half the total opening width each, as on the real hand);
   velocity and effort are NaN.
+
+## Gripper control
+
+`gripper_controller` is the standard `parallel_gripper_controller`
+(`parallel_gripper_action_controller/GripperActionController`, ros2_controllers
+4.43.1) on `finger_joint1`; no custom controller is used.
+
+- Action: `/gripper_controller/gripper_cmd`
+  (`control_msgs/action/ParallelGripperCommand`). The goal is one position in
+  metres **per finger** (0 closed … 0.04 open; total width is twice the
+  value). The real `franka_gripper` actions (`Grasp`, `Move`) use total width;
+  an adapter must convert.
+- `goal_tolerance` 0.002 m. `allow_stalling: true`: when the fingers stop
+  before the goal (for example on an object) for `stall_timeout` (1 s), the
+  action succeeds with `stalled=true`, `reached_goal=false`. The action status
+  is therefore a command result, not a grasp outcome.
+- Verified: open (0.04), close (0.0) and half-open (0.02) goals succeed with
+  `reached_goal=true`, and both measured finger positions reach the target
+  within 0.002 m (`test/test_franka_hand_ros.py`).

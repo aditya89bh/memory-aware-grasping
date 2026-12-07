@@ -14,3 +14,20 @@ joint_state_broadcaster:
     interfaces:
       - position
     frame_id: hand
+
+gripper_controller:
+  ros__parameters:
+    type: parallel_gripper_action_controller/GripperActionController
+    # Action: /gripper_controller/gripper_cmd (control_msgs/ParallelGripperCommand).
+    # Position goal in metres per finger (0 closed ... 0.04 open).
+    joint: finger_joint1
+    goal_tolerance: 0.002  # m
+    # A finger blocked by an object stalls. The action then succeeds with
+    # stalled=true and reached_goal=false: the action status is a command
+    # result, not a grasp outcome.
+    allow_stalling: true
+    stall_velocity_threshold: 0.001  # m/s
+    stall_timeout: 1.0  # s
+    # No max_effort_interface / max_velocity_interface: the simulated
+    # hardware has no speed or force input, so goal velocity and effort are
+    # ignored. See docs/simulation/franka-hand.md.

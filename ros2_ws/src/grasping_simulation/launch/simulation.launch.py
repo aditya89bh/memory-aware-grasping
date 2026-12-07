@@ -55,7 +55,7 @@ SYSTEMS: dict[str, dict[str, object]] = {
     'franka_hand': {
         'description': 'urdf/franka_hand.urdf.xacro',
         'controllers_file': 'config/franka_hand/controllers.yaml',
-        'controllers': ['joint_state_broadcaster'],
+        'controllers': ['joint_state_broadcaster', 'gripper_controller'],
     },
 }
 
