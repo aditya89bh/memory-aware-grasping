@@ -59,6 +59,27 @@ apt-get install -y -q --no-install-recommends \
 # Headless offscreen rendering for MuJoCo (MUJOCO_GL=egl) via Mesa.
 apt-get install -y -q --no-install-recommends libegl1 libgl1-mesa-dri
 
+# ament_xmllint validates package.xml against http://download.ros.org/schema/.
+# That server answers the HTTP/1.0 requests libxml2 makes with
+# "426 Upgrade Required", so fetch the schemas with curl (HTTP/1.1), verify
+# them against pinned checksums (plain HTTP, integrity from the checksums)
+# and register a local copy in the system XML catalog.
+apt-get install -y -q --no-install-recommends libxml2-utils
+schema_dir=/usr/local/share/ros-package-schema
+mkdir -p "${schema_dir}"
+# package_format3.xsd is self-contained (it inlines package_common.xsd).
+curl -sSfL "http://download.ros.org/schema/package_format3.xsd" \
+  -o "${schema_dir}/package_format3.xsd"
+echo "585201809cbf8c81ec5a4d7d84d827f4676dd62a4bc0a812da7a485dea2ad43a  ${schema_dir}/package_format3.xsd" \
+  | sha256sum -c --quiet -
+if [[ ! -f /etc/xml/catalog ]]; then
+  mkdir -p /etc/xml
+  xmlcatalog --noout --create /etc/xml/catalog
+fi
+xmlcatalog --noout --del "http://download.ros.org/schema/" /etc/xml/catalog || true
+xmlcatalog --noout --add rewriteURI "http://download.ros.org/schema/" \
+  "file://${schema_dir}/" /etc/xml/catalog
+
 # ROS 2 Jazzy is built for Python 3.12 (Ubuntu's default). Some images point
 # /usr/bin/python3 at another interpreter, which breaks rclpy; restore it.
 if [[ "$(readlink -f /usr/bin/python3)" != "/usr/bin/python3.12" ]]; then
