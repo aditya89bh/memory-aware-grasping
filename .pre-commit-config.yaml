@@ -7,6 +7,9 @@ repos:
     hooks:
       - id: check-added-large-files
         args: [--maxkb=1024]
+        # Vendored model meshes are kept byte-identical to upstream; their
+        # sizes are recorded in each PROVENANCE.md.
+        exclude: ^ros2_ws/src/grasping_simulation/mjcf/third_party/
       - id: check-merge-conflict
       - id: check-yaml
       - id: check-toml

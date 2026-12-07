@@ -37,7 +37,7 @@ import yaml
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = PACKAGE_ROOT.parents[2]
 THIRD_PARTY = PACKAGE_ROOT / 'mjcf' / 'third_party'
-MENAGERIE_MODELS = ('franka_emika_panda',)
+MENAGERIE_MODELS = ('franka_emika_panda', 'robotiq_2f85')
 CHECKSUM_LINE = re.compile(r'^([0-9a-f]{64})  (\S+)$')
 
 
@@ -92,3 +92,20 @@ def test_franka_hand_scene_loads() -> None:
     mujoco.mj_forward(model, data)
     # Mounted above the floor with the fingers below the hand body.
     assert data.body('left_finger').xpos[2] < data.body('hand').xpos[2]
+
+
+def test_robotiq_2f85_scene_loads() -> None:
+    model = mujoco.MjModel.from_xml_path(str(PACKAGE_ROOT / 'mjcf' / 'robotiq_2f85' / 'scene.xml'))
+    joints = {model.joint(i).name for i in range(model.njnt)}
+    expected = {
+        f'{side}_{part}_joint'
+        for side in ('left', 'right')
+        for part in ('driver', 'coupler', 'spring_link', 'follower')
+    }
+    assert joints == expected
+    assert [model.actuator(i).name for i in range(model.nu)] == ['fingers_actuator']
+    assert model.opt.timestep == pytest.approx(0.002)
+    data = mujoco.MjData(model)
+    mujoco.mj_forward(model, data)
+    # Mounted with the fingers below the base, above the floor.
+    assert 0.0 < data.site('pinch').xpos[2] < data.body('base').xpos[2]
