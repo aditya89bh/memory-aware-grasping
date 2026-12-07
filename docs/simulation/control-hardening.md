@@ -92,6 +92,7 @@ Tests and clients in this project use `/gripper/command`.
 |---|---|
 | `test_validation.py`, `test_limits.py` | unit tests of validation and limits: NaN, ±inf, non-numbers, missing, wrong dimension, unsupported inputs, unknown joints, inclusive boundaries, configuration errors |
 | `test_gateway_ros.py` | Franka hand through the gateway: valid goals move the fingers; invalid goals are rejected without motion |
+| `test_grasp_cycle_ros.py` | one client session through `gripper_control.launch.py` with `cylinder_d50`, for both grippers with `force_pid` and the Robotiq with `servo`: open, an invalid goal rejected without motion, a grasp (with speed and effort where supported) that succeeds as stalled and holds, a release goal preempted by another, a cancellation mid-stroke, and re-opening; every accepted goal ends in exactly one outcome with its goal id, the rejected one in one rejection |
 | `test_command_rejection_ros.py` | both grippers with `force_pid`, and the Robotiq with `servo`: every invalid goal (NaN/±inf per field, just outside each bound, far out of range, missing position, extra values, speed outside its range or zero or negative, unsupported speed (servo) and effort, unknown joint names), each rejected with the expected code, its reason published, and the joint watched for 1 s without motion (< 1e-4 m Franka, < 1e-3 rad Robotiq); goals exactly at each limit are executed |
 
 ## Readiness

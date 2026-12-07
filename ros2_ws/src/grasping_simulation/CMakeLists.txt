@@ -30,6 +30,7 @@ if(BUILD_TESTING)
   ament_add_pytest_test(test_robotiq_parameter_response test/test_robotiq_parameter_response.py TIMEOUT 300)
   ament_add_pytest_test(test_observations test/test_observations.py)
   ament_add_pytest_test(test_regression test/test_regression.py TIMEOUT 180)
+  ament_add_pytest_test(test_regression_force_pid test/test_regression_force_pid.py TIMEOUT 180)
   ament_add_pytest_test(test_demo test/test_demo.py TIMEOUT 180 ENV MUJOCO_GL=egl)
   ament_add_pytest_test(test_headless test/test_headless.py TIMEOUT 120 ENV MUJOCO_GL=egl)
 

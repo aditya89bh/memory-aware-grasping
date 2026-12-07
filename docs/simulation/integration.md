@@ -50,7 +50,17 @@ Consequences for clients (the future application adapter):
   reported for out-of-range and non-finite goals and, on the Robotiq, when
   the empty pads meet.
 
-## Simulation regression baseline
+## Simulation regression baselines
+
+Two baselines are kept, versioned separately (commit 20 of assignment 02).
+v1 is unchanged since P01; v2 covers the force-actuated models added later.
+
+| Version | File | Models | Test |
+|---|---|---|---|
+| v1 | `test/data/regression_baseline.json` | position-servo models (`servo` actuation), commanded by `ctrl` | `test_regression.py` |
+| v2 | `test/data/regression_baseline_v2_force_pid.json` | force-actuated models with the headless replica of the position PID (`force_pid`) | `test_regression_force_pid.py` |
+
+### v1 (servo)
 
 `test/test_regression.py` recomputes a fixed set of physics results for both
 grippers with the MuJoCo Python bindings and compares them with
@@ -76,7 +86,37 @@ python3 -m grasping_simulation.regression \
   --output ros2_ws/src/grasping_simulation/test/data/regression_baseline.json
 ```
 
-The ROS 2 path is not part of the baseline: its timing depends on
+### v2 (force_pid)
+
+`test/test_regression_force_pid.py` recomputes, for both grippers, fully
+closing from open (`grasping_simulation.regression.force_cases`):
+
+- free motion at three speeds (Franka 0.01, 0.05, 0.1 m/s; Robotiq 0.2,
+  1.0, 1.5 rad/s) with the default effort;
+- a grasp of every shared object at the default speed and effort;
+- a grasp of `cylinder_d50` at three effort limits (Franka 5, 20, 60 N;
+  Robotiq 0.5, 2.5, 5 N·m).
+
+Each case records the measurements of
+`grasping_simulation.parameter_response` (final position, whether the target
+was reached, motion time, tracking error, first contact time, actuator force,
+total contact normal force, object displacement). Positions must agree
+within 1e-6, times within one control period (0.01 s), forces within 0.1 %
+(or 1e-3 absolute). A plausibility test also checks the recorded file
+itself: faster ramps finish sooner, and more effort squeezes harder without
+exceeding the limit. The file states `baseline_version: 2` and
+`actuation: force_pid`; v1 has neither field.
+
+Regenerate after an intended change:
+
+```bash
+python3 -m grasping_simulation.regression --actuation force_pid \
+  --mjcf ros2_ws/src/grasping_simulation/mjcf \
+  --config ros2_ws/src/grasping_simulation/config \
+  --output ros2_ws/src/grasping_simulation/test/data/regression_baseline_v2_force_pid.json
+```
+
+The ROS 2 path is not part of either baseline: its timing depends on
 asynchronous command staging (see "Lifecycle, stepping and determinism" in
 `docs/design-decisions/0003-simulation-architecture.md`). It is covered by
 the launch tests, with tolerances.
