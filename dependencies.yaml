@@ -39,3 +39,12 @@ upstream_sources:
     url: https://github.com/ros-controls/ros2_controllers
     tag: "4.43.1"
     commit: bee185cbb98815116af9cfb00ff595b0b800e91a
+
+models:
+  # Robot models vendored under ros2_ws/src/grasping_simulation/mjcf/third_party/
+  # (unmodified; checksums in each model's PROVENANCE.md).
+  mujoco_menagerie:
+    url: https://github.com/google-deepmind/mujoco_menagerie
+    commit: 526cc497b73413ecd990200b926be9357c6e6b26
+    models:
+      franka_emika_panda: Apache-2.0
