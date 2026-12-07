@@ -188,6 +188,9 @@ class TestSimulationLifecycle(unittest.TestCase):
 
             response = self._step(50)
             self.assertTrue(response.success, response.message)
+            # Let /clock messages from the 50 steps arrive first: a late one
+            # would otherwise be taken for the value after the next step.
+            self._settle_messages(0.5)
             after, extra_steps = self._clock_by_stepping()
             self.assertAlmostEqual(after - before, (50 + extra_steps) * TIMESTEP, places=9)
         finally:
