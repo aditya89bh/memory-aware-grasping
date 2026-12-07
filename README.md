@@ -4,11 +4,11 @@ A ROS 2-native, hardware-independent adaptive grasping framework that uses
 persistent experience memory to improve the reliability of existing robotic
 grippers.
 
-> **Status: early setup (phase P01).** The repository skeleton, workspace
-> configuration and quality tooling are in place. No controllers, simulation
-> models or memory algorithms have been implemented yet, and no experimental
-> results exist. Nothing in this repository should be read as a performance
-> claim.
+> **Status: P01 (repository setup) complete; simulation foundation in
+> progress.** The repository skeleton, workspace configuration and quality
+> tooling are in place and were reviewed. No controllers, memory algorithms or
+> experimental results exist yet. Nothing in this repository should be read as
+> a performance claim.
 
 ## Research objective
 
@@ -64,8 +64,8 @@ later.
 | Phase | Title | Status |
 |-------|-------|--------|
 | P00 | Research foundation | Handled separately |
-| P01 | Architecture and repository setup | In progress |
-| P02 | ROS 2-native infrastructure | Not started |
+| P01 | Architecture and repository setup | Complete (reviewed) |
+| P02 | ROS 2-native infrastructure | Research and architecture in progress |
 | P03 | MuJoCo simulation environment | Not started |
 | P04 | Franka Hand integration | Not started |
 | P05 | Robotiq 2F-85 integration | Not started |
@@ -86,6 +86,19 @@ later.
 
 Phases are worked sequentially, each with explicit acceptance criteria and a
 review before the next one begins.
+
+## Responsibilities
+
+- **Research and architecture** (research questions, prior-art review,
+  architecture and interface specifications) are produced separately and
+  delivered on `research/*` branches. Those documents are authoritative
+  requirements for implementation and are not edited by implementation work.
+- **Implementation** (repository setup, programming, builds, tests,
+  simulation runs, debugging and implementation-level documentation) happens
+  on `engineering/*` branches and is merged into `main` only after review.
+- Implementation work does not invent research findings, literature
+  references or performance claims; every reported result must be
+  reproducible from the repository.
 
 ## Repository layout
 
