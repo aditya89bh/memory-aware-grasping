@@ -99,6 +99,13 @@ SLOW = {
     'franka_hand': NativeParameter(0.01, 'm/s', 'finger_reference_speed'),
     'robotiq_2f85': NativeParameter(0.2, 'rad/s', 'driver_reference_speed'),
 }
+# The grippers' minimum speeds (config/grippers.yaml): a motion that is
+# still running however long the test waits for the UNKNOWN result (Franka
+# 2.5 s to FREE, about twice the SLOW motion).
+SLOWEST = {
+    'franka_hand': NativeParameter(0.005, 'm/s', 'finger_reference_speed'),
+    'robotiq_2f85': NativeParameter(0.1, 'rad/s', 'driver_reference_speed'),
+}
 JOINTS = {
     'franka_hand': ('finger_joint1', 'finger_joint2'),
     'robotiq_2f85': ('left_driver_joint',),
@@ -245,8 +252,11 @@ class TestSessionLifecycle(unittest.TestCase):
         self.assertIs(result.status, ExecutionStatus.SUCCEEDED, result.reason)
         self._rest()
 
-    def _slow_move(self, session: GripperSession, timeout_s: float | None = None) -> CommandHandle:
-        return session.move(FREE, speed=SLOW[self.gripper], timeout_s=timeout_s)
+    def _slow_move(
+        self, session: GripperSession, timeout_s: float | None = None, slowest: bool = False
+    ) -> CommandHandle:
+        speed = (SLOWEST if slowest else SLOW)[self.gripper]
+        return session.move(FREE, speed=speed, timeout_s=timeout_s)
 
     def _switch(self, activate: list[str], deactivate: list[str]) -> None:
         request = SwitchController.Request(
@@ -386,7 +396,8 @@ class TestSessionLifecycle(unittest.TestCase):
 
     def test_h_an_unresolved_command_requires_recovery(self) -> None:
         self._open()
-        result = self._result(self._slow_move(self.hasty))
+        # The slowest motion, so the fingers still move when recovery is first tried.
+        result = self._result(self._slow_move(self.hasty, slowest=True))
         self.assertIs(result.status, ExecutionStatus.UNKNOWN, result.reason)
         self.assertIn('no terminal response', result.reason)
         self.assertIs(self.hasty.state.state, SessionState.RECOVERY_REQUIRED)
@@ -402,7 +413,7 @@ class TestSessionLifecycle(unittest.TestCase):
                 return False
             return True
 
-        self._wait_for(recovered, 15.0, 'recovery')
+        self._wait_for(recovered, 20.0, 'recovery')
         self.assertIs(self.hasty.state.state, SessionState.IDLE)
         self.assertAlmostEqual(self._aperture(), FREE, delta=0.004)  # the goal completed
 
