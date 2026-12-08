@@ -27,7 +27,13 @@ m, a finger speed limit in m/s and an actuator (tendon) force limit in N.
 
 from __future__ import annotations
 
-from grasping_control.adapters.common import GripperAdapter, NativeCommand
+from grasping_control.adapters.common import (
+    GripperAdapter,
+    JointSample,
+    NativeCommand,
+    Reading,
+    SampleState,
+)
 from grasping_control.units import (
     aperture_from_finger,
     aperture_speed_from_finger_speed,
@@ -92,3 +98,14 @@ class FrankaHandAdapter(GripperAdapter):
     def aperture_speed_of(command: NativeCommand) -> float | None:
         """Return the aperture rate limit (m/s) of a native command, if it has one."""
         return None if command.speed is None else aperture_speed_from_finger_speed(command.speed)
+
+    def _observed(self, sample: JointSample | None, state: SampleState) -> dict[str, Reading]:
+        """Finger position (finger_joint1) and aperture (sum of both fingers), measured."""
+        first, second = (self.joint_reading(sample, state, joint, 'm') for joint in FINGER_JOINTS)
+        if first.value is not None and second.value is not None:
+            # Both are measured or both stale: they come from one message.
+            aperture = Reading(first.status, 'm', first.value + second.value, first.reason)
+        else:
+            failed = first if first.value is None else second
+            aperture = Reading(failed.status, 'm', reason=failed.reason)
+        return {'position': first, 'aperture': aperture}

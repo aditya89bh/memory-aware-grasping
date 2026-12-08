@@ -17,13 +17,31 @@
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
-"""Types and behaviour shared by the gripper adapters (not an interface)."""
+"""
+Types and behaviour shared by the gripper adapters (not an interface).
+
+Observations are explicit about what is known. A ``Reading`` is measured,
+estimated, stale (the last value, too old to trust), missing, invalid or
+unavailable; only measured and estimated readings are current values.
+Placeholders are never values: a NaN velocity or effort in
+``/joint_states`` means "not measured", and an unavailable quantity has no
+value at all, never zero.
+"""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
+from enum import Enum
+import math
 
-from grasping_control.capabilities import CapabilityCatalog, GripperCapabilities
+from grasping_control.capabilities import CapabilityCatalog, GripperCapabilities, Observation
+from grasping_control.readiness import ReadinessLimits
+
+# Joint states older than this are stale: the gateway's readiness limit.
+DEFAULT_MAX_AGE = ReadinessLimits().joint_state_timeout  # s
+# Clock skew tolerated before a stamp counts as being in the future.
+FUTURE_TOLERANCE = 1e-3  # s
 
 
 class AdapterError(ValueError):
@@ -40,19 +58,129 @@ class NativeCommand:
     effort: float | None = None  # None: the gateway applies its default
 
 
+class ReadingStatus(Enum):
+    """What a reading's value is worth."""
+
+    MEASURED = 'measured'
+    ESTIMATED = 'estimated'  # computed with a model that can be wrong
+    STALE = 'stale'  # the last value, older than the allowed age
+    MISSING = 'missing'  # expected, but not received
+    INVALID = 'invalid'  # received, but not a usable value
+    UNAVAILABLE = 'unavailable'  # this gripper or simulation does not provide it
+
+
+_WITH_VALUE = (ReadingStatus.MEASURED, ReadingStatus.ESTIMATED, ReadingStatus.STALE)
+
+
+@dataclass(frozen=True)
+class Reading:
+    """One observed quantity: a value only when there is one."""
+
+    status: ReadingStatus
+    unit: str
+    value: float | None = None
+    reason: str = ''
+
+    def __post_init__(self) -> None:
+        """Require a value exactly when there is one, and a reason when it is not current."""
+        if self.status in _WITH_VALUE:
+            if self.value is None or not math.isfinite(self.value):
+                raise ValueError(f'a {self.status.value} reading needs a finite value')
+        elif self.value is not None:
+            raise ValueError(f'a {self.status.value} reading has no value')
+        if (
+            self.status not in (ReadingStatus.MEASURED, ReadingStatus.ESTIMATED)
+            and not self.reason
+        ):
+            raise ValueError(f'a {self.status.value} reading needs a reason')
+
+    @property
+    def current(self) -> bool:
+        """Return whether the value is a current measurement or estimate."""
+        return self.status in (ReadingStatus.MEASURED, ReadingStatus.ESTIMATED)
+
+
+@dataclass(frozen=True)
+class JointSample:
+    """A /joint_states message, independent of ROS 2 types."""
+
+    stamp: float  # s, the header stamp (simulation time)
+    names: tuple[str, ...]
+    positions: tuple[float, ...]
+    velocities: tuple[float, ...] = ()
+    efforts: tuple[float, ...] = ()
+
+    @classmethod
+    def from_message(cls, message: object) -> JointSample:
+        """Convert a sensor_msgs/JointState (any object with its fields)."""
+        stamp = message.header.stamp  # type: ignore[attr-defined]
+        return cls(
+            stamp.sec + stamp.nanosec * 1e-9,
+            tuple(message.name),  # type: ignore[attr-defined]
+            tuple(float(v) for v in message.position),  # type: ignore[attr-defined]
+            tuple(float(v) for v in message.velocity),  # type: ignore[attr-defined]
+            tuple(float(v) for v in message.effort),  # type: ignore[attr-defined]
+        )
+
+    def position(self, joint: str) -> float | None:
+        """Return the joint's position as sent (possibly NaN); None if absent."""
+        return _entry(self.names, self.positions, joint)
+
+
+def _entry(names: Sequence[str], values: Sequence[float], joint: str) -> float | None:
+    if joint not in names:
+        return None
+    index = names.index(joint)
+    return values[index] if index < len(values) else None
+
+
+@dataclass(frozen=True)
+class GripperObservation:
+    """The readings of every quantity of a gripper profile at one time."""
+
+    gripper_id: str
+    stamp: float | None  # s, of the joint state used; None if none
+    age: float | None  # s, at the time of the observation
+    readings: Mapping[str, Reading] = field(default_factory=dict)
+
+    def __getitem__(self, quantity: str) -> Reading:
+        """Return the reading of ``quantity``."""
+        return self.readings[quantity]
+
+
+@dataclass(frozen=True)
+class SampleState:
+    """Whether a joint state can be used, and why not."""
+
+    status: ReadingStatus  # MEASURED (fresh), STALE, MISSING or INVALID
+    reason: str = ''
+    age: float | None = None
+
+
+_NOT_OBSERVED = {
+    Observation.UNAVAILABLE: 'not provided by the simulated gripper',
+    Observation.EVALUATOR_ONLY: 'simulator ground truth, for evaluation code only',
+}
+
+
 class GripperAdapter:
-    """Shared part of an adapter: the profile it was built for."""
+    """Shared part of an adapter: its profile and the freshness of observations."""
 
     GRIPPER_ID = ''
 
-    def __init__(self, capabilities: GripperCapabilities) -> None:
+    def __init__(
+        self, capabilities: GripperCapabilities, max_age: float = DEFAULT_MAX_AGE
+    ) -> None:
         """Bind the adapter to a capability profile of its gripper."""
         if capabilities.gripper_id != self.GRIPPER_ID:
             raise AdapterError(
                 f'{type(self).__name__} needs a {self.GRIPPER_ID} profile, '
                 f'got {capabilities.gripper_id}'
             )
+        if not (math.isfinite(max_age) and max_age > 0.0):
+            raise AdapterError(f'max_age must be finite and positive, got {max_age}')
         self.capabilities = capabilities
+        self.max_age = max_age
 
     @classmethod
     def from_catalog(cls, catalog: CapabilityCatalog, backend: str) -> GripperAdapter:
@@ -68,3 +196,63 @@ class GripperAdapter:
     def backend(self) -> str:
         """Return the gateway backend the profile describes."""
         return self.capabilities.backend_id
+
+    def observe(self, sample: JointSample | None, now: float) -> GripperObservation:
+        """
+        Return the readings of every quantity of the profile.
+
+        ``sample`` is the latest joint state (None if none was received) and
+        ``now`` the current time on the same clock as its stamp. Quantities
+        the profile does not make observable are unavailable, whatever the
+        message contains.
+        """
+        state = self.sample_state(sample, now)
+        readings: dict[str, Reading] = {}
+        for name, quantity in self.capabilities.quantities.items():
+            if not quantity.observable_by_application:
+                reason = _NOT_OBSERVED[quantity.observation]
+                readings[name] = Reading(ReadingStatus.UNAVAILABLE, quantity.unit, reason=reason)
+        readings.update(self._observed(sample, state))
+        missing = set(self.capabilities.quantities) - set(readings)
+        if missing:
+            raise AdapterError(f'{type(self).__name__} gave no reading for {sorted(missing)}')
+        stamp = None if sample is None else sample.stamp
+        return GripperObservation(self.GRIPPER_ID, stamp, state.age, readings)
+
+    def sample_state(self, sample: JointSample | None, now: float) -> SampleState:
+        """Return whether ``sample`` is fresh at ``now``, stale, missing or invalid."""
+        if sample is None:
+            return SampleState(ReadingStatus.MISSING, 'no joint state received')
+        if not (math.isfinite(sample.stamp) and math.isfinite(now)):
+            return SampleState(ReadingStatus.INVALID, 'the joint state stamp is not finite')
+        age = now - sample.stamp
+        if age < -FUTURE_TOLERANCE:
+            return SampleState(
+                ReadingStatus.INVALID, f'the joint state is stamped {-age:.3f} s ahead', age
+            )
+        if age > self.max_age:
+            return SampleState(
+                ReadingStatus.STALE,
+                f'the joint state is {age:.3f} s old (> {self.max_age} s)',
+                age,
+            )
+        return SampleState(ReadingStatus.MEASURED, age=max(age, 0.0))
+
+    def joint_reading(
+        self, sample: JointSample | None, state: SampleState, joint: str, unit: str
+    ) -> Reading:
+        """Return the measured position of ``joint``, or why there is none."""
+        if sample is None or state.status in (ReadingStatus.MISSING, ReadingStatus.INVALID):
+            return Reading(state.status, unit, reason=state.reason)
+        position = sample.position(joint)
+        if position is None:
+            return Reading(
+                ReadingStatus.MISSING, unit, reason=f'{joint} is not in the joint state'
+            )
+        if not math.isfinite(position):
+            return Reading(ReadingStatus.INVALID, unit, reason=f'{joint} position is {position}')
+        return Reading(state.status, unit, position, state.reason)
+
+    def _observed(self, sample: JointSample | None, state: SampleState) -> dict[str, Reading]:
+        """Return the readings of the observable and estimated quantities."""
+        raise NotImplementedError

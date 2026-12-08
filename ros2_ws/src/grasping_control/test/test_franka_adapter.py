@@ -22,13 +22,20 @@
 import math
 from pathlib import Path
 
-from grasping_control.adapters.common import AdapterError, NativeCommand
+from grasping_control.adapters.common import (
+    AdapterError,
+    JointSample,
+    NativeCommand,
+    Reading,
+    ReadingStatus,
+)
 from grasping_control.adapters.franka import FrankaHandAdapter
 from grasping_control.adapters.gateway_client import goal_for
 from grasping_control.capabilities import CapabilityCatalog, load_capabilities
 from grasping_control.limits import load_limits
 from grasping_control.units import UnitError
 import pytest
+from sensor_msgs.msg import JointState
 
 CONFIG = Path(__file__).resolve().parents[1] / 'config'
 
@@ -101,3 +108,127 @@ def test_non_finite_inputs_are_refused(adapter: FrankaHandAdapter, bad: float) -
         adapter.command(0.05, actuator_effort=bad)
     with pytest.raises(UnitError):
         adapter.native(bad)
+
+
+NAN = math.nan
+JOINTS = ('finger_joint1', 'finger_joint2')
+
+
+def _sample(
+    stamp: float = 10.0,
+    positions: tuple[float, ...] = (0.01, 0.012),
+    names: tuple[str, ...] = JOINTS,
+    velocities: tuple[float, ...] = (NAN, NAN),
+    efforts: tuple[float, ...] = (NAN, NAN),
+) -> JointSample:
+    return JointSample(stamp, names, positions, velocities, efforts)
+
+
+def test_fresh_joint_states_are_measured(adapter: FrankaHandAdapter) -> None:
+    observation = adapter.observe(_sample(), now=10.2)
+    assert observation.gripper_id == 'franka_hand'
+    assert observation.stamp == 10.0
+    assert observation.age == pytest.approx(0.2)
+    assert observation['position'] == Reading(ReadingStatus.MEASURED, 'm', 0.01)
+    aperture = observation['aperture']
+    assert aperture.status is ReadingStatus.MEASURED
+    assert aperture.value == pytest.approx(0.022)  # both fingers, not twice the first
+    assert set(observation.readings) == set(adapter.capabilities.quantities)
+
+
+@pytest.mark.parametrize('placeholder', [NAN, 0.0])
+def test_placeholders_are_never_measurements(
+    adapter: FrankaHandAdapter, placeholder: float
+) -> None:
+    sample = _sample(velocities=(placeholder,) * 2, efforts=(placeholder,) * 2)
+    observation = adapter.observe(sample, now=10.0)
+    for quantity in ('speed', 'aperture_speed', 'effort', 'grasp_force', 'object_pose'):
+        reading = observation[quantity]
+        assert reading.status is ReadingStatus.UNAVAILABLE, quantity
+        assert reading.value is None, quantity
+        assert 'ground truth' in reading.reason, quantity
+    for quantity in ('motor_current', 'object_detected'):
+        assert observation[quantity].status is ReadingStatus.UNAVAILABLE
+        assert observation[quantity].reason == 'not provided by the simulated gripper'
+
+
+def test_old_joint_states_are_stale(adapter: FrankaHandAdapter) -> None:
+    observation = adapter.observe(_sample(stamp=10.0), now=11.5)
+    for quantity in ('position', 'aperture'):
+        reading = observation[quantity]
+        assert reading.status is ReadingStatus.STALE
+        assert not reading.current
+        assert '1.500 s old' in reading.reason
+    assert observation['aperture'].value == pytest.approx(0.022)  # the last value, flagged
+
+
+def test_no_joint_state_is_missing(adapter: FrankaHandAdapter) -> None:
+    observation = adapter.observe(None, now=10.0)
+    assert (observation.stamp, observation.age) == (None, None)
+    for quantity in ('position', 'aperture'):
+        assert observation[quantity] == Reading(
+            ReadingStatus.MISSING, 'm', reason='no joint state received'
+        )
+
+
+def test_a_missing_finger_leaves_the_aperture_unknown(adapter: FrankaHandAdapter) -> None:
+    sample = _sample(names=('finger_joint1',), positions=(0.01,))
+    observation = adapter.observe(sample, now=10.0)
+    assert observation['position'].status is ReadingStatus.MEASURED
+    assert observation['aperture'].status is ReadingStatus.MISSING
+    assert 'finger_joint2' in observation['aperture'].reason
+
+
+@pytest.mark.parametrize(
+    'sample, now, reason',
+    [
+        (_sample(positions=(NAN, 0.01)), 10.0, 'finger_joint1 position is nan'),
+        (_sample(stamp=10.5), 10.0, 'stamped 0.500 s ahead'),
+        (_sample(stamp=math.inf), 10.0, 'not finite'),
+    ],
+)
+def test_unusable_joint_states_are_invalid(
+    adapter: FrankaHandAdapter, sample: JointSample, now: float, reason: str
+) -> None:
+    observation = adapter.observe(sample, now)
+    assert observation['position'].status is ReadingStatus.INVALID
+    assert reason in observation['position'].reason
+    assert observation['aperture'].value is None
+
+
+def test_the_allowed_age_is_configurable(catalog: CapabilityCatalog) -> None:
+    strict = FrankaHandAdapter(catalog.get('franka_hand', 'trajectory'), max_age=0.05)
+    assert strict.observe(_sample(), now=10.1)['position'].status is ReadingStatus.STALE
+    with pytest.raises(AdapterError, match='max_age'):
+        FrankaHandAdapter(catalog.get('franka_hand', 'trajectory'), max_age=0.0)
+
+
+def test_joint_state_messages_are_converted() -> None:
+    message = JointState()
+    message.header.stamp.sec = 12
+    message.header.stamp.nanosec = 500_000_000
+    message.name = list(JOINTS)
+    message.position = [0.01, 0.012]
+    message.velocity = [NAN, NAN]
+    sample = JointSample.from_message(message)
+    assert sample.stamp == pytest.approx(12.5)
+    assert sample.position('finger_joint2') == pytest.approx(0.012)
+    assert sample.position('finger_joint3') is None
+    assert sample.efforts == ()
+
+
+@pytest.mark.parametrize(
+    'status, value, reason',
+    [
+        (ReadingStatus.MEASURED, None, ''),
+        (ReadingStatus.ESTIMATED, NAN, ''),
+        (ReadingStatus.STALE, 0.01, ''),
+        (ReadingStatus.UNAVAILABLE, 0.0, 'not provided'),
+        (ReadingStatus.MISSING, None, ''),
+    ],
+)
+def test_readings_carry_a_value_only_when_there_is_one(
+    status: ReadingStatus, value: float | None, reason: str
+) -> None:
+    with pytest.raises(ValueError):
+        Reading(status, 'm', value, reason)
