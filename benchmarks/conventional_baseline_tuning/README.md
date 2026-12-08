@@ -85,6 +85,19 @@ python benchmarks/conventional_baseline_tuning/tune.py --split held_out
 ```
 
 Results go to `results/conventional_baseline_tuning/<gripper>_<split>.json`.
+
+To check that a fresh run reproduces the committed results, write it to
+another directory and compare:
+
+```bash
+python benchmarks/conventional_baseline_tuning/compare.py <fresh directory>
+```
+
+`compare.py` requires the same selection, the same profile file for the
+held-out results (SHA-256), and per trial the same native parameters and
+evaluator label. Continuous measurements must agree within tolerances.
+CI runs both splits with `--require-clean` and this comparison on every
+push.
 Each file records the configuration and profile file hashes, the code
 revision, the environment, the retention criterion, every trial, the
 per-combination summaries and (development) the selection.

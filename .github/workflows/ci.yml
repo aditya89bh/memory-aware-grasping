@@ -61,6 +61,30 @@ jobs:
           path: ${{ runner.temp }}/gripper_parameter_response/
           if-no-files-found: error
           retention-days: 30
+      # The conventional baseline's tuning and held-out report, rerun on the
+      # committed code in a fresh environment and compared with the committed
+      # results: the frozen profiles must still be the development selection,
+      # and the held-out labels must not change silently.
+      - name: Reproduce conventional baseline tuning
+        shell: bash
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          source ros2_ws/install/setup.bash
+          source .venv/bin/activate
+          out="$RUNNER_TEMP/conventional_baseline_tuning"
+          python benchmarks/conventional_baseline_tuning/tune.py --split development \
+            --require-clean --output "$out"
+          python benchmarks/conventional_baseline_tuning/tune.py --split held_out \
+            --require-clean --output "$out"
+          python benchmarks/conventional_baseline_tuning/compare.py "$out"
+      - name: Keep conventional baseline results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: conventional-baseline-tuning
+          path: ${{ runner.temp }}/conventional_baseline_tuning/
+          if-no-files-found: warn
+          retention-days: 30
       - name: Keep test reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
