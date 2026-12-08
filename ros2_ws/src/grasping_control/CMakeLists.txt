@@ -65,6 +65,7 @@ if(BUILD_TESTING)
   add_isolated_launch_test(test/test_controller_deactivation_ros.py TIMEOUT 300)
   add_isolated_launch_test(test/test_execution_boundary_ros.py TIMEOUT 240)
   add_isolated_launch_test(test/test_evaluator_isolation_ros.py TIMEOUT 240)
+  add_isolated_launch_test(test/test_adapter_integration_ros.py TIMEOUT 300)
 endif()
 
 ament_package()
