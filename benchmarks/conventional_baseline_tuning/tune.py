@@ -30,7 +30,8 @@ reviewed commit.
 
 ``--split held_out`` runs only the frozen profile file's values on the
 held-out objects (no grid, so nothing is tuned on them) and reports the
-retention, duration and effort.
+retention, duration and effort. It refuses a profile file whose status is
+not ``frozen``.
 
 Native commands are resolved from the profile file with the application's
 own adapters and resolver, so the trials use exactly the native values the
@@ -188,6 +189,8 @@ def main(argv: list[str] | None = None) -> None:
         CONTROL_CONFIG / 'capabilities.yaml', load_limits(CONTROL_CONFIG / 'grippers.yaml')
     )
     profiles = load_profiles(catalog, arguments.profiles, CONTROL_CONFIG)
+    if arguments.split == 'held_out' and profiles.status != 'frozen':
+        parser.error(f'held-out trials need a frozen profile file, not {profiles.status!r}')
     criteria = RetentionCriteria(**{k: float(v) for k, v in config['retention'].items()})
     share = Path(get_package_share_directory('grasping_simulation'))
     selected = arguments.gripper or sorted(config['grippers'])

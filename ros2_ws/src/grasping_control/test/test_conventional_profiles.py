@@ -104,6 +104,23 @@ def test_the_selection_retains_every_development_trial_with_a_margin(gripper: st
     assert lower['retention_rate'] == 1.0
 
 
+@pytest.mark.parametrize('gripper', sorted(UNITS))
+def test_held_out_results_ran_the_frozen_file_only(gripper: str) -> None:
+    held_out = json.loads((TUNING / f'{gripper}_held_out.json').read_text(encoding='utf-8'))
+    profiles = load_profiles(CATALOG, FILE, CONFIG)
+    # Rerun the held-out trials whenever the profile file changes.
+    assert held_out['profiles']['sha256'] == profiles.sha256
+    assert held_out['profiles']['status'] == 'frozen' and not held_out['uncommitted_changes']
+    assert 'selection' not in held_out and 'seed' not in held_out
+    development = _tuned(gripper)['objects']
+    assert isinstance(development, list)
+    assert not set(held_out['objects']) & set(development)
+    for trial in held_out['trials']:
+        profile = profiles.profiles[gripper, 'trajectory', trial['profile'].split('/')[-1]]
+        assert profile.speed is not None and profile.effort is not None
+        assert (trial['speed'], trial['effort']) == (profile.speed.value, profile.effort.value)
+
+
 def _effort(summary: dict[str, float]) -> float:
     return summary['effort']
 

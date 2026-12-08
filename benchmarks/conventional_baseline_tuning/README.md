@@ -17,7 +17,10 @@ Fixed before any run.
 
 Parameters are chosen on the development objects only. The held-out
 objects run only the frozen profile file, never the grid
-(`--split held_out` has no grid). With two objects per split, every result
+(`--split held_out` has no grid and refuses a profile file whose status is
+not `frozen`). A test checks that the held-out results were produced with
+the current profile file (its SHA-256), so they must be rerun whenever it
+changes. With two objects per split, every result
 is **preliminary**: it shows how the baseline behaves on these simulated
 objects, not a general grasp success rate.
 

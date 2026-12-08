@@ -1,0 +1,199 @@
+{
+ "gripper": "franka_hand",
+ "split": "held_out",
+ "objects": [
+  "cylinder_d50",
+  "cube_40"
+ ],
+ "config": "benchmarks/conventional_baseline_tuning/config.yaml",
+ "config_sha256": "38c21242b29187fe1ea85f0f9a96099b42b93ee613e665fddb66890ff3d36610",
+ "profiles": {
+  "source": "ros2_ws/src/grasping_control/config/conventional_profiles.yaml",
+  "sha256": "75ba576bc44ecbea871866dbff607eb32eb46f94dca1983e360f3d773d49680c",
+  "version": "0.3.0",
+  "status": "frozen"
+ },
+ "code_revision": "0790f02332dbea47fc5b467ae681831dda991c47",
+ "uncommitted_changes": false,
+ "environment": {
+  "python": "3.12.3",
+  "mujoco": "3.12.0",
+  "platform": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39"
+ },
+ "retention": {
+  "max_displacement_m": 0.005,
+  "window_s": 1.0,
+  "load_n": 5.0,
+  "rule_version": "evaluator-retention/1"
+ },
+ "model": "headless replica of the trajectory backend (grasping_simulation.force_control)",
+ "evaluator_data": "simulator ground truth; offline tuning only, never a controller input",
+ "settings": {
+  "observation_window_s": 1.0,
+  "settle_tolerance": 0.0005,
+  "open_speed": 0.1
+ },
+ "preliminary": true,
+ "summaries": [
+  {
+   "gripper": "franka_hand",
+   "speed": 0.1,
+   "effort": 20.0,
+   "trials": 6,
+   "retained": 6,
+   "retention_rate": 1.0,
+   "mean_closing_duration_s": 0.12833333333333344,
+   "max_closing_duration_s": 0.16000000000000011,
+   "mean_actuator_effort": 19.91458076431439,
+   "mean_contact_force_n": 19.95897253177274,
+   "max_displacement_under_load_m": 0.00036829337399218944,
+   "repeatable": true
+  }
+ ],
+ "trials": [
+  {
+   "gripper": "franka_hand",
+   "object_name": "cylinder_d50",
+   "split": "held_out",
+   "repetition": 0,
+   "opened": 0.04,
+   "target": 0.0,
+   "speed": 0.1,
+   "effort": 20.0,
+   "offset_m": [
+    0.0,
+    0.0
+   ],
+   "closing_duration_s": 0.1500000000000001,
+   "first_contact_s": 0.17000000000000012,
+   "final_position": 0.024482235198305113,
+   "actuator_effort": 19.999282513944227,
+   "effort_saturated": true,
+   "contact_force_n": 20.076952179267067,
+   "displacement_before_load_m": 8.841712266780441e-05,
+   "displacement_under_load_m": 0.00027291547833735295,
+   "label": "retained",
+   "profile": "franka_hand/trajectory/medium"
+  },
+  {
+   "gripper": "franka_hand",
+   "object_name": "cylinder_d50",
+   "split": "held_out",
+   "repetition": 1,
+   "opened": 0.04,
+   "target": 0.0,
+   "speed": 0.1,
+   "effort": 20.0,
+   "offset_m": [
+    -0.0012842607452982554,
+    0.0005596526628606183
+   ],
+   "closing_duration_s": 0.16000000000000011,
+   "first_contact_s": 0.16000000000000011,
+   "final_position": 0.0243555984428876,
+   "actuator_effort": 19.999988700542634,
+   "effort_saturated": true,
+   "contact_force_n": 20.082521169059206,
+   "displacement_before_load_m": 0.0005625056218117522,
+   "displacement_under_load_m": 0.00036829337399218944,
+   "label": "retained",
+   "profile": "franka_hand/trajectory/medium"
+  },
+  {
+   "gripper": "franka_hand",
+   "object_name": "cylinder_d50",
+   "split": "held_out",
+   "repetition": 2,
+   "opened": 0.04,
+   "target": 0.0,
+   "speed": 0.1,
+   "effort": 20.0,
+   "offset_m": [
+    -0.00013092639542605948,
+    -0.0005179978915678079
+   ],
+   "closing_duration_s": 0.16000000000000011,
+   "first_contact_s": 0.16000000000000011,
+   "final_position": 0.024369441184910974,
+   "actuator_effort": 19.99998521388145,
+   "effort_saturated": true,
+   "contact_force_n": 20.106354118774924,
+   "displacement_before_load_m": 0.0005240040089291583,
+   "displacement_under_load_m": 0.00036407700860376546,
+   "label": "retained",
+   "profile": "franka_hand/trajectory/medium"
+  },
+  {
+   "gripper": "franka_hand",
+   "object_name": "cube_40",
+   "split": "held_out",
+   "repetition": 0,
+   "opened": 0.03,
+   "target": 0.0,
+   "speed": 0.1,
+   "effort": 20.0,
+   "offset_m": [
+    0.0,
+    0.0
+   ],
+   "closing_duration_s": 0.10000000000000007,
+   "first_contact_s": 0.12000000000000009,
+   "final_position": 0.019640921906938228,
+   "actuator_effort": 19.776200782074504,
+   "effort_saturated": false,
+   "contact_force_n": 19.776200780290495,
+   "displacement_before_load_m": 1.0507174028239686e-05,
+   "displacement_under_load_m": 0.0002499261869992537,
+   "label": "retained",
+   "profile": "franka_hand/trajectory/small"
+  },
+  {
+   "gripper": "franka_hand",
+   "object_name": "cube_40",
+   "split": "held_out",
+   "repetition": 1,
+   "opened": 0.03,
+   "target": 0.0,
+   "speed": 0.1,
+   "effort": 20.0,
+   "offset_m": [
+    -0.0012842607452982554,
+    0.0005596526628606183
+   ],
+   "closing_duration_s": 0.10000000000000007,
+   "first_contact_s": 0.11000000000000008,
+   "final_position": 0.01963981022827241,
+   "actuator_effort": 19.873831266868567,
+   "effort_saturated": true,
+   "contact_force_n": 19.873725480610418,
+   "displacement_before_load_m": 0.0005603628100604788,
+   "displacement_under_load_m": 0.0002550405104522376,
+   "label": "retained",
+   "profile": "franka_hand/trajectory/small"
+  },
+  {
+   "gripper": "franka_hand",
+   "object_name": "cube_40",
+   "split": "held_out",
+   "repetition": 2,
+   "opened": 0.03,
+   "target": 0.0,
+   "speed": 0.1,
+   "effort": 20.0,
+   "offset_m": [
+    -0.00013092639542605948,
+    -0.0005179978915678079
+   ],
+   "closing_duration_s": 0.10000000000000007,
+   "first_contact_s": 0.11000000000000008,
+   "final_position": 0.019639928963312677,
+   "actuator_effort": 19.838196108574955,
+   "effort_saturated": true,
+   "contact_force_n": 19.838081462634342,
+   "displacement_before_load_m": 0.0005196635723020574,
+   "displacement_under_load_m": 0.00024976588153562476,
+   "label": "retained",
+   "profile": "franka_hand/trajectory/small"
+  }
+ ]
+}
