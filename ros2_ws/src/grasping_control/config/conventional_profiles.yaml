@@ -1,0 +1,93 @@
+# Conventional grasp profiles (grasping_control.application.profiles).
+#
+# The fixed, deterministic parameters of the conventional baseline
+# controller (docs/architecture/0004, section D). A profile is selected by
+# gripper, backend and the object category the *task declares*; nothing is
+# read from the simulator. An undeclared or unknown category uses
+# ``fallback_category``.
+#
+# status: seed    the existing gateway defaults (Franka 0.05 m/s and 20 N,
+#                 Robotiq 1 rad/s and 5 N*m); NOT tuned results
+#         frozen  tuned on development objects only, then frozen before
+#                 held-out trials (benchmarks/conventional_baseline)
+#
+# Per profile:
+#   open_aperture_m          total opening before closing (m)
+#   close_target_aperture_m  grasp target; below the object, so the fingers
+#                            stop on it (contact) and squeeze up to the effort
+#   speed, effort            native values with their quantity: never
+#                            converted between grippers (N is not N*m)
+#   command_deadline_s       each command's execution budget (gateway: 10 s)
+#   observation_window_s     bounded observation after the grasp; the last
+#                            target stays commanded meanwhile (not a
+#                            verified hold)
+#   retries.physical         physical re-grasps: always 0 (no release or
+#                            re-grasp without task authorization)
+#   retries.transient        re-sends of a command the gateway refused for
+#                            a transient reason (not ready), only once
+#                            readiness and the motion disposition are
+#                            confirmed; same parameters
+#   recovery                 report_unresolved: stop the trial, keep the
+#                            grip, report; never release on its own
+#
+# Only the force_pid (trajectory) backend has profiles: the servo
+# (parallel_gripper) backend accepts no speed or effort, so the baseline
+# rejects it.
+
+schema: conventional-grasp-profiles/1
+version: 0.1.0
+status: seed
+fallback_category: default
+
+categories:
+  small: objects declared up to 40 mm wide
+  medium: objects declared up to 60 mm wide
+  large: objects declared up to 75 mm wide
+  default: undeclared or unknown objects (fully open)
+
+profiles:
+  # Franka hand: finger_reference_speed (m/s, per finger), tendon force (N).
+  - &franka
+    gripper: franka_hand
+    backend: trajectory
+    category: default
+    open_aperture_m: 0.08
+    close_target_aperture_m: 0.0
+    speed: {value: 0.05, unit: m/s, quantity: finger_reference_speed}
+    effort: {value: 20.0, unit: N, quantity: actuator_tendon_force_limit}
+    command_deadline_s: 5.0
+    observation_window_s: 1.0
+    retries: {physical: 0, transient: 1}
+    recovery: report_unresolved
+  - <<: *franka
+    category: small
+    open_aperture_m: 0.06
+  - <<: *franka
+    category: medium
+    open_aperture_m: 0.08
+  - <<: *franka
+    category: large
+    open_aperture_m: 0.08
+
+  # Robotiq 2F-85: driver_reference_speed (rad/s), driver torque (N*m).
+  - &robotiq
+    gripper: robotiq_2f85
+    backend: trajectory
+    category: default
+    open_aperture_m: 0.085
+    close_target_aperture_m: 0.0
+    speed: {value: 1.0, unit: rad/s, quantity: driver_reference_speed}
+    effort: {value: 5.0, unit: N*m, quantity: driver_torque_limit}
+    command_deadline_s: 5.0
+    observation_window_s: 1.0
+    retries: {physical: 0, transient: 1}
+    recovery: report_unresolved
+  - <<: *robotiq
+    category: small
+    open_aperture_m: 0.06
+  - <<: *robotiq
+    category: medium
+    open_aperture_m: 0.08
+  - <<: *robotiq
+    category: large
+    open_aperture_m: 0.085

@@ -1,0 +1,143 @@
+# Copyright 2026 Aditya Bhatia
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in
+# all copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+# THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+# THE SOFTWARE.
+"""Conventional grasp profiles: the shipped seed file and its checks."""
+
+import copy
+from pathlib import Path
+
+from grasping_control.application.profiles import (
+    GraspProfile,
+    load_profiles,
+    parse_profiles,
+    ProfileError,
+    SCHEMA,
+)
+from grasping_control.application.records import Operation
+from grasping_control.capabilities import load_capabilities
+from grasping_control.limits import load_limits
+import pytest
+import yaml
+
+CONFIG = Path(__file__).resolve().parents[1] / 'config'
+CATALOG = load_capabilities(CONFIG / 'capabilities.yaml', load_limits(CONFIG / 'grippers.yaml'))
+FILE = CONFIG / 'conventional_profiles.yaml'
+DATA = yaml.safe_load(FILE.read_text())
+
+
+def _parse(data: object) -> object:
+    return parse_profiles(data, CATALOG, CONFIG)
+
+
+def test_the_seed_file_loads_with_provenance() -> None:
+    profiles = load_profiles(CATALOG, FILE, CONFIG)
+    assert (profiles.schema, profiles.version, profiles.status) == (SCHEMA, '0.1.0', 'seed')
+    assert len(profiles.sha256) == 64 and profiles.source == str(FILE)
+    assert profiles.fallback_category == 'default'
+    assert set(profiles.categories) == {'small', 'medium', 'large', 'default'}
+    assert len(profiles.profiles) == 8
+    assert {backend for _, backend, _ in profiles.profiles} == {'trajectory'}
+    for profile in profiles.profiles.values():
+        assert profile.retries.physical == 0 and profile.version == '0.1.0'
+        assert profile.recovery == 'report_unresolved'
+
+
+def test_the_seeds_are_the_existing_defaults_in_native_units() -> None:
+    profiles = load_profiles(CATALOG, FILE, CONFIG).profiles
+    franka = profiles['franka_hand', 'trajectory', 'default']
+    robotiq = profiles['robotiq_2f85', 'trajectory', 'default']
+    assert (franka.speed.value, franka.speed.unit, franka.effort.value, franka.effort.unit) == (
+        0.05,
+        'm/s',
+        20.0,
+        'N',
+    )
+    assert (robotiq.speed.value, robotiq.speed.unit, robotiq.effort.value) == (1.0, 'rad/s', 5.0)
+    assert robotiq.effort.unit == 'N*m' and not robotiq.effort.comparable_to(franka.effort)
+
+
+def test_profile_commands_carry_the_profile() -> None:
+    profile = load_profiles(CATALOG, FILE, CONFIG).profiles['franka_hand', 'trajectory', 'small']
+    assert (
+        isinstance(profile, GraspProfile) and profile.profile_id == 'franka_hand/trajectory/small'
+    )
+    grasp = profile.command(Operation.GRASP, 'c1')
+    assert (grasp.aperture_m, grasp.timeout_s, grasp.profile_id) == (0.0, 5.0, profile.profile_id)
+    assert profile.command(Operation.OPEN, 'c2').aperture_m == 0.06
+    with pytest.raises(ProfileError):
+        profile.command(Operation.MOVE, 'c3')
+
+
+def _edited(**changes: object) -> dict[str, object]:
+    data: dict[str, object] = copy.deepcopy(DATA)
+    profiles = data['profiles']
+    assert isinstance(profiles, list)
+    profiles[0].update(changes)
+    return data
+
+
+@pytest.mark.parametrize(
+    'changes, message',
+    [
+        ({'retries': {'physical': 1, 'transient': 1}}, 'physical retries must be 0'),
+        ({'retries': {'physical': 0, 'transient': -1}}, 'transient retries'),
+        ({'recovery': 'release'}, 'recovery must be one of'),
+        ({'observation_window_s': 0.0}, 'observation_window_s must be positive'),
+        ({'open_aperture_m': 0.2}, 'open cannot be executed'),
+        ({'command_deadline_s': 30.0}, 'cannot be executed'),
+        (
+            {'speed': {'value': 1.0, 'unit': 'rad/s', 'quantity': 'driver_reference_speed'}},
+            'cannot be executed',
+        ),
+        ({'effort': {'value': 20.0, 'unit': 'N*m', 'quantity': 'driver_torque_limit'}}, 'cannot'),
+        ({'effort': {'value': 20.0, 'unit': 'N'}}, 'needs value, unit and quantity'),
+        ({'category': 'tiny'}, 'unknown category'),
+        ({'backend': 'parallel_gripper'}, 'cannot be executed'),
+        ({'gripper': 'unknown_gripper'}, 'unknown_gripper'),
+        ({'open_aperture_m': float('nan')}, 'finite number'),
+    ],
+)
+def test_invalid_profiles_are_rejected(changes: dict[str, object], message: str) -> None:
+    with pytest.raises(ProfileError, match=message):
+        _parse(_edited(**changes))
+
+
+def test_invalid_files_are_rejected() -> None:
+    for key, value, message in (
+        ('schema', 'other/1', 'schema must be'),
+        ('version', '', 'version is required'),
+        ('status', 'tuned', 'status must be one of'),
+        ('fallback_category', 'none', 'is not a category'),
+        ('profiles', [], 'non-empty list'),
+    ):
+        data = copy.deepcopy(DATA)
+        data[key] = value
+        with pytest.raises(ProfileError, match=message):
+            _parse(data)
+    duplicated = copy.deepcopy(DATA)
+    duplicated['profiles'].append(copy.deepcopy(duplicated['profiles'][0]))
+    with pytest.raises(ProfileError, match='defined twice'):
+        _parse(duplicated)
+    no_fallback = copy.deepcopy(DATA)
+    no_fallback['profiles'] = [p for p in no_fallback['profiles'] if p['category'] != 'default']
+    with pytest.raises(ProfileError, match=r"no 'default' fallback profile"):
+        _parse(no_fallback)
+    extra = _edited(colour='red')
+    with pytest.raises(ProfileError, match=r"unknown \['colour'\]"):
+        _parse(extra)
