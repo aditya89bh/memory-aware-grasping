@@ -44,7 +44,10 @@ def test_a_declared_category_selects_its_profile(gripper: str, category: str) ->
     assert selection.profile.profile_id == f'{gripper}/trajectory/{category}'
     assert not selection.fallback and selection.requested_category == category
     record = selection.to_record()
-    assert record['profile_version'] == '0.1.0' and record['profiles_sha256'] == PROFILES.sha256
+    assert (
+        record['profile_version'] == PROFILES.version
+        and record['profiles_sha256'] == PROFILES.sha256
+    )
 
 
 @pytest.mark.parametrize('category', [None, 'cylinder_d50', 'glass'])

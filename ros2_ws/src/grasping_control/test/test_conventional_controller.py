@@ -131,7 +131,10 @@ def test_a_grasp_on_an_object_runs_the_sequence(name: str) -> None:
     assert rig.gripper.sent[0].command == opened.resolved.native  # type: ignore[union-attr]
     # Completion is not success: no backend observes retention.
     assert record.outcome is not None and record.outcome.label is OutcomeLabel.UNKNOWN
-    assert record.profile_id == f'{name}/trajectory/medium' and record.profile_version == '0.1.0'
+    assert (
+        record.profile_id == f'{name}/trajectory/medium'
+        and record.profile_version == PROFILES.version
+    )
     assert record.provenance['profiles_sha256'] == PROFILES.sha256
     assert record.provenance['fallback'] == 'False'
     assert 'not a verified hold' in record.provenance['hold']
@@ -346,7 +349,7 @@ def test_a_trial_is_recorded_as_one_json_line(tmp_path: Path) -> None:
     assert record['schema'] == RECORD_SCHEMA and record['diagnostic_only'] is True
     assert record['trial_id'] == 'trial-1' and record['gripper_id'] == 'robotiq_2f85'
     assert record['profile_id'] == 'robotiq_2f85/trajectory/small'
-    assert record['profile_version'] == '0.1.0' and record['retries'] == 1
+    assert record['profile_version'] == PROFILES.version and record['retries'] == 1
     assert record['command_ids'] == [
         'trial-1-open',
         'trial-1-open-retry1',

@@ -17,9 +17,10 @@
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
-"""Conventional grasp profiles: the shipped seed file and its checks."""
+"""Conventional grasp profiles: the shipped file, its tuning provenance and its checks."""
 
 import copy
+import json
 from pathlib import Path
 
 from grasping_control.application.profiles import (
@@ -38,6 +39,7 @@ import yaml
 CONFIG = Path(__file__).resolve().parents[1] / 'config'
 CATALOG = load_capabilities(CONFIG / 'capabilities.yaml', load_limits(CONFIG / 'grippers.yaml'))
 FILE = CONFIG / 'conventional_profiles.yaml'
+TUNING = Path(__file__).resolve().parents[4] / 'results' / 'conventional_baseline_tuning'
 DATA = yaml.safe_load(FILE.read_text())
 
 
@@ -45,29 +47,65 @@ def _parse(data: object) -> object:
     return parse_profiles(data, CATALOG, CONFIG)
 
 
-def test_the_seed_file_loads_with_provenance() -> None:
+def test_the_file_loads_with_provenance() -> None:
     profiles = load_profiles(CATALOG, FILE, CONFIG)
-    assert (profiles.schema, profiles.version, profiles.status) == (SCHEMA, '0.1.0', 'seed')
+    assert (profiles.schema, profiles.version, profiles.status) == (SCHEMA, '0.2.0', 'seed')
     assert len(profiles.sha256) == 64 and profiles.source == str(FILE)
     assert profiles.fallback_category == 'default'
     assert set(profiles.categories) == {'small', 'medium', 'large', 'default'}
     assert len(profiles.profiles) == 8
     assert {backend for _, backend, _ in profiles.profiles} == {'trajectory'}
     for profile in profiles.profiles.values():
-        assert profile.retries.physical == 0 and profile.version == '0.1.0'
+        assert profile.retries.physical == 0 and profile.version == '0.2.0'
         assert profile.recovery == 'report_unresolved'
 
 
-def test_the_seeds_are_the_existing_defaults_in_native_units() -> None:
+def _tuned(gripper: str) -> dict[str, object]:
+    result: dict[str, object] = json.loads(
+        (TUNING / f'{gripper}_development.json').read_text(encoding='utf-8')
+    )
+    return result
+
+
+def test_the_franka_profiles_are_the_development_selection() -> None:
+    result = _tuned('franka_hand')
+    assert result['split'] == 'development' and result['preliminary'] is True
+    assert result['objects'] == ['cylinder_d30', 'cylinder_d70']  # never held-out objects
+    assert not result['uncommitted_changes']
+    selection = result['selection']
+    assert isinstance(selection, dict)
+    for (gripper, _, _), profile in load_profiles(CATALOG, FILE, CONFIG).profiles.items():
+        if gripper != 'franka_hand':
+            continue
+        assert profile.speed is not None and profile.effort is not None
+        assert (profile.speed.value, profile.speed.unit) == (selection['speed'], 'm/s')
+        assert (profile.effort.value, profile.effort.unit) == (selection['effort'], 'N')
+
+
+def test_the_franka_selection_retains_every_development_trial() -> None:
+    result = _tuned('franka_hand')
+    selection = result['selection']
+    assert isinstance(selection, dict) and isinstance(result['summaries'], list)
+    (chosen,) = [
+        s
+        for s in result['summaries']
+        if (s['speed'], s['effort']) == (selection['speed'], selection['effort'])
+    ]
+    assert chosen['retention_rate'] == 1.0 and chosen['repeatable']
+    # The one-step margin: the next lower effort retains everything too.
+    same_speed = [s for s in result['summaries'] if s['speed'] == selection['speed']]
+    lower = max((s for s in same_speed if s['effort'] < selection['effort']), key=_effort)
+    assert lower['retention_rate'] == 1.0
+
+
+def _effort(summary: dict[str, float]) -> float:
+    return summary['effort']
+
+
+def test_untuned_profiles_keep_the_existing_defaults_in_native_units() -> None:
     profiles = load_profiles(CATALOG, FILE, CONFIG).profiles
     franka = profiles['franka_hand', 'trajectory', 'default']
     robotiq = profiles['robotiq_2f85', 'trajectory', 'default']
-    assert (franka.speed.value, franka.speed.unit, franka.effort.value, franka.effort.unit) == (
-        0.05,
-        'm/s',
-        20.0,
-        'N',
-    )
     assert (robotiq.speed.value, robotiq.speed.unit, robotiq.effort.value) == (1.0, 'rad/s', 5.0)
     assert robotiq.effort.unit == 'N*m' and not robotiq.effort.comparable_to(franka.effort)
 
