@@ -48,6 +48,7 @@ from grasping_control.application.execution_status import (
     classify_execution,
     ExecutionEvidence,
 )
+from grasping_control.application.motion import MotionMonitor, MotionSettings
 from grasping_control.application.protocol import (
     BusyError,
     CommandHandle,
@@ -61,6 +62,7 @@ from grasping_control.application.records import (
     CommandResult,
     ExecutionStatus,
     GraspCommand,
+    MotionDisposition,
     NativeParameter,
     ObservationSnapshot,
     Operation,
@@ -240,9 +242,11 @@ class GripperSession:
         session_id: str | None = None,
         budget: CommandBudget | None = None,
         clock: Callable[[], float] = time.monotonic,
+        motion: MotionSettings | None = None,
     ) -> None:
         """Bind the adapter, transport, observation source and resolver."""
         self.budget = budget or CommandBudget()
+        self.motion = MotionMonitor(motion)
         self.clock = clock  # monotonic seconds, for deadlines only
         self.adapter = adapter
         self.transport = transport
@@ -329,15 +333,18 @@ class GripperSession:
         """
         Leave RECOVERY_REQUIRED explicitly; raise NotReadyError if not safe.
 
-        Requires a ready controller and a current aperture observation.
-        Recovery never commands motion and never releases: ``engaged`` is
-        kept, so a possibly held object still needs an explicit release.
+        Requires a ready controller and fingers verified stationary from
+        current aperture observations (see ``motion``). Recovery never
+        commands motion and never releases: ``engaged`` is kept, so a
+        possibly held object still needs an explicit release.
         """
         if self.state.state is not SessionState.RECOVERY_REQUIRED:
             raise StateError(f'nothing to recover: session is {self.state.state.value}')
         issue = self.transport.readiness()
-        if not issue and not self.get_observations().observation['aperture'].current:
-            issue = 'no current aperture observation'
+        if not issue:
+            motion, why = self.motion.disposition(self.get_observations())
+            if motion is not MotionDisposition.STATIONARY:
+                issue = f'fingers not verified stationary ({motion.value}: {why})'
         if issue:
             raise NotReadyError(f'cannot recover: {issue}', None)
         self.state.fire(SessionEvent.RECOVERED, reason)
@@ -409,18 +416,29 @@ class GripperSession:
         """
         Check the active command's deadlines; call periodically (never blocks).
 
+        Records the aperture for motion verification. At the command's
+        execution deadline its cancellation is requested (once); a cancel
+        that is refused or not acknowledged within its bound is recorded.
         A command with no terminal response within its bound ends UNKNOWN,
         which leaves the session in RECOVERY_REQUIRED. An overdue
         acceptance is recorded; the command keeps waiting for a response.
         """
+        self.motion.add(self.get_observations())
         handle = self._active
         if handle is None or handle.deadlines is None or handle.done():
             return
         deadlines, now = handle.deadlines, self.clock()
         if deadlines.acceptance_overdue(now) and not deadlines.late_acceptance:
-            note = f'no acceptance within {self.budget.acceptance_s:g} s'
-            if note not in handle.notes:
-                handle.notes.append(note)
+            _note(handle, f'no acceptance within {self.budget.acceptance_s:g} s')
+        if (
+            deadlines.accepted is not None
+            and deadlines.execution_expired(now)
+            and not handle.cancel_requested
+        ):
+            _note(handle, f'execution deadline expired ({deadlines.timeout_s:g} s): cancelling')
+            handle.cancel()
+        if deadlines.cancel_expired(now) and handle.cancel_acknowledged is None:
+            _note(handle, f'cancel not acknowledged within {self.budget.cancel_s:g} s')
         if deadlines.response_expired(now):
             unanswered = handle.accepted_at is None
             what = 'acceptance or rejection' if unanswered else 'terminal response'
@@ -437,6 +455,8 @@ class GripperSession:
             handle.finish(self._result(handle, classified.status, classified.reason))
 
     def _cancel_requested(self, handle: SessionCommand) -> None:
+        if handle.deadlines is not None:
+            handle.deadlines.request_cancel(self.clock())
         with self._lock:
             if self._active is handle and self.state.can(SessionEvent.CANCEL_REQUESTED):
                 self.state.fire(SessionEvent.CANCEL_REQUESTED, handle.command_id)
@@ -452,8 +472,9 @@ class GripperSession:
                 self.engaged = True
             elif operation is Operation.RELEASE and result.status is ExecutionStatus.SUCCEEDED:
                 self.engaged = False
-            if result.status is ExecutionStatus.UNKNOWN:
-                self.state.fire(SessionEvent.UNRESOLVED, result.reason)
+            unresolved = _unresolved(result)
+            if unresolved:
+                self.state.fire(SessionEvent.UNRESOLVED, unresolved)
             else:
                 self.state.fire(SessionEvent.RESOLVED, result.status.value)
 
@@ -510,6 +531,8 @@ class GripperSession:
 
         def cancel_response(accepted_cancel: bool) -> None:
             handle.cancel_acknowledged = accepted_cancel
+            if not accepted_cancel:
+                _note(handle, 'the gateway refused the cancel request')
 
         return GoalCallbacks(accepted, rejected, finished, failed, cancel_response)
 
@@ -522,6 +545,8 @@ class GripperSession:
         self, handle: SessionCommand, status: ExecutionStatus, reason: str
     ) -> CommandResult:
         accepted = handle.accepted_at is not None and status is not ExecutionStatus.REJECTED
+        snapshot = self.get_observations()
+        motion, _ = self.motion.disposition(snapshot)
         return CommandResult(
             handle.command_id,
             handle.resolved.request,
@@ -535,8 +560,30 @@ class GripperSession:
             finished=Stamp.now(),
             cancel_requested=handle.cancel_requested,
             cancel_acknowledged=handle.cancel_acknowledged if handle.cancel_requested else None,
-            final_observation=self.get_observations(),
+            final_observation=snapshot,
+            motion=motion,
         )
+
+
+def _note(handle: SessionCommand, note: str) -> None:
+    if note not in handle.notes:
+        handle.notes.append(note)
+
+
+INTERRUPTED = (ExecutionStatus.CANCELED, ExecutionStatus.TIMEOUT)
+
+
+def _unresolved(result: CommandResult) -> str:
+    """Return why ``result`` leaves execution unresolved ('' if it does not)."""
+    if result.status is ExecutionStatus.UNKNOWN:
+        return result.reason
+    interrupted = result.status in INTERRUPTED or result.cancel_requested
+    if interrupted and result.motion is not MotionDisposition.STATIONARY:
+        return (
+            f'{result.status.value} without fingers verified stationary '
+            f'(motion {result.motion.value})'
+        )
+    return ''
 
 
 def _rejected(command: GraspCommand, reason: str, code: str) -> CommandResult:

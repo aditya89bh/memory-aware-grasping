@@ -38,7 +38,11 @@ from control_msgs.action import ParallelGripperCommand
 from grasping_control.adapters.franka import FINGER_JOINTS
 from grasping_control.application.deadlines import CommandBudget
 from grasping_control.application.grippers import create_session
-from grasping_control.application.records import CommandResult, ExecutionStatus
+from grasping_control.application.records import (
+    CommandResult,
+    ExecutionStatus,
+    MotionDisposition,
+)
 from grasping_control.application.resolution import ResolutionPolicy
 from grasping_control.application.ros import bind_session, GatewayTransport, JointStateSource
 from grasping_control.application.session import GripperSession
@@ -49,7 +53,7 @@ import launch_testing.actions
 import launch_testing.markers
 import pytest
 import rclpy
-from rclpy.action.server import ActionServer, GoalResponse, ServerGoalHandle
+from rclpy.action.server import ActionServer, CancelResponse, GoalResponse, ServerGoalHandle
 from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.executors import MultiThreadedExecutor, SingleThreadedExecutor
 from rclpy.node import Node
@@ -83,6 +87,7 @@ class _Gateway(Node):
             '/gripper/command',
             execute_callback=self._execute,
             goal_callback=self._goal,
+            cancel_callback=self._cancel,
             callback_group=group,
         )
         self.create_service(Trigger, '/gripper/ready', self._ready, callback_group=group)
@@ -105,16 +110,24 @@ class _Gateway(Node):
         time.sleep(float(self.plan.get('accept_after', 0.0)))  # type: ignore[arg-type]
         return GoalResponse.ACCEPT if self.plan.get('accept', True) else GoalResponse.REJECT
 
+    def _cancel(self, _goal: ServerGoalHandle) -> CancelResponse:
+        return CancelResponse.ACCEPT if self.plan.get('cancel', True) else CancelResponse.REJECT
+
     async def _execute(self, goal: ServerGoalHandle) -> ParallelGripperCommand.Result:
         delay = self.plan.get('result_after', 0.05)
-        if delay is None:  # never answer
+        if delay is None:  # never answer (and refuse to cancel)
             await Future()  # type: ignore[no-untyped-call]  # nobody completes it
-        else:
-            time.sleep(float(delay))  # type: ignore[arg-type]
+        end = time.monotonic() + float(delay)  # type: ignore[arg-type]
+        while time.monotonic() < end and not goal.is_cancel_requested:
+            time.sleep(0.01)
+        outcome = 'canceled' if goal.is_cancel_requested else 'succeeded'
         if self.plan.get('outcome', True):
-            report = {'goal_id': bytes(goal.goal_id.uuid).hex(), 'outcome': 'succeeded'}
+            report = {'goal_id': bytes(goal.goal_id.uuid).hex(), 'outcome': outcome}
             self._outcomes.publish(String(data=json.dumps(report)))
-        goal.succeed()  # type: ignore[no-untyped-call]
+        if outcome == 'canceled':
+            goal.canceled()  # type: ignore[no-untyped-call]  # holding the position
+        else:
+            goal.succeed()  # type: ignore[no-untyped-call]
         result = ParallelGripperCommand.Result()
         result.reached_goal = True
         result.state.position = [0.03]
@@ -203,17 +216,31 @@ class TestCommandDeadlines(unittest.TestCase):
         self.assertIsNone(result.gateway_outcome)
 
     def test_delayed_acceptance_is_never_on_time(self) -> None:
-        self.gateway.plan = {'accept_after': 0.6}
+        self.gateway.plan = {'accept_after': 0.6, 'result_after': 1.0}
         result = self._run()
         self.assertIs(result.status, ExecutionStatus.TIMEOUT)
-        self.assertTrue(result.late)
+        self.assertTrue(result.late and result.cancel_requested)
         self.assertTrue(any('accepted late' in e for e in result.errors))
 
-    def test_a_late_success_is_a_timeout(self) -> None:
-        self.gateway.plan = {'result_after': 0.8}  # the command's own budget is 0.5 s
+    def test_the_execution_deadline_cancels_and_verifies(self) -> None:
+        self.gateway.plan = {'result_after': 2.0}  # the command's own budget is 0.5 s
+        start = time.monotonic()
+        result = self._run()
+        self.assertLess(time.monotonic() - start, 1.5)  # cancelled, not run to the end
+        self.assertIs(result.status, ExecutionStatus.TIMEOUT)
+        self.assertIn('cancelled at the application deadline', result.reason)
+        self.assertTrue(result.late and result.cancel_acknowledged)
+        self.assertIs(result.motion, MotionDisposition.STATIONARY)
+        self.assertIs(self.session.state.state, SessionState.IDLE)
+
+    def test_a_late_success_with_a_refused_cancel_is_a_timeout(self) -> None:
+        self.gateway.plan = {'result_after': 0.8, 'cancel': False}
         result = self._run()
         self.assertIs(result.status, ExecutionStatus.TIMEOUT)
         self.assertTrue(result.late)
+        self.assertFalse(result.cancel_acknowledged)
+        self.assertIn('the gateway refused the cancel request', result.errors)
+        self.assertIs(self.session.state.state, SessionState.IDLE)  # stationary: resolved
 
     def test_a_rejection_is_reported(self) -> None:
         self.gateway.plan = {'accept': False}
@@ -222,13 +249,14 @@ class TestCommandDeadlines(unittest.TestCase):
         self.assertIs(self.session.state.state, SessionState.IDLE)
 
     def test_a_missing_result_ends_unknown_without_blocking(self) -> None:
-        self.gateway.plan = {'result_after': None}
+        self.gateway.plan = {'result_after': None, 'cancel': False}
         start = time.monotonic()
         result = self._run()
         elapsed = time.monotonic() - start
         self.assertIs(result.status, ExecutionStatus.UNKNOWN)
         self.assertIn('no terminal response', result.reason)
         self.assertGreater(elapsed, 1.4)  # acceptance + gateway timeout + margin
+        self.assertIn('the gateway refused the cancel request', result.errors)
         self.assertIs(self.session.state.state, SessionState.RECOVERY_REQUIRED)
         self._no_stall(start)
 

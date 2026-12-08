@@ -30,7 +30,7 @@ from grasping_control.application.protocol import (
     NotReadyError,
     RecoveryRequiredError,
 )
-from grasping_control.application.records import ExecutionStatus
+from grasping_control.application.records import ExecutionStatus, MotionDisposition
 from grasping_control.application.session import GatewayResponse, GripperSession
 from grasping_control.application.state import (
     SessionEvent,
@@ -65,6 +65,14 @@ def _engaged(session: GripperSession) -> bool:
     return session.engaged
 
 
+def _settle(session: GripperSession, observations: FakeObservations, finger: float = 0.03) -> None:
+    """Publish 0.3 s of unchanged joint states, polled by the session."""
+    for _ in range(4):
+        observations.time += 0.1
+        observations.set_positions(FINGER_JOINTS, (finger, finger))
+        session.poll()
+
+
 def test_only_listed_transitions_are_allowed() -> None:
     for state in SessionState:
         for event in SessionEvent:
@@ -88,9 +96,10 @@ def test_a_command_starts_only_from_idle_or_holding() -> None:
 
 
 def test_the_history_records_each_transition() -> None:
-    session, transport, _ = _session()
+    session, transport, observations = _session()
     session.open().cancel()
     transport.sent[0].callbacks.cancel_response(True)
+    _settle(session, observations)
     transport.sent[0].callbacks.finished(GatewayResponse(5, False, False, 0.04, 'canceled'))
     path = [(t.source, t.event, t.target) for t in session.state.history]
     assert path == [
@@ -127,13 +136,15 @@ def test_a_second_command_is_refused_not_preempting() -> None:
 
 
 def test_the_session_state_is_not_the_command_status() -> None:
-    session, transport, _ = _session()
+    session, transport, observations = _session()
     handle = session.move(0.06)
     transport.sent[0].callbacks.accepted()
+    _settle(session, observations)
     transport.sent[0].callbacks.finished(GatewayResponse(6, False, True, 0.05, 'timeout'))
     result = handle.result()
     assert result is not None and result.status is ExecutionStatus.TIMEOUT
-    assert _state(session) is S.IDLE  # resolved: the gateway reported the end
+    assert _state(session) is S.IDLE  # resolved: terminal status, fingers stationary
+    assert result.motion is MotionDisposition.STATIONARY
 
 
 def test_an_unresolved_command_requires_explicit_recovery() -> None:
@@ -149,13 +160,19 @@ def test_an_unresolved_command_requires_explicit_recovery() -> None:
     assert refused.value.result is not None
     assert refused.value.result.status is ExecutionStatus.REJECTED
     observations.time = 9.0  # the joint state is now stale
-    with pytest.raises(NotReadyError, match='no current aperture'):
+    with pytest.raises(NotReadyError, match=r'not verified stationary \(unknown: no current'):
         session.recover('operator checked the gripper')
-    observations.set_positions(FINGER_JOINTS, (0.03, 0.03))
+    for finger in (0.030, 0.031, 0.032, 0.033):  # fresh, but still moving
+        observations.time += 0.1
+        observations.set_positions(FINGER_JOINTS, (finger, finger))
+        session.poll()
+    with pytest.raises(NotReadyError, match='moving: aperture changed'):
+        session.recover('operator checked the gripper')
     transport.issue = 'controller inactive'
     with pytest.raises(NotReadyError, match='controller inactive'):
         session.recover('operator checked the gripper')
     transport.issue = ''
+    _settle(session, observations, 0.033)
     session.recover('operator checked the gripper')
     assert _state(session) is S.IDLE and len(transport.sent) == 1
     with pytest.raises(StateError):
@@ -191,3 +208,20 @@ def test_a_rejected_grasp_engages_nothing() -> None:
     session.grasp(0.0)
     transport.sent[0].callbacks.rejected('goal rejected')
     assert not _engaged(session) and _state(session) is S.IDLE
+
+
+def test_an_interrupted_command_needs_verified_stationary_fingers() -> None:
+    session, transport, observations = _session()
+    handle = session.move(0.06)
+    transport.sent[0].callbacks.accepted()
+    handle.cancel()
+    transport.sent[0].callbacks.cancel_response(True)
+    observations.time += 0.1  # one fresh reading: too short to verify
+    observations.set_positions(FINGER_JOINTS, (0.035, 0.035))
+    transport.sent[0].callbacks.finished(GatewayResponse(5, False, False, 0.035, 'canceled'))
+    result = handle.result()
+    assert result is not None and result.status is ExecutionStatus.CANCELED
+    assert result.cancel_acknowledged is True and result.motion is MotionDisposition.UNKNOWN
+    assert _state(session) is S.RECOVERY_REQUIRED
+    assert 'canceled without fingers verified stationary' in session.state.recovery_reason
+    assert len(transport.sent) == 1  # nothing was released or re-sent

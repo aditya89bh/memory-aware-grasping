@@ -24,7 +24,7 @@ from pathlib import Path
 from grasping_control.adapters.franka import FINGER_JOINTS
 from grasping_control.application.deadlines import CommandBudget, CommandDeadlines
 from grasping_control.application.grippers import create_session
-from grasping_control.application.records import ExecutionStatus
+from grasping_control.application.records import ExecutionStatus, MotionDisposition
 from grasping_control.application.resolution import ResolutionPolicy
 from grasping_control.application.session import GatewayResponse, GripperSession
 from grasping_control.application.state import SessionState
@@ -62,6 +62,11 @@ def _session() -> tuple[GripperSession, FakeTransport, _Clock]:
     return session, transport, clock
 
 
+def _state(session: GripperSession) -> SessionState:
+    # Read through a function: mypy would narrow the property across asserts.
+    return session.state.state
+
+
 def test_budgets_must_be_positive_and_finite() -> None:
     for bad in (0.0, -1.0, float('inf'), float('nan')):
         with pytest.raises(ValueError, match='acceptance_s'):
@@ -84,18 +89,67 @@ def test_deadlines_follow_the_phases() -> None:
     assert late.late_acceptance and late.execution_expired(12.5)
 
 
-def test_poll_is_quiet_while_within_bounds() -> None:
+def _settle(session: GripperSession, observations: FakeObservations) -> None:
+    for _ in range(4):
+        observations.time += 0.1
+        observations.set_positions(FINGER_JOINTS, (0.03, 0.03))
+        session.poll()
+
+
+def test_the_execution_deadline_cancels_once() -> None:
+    session, transport, clock = _session()
+    observations = session.observation_source
+    assert isinstance(observations, FakeObservations)
+    handle = session.move(0.06)
+    transport.sent[0].callbacks.accepted()
+    clock.now += 3.9  # within the command's 4 s
+    session.poll()
+    assert transport.sent[0].ticket.cancels == 0 and _state(session) is SessionState.EXECUTING
+    clock.now += 0.2
+    session.poll()
+    session.poll()
+    assert transport.sent[0].ticket.cancels == 1
+    assert _state(session) is SessionState.CANCEL_PENDING
+    transport.sent[0].callbacks.cancel_response(True)
+    _settle(session, observations)
+    transport.sent[0].callbacks.finished(GatewayResponse(5, False, False, 0.03, 'canceled'))
+    result = handle.result()
+    assert result is not None and result.status is ExecutionStatus.TIMEOUT and result.late
+    assert result.cancel_requested and result.cancel_acknowledged is True
+    assert result.motion is MotionDisposition.STATIONARY
+    assert result.errors == ('execution deadline expired (4 s): cancelling',)
+    assert _state(session) is SessionState.IDLE  # resolved and verified
+    session.poll()  # nothing active: no effect
+
+
+def test_an_unacknowledged_cancel_is_recorded() -> None:
     session, transport, clock = _session()
     handle = session.move(0.06)
     transport.sent[0].callbacks.accepted()
-    clock.now += 11.9  # within the gateway timeout plus margin (12 s)
+    clock.now += 4.1
     session.poll()
-    assert not handle.done()
-    transport.sent[0].callbacks.finished(GatewayResponse(6, False, False, 0.03, 'timeout'))
+    clock.now += 2.1
+    session.poll()
+    clock.now += 6.0  # past the terminal-response bound (12 s)
+    session.poll()
     result = handle.result()
-    assert result is not None and result.status is ExecutionStatus.TIMEOUT and result.late
-    session.poll()  # nothing active: no effect
-    assert session.state.state is SessionState.IDLE
+    assert result is not None and result.status is ExecutionStatus.UNKNOWN
+    assert result.cancel_requested and result.cancel_acknowledged is None
+    assert 'cancel not acknowledged within 2 s' in result.errors
+    assert _state(session) is SessionState.RECOVERY_REQUIRED
+
+
+def test_a_refused_cancel_is_recorded() -> None:
+    session, transport, _ = _session()
+    handle = session.move(0.06)
+    transport.sent[0].callbacks.accepted()
+    handle.cancel()
+    transport.sent[0].callbacks.cancel_response(False)
+    transport.sent[0].callbacks.finished(GatewayResponse(4, True, False, 0.03, 'succeeded'))
+    result = handle.result()
+    assert result is not None and result.cancel_acknowledged is False
+    assert 'the gateway refused the cancel request' in result.errors
+    assert _state(session) is SessionState.RECOVERY_REQUIRED  # motion not verified
 
 
 def test_an_overdue_acceptance_is_recorded_and_judged_late() -> None:
@@ -121,7 +175,7 @@ def test_no_terminal_response_ends_unknown() -> None:
     result = handle.result()
     assert result is not None and result.status is ExecutionStatus.UNKNOWN and result.accepted
     assert result.reason == 'no terminal response within 12 s'
-    assert session.state.state is SessionState.RECOVERY_REQUIRED
+    assert _state(session) is SessionState.RECOVERY_REQUIRED
     transport.sent[0].callbacks.finished(GatewayResponse(4, True, False))  # too late: ignored
     assert handle.result() is result
 
@@ -134,4 +188,4 @@ def test_no_acceptance_response_ends_unknown_not_rejected() -> None:
     result = handle.result()
     assert result is not None and result.status is ExecutionStatus.UNKNOWN
     assert not result.accepted and 'no acceptance or rejection' in result.reason
-    assert session.state.state is SessionState.RECOVERY_REQUIRED
+    assert _state(session) is SessionState.RECOVERY_REQUIRED
