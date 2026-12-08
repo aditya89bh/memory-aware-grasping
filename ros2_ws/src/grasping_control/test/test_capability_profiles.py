@@ -81,11 +81,20 @@ def test_native_quantities_match_the_command_limits(
 def test_the_servo_backend_takes_position_only(
     profiles: dict[str, dict[str, object]], gripper: str
 ) -> None:
-    backends = profiles[gripper]['backends']
-    assert backends == {
-        'trajectory': {'native': ['position', 'speed', 'effort']},
-        'parallel_gripper': {'native': ['position']},
+    backends: dict[str, dict[str, list[str]]]
+    backends = profiles[gripper]['backends']  # type: ignore[assignment]
+    natives = {name: backend['native'] for name, backend in backends.items()}
+    assert natives == {
+        'trajectory': ['position', 'speed', 'effort'],
+        'parallel_gripper': ['position'],
     }
+    # Both backends support the same application operations; hold and stop
+    # are unsupported until validated.
+    for backend in backends.values():
+        assert backend['operations'] == ['open', 'move', 'grasp', 'release']
+    unsupported: dict[str, str]
+    unsupported = profiles[gripper]['unsupported_operations']  # type: ignore[assignment]
+    assert set(unsupported) == {'hold', 'stop'}
 
 
 @pytest.mark.parametrize('gripper', GRIPPERS)

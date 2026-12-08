@@ -25,6 +25,7 @@ application-level message, action or API.
 | `adapters.gateway_client` | sends an adapter's native command to `/gripper/command` |
 | `application.records` | typed, immutable application records: native parameters with their physical quantity, grasp commands (requested and resolved), command results (execution status only), grasp outcomes and trial records (diagnostic, not memory) |
 | `application.protocol` | the common gripper protocol (`GripperProtocol`, `CommandHandle`): open, move, grasp, release, get_observations, get_capabilities; hold and stop unsupported until validated; refusals raised before any motion |
+| `application.capabilities` | the application's view of a profile: supported operations (and why not), command parameters with semantics, units, ranges and defaults, translated limits, available observations and backend restrictions; built from `capabilities` and the adapter, no data of its own |
 | `ros_testing` | test helpers: wait for `/gripper/ready`, wait at rest, send a command |
 
 Launch: `ros2 launch grasping_control gripper_control.launch.py system:=<gripper>`.

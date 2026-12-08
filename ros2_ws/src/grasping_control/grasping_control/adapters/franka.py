@@ -34,6 +34,7 @@ from grasping_control.adapters.common import (
     Reading,
     SampleState,
 )
+from grasping_control.limits import Range
 from grasping_control.units import (
     aperture_from_finger,
     aperture_speed_from_finger_speed,
@@ -89,6 +90,13 @@ class FrankaHandAdapter(GripperAdapter):
             )
         )
 
+    def translated_limits(self) -> dict[str, Range]:
+        """Aperture (and its rate, where speed is accepted): twice the finger's range."""
+        ranges = {'aperture': _doubled(self.limits.position)}
+        if self.limits.speed is not None:
+            ranges['aperture_speed'] = _doubled(self.limits.speed)
+        return ranges
+
     @staticmethod
     def aperture_of(command: NativeCommand) -> float:
         """Return the total aperture (m) that a native command asks for."""
@@ -109,3 +117,14 @@ class FrankaHandAdapter(GripperAdapter):
             failed = first if first.value is None else second
             aperture = Reading(failed.status, 'm', reason=failed.reason)
         return {'position': first, 'aperture': aperture}
+
+
+def _doubled(finger: Range) -> Range:
+    """Return a finger range as a total-aperture range (both fingers)."""
+    default = None if finger.default is None else aperture_from_finger(finger.default)
+    return Range(
+        aperture_from_finger(finger.low),
+        aperture_from_finger(finger.high),
+        finger.unit,
+        default,
+    )

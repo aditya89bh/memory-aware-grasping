@@ -106,6 +106,22 @@ QUANTITY_DIMENSIONS = {
 
 NATIVE_QUANTITIES = ('position', 'speed', 'effort')
 
+# What a native speed or effort physically is, and its unit. Speed limits
+# the reference ramp (not a measured velocity); effort limits a simulated
+# actuator (not a force on an object). Incompatible semantics are never
+# compared or exchanged.
+NATIVE_SEMANTICS = {
+    'finger_reference_speed': 'm/s',  # Franka: one finger's reference rate
+    'driver_reference_speed': 'rad/s',  # Robotiq: the driver angle's reference rate
+    'actuator_tendon_force_limit': 'N',  # Franka: tendon force shared by both fingers
+    'driver_torque_limit': 'N*m',  # Robotiq: actuator torque on the driver tendon
+}
+SEMANTIC_QUANTITIES = ('speed', 'effort')
+
+# Application operations (docs/architecture/0004; the values of
+# grasping_control.application.records.Operation).
+KNOWN_OPERATIONS = ('open', 'move', 'grasp', 'release', 'hold', 'stop')
+
 
 @dataclass(frozen=True)
 class Quantity:
@@ -118,10 +134,21 @@ class Quantity:
     command_range: Range | None = None  # NATIVE only, in ``unit``
     observation: Observation = Observation.UNAVAILABLE
     source: str | None = None  # where an observed or estimated value comes from
+    semantic: str | None = None  # speed and effort: a key of NATIVE_SEMANTICS
 
     def __post_init__(self) -> None:
         """Reject contradictory descriptions."""
         where = f'quantity {self.name!r}'
+        if self.semantic is not None and self.name not in SEMANTIC_QUANTITIES:
+            raise CapabilityError(f'{where}: only {SEMANTIC_QUANTITIES} have a semantic')
+        if self.semantic is not None:
+            if self.semantic not in NATIVE_SEMANTICS:
+                raise CapabilityError(f'{where}: unknown semantic {self.semantic!r}')
+            if NATIVE_SEMANTICS[self.semantic] != self.unit:
+                raise CapabilityError(
+                    f'{where}: {self.semantic} is in {NATIVE_SEMANTICS[self.semantic]}, '
+                    f'not {self.unit}'
+                )
         if self.name not in QUANTITY_DIMENSIONS:
             raise CapabilityError(f'{where}: unknown quantity')
         dimension = UNIT_DIMENSIONS.get(self.unit)
@@ -168,6 +195,10 @@ class GripperCapabilities:
     quantities: Mapping[str, Quantity]
     completion: Completion | None = None  # when a position command counts as finished
     notes: tuple[str, ...] = field(default=())
+    # Application operations this backend supports, and why the others are not.
+    operations: tuple[str, ...] = ()
+    unsupported_operations: Mapping[str, str] = field(default_factory=dict)
+    restrictions: tuple[str, ...] = ()  # backend-specific limitations
 
     def __post_init__(self) -> None:
         """Require every known quantity to be described, under its own name."""
@@ -188,6 +219,33 @@ class GripperCapabilities:
                 raise CapabilityError(
                     f'{self.gripper_id}: {name} must be in {unit} for a joint in {position.unit}'
                 )
+        where = f'{self.gripper_id}/{self.backend_id}'
+        unknown = (set(self.operations) | set(self.unsupported_operations)) - set(KNOWN_OPERATIONS)
+        if unknown:
+            raise CapabilityError(f'{where}: unknown operations {sorted(unknown)}')
+        both = set(self.operations) & set(self.unsupported_operations)
+        if both:
+            raise CapabilityError(f'{where}: {sorted(both)} both supported and unsupported')
+        if self.operations or self.unsupported_operations:
+            missing = (
+                set(KNOWN_OPERATIONS) - set(self.operations) - set(self.unsupported_operations)
+            )
+            if missing:
+                raise CapabilityError(f'{where}: operations {sorted(missing)} are not described')
+        if any(not reason for reason in self.unsupported_operations.values()):
+            raise CapabilityError(f'{where}: an unsupported operation needs a reason')
+
+    def supports(self, operation: str) -> bool:
+        """Return whether the application operation is supported."""
+        return operation in self.operations
+
+    def unsupported_reason(self, operation: str) -> str:
+        """Return why ``operation`` is unsupported ('' if it is supported)."""
+        if operation in self.operations:
+            return ''
+        if operation not in KNOWN_OPERATIONS:
+            return f'unknown operation {operation!r}'
+        return self.unsupported_operations.get(operation, 'not described for this backend')
 
     def __getitem__(self, name: str) -> Quantity:
         """Return the quantity ``name``; KeyError if unknown."""
@@ -239,7 +297,8 @@ class GripperCapabilities:
 # The gateway's backends (grasping_control.gateway.BACKENDS).
 KNOWN_BACKENDS = ('trajectory', 'parallel_gripper')
 
-_QUANTITY_KEYS = {'unit', 'meaning', 'command', 'translates', 'observation', 'source'}
+_QUANTITY_KEYS = {'unit', 'meaning', 'command', 'translates', 'observation', 'source', 'semantic'}
+_BACKEND_KEYS = {'native', 'operations', 'restrictions'}
 
 
 def default_capabilities_path() -> Path:
@@ -308,6 +367,8 @@ def _native_commands(backends: object, gripper: str) -> dict[str, set[str]]:
         where = f'{gripper}.backends.{backend}'
         if backend not in KNOWN_BACKENDS:
             raise CapabilityError(f'{where}: unknown backend; known: {list(KNOWN_BACKENDS)}')
+        if isinstance(entry, dict) and set(entry) - _BACKEND_KEYS:
+            raise CapabilityError(f'{where}: unknown keys {sorted(set(entry) - _BACKEND_KEYS)}')
         listed = entry.get('native') if isinstance(entry, dict) else None
         if not isinstance(listed, list) or not all(isinstance(n, str) for n in listed):
             raise CapabilityError(f'{where}.native: needs a list of quantities')
@@ -359,7 +420,30 @@ def _quantity(
         if translates not in natives:
             command = Command.NONE  # this backend cannot execute the native input
     meaning = _text(entry, 'meaning', where)
-    return Quantity(name, unit, meaning, command, command_range, observation, source)
+    semantic = entry.get('semantic')
+    if name in SEMANTIC_QUANTITIES and not isinstance(semantic, str):
+        raise CapabilityError(f'{where}.semantic: needs the native quantity it limits')
+    return Quantity(name, unit, meaning, command, command_range, observation, source, semantic)
+
+
+def _strings(value: object, where: str) -> tuple[str, ...]:
+    if value is None:
+        return ()
+    if not isinstance(value, list) or not all(isinstance(v, str) and v for v in value):
+        raise CapabilityError(f'{where}: needs a list of strings')
+    if len(set(value)) != len(value):
+        raise CapabilityError(f'{where}: lists an entry twice')
+    return tuple(value)
+
+
+def _unsupported(value: object, where: str) -> dict[str, str]:
+    if value is None:
+        return {}
+    if not isinstance(value, dict) or not all(
+        isinstance(k, str) and isinstance(v, str) for k, v in value.items()
+    ):
+        raise CapabilityError(f'{where}: needs a mapping from operation to reason')
+    return dict(value)
 
 
 def parse_capabilities(data: object, limits: Mapping[str, GripperLimits]) -> CapabilityCatalog:
@@ -389,6 +473,9 @@ def parse_capabilities(data: object, limits: Mapping[str, GripperLimits]) -> Cap
         quantities = entry.get('quantities')
         if not isinstance(quantities, dict):
             raise CapabilityError(f'{gripper}.quantities: expected a mapping')
+        unsupported = _unsupported(
+            entry.get('unsupported_operations'), f'{gripper}.unsupported_operations'
+        )
         for backend, natives in _native_commands(entry.get('backends'), gripper).items():
             built = {
                 name: _quantity(
@@ -396,8 +483,22 @@ def parse_capabilities(data: object, limits: Mapping[str, GripperLimits]) -> Cap
                 )
                 for name, described in quantities.items()
             }
+            described = entry['backends'][backend]
+            where = f'{gripper}.backends.{backend}'
+            operations = _strings(described.get('operations'), f'{where}.operations')
             profiles[(gripper, backend)] = GripperCapabilities(
-                gripper, backend, joint, built, gripper_limits.completion
+                gripper,
+                backend,
+                joint,
+                built,
+                gripper_limits.completion,
+                operations=operations,
+                unsupported_operations={
+                    operation: reason
+                    for operation, reason in unsupported.items()
+                    if operation not in operations
+                },
+                restrictions=_strings(described.get('restrictions'), f'{where}.restrictions'),
             )
     return CapabilityCatalog(profiles)
 

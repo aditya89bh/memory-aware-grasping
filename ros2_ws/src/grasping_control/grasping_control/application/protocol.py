@@ -64,13 +64,13 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Protocol, runtime_checkable
 
+from grasping_control.application.capabilities import ApplicationCapabilities
 from grasping_control.application.records import (
     CommandResult,
     NativeParameter,
     ObservationSnapshot,
     Operation,
 )
-from grasping_control.capabilities import GripperCapabilities
 
 
 class OperationRefusedError(Exception):
@@ -137,7 +137,7 @@ class CommandHandle(Protocol):
 class GripperProtocol(Protocol):
     """Operations a policy may use, for any gripper (see the module documentation)."""
 
-    def get_capabilities(self) -> GripperCapabilities:
+    def get_capabilities(self) -> ApplicationCapabilities:
         """Return the capability profile of this gripper and backend."""
         ...
 

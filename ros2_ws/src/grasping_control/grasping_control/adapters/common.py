@@ -36,7 +36,7 @@ from enum import Enum
 import math
 
 from grasping_control.capabilities import CapabilityCatalog, GripperCapabilities, Observation
-from grasping_control.limits import GripperLimits, validate
+from grasping_control.limits import GripperLimits, Range, validate
 from grasping_control.readiness import ReadinessLimits
 from grasping_control.validation import ValidationError
 
@@ -213,6 +213,10 @@ class GripperAdapter:
             ranges.get('effort'),
             self.capabilities.completion,
         )
+
+    def translated_limits(self) -> dict[str, Range]:
+        """Return the ranges of translated application quantities (e.g. aperture)."""
+        return {}
 
     def checked(self, command: NativeCommand) -> NativeCommand:
         """

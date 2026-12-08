@@ -41,7 +41,7 @@ import math
 import time
 
 from grasping_control.adapters.common import GripperObservation, NativeCommand
-from grasping_control.capabilities import UNIT_DIMENSIONS
+from grasping_control.capabilities import NATIVE_SEMANTICS, UNIT_DIMENSIONS
 
 
 class RecordError(ValueError):
@@ -90,15 +90,6 @@ class MotionDisposition(Enum):
     UNKNOWN = 'unknown'  # not verified
 
 
-# Semantic native quantities and their units. Speed is a limit of the
-# reference ramp, not a measured velocity; effort is a limit of a simulated
-# actuator, not a force on an object.
-NATIVE_SEMANTICS = {
-    'finger_reference_speed': 'm/s',  # Franka: one finger's reference rate
-    'driver_reference_speed': 'rad/s',  # Robotiq: the driver angle's reference rate
-    'actuator_tendon_force_limit': 'N',  # Franka: tendon force shared by both fingers
-    'driver_torque_limit': 'N*m',  # Robotiq: actuator torque on the driver tendon
-}
 SPEED_SEMANTICS = ('finger_reference_speed', 'driver_reference_speed')
 EFFORT_SEMANTICS = ('actuator_tendon_force_limit', 'driver_torque_limit')
 

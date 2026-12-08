@@ -44,6 +44,7 @@ from grasping_control.adapters.common import (
     SampleState,
 )
 from grasping_control.capabilities import GripperCapabilities
+from grasping_control.limits import Range
 from grasping_control.units import finite, PiecewiseLinear, UnitError
 from grasping_control.validation import ErrorCode, ValidationError
 import yaml
@@ -150,6 +151,12 @@ class RobotiqAdapter(GripperAdapter):
         if calibration is not None and calibration.joint != self.joint:
             raise AdapterError(f'the calibration is for {calibration.joint}, not {self.joint}')
         self.calibration = calibration
+
+    def translated_limits(self) -> dict[str, Range]:
+        """Pad opening: the calibrated range (none without a calibration)."""
+        if self.calibration is None:
+            return {}
+        return {'aperture': Range(0.0, self.calibration.max_opening, 'm')}
 
     def command(
         self,

@@ -23,6 +23,7 @@ from collections.abc import Callable
 import inspect
 
 from grasping_control.application import protocol
+from grasping_control.application.capabilities import ApplicationCapabilities
 from grasping_control.application.protocol import (
     BusyError,
     CommandHandle,
@@ -41,7 +42,6 @@ from grasping_control.application.records import (
     ObservationSnapshot,
     Operation,
 )
-from grasping_control.capabilities import GripperCapabilities
 import pytest
 
 OPERATIONS = (
@@ -86,7 +86,7 @@ class _Handle:
 class _Refusing:
     """A gripper that refuses everything: still a GripperProtocol."""
 
-    def get_capabilities(self) -> GripperCapabilities:
+    def get_capabilities(self) -> ApplicationCapabilities:
         raise NotImplementedError
 
     def get_observations(self) -> ObservationSnapshot:

@@ -147,7 +147,12 @@ def test_a_gripper_without_speed_and_effort_limits() -> None:
         parse_capabilities(data, limits)
     # Not even a backend without the input may declare it native.
     data = copy.deepcopy(data)
-    data['profiles']['franka_hand']['backends'] = {'parallel_gripper': {'native': ['position']}}
+    data['profiles']['franka_hand']['backends'] = {
+        'parallel_gripper': {
+            'native': ['position'],
+            'operations': ['open', 'move', 'grasp', 'release'],
+        }
+    }
     with pytest.raises(CapabilityError, match='does not support it'):
         parse_capabilities(data, limits)
     for quantity in ('speed', 'effort'):
