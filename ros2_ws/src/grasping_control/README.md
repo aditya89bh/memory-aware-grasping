@@ -34,6 +34,8 @@ application-level message, action or API.
 | `application.evidence` | structured outcome evidence: source, type, indication, validity, window, clock, rule version; built from gateway results and joint-state readings only; no sensor is invented |
 | `application.classifier` | evidence-based grasp outcome (success, failure, unknown) with a versioned rule set; completion and stalls never establish success, cancellation and timeout never establish failure, evaluator evidence is refused |
 | `application.state` | the session's operating state (idle, validating, executing, holding, cancel pending, recovery required) with an explicit transition table and history; separate from command results; one command at a time, no implicit preemption; after a grasp only an explicit release is accepted; an unresolved command requires explicit recovery |
+| `application.deadlines` | bounded commands: acceptance, execution, terminal-response and cancel bounds on a monotonic clock; a late acceptance or result is kept and marked late (never an on-time success); no terminal response within the bound ends the command UNKNOWN; checked by `GripperSession.poll` from a timer, never by blocking |
+| `application.ros` | ROS 2 implementations: `GatewayTransport` (asynchronous `/gripper/command` goals joined with `/gripper/command_outcomes`, readiness polled from `/gripper/ready`), `JointStateSource` (`/joint_states` with the node clock) and `bind_session` (the deadline timer); no custom messages |
 | `ros_testing` | test helpers: wait for `/gripper/ready`, wait at rest, send a command |
 
 Launch: `ros2 launch grasping_control gripper_control.launch.py system:=<gripper>`.

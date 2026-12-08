@@ -36,6 +36,13 @@ ACCEPTED = {'accepted': True}
     [
         ({'accepted': False, 'rejected_reason': 'invalid command'}, S.REJECTED, False, 'invalid'),
         ({'accepted': False}, S.REJECTED, False, 'not accepted'),
+        ({'accepted': False, 'acceptance_unanswered': True}, S.UNKNOWN, False, 'no acceptance'),
+        (
+            {'accepted': False, 'acceptance_unanswered': True, 'communication_failure': 'gone'},
+            S.UNKNOWN,
+            False,
+            'gone',
+        ),
         ({**ACCEPTED, 'communication_failure': 'server gone'}, S.UNKNOWN, False, 'server gone'),
         ({**ACCEPTED}, S.UNKNOWN, False, 'no terminal response'),
         ({**ACCEPTED, 'action_status': 4, 'gateway_outcome': 'succeeded'}, S.SUCCEEDED, False, ''),

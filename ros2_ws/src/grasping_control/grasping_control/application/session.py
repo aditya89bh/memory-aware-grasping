@@ -38,10 +38,12 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 import itertools
 import threading
+import time
 from typing import Protocol
 
 from grasping_control.adapters.common import GripperAdapter, JointSample, NativeCommand
 from grasping_control.application.capabilities import ApplicationCapabilities
+from grasping_control.application.deadlines import CommandBudget, CommandDeadlines
 from grasping_control.application.execution_status import (
     classify_execution,
     ExecutionEvidence,
@@ -95,6 +97,10 @@ class GatewayResponse:
     position: float | None = None  # measured native position, if reported
     gateway_outcome: str | None = None  # from /gripper/command_outcomes, if received
     detail: str = ''
+    # When the response reached the transport, on the session's monotonic
+    # clock (None: when it is delivered). Lateness is judged at arrival, so
+    # a transport waiting briefly for the outcome report adds no delay.
+    received: float | None = None
 
 
 @dataclass(frozen=True)
@@ -157,6 +163,8 @@ class SessionCommand:
         self.accepted_at: Stamp | None = None
         self.cancel_requested = False
         self.cancel_acknowledged: bool | None = None
+        self.deadlines: CommandDeadlines | None = None
+        self.notes: list[str] = []  # deadline and transport events, kept in the result
 
     @property
     def command_id(self) -> str:
@@ -230,8 +238,12 @@ class GripperSession:
         observations: ObservationSource,
         resolver: CommandResolver,
         session_id: str | None = None,
+        budget: CommandBudget | None = None,
+        clock: Callable[[], float] = time.monotonic,
     ) -> None:
         """Bind the adapter, transport, observation source and resolver."""
+        self.budget = budget or CommandBudget()
+        self.clock = clock  # monotonic seconds, for deadlines only
         self.adapter = adapter
         self.transport = transport
         self.observation_source = observations
@@ -370,6 +382,7 @@ class GripperSession:
             self.state.fire(SessionEvent.REFUSED, str(refused))
             raise
         handle = SessionCommand(resolved, self._finished, self._cancel_requested)
+        handle.deadlines = CommandDeadlines(self.budget, resolved.timeout_s, self.clock())
         with self._lock:
             self._active = handle
             self.state.fire(SessionEvent.DISPATCHED, command.command_id)
@@ -391,6 +404,37 @@ class GripperSession:
         if issue:
             raise NotReadyError(issue, _rejected(command, issue, 'NOT_READY'))
         return resolved
+
+    def poll(self) -> None:
+        """
+        Check the active command's deadlines; call periodically (never blocks).
+
+        A command with no terminal response within its bound ends UNKNOWN,
+        which leaves the session in RECOVERY_REQUIRED. An overdue
+        acceptance is recorded; the command keeps waiting for a response.
+        """
+        handle = self._active
+        if handle is None or handle.deadlines is None or handle.done():
+            return
+        deadlines, now = handle.deadlines, self.clock()
+        if deadlines.acceptance_overdue(now) and not deadlines.late_acceptance:
+            note = f'no acceptance within {self.budget.acceptance_s:g} s'
+            if note not in handle.notes:
+                handle.notes.append(note)
+        if deadlines.response_expired(now):
+            unanswered = handle.accepted_at is None
+            what = 'acceptance or rejection' if unanswered else 'terminal response'
+            reason = f'no {what} within {deadlines.response - deadlines.dispatched:g} s'
+            classified = classify_execution(
+                ExecutionEvidence(
+                    accepted=not unanswered,
+                    deadline_expired=True,
+                    communication_failure=reason,
+                    acceptance_unanswered=unanswered,
+                    cancel_requested=handle.cancel_requested,
+                )
+            )
+            handle.finish(self._result(handle, classified.status, classified.reason))
 
     def _cancel_requested(self, handle: SessionCommand) -> None:
         with self._lock:
@@ -416,6 +460,16 @@ class GripperSession:
     def _callbacks(self, handle: SessionCommand) -> GoalCallbacks:
         def accepted() -> None:
             handle.accepted_at = Stamp.now()
+            deadlines = handle.deadlines
+            if deadlines is not None:
+                now = self.clock()
+                deadlines.accept(now)
+                if deadlines.late_acceptance:
+                    delay = now - deadlines.dispatched
+                    handle.notes.append(
+                        f'accepted late: {delay:.3f} s after dispatch '
+                        f'(budget {self.budget.acceptance_s:g} s)'
+                    )
 
         def rejected(reason: str) -> None:
             handle.finish(self._result(handle, ExecutionStatus.REJECTED, reason))
@@ -428,6 +482,7 @@ class GripperSession:
                     gateway_outcome=response.gateway_outcome,
                     detail=response.detail,
                     cancel_requested=handle.cancel_requested,
+                    deadline_expired=self._expired(handle, response.received),
                 )
             )
             result = self._result(handle, classified.status, classified.reason)
@@ -448,6 +503,7 @@ class GripperSession:
                     accepted=handle.accepted_at is not None,
                     rejected_reason=reason,
                     communication_failure=reason,
+                    acceptance_unanswered=handle.accepted_at is None,
                 )
             )
             handle.finish(self._result(handle, classified.status, classified.reason))
@@ -456,6 +512,11 @@ class GripperSession:
             handle.cancel_acknowledged = accepted_cancel
 
         return GoalCallbacks(accepted, rejected, finished, failed, cancel_response)
+
+    def _expired(self, handle: SessionCommand, at: float | None = None) -> bool:
+        deadlines = handle.deadlines
+        now = self.clock() if at is None else at
+        return deadlines is not None and deadlines.execution_expired(now)
 
     def _result(
         self, handle: SessionCommand, status: ExecutionStatus, reason: str
@@ -468,6 +529,7 @@ class GripperSession:
             handle.resolved,
             accepted=accepted,
             reason=reason,
+            errors=tuple(handle.notes),
             started=handle.started,
             accepted_at=handle.accepted_at if accepted else None,
             finished=Stamp.now(),

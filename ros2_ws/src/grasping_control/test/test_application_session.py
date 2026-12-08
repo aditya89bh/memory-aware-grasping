@@ -214,3 +214,24 @@ def test_cancellation(parts: tuple[GripperSession, _Transport, _Observations]) -
     result = handle.result()
     assert result is not None and result.status is ExecutionStatus.CANCELED
     assert result.cancel_requested and result.cancel_acknowledged is True
+
+
+def test_lateness_is_judged_when_the_response_arrived() -> None:
+    clock = [100.0]
+    transport, observations = _Transport(), _Observations()
+    adapter = FrankaHandAdapter(CATALOG.get('franka_hand', 'parallel_gripper'))
+    session = GripperSession(
+        adapter, transport, observations, _HalfAperture(), 'test', clock=lambda: clock[0]
+    )
+    handle = session.open()  # timeout 5 s from acceptance
+    transport.sent[0][1].accepted()
+    clock[0] = 106.0  # delivered after the deadline, received before it
+    transport.sent[0][1].finished(GatewayResponse(4, True, False, received=104.9))
+    result = handle.result()
+    assert result is not None and result.status is ExecutionStatus.SUCCEEDED and not result.late
+    handle = session.open()
+    transport.sent[1][1].accepted()
+    clock[0] = 111.5  # received after the deadline (106 + 5 s)
+    transport.sent[1][1].finished(GatewayResponse(4, True, False))
+    result = handle.result()
+    assert result is not None and result.status is ExecutionStatus.TIMEOUT and result.late

@@ -31,6 +31,7 @@ own deadline, communication failure). All of it is kept in the result.
 Evidence                               Execution status
 =====================================  ===================================
 goal rejected (validation, readiness)  REJECTED (nothing was commanded)
+no acceptance response at all          UNKNOWN (it may have been accepted)
 no terminal response                   UNKNOWN (communication loss)
 status SUCCEEDED, on time              SUCCEEDED
 status SUCCEEDED after the deadline    TIMEOUT (never an on-time success)
@@ -77,6 +78,7 @@ class ExecutionEvidence:
     deadline_expired: bool = False  # the application deadline passed before the response
     cancel_requested: bool = False
     communication_failure: str = ''  # why no reliable response exists
+    acceptance_unanswered: bool = False  # neither acceptance nor rejection arrived
 
 
 @dataclass(frozen=True)
@@ -90,6 +92,11 @@ class ExecutionClassification:
 
 def classify_execution(evidence: ExecutionEvidence) -> ExecutionClassification:
     """Return the execution status for ``evidence`` (see the module table)."""
+    if not evidence.accepted and evidence.acceptance_unanswered:
+        return ExecutionClassification(
+            ExecutionStatus.UNKNOWN,
+            evidence.communication_failure or 'no acceptance or rejection was received',
+        )
     if not evidence.accepted:
         return ExecutionClassification(
             ExecutionStatus.REJECTED, evidence.rejected_reason or 'the goal was not accepted'

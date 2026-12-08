@@ -63,6 +63,10 @@ class GatewayClient:
         ready = self._client.wait_for_server(timeout_sec=timeout)  # type: ignore[no-untyped-call]
         return bool(ready)
 
+    def server_ready(self) -> bool:
+        """Return whether the gateway's action server is available now (never waits)."""
+        return bool(self._client.server_is_ready())  # type: ignore[no-untyped-call]
+
     def send(self, command: NativeCommand) -> Future:
         """Send ``command``; return the future of the goal handle."""
         future: Future = self._client.send_goal_async(  # type: ignore[no-untyped-call]

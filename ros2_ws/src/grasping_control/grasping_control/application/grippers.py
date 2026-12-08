@@ -32,6 +32,7 @@ from pathlib import Path
 from grasping_control.adapters.common import GripperAdapter
 from grasping_control.adapters.franka import FrankaHandAdapter
 from grasping_control.adapters.robotiq import CALIBRATION_FILE, RobotiqAdapter
+from grasping_control.application.deadlines import CommandBudget
 from grasping_control.application.resolution import CapabilityResolver, ResolutionPolicy
 from grasping_control.application.session import (
     CommandTransport,
@@ -77,9 +78,9 @@ def create_session(
     policy: ResolutionPolicy | None = None,
     config_dir: Path | None = None,
     session_id: str | None = None,
+    budget: CommandBudget | None = None,
 ) -> GripperSession:
     """Return a session for ``gripper`` with ``backend``."""
     adapter = create_adapter(catalog, gripper, backend, config_dir)
-    return GripperSession(
-        adapter, transport, observations, CapabilityResolver(adapter, policy), session_id
-    )
+    resolver = CapabilityResolver(adapter, policy)
+    return GripperSession(adapter, transport, observations, resolver, session_id, budget)
