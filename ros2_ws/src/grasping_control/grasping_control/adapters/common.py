@@ -183,9 +183,12 @@ class GripperAdapter:
         self.max_age = max_age
 
     @classmethod
-    def from_catalog(cls, catalog: CapabilityCatalog, backend: str) -> GripperAdapter:
+    def from_catalog(
+        cls, catalog: CapabilityCatalog, backend: str, **options: object
+    ) -> GripperAdapter:
         """Return the adapter for ``backend``, with the discovered profile."""
-        return cls(catalog.get(cls.GRIPPER_ID, backend))
+        # Options are those of the concrete adapter's constructor.
+        return cls(catalog.get(cls.GRIPPER_ID, backend), **options)  # type: ignore[arg-type]
 
     @property
     def joint(self) -> str:
