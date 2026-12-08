@@ -39,6 +39,7 @@ application-level message, action or API.
 | `application.operations` | hold, stop and release: semantics, findings and blockers; only validated operations are advertised (a profile cannot add one); release is explicit and never automatic; hold and stop are unsupported (no stop interface, cancelling only ends the active goal, controller deactivation is not a stop) |
 | `application.ros` | ROS 2 implementations: `GatewayTransport` (asynchronous `/gripper/command` goals joined with `/gripper/command_outcomes`, readiness polled from `/gripper/ready`), `JointStateSource` (`/joint_states` with the node clock) and `bind_session` (the deadline timer); no custom messages |
 | `application.profiles` | the conventional baseline's fixed, versioned profiles (`config/conventional_profiles.yaml`): per gripper, backend and declared object category, the open and closing apertures, native speed and effort, command deadline, observation window, retries (physical always 0) and recovery action; checked by resolving their commands as the session would; seed values are the existing defaults, not tuned results |
+| `application.selection` | deterministic profile selection by gripper, backend and the declared object category (explicit fallback; unsupported configurations rejected); `TaskContext` accepts declared task inputs only, so no simulator property can reach the selection |
 | `ros_testing` | test helpers: wait for `/gripper/ready`, wait at rest, send a command |
 
 Launch: `ros2 launch grasping_control gripper_control.launch.py system:=<gripper>`.
