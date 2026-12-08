@@ -399,8 +399,11 @@ class GripperSession:
     def _validate(self, command: GraspCommand) -> ResolvedCommand:
         support = self._capabilities.operations[command.operation]
         if not support.supported:
+            hint = ''
+            if command.operation is Operation.STOP:
+                hint = ' (to end the active command, cancel its handle: not a stop)'
             raise UnsupportedOperationError(
-                f'{command.operation.value} is not supported: {support.reason}',
+                f'{command.operation.value} is not supported: {support.reason}{hint}',
                 _rejected(command, support.reason, 'UNSUPPORTED'),
             )
         if self.engaged and command.operation is not Operation.RELEASE:

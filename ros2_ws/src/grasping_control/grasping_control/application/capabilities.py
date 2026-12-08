@@ -34,6 +34,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 from grasping_control.adapters.common import GripperAdapter
+from grasping_control.application.operations import blocker
 from grasping_control.application.records import Operation
 from grasping_control.capabilities import (
     CapabilityError,
@@ -56,6 +57,16 @@ class OperationSupport:
     operation: Operation
     supported: bool
     reason: str = ''  # why it is unsupported
+
+
+def _support(profile: GripperCapabilities, operation: Operation) -> OperationSupport:
+    """Supported only if the profile allows it and the application validated it."""
+    if not profile.supports(operation.value):
+        return OperationSupport(operation, False, profile.unsupported_reason(operation.value))
+    missing = blocker(operation)
+    if missing:
+        return OperationSupport(operation, False, f'not validated by the application: {missing}')
+    return OperationSupport(operation, True)
 
 
 @dataclass(frozen=True)
@@ -88,14 +99,7 @@ class ApplicationCapabilities:
         """Describe what ``adapter``'s profile lets an application do."""
         profile = adapter.capabilities
         translated = adapter.translated_limits()
-        operations = {
-            operation: OperationSupport(
-                operation,
-                profile.supports(operation.value),
-                profile.unsupported_reason(operation.value),
-            )
-            for operation in Operation
-        }
+        operations = {operation: _support(profile, operation) for operation in Operation}
         parameters: dict[str, ParameterSupport] = {}
         aperture = profile['aperture']
         if aperture.commandable and 'aperture' in translated:
