@@ -34,8 +34,8 @@ from pathlib import Path
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 APPLICATION_FILES = sorted(
     [
-        *(PACKAGE_ROOT / 'grasping_control').glob('*.py'),
-        *(PACKAGE_ROOT / 'launch').glob('*.py'),
+        *(PACKAGE_ROOT / 'grasping_control').rglob('*.py'),
+        *(PACKAGE_ROOT / 'launch').rglob('*.py'),
         *(PACKAGE_ROOT / 'scripts').iterdir(),
         *(PACKAGE_ROOT / 'config').iterdir(),
     ]
@@ -56,6 +56,8 @@ GROUND_TRUTH_MODULES = {
 def test_application_files_are_found() -> None:
     names = {path.name for path in APPLICATION_FILES}
     assert {'gateway.py', 'gripper_control.launch.py', 'grippers.yaml'} <= names
+    # Subpackages are scanned too.
+    assert {'franka.py', 'gateway_client.py', 'capabilities.yaml'} <= names
 
 
 def test_no_evaluator_topic_is_named() -> None:

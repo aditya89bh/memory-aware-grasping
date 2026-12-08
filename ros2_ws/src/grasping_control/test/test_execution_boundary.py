@@ -31,8 +31,8 @@ from grasping_control import boundary, gateway
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 APPLICATION_FILES = sorted(
     [
-        *(PACKAGE_ROOT / 'grasping_control').glob('*.py'),
-        *(PACKAGE_ROOT / 'launch').glob('*.py'),
+        *(PACKAGE_ROOT / 'grasping_control').rglob('*.py'),
+        *(PACKAGE_ROOT / 'launch').rglob('*.py'),
         *(PACKAGE_ROOT / 'scripts').iterdir(),
         *(PACKAGE_ROOT / 'config').iterdir(),
     ]
