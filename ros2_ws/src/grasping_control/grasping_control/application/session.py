@@ -1,0 +1,418 @@
+# Copyright 2026 Aditya Bhatia
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in
+# all copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+# THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+# THE SOFTWARE.
+"""
+The gripper execution session: one gripper, one backend, one active command.
+
+A ``GripperSession`` binds a gripper adapter (translation), its capability
+profile, a command transport (the gateway's action), an observation source
+(``/joint_states``) and the command execution state. It implements
+``GripperProtocol``; policies use it without gripper-specific code.
+
+The session never blocks: dispatching returns a handle, and the transport
+reports acceptance, results and cancellation responses through callbacks.
+The transport and observation source are protocols so the session runs
+without ROS 2 in tests; grasping_control.application.ros provides the ROS 2
+implementations.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass, replace
+import itertools
+import threading
+from typing import Protocol
+
+from grasping_control.adapters.common import GripperAdapter, JointSample, NativeCommand
+from grasping_control.application.capabilities import ApplicationCapabilities
+from grasping_control.application.protocol import (
+    BusyError,
+    CommandHandle,
+    NotReadyError,
+    OperationRefusedError,
+    UnsupportedOperationError,
+)
+from grasping_control.application.records import (
+    CommandResult,
+    ExecutionStatus,
+    GraspCommand,
+    NativeParameter,
+    ObservationSnapshot,
+    Operation,
+    ResolvedCommand,
+    Stamp,
+)
+
+
+class ObservationSource(Protocol):
+    """The latest joint state and the clock it is stamped with."""
+
+    def latest(self) -> JointSample | None:
+        """Return the latest joint state, or None if none was received."""
+        ...
+
+    def now(self) -> float:
+        """Return the current time on the joint states' clock (ROS time)."""
+        ...
+
+
+@dataclass(frozen=True)
+class GatewayResponse:
+    """The terminal response of a gateway goal (ParallelGripperCommand)."""
+
+    action_status: int  # action_msgs/GoalStatus code
+    reached_goal: bool
+    stalled: bool
+    position: float | None = None  # measured native position, if reported
+    gateway_outcome: str | None = None  # from /gripper/command_outcomes, if received
+    detail: str = ''
+
+
+@dataclass(frozen=True)
+class GoalCallbacks:
+    """How a transport reports on one goal; each is called at most once."""
+
+    accepted: Callable[[], None]
+    rejected: Callable[[str], None]  # reason
+    finished: Callable[[GatewayResponse], None]
+    failed: Callable[[str], None]  # no reliable response (communication loss)
+    cancel_response: Callable[[bool], None]  # whether the cancel was accepted
+
+
+class GoalTicket(Protocol):
+    """A dispatched goal."""
+
+    def cancel(self) -> None:
+        """Request cancellation; the answer arrives through ``cancel_response``."""
+        ...
+
+
+class CommandTransport(Protocol):
+    """Sends native commands to the gripper command gateway."""
+
+    def readiness(self) -> str:
+        """Return why the gateway cannot take a goal now ('' if it can)."""
+        ...
+
+    def dispatch(self, command: NativeCommand, callbacks: GoalCallbacks) -> GoalTicket:
+        """Send ``command``; never block."""
+        ...
+
+
+class CommandResolver(Protocol):
+    """Turns a requested command into a resolved, validated native command."""
+
+    def resolve(self, command: GraspCommand) -> ResolvedCommand:
+        """Return the resolved command; raise OperationRefusedError if it is invalid."""
+        ...
+
+
+class SessionCommand:
+    """A command dispatched by a session (a ``CommandHandle``)."""
+
+    def __init__(
+        self, resolved: ResolvedCommand, on_done: Callable[[SessionCommand], None]
+    ) -> None:
+        """Track ``resolved`` until it ends."""
+        self.resolved = resolved
+        self.started = Stamp.now()
+        self._lock = threading.Lock()
+        self._result: CommandResult | None = None
+        self._callbacks: list[Callable[[CommandResult], None]] = []
+        self._ticket: GoalTicket | None = None
+        self._on_done = on_done
+        self.accepted_at: Stamp | None = None
+        self.cancel_requested = False
+        self.cancel_acknowledged: bool | None = None
+
+    @property
+    def command_id(self) -> str:
+        """Return the command's identifier."""
+        return self.resolved.command_id
+
+    @property
+    def operation(self) -> Operation:
+        """Return the operation."""
+        return self.resolved.request.operation
+
+    def done(self) -> bool:
+        """Return whether the command has a terminal result."""
+        return self._result is not None
+
+    def result(self) -> CommandResult | None:
+        """Return the terminal result, or None while active."""
+        return self._result
+
+    def cancel(self) -> None:
+        """Request cancellation of the dispatched goal."""
+        with self._lock:
+            if self._result is not None or self.cancel_requested:
+                return
+            self.cancel_requested = True
+            ticket = self._ticket
+        if ticket is not None:
+            ticket.cancel()
+
+    def add_done_callback(self, callback: Callable[[CommandResult], None]) -> None:
+        """Call ``callback`` with the result once the command ends."""
+        with self._lock:
+            if self._result is None:
+                self._callbacks.append(callback)
+                return
+            result = self._result
+        callback(result)
+
+    def attach(self, ticket: GoalTicket) -> None:
+        """Record the transport's ticket (a cancel requested before is sent now)."""
+        with self._lock:
+            self._ticket = ticket
+            pending = self.cancel_requested and self._result is None
+        if pending:
+            ticket.cancel()
+
+    def finish(self, result: CommandResult) -> bool:
+        """Set the terminal result once; return False if it was already set."""
+        with self._lock:
+            if self._result is not None:
+                return False
+            self._result = result
+            callbacks, self._callbacks = self._callbacks, []
+        self._on_done(self)
+        for callback in callbacks:
+            callback(result)
+        return True
+
+
+# Provisional mapping of the action status (refined with the gateway's
+# outcome in grasping_control.application.outcomes).
+_STATUS = {4: ExecutionStatus.SUCCEEDED, 5: ExecutionStatus.CANCELED, 6: ExecutionStatus.ABORTED}
+
+
+class GripperSession:
+    """One gripper and backend, used through ``GripperProtocol``."""
+
+    _ids = itertools.count(1)
+
+    def __init__(
+        self,
+        adapter: GripperAdapter,
+        transport: CommandTransport,
+        observations: ObservationSource,
+        resolver: CommandResolver,
+        session_id: str | None = None,
+    ) -> None:
+        """Bind the adapter, transport, observation source and resolver."""
+        self.adapter = adapter
+        self.transport = transport
+        self.observation_source = observations
+        self.resolver = resolver
+        self.session_id = session_id or f'{adapter.capabilities.gripper_id}-{next(self._ids)}'
+        self._capabilities = ApplicationCapabilities.from_adapter(adapter)
+        self._lock = threading.Lock()
+        self._active: SessionCommand | None = None
+        self._counter = itertools.count(1)
+
+    # -- GripperProtocol ----------------------------------------------------
+
+    def get_capabilities(self) -> ApplicationCapabilities:
+        """Return what this gripper and backend support."""
+        return self._capabilities
+
+    def get_observations(self) -> ObservationSnapshot:
+        """Return the latest observation with its validity."""
+        sample = self.observation_source.latest()
+        observation = self.adapter.observe(sample, self.observation_source.now())
+        return ObservationSnapshot(observation, self.adapter.backend, Stamp.now())
+
+    def open(  # noqa: A003, RUF100 (the specified operation name)
+        self,
+        aperture_m: float | None = None,
+        speed: NativeParameter | None = None,
+        effort: NativeParameter | None = None,
+        timeout_s: float | None = None,
+    ) -> CommandHandle:
+        """Move to an opening (default: the widest)."""
+        return self.submit(self.command(Operation.OPEN, aperture_m, speed, effort, timeout_s))
+
+    def move(
+        self,
+        aperture_m: float,
+        speed: NativeParameter | None = None,
+        effort: NativeParameter | None = None,
+        timeout_s: float | None = None,
+    ) -> CommandHandle:
+        """Move to an aperture."""
+        return self.submit(self.command(Operation.MOVE, aperture_m, speed, effort, timeout_s))
+
+    def grasp(
+        self,
+        aperture_m: float,
+        speed: NativeParameter | None = None,
+        effort: NativeParameter | None = None,
+        timeout_s: float | None = None,
+    ) -> CommandHandle:
+        """Close towards an aperture to grip an object (an attempt)."""
+        return self.submit(self.command(Operation.GRASP, aperture_m, speed, effort, timeout_s))
+
+    def release(
+        self,
+        aperture_m: float | None = None,
+        speed: NativeParameter | None = None,
+        effort: NativeParameter | None = None,
+        timeout_s: float | None = None,
+    ) -> CommandHandle:
+        """Explicitly open to let go of an object (default: the widest opening)."""
+        return self.submit(self.command(Operation.RELEASE, aperture_m, speed, effort, timeout_s))
+
+    def hold(self, timeout_s: float | None = None) -> CommandHandle:
+        """Maintain a validated grip: refused unless the profile supports it."""
+        return self.submit(self.command(Operation.HOLD, None, None, None, timeout_s))
+
+    def stop(self) -> CommandHandle:
+        """Cease commanded motion: refused unless the profile supports it."""
+        return self.submit(self.command(Operation.STOP, None, None, None, None))
+
+    # -- execution ----------------------------------------------------------
+
+    @property
+    def active(self) -> SessionCommand | None:
+        """Return the command executing now, if any."""
+        return self._active
+
+    def command(
+        self,
+        operation: Operation,
+        aperture_m: float | None,
+        speed: NativeParameter | None,
+        effort: NativeParameter | None,
+        timeout_s: float | None,
+        profile_id: str | None = None,
+    ) -> GraspCommand:
+        """Return a new command of this session."""
+        return GraspCommand(
+            f'{self.session_id}-{next(self._counter)}',
+            operation,
+            self.adapter.capabilities.gripper_id,
+            self.adapter.backend,
+            aperture_m,
+            speed,
+            effort,
+            timeout_s,
+            profile_id,
+        )
+
+    def submit(self, command: GraspCommand) -> CommandHandle:
+        """Validate and dispatch ``command``; raise OperationRefusedError if refused."""
+        support = self._capabilities.operations[command.operation]
+        if not support.supported:
+            raise UnsupportedOperationError(
+                f'{command.operation.value} is not supported: {support.reason}',
+                _rejected(command, support.reason, 'UNSUPPORTED'),
+            )
+        resolved = self.resolver.resolve(command)
+        with self._lock:
+            if self._active is not None:
+                reason = f'command {self._active.command_id} is still active'
+                raise BusyError(reason, _rejected(command, reason, 'BUSY'))
+            issue = self.transport.readiness()
+            if issue:
+                raise NotReadyError(issue, _rejected(command, issue, 'NOT_READY'))
+            handle = SessionCommand(resolved, self._finished)
+            self._active = handle
+        handle.attach(self.transport.dispatch(resolved.native, self._callbacks(handle)))
+        return handle
+
+    def _finished(self, handle: SessionCommand) -> None:
+        with self._lock:
+            if self._active is handle:
+                self._active = None
+
+    def _callbacks(self, handle: SessionCommand) -> GoalCallbacks:
+        def accepted() -> None:
+            handle.accepted_at = Stamp.now()
+
+        def rejected(reason: str) -> None:
+            handle.finish(self._result(handle, ExecutionStatus.REJECTED, reason))
+
+        def finished(response: GatewayResponse) -> None:
+            status = _STATUS.get(response.action_status, ExecutionStatus.UNKNOWN)
+            reason = response.detail or (
+                '' if status is ExecutionStatus.SUCCEEDED else status.value
+            )
+            result = self._result(handle, status, reason)
+            handle.finish(
+                replace(
+                    result,
+                    action_status=response.action_status,
+                    gateway_outcome=response.gateway_outcome,
+                    reached_goal=response.reached_goal,
+                    stalled=response.stalled,
+                )
+            )
+
+        def failed(reason: str) -> None:
+            handle.finish(self._result(handle, ExecutionStatus.UNKNOWN, reason))
+
+        def cancel_response(accepted_cancel: bool) -> None:
+            handle.cancel_acknowledged = accepted_cancel
+
+        return GoalCallbacks(accepted, rejected, finished, failed, cancel_response)
+
+    def _result(
+        self, handle: SessionCommand, status: ExecutionStatus, reason: str
+    ) -> CommandResult:
+        accepted = handle.accepted_at is not None and status is not ExecutionStatus.REJECTED
+        return CommandResult(
+            handle.command_id,
+            handle.resolved.request,
+            status,
+            handle.resolved,
+            accepted=accepted,
+            reason=reason,
+            started=handle.started,
+            accepted_at=handle.accepted_at if accepted else None,
+            finished=Stamp.now(),
+            cancel_requested=handle.cancel_requested,
+            cancel_acknowledged=handle.cancel_acknowledged if handle.cancel_requested else None,
+            final_observation=self.get_observations(),
+        )
+
+
+def _rejected(command: GraspCommand, reason: str, code: str) -> CommandResult:
+    return CommandResult(
+        command.command_id,
+        command,
+        ExecutionStatus.REJECTED,
+        reason=reason,
+        errors=(f'{code}: {reason}',),
+    )
+
+
+__all__ = [
+    'CommandResolver',
+    'CommandTransport',
+    'GatewayResponse',
+    'GoalCallbacks',
+    'GoalTicket',
+    'GripperSession',
+    'ObservationSource',
+    'OperationRefusedError',
+    'SessionCommand',
+]
