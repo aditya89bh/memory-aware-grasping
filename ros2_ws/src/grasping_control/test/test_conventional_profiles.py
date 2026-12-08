@@ -49,14 +49,14 @@ def _parse(data: object) -> object:
 
 def test_the_file_loads_with_provenance() -> None:
     profiles = load_profiles(CATALOG, FILE, CONFIG)
-    assert (profiles.schema, profiles.version, profiles.status) == (SCHEMA, '0.2.0', 'seed')
+    assert (profiles.schema, profiles.version, profiles.status) == (SCHEMA, '0.3.0', 'frozen')
     assert len(profiles.sha256) == 64 and profiles.source == str(FILE)
     assert profiles.fallback_category == 'default'
     assert set(profiles.categories) == {'small', 'medium', 'large', 'default'}
     assert len(profiles.profiles) == 8
     assert {backend for _, backend, _ in profiles.profiles} == {'trajectory'}
     for profile in profiles.profiles.values():
-        assert profile.retries.physical == 0 and profile.version == '0.2.0'
+        assert profile.retries.physical == 0 and profile.version == '0.3.0'
         assert profile.recovery == 'report_unresolved'
 
 
@@ -67,23 +67,29 @@ def _tuned(gripper: str) -> dict[str, object]:
     return result
 
 
-def test_the_franka_profiles_are_the_development_selection() -> None:
-    result = _tuned('franka_hand')
+UNITS = {'franka_hand': ('m/s', 'N'), 'robotiq_2f85': ('rad/s', 'N*m')}
+
+
+@pytest.mark.parametrize('gripper', sorted(UNITS))
+def test_the_profiles_are_the_development_selection(gripper: str) -> None:
+    result = _tuned(gripper)
     assert result['split'] == 'development' and result['preliminary'] is True
     assert result['objects'] == ['cylinder_d30', 'cylinder_d70']  # never held-out objects
     assert not result['uncommitted_changes']
     selection = result['selection']
     assert isinstance(selection, dict)
-    for (gripper, _, _), profile in load_profiles(CATALOG, FILE, CONFIG).profiles.items():
-        if gripper != 'franka_hand':
+    speed_unit, effort_unit = UNITS[gripper]
+    for (name, _, _), profile in load_profiles(CATALOG, FILE, CONFIG).profiles.items():
+        if name != gripper:
             continue
         assert profile.speed is not None and profile.effort is not None
-        assert (profile.speed.value, profile.speed.unit) == (selection['speed'], 'm/s')
-        assert (profile.effort.value, profile.effort.unit) == (selection['effort'], 'N')
+        assert (profile.speed.value, profile.speed.unit) == (selection['speed'], speed_unit)
+        assert (profile.effort.value, profile.effort.unit) == (selection['effort'], effort_unit)
 
 
-def test_the_franka_selection_retains_every_development_trial() -> None:
-    result = _tuned('franka_hand')
+@pytest.mark.parametrize('gripper', sorted(UNITS))
+def test_the_selection_retains_every_development_trial_with_a_margin(gripper: str) -> None:
+    result = _tuned(gripper)
     selection = result['selection']
     assert isinstance(selection, dict) and isinstance(result['summaries'], list)
     (chosen,) = [
@@ -102,12 +108,13 @@ def _effort(summary: dict[str, float]) -> float:
     return summary['effort']
 
 
-def test_untuned_profiles_keep_the_existing_defaults_in_native_units() -> None:
+def test_efforts_stay_in_each_grippers_own_quantity() -> None:
     profiles = load_profiles(CATALOG, FILE, CONFIG).profiles
     franka = profiles['franka_hand', 'trajectory', 'default']
     robotiq = profiles['robotiq_2f85', 'trajectory', 'default']
-    assert (robotiq.speed.value, robotiq.speed.unit, robotiq.effort.value) == (1.0, 'rad/s', 5.0)
-    assert robotiq.effort.unit == 'N*m' and not robotiq.effort.comparable_to(franka.effort)
+    assert franka.effort is not None and robotiq.effort is not None
+    assert (franka.effort.unit, robotiq.effort.unit) == ('N', 'N*m')
+    assert not robotiq.effort.comparable_to(franka.effort)
 
 
 def test_profile_commands_carry_the_profile() -> None:

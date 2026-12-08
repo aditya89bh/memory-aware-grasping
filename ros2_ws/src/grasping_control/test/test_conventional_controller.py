@@ -359,11 +359,11 @@ def test_a_trial_is_recorded_as_one_json_line(tmp_path: Path) -> None:
     grasp = record['commands'][2]
     assert grasp['operation'] == 'grasp' and grasp['requested']['aperture_m'] == 0.0
     assert grasp['resolved']['speed'] == {
-        'value': 1.0,
+        'value': 1.5,
         'unit': 'rad/s',
         'quantity': 'driver_reference_speed',
     }
-    assert grasp['resolved']['effort']['value'] == 5.0
+    assert grasp['resolved']['effort']['value'] == 2.5
     assert grasp['native']['joint'] == 'left_driver_joint'
     assert grasp['result']['status'] == 'aborted' and grasp['result']['stalled'] is True
     assert record['commands'][0]['result']['status'] == 'rejected'

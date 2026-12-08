@@ -17,7 +17,9 @@
 # grasping_simulation.conventional_tuning):
 #   franka_hand   0.1 m/s, 20 N  (seed 0.05 m/s, 20 N)
 #                 results/conventional_baseline_tuning/franka_hand_development.json
-#   robotiq_2f85  not tuned yet (seed values)
+#   robotiq_2f85  1.5 rad/s, 2.5 N*m  (seed 1 rad/s, 5 N*m)
+#                 results/conventional_baseline_tuning/robotiq_2f85_development.json
+# Frozen at 0.3.0 before any held-out trial.
 #
 # Per profile:
 #   open_aperture_m          total opening before closing (m)
@@ -43,8 +45,8 @@
 # rejects it.
 
 schema: conventional-grasp-profiles/1
-version: 0.2.0
-status: seed
+version: 0.3.0
+status: frozen
 fallback_category: default
 
 categories:
@@ -84,8 +86,8 @@ profiles:
     category: default
     open_aperture_m: 0.085
     close_target_aperture_m: 0.0
-    speed: {value: 1.0, unit: rad/s, quantity: driver_reference_speed}
-    effort: {value: 5.0, unit: N*m, quantity: driver_torque_limit}
+    speed: {value: 1.5, unit: rad/s, quantity: driver_reference_speed}
+    effort: {value: 2.5, unit: N*m, quantity: driver_torque_limit}
     command_deadline_s: 5.0
     observation_window_s: 1.0
     retries: {physical: 0, transient: 1}
