@@ -62,6 +62,14 @@ class GripperScene:
     # Open configuration (joint, position) set at start-up by the ros2_control
     # initial values; joints not listed start at the MuJoCo default.
     open_positions: tuple[tuple[str, float], ...] = ()
+    # Scene with the force actuator closed by mujoco_ros2_control's PID
+    # (actuation 'force_pid'), if the gripper has one.
+    force_scene: str | None = None
+
+
+# Actuation variants: 'servo' (MuJoCo position servo, the default) and
+# 'force_pid' (force actuator; docs/simulation/speed-control-design.md).
+ACTUATIONS = ('servo', 'force_pid')
 
 
 OBJECTS: dict[str, GraspObject] = {
@@ -78,12 +86,14 @@ GRIPPERS: dict[str, GripperScene] = {
         root_body='hand',
         actuator='finger_joint1',
         open_positions=(('finger_joint1', 0.04), ('finger_joint2', 0.04)),
+        force_scene='franka_hand/ros2_control_force_scene.xml',
     ),
     'robotiq_2f85': GripperScene(
         'robotiq_2f85/ros2_control_scene.xml',
         grasp_height=0.158,
         root_body='base_mount',
         actuator='left_driver_joint',
+        force_scene='robotiq_2f85/ros2_control_force_scene.xml',
     ),
 }
 
@@ -93,10 +103,25 @@ def mjcf_directory() -> Path:
     return Path(get_package_share_directory('grasping_simulation')) / 'mjcf'
 
 
-def scene_xml(gripper: str, object_name: str, mjcf_dir: Path | None = None) -> str:
-    """Return the MJCF text of ``gripper``'s scene with ``object_name`` added."""
+def gripper_scene_file(gripper: str, actuation: str = 'servo') -> str:
+    """Return ``gripper``'s scene file (relative to mjcf/) for ``actuation``."""
     if gripper not in GRIPPERS:
         raise ValueError(f'unknown gripper {gripper!r}; choose one of {sorted(GRIPPERS)}')
+    if actuation not in ACTUATIONS:
+        raise ValueError(f'unknown actuation {actuation!r}; choose one of {list(ACTUATIONS)}')
+    if actuation == 'servo':
+        return GRIPPERS[gripper].scene
+    force_scene = GRIPPERS[gripper].force_scene
+    if force_scene is None:
+        raise ValueError(f'{gripper} has no {actuation} model')
+    return force_scene
+
+
+def scene_xml(
+    gripper: str, object_name: str, mjcf_dir: Path | None = None, actuation: str = 'servo'
+) -> str:
+    """Return the MJCF text of ``gripper``'s scene with ``object_name`` added."""
+    scene_file = gripper_scene_file(gripper, actuation)
     if object_name not in OBJECTS:
         raise ValueError(f'unknown object {object_name!r}; choose one of {sorted(OBJECTS)}')
     base = (mjcf_dir or mjcf_directory()).resolve()
@@ -104,7 +129,7 @@ def scene_xml(gripper: str, object_name: str, mjcf_dir: Path | None = None) -> s
     grasp_object = OBJECTS[object_name]
     pedestal_height = gripper_scene.grasp_height - grasp_object.height / 2
     return f"""<mujoco model="{gripper}_{object_name}">
-  <include file="{base / gripper_scene.scene}"/>
+  <include file="{base / scene_file}"/>
   <asset>
     <model name="grasp_object" file="{base / 'objects' / grasp_object.file}"/>
   </asset>
@@ -120,25 +145,33 @@ def scene_xml(gripper: str, object_name: str, mjcf_dir: Path | None = None) -> s
 
 
 def write_scene(
-    gripper: str, object_name: str, directory: Path, mjcf_dir: Path | None = None
+    gripper: str,
+    object_name: str,
+    directory: Path,
+    mjcf_dir: Path | None = None,
+    actuation: str = 'servo',
 ) -> Path:
     """Write the composed scene into ``directory`` and return its path."""
     directory.mkdir(parents=True, exist_ok=True)
-    path = directory / f'{gripper}_{object_name}.xml'
-    path.write_text(scene_xml(gripper, object_name, mjcf_dir), encoding='utf-8')
+    path = directory / f'{gripper}_{object_name}_{actuation}.xml'
+    path.write_text(scene_xml(gripper, object_name, mjcf_dir, actuation), encoding='utf-8')
     return path
 
 
 def headless_scene(
-    gripper: str, object_name: str | None, directory: Path, mjcf_dir: Path | None = None
+    gripper: str,
+    object_name: str | None,
+    directory: Path,
+    mjcf_dir: Path | None = None,
+    actuation: str = 'servo',
 ) -> HeadlessSimulation:
     """
     Load a gripper scene in the MuJoCo Python bindings, gripper open.
 
     With ``object_name``, the scene composed with that object (written into
     ``directory``); with None, the gripper's own ROS 2 scene. The gripper
-    starts in the configuration the ROS 2 simulation starts in, with its
-    actuator holding that position.
+    starts in the configuration the ROS 2 simulation starts in. A servo
+    actuator holds that position; a force actuator starts at zero force.
     """
     # Imported here: the launch file uses this module and must not need the
     # MuJoCo Python bindings (they are installed in the dev virtualenv only).
@@ -146,14 +179,15 @@ def headless_scene(
     import mujoco
 
     if object_name is None:
-        path = (mjcf_dir or mjcf_directory()) / GRIPPERS[gripper].scene
+        path = (mjcf_dir or mjcf_directory()) / gripper_scene_file(gripper, actuation)
     else:
-        path = write_scene(gripper, object_name, directory, mjcf_dir)
+        path = write_scene(gripper, object_name, directory, mjcf_dir, actuation)
     sim = HeadlessSimulation(path)
     open_positions = dict(GRIPPERS[gripper].open_positions)
     for joint, position in open_positions.items():
         sim.data.joint(joint).qpos[0] = position
     actuator = GRIPPERS[gripper].actuator
-    sim.data.actuator(actuator).ctrl[0] = open_positions.get(actuator, 0.0)
+    if actuation == 'servo':
+        sim.data.actuator(actuator).ctrl[0] = open_positions.get(actuator, 0.0)
     mujoco.mj_forward(sim.model, sim.data)
     return sim

@@ -39,7 +39,7 @@ ignore = [
 # Match ament_flake8 (flake8-import-order, google style) used by ROS 2 package
 # tests: stdlib first, then every other import in one alphabetical group.
 force-sort-within-sections = true
-known-third-party = ["grasping_simulation"]
+known-third-party = ["grasping_control", "grasping_simulation"]
 # flake8-import-order sorts imported names case-insensitively.
 order-by-type = false
 
@@ -68,8 +68,15 @@ module = [
     "xacro.*", "control_msgs.*", "sensor_msgs.*", "mujoco_ros2_control_msgs.*",
     "controller_manager_msgs.*", "rosgraph_msgs.*", "std_msgs.*", "builtin_interfaces.*",
     "geometry_msgs.*", "trajectory_msgs.*", "action_msgs.*", "tf2_ros.*", "nav_msgs.*",
+    "std_srvs.*", "rcl_interfaces.*",
 ]
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# The gateway node is built on rclpy actions, futures and loggers, which are
+# not annotated; calls into them cannot be type checked.
+module = ["grasping_control.gateway"]
+disallow_untyped_calls = false
 
 [[tool.mypy.overrides]]
 # The MuJoCo Python bindings ship no py.typed marker or stubs.

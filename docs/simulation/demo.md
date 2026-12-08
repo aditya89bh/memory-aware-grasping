@@ -70,3 +70,28 @@ PNG encoding round-trips; a demo run writes the expected number of frames
 of the expected size, both views show a scene, the frames change over the
 trial and the summary has one column per phase and gripper. Video encoding
 is tested only where `ffmpeg` is installed (skipped in CI).
+
+## Speed and effort demos (assignment 02)
+
+`grasping_simulation.parameter_demo` renders the force-actuated grippers
+(`force_pid`) at three speed limits and three effort limits. Each video
+shows three runs side by side, left to right in increasing order:
+
+| Video | Runs | Scenario |
+|---|---|---|
+| `<gripper>_speed.mp4` | Franka 0.01, 0.05, 0.1 m/s; Robotiq 0.2, 1.0, 1.5 rad/s (default effort) | close from open without an object, 4.5 s |
+| `<gripper>_effort.mp4` | Franka 5, 20, 60 N; Robotiq 0.5, 2.5, 5 N·m (default speed) | close on `cylinder_d50` for 1.5 s, then the pedestal is removed and a 5 N downward load is applied for 1.5 s |
+
+```bash
+MUJOCO_GL=egl python3 -m grasping_simulation.parameter_demo --output /tmp/parameter_demo
+```
+
+It writes the four videos (needs `ffmpeg`), a still of each video's last
+frame, and `summary.json` with each run's inputs and measured result. It
+takes about 1 minute. The runs use the headless replica of the position
+loop, the same one the benchmarks use, not the ROS 2 graph. As with the
+other renders, the videos are generated and not stored in the repository
+(`videos/README.md`: no binary storage has been decided).
+`test/test_parameter_demo.py` checks the output and that the runs show the
+parameter effects (faster limits move faster; the lowest effort loses the
+loaded object, the others hold it).

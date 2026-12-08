@@ -95,7 +95,10 @@ action, TF) stays separate from what an evaluator may use to score a trial:
 - Convention: nodes under test must not subscribe to `/evaluator/*`. This is
   a namespace convention checked by `test/test_evaluator_ground_truth.py`
   (no node subscribes in the simulation launch), not an access control: any
-  ROS 2 node on the same domain could still subscribe.
+  ROS 2 node on the same domain could still subscribe. The policy-visible
+  set and the checks of the gripper control stack are in
+  [evaluator-separation.md](../simulation/evaluator-separation.md)
+  (declared in `grasping_simulation/observations.py`).
 
 ### Headless execution
 

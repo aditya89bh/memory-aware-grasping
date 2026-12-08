@@ -1,0 +1,69 @@
+# Command limits of the simulated grippers, in each gripper's native joint
+# units. Commands outside these ranges are rejected, never clipped.
+#
+# These are limits of the SIMULATION configuration, chosen from the model's
+# joint ranges and from what the simulation can execute. They are not
+# hardware specifications of the real grippers.
+#
+# speed/effort: "supported: false" means the input is rejected as
+# unsupported; the range documents the intended limits once implemented. A
+# supported input needs a default, used when a command omits it. Speed and
+# effort are only available with the trajectory backend (actuation
+# force_pid); with the parallel_gripper backend the gateway rejects them.
+#
+# completion: when an executed command counts as reached or stalled
+# (trajectory backend; the same values as the parallel_gripper_controller
+# configuration of the servo model).
+
+grippers:
+  franka_hand:
+    joint: finger_joint1
+    position:
+      unit: m  # opening of one finger; total aperture is twice this
+      min: 0.0
+      max: 0.04  # MJCF joint range
+    speed:
+      supported: true
+      unit: m/s  # of one finger; total aperture speed is twice this
+      min: 0.005
+      max: 0.1
+      default: 0.05
+    effort:
+      supported: true
+      # Limit on the simulated actuator (tendon) force, shared by the two
+      # fingers; not a grasp force (docs/simulation/effort-control-design.md).
+      unit: N
+      min: 2.0
+      max: 100.0  # MJCF actuator forcerange
+      default: 20.0  # the PID output clamp used before effort was configurable
+    completion:
+      goal_tolerance: 0.002  # m
+      stall_velocity_threshold: 0.001  # m/s
+      stall_timeout: 1.0  # s
+
+  robotiq_2f85:
+    joint: left_driver_joint
+    position:
+      unit: rad  # driver (knuckle) angle; 0 open
+      min: 0.0
+      max: 0.8  # MJCF joint range
+    speed:
+      supported: true
+      unit: rad/s  # of the driver joint; no mapping to mm/s is claimed
+      min: 0.1  # a full stroke (0.8 rad) takes 8 s
+      max: 1.5
+      default: 1.0
+    effort:
+      supported: true
+      # Limit on the simulated actuator torque on the driver tendon; not a
+      # pad force and not the real gripper's motor current
+      # (docs/simulation/effort-control-design.md).
+      unit: N*m
+      min: 0.5
+      max: 5.0  # MJCF actuator forcerange
+      default: 5.0  # the PID output clamp used before effort was configurable
+    completion:
+      goal_tolerance: 0.01  # rad; the spring links leave a ~0.003 rad offset
+      # Grasps can leave the driver chattering at up to ~0.025 rad/s.
+      stall_velocity_threshold: 0.05  # rad/s
+      stall_timeout: 1.0  # s

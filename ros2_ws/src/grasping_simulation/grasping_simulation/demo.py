@@ -118,7 +118,7 @@ def _trial_frames(
     return frames, phase_ends
 
 
-def _encode_video(frame_dir: Path, fps: int, output: Path) -> bool:
+def encode_video(frame_dir: Path, fps: int, output: Path) -> bool:
     """Encode the PNG sequence with ffmpeg if it is installed; return whether it was."""
     ffmpeg = shutil.which('ffmpeg')
     if ffmpeg is None:
@@ -161,7 +161,7 @@ def render_demo(
                 write_png(path, np.concatenate([left, right], axis=1))
                 written.append(path)
             video = output / f'{object_name}.mp4'
-            if _encode_video(frame_dir, settings.fps, video):
+            if encode_video(frame_dir, settings.fps, video):
                 written.append(video)
             phases = [name for name, *_ in PHASES]
             summary_rows.append(

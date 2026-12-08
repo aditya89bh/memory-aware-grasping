@@ -10,13 +10,19 @@
   docs/design-decisions/0003-simulation-architecture.md).
 -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
-  <xacro:macro name="mujoco_system" params="name mujoco_model headless sim_speed_factor **joints">
+  <xacro:macro name="mujoco_system"
+    params="name mujoco_model headless sim_speed_factor **joints pids_config_file:=''">
     <ros2_control name="${name}" type="system">
       <hardware>
         <plugin>mujoco_ros2_control/MujocoSystemInterface</plugin>
         <param name="mujoco_model">${mujoco_model}</param>
         <param name="headless">${headless}</param>
         <param name="sim_speed_factor">${sim_speed_factor}</param>
+        <!-- Position PID gains for force actuators (actuation force_pid);
+             loaded as parameters of /mujoco_ros2_control_node. -->
+        <xacro:if value="${pids_config_file != ''}">
+          <param name="pids_config_file">${pids_config_file}</param>
+        </xacro:if>
         <!-- MJCF cameras are for offline rendering; do not publish them. -->
         <param name="auto_register_cameras">false</param>
         <!-- Evaluator ground truth: the pose and twist of a grasp test object's

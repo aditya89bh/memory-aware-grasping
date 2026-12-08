@@ -1,0 +1,56 @@
+cmake_minimum_required(VERSION 3.22)
+project(grasping_control NONE)
+
+find_package(ament_cmake REQUIRED)
+find_package(ament_cmake_python REQUIRED)
+
+ament_python_install_package(${PROJECT_NAME})
+
+install(DIRECTORY config launch DESTINATION share/${PROJECT_NAME})
+install(PROGRAMS scripts/gripper_command_gateway DESTINATION lib/${PROJECT_NAME})
+
+if(BUILD_TESTING)
+  find_package(ament_lint_auto REQUIRED)
+  ament_lint_auto_find_test_dependencies()
+
+  find_package(ament_cmake_pytest REQUIRED)
+  ament_add_pytest_test(test_validation test/test_validation.py)
+  ament_add_pytest_test(test_limits test/test_limits.py)
+  ament_add_pytest_test(test_readiness test/test_readiness.py)
+  ament_add_pytest_test(test_execution test/test_execution.py)
+  ament_add_pytest_test(test_trajectory test/test_trajectory.py)
+  ament_add_pytest_test(test_effort_parameters test/test_effort_parameters.py)
+  ament_add_pytest_test(test_observation_boundary test/test_observation_boundary.py)
+
+  # ROS 2 launch tests, each in an isolated ROS domain (as in grasping_simulation).
+  find_package(ament_cmake_ros REQUIRED)
+  find_package(launch_testing_ament_cmake REQUIRED)
+  set(isolated_runner "${ament_cmake_ros_DIR}/run_test_isolated.py")
+  function(add_isolated_launch_test filename)
+    cmake_parse_arguments(arg "" "TIMEOUT" "" ${ARGN})
+    get_filename_component(name "${filename}" NAME_WE)
+    set(result "${AMENT_TEST_RESULTS_DIR}/${PROJECT_NAME}/${name}.xunit.xml")
+    ament_add_test("${name}"
+      COMMAND "${PYTHON_EXECUTABLE}" -m launch_testing.launch_test
+        "${CMAKE_CURRENT_SOURCE_DIR}/${filename}"
+        "--junit-xml=${result}" "--package-name=${PROJECT_NAME}"
+      RUNNER "${isolated_runner}"
+      OUTPUT_FILE "${CMAKE_BINARY_DIR}/launch_test/${name}.txt"
+      RESULT_FILE "${result}"
+      TIMEOUT "${arg_TIMEOUT}")
+    set_tests_properties("${name}" PROPERTIES LABELS launch_test)
+  endfunction()
+
+  add_isolated_launch_test(test/test_gateway_ros.py TIMEOUT 240)
+  add_isolated_launch_test(test/test_readiness_ros.py TIMEOUT 240)
+  add_isolated_launch_test(test/test_deadlines_ros.py TIMEOUT 240)
+  add_isolated_launch_test(test/test_cancellation_recovery_ros.py TIMEOUT 400)
+  add_isolated_launch_test(test/test_command_rejection_ros.py TIMEOUT 400)
+  add_isolated_launch_test(test/test_speed_response_ros.py TIMEOUT 600)
+  add_isolated_launch_test(test/test_effort_ros.py TIMEOUT 300)
+  add_isolated_launch_test(test/test_effort_response_ros.py TIMEOUT 400)
+  add_isolated_launch_test(test/test_observation_boundary_ros.py TIMEOUT 300)
+  add_isolated_launch_test(test/test_grasp_cycle_ros.py TIMEOUT 400)
+endif()
+
+ament_package()

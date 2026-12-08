@@ -1,0 +1,84 @@
+# Copyright 2026 Aditya Bhatia
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in
+# all copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+# THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+# THE SOFTWARE.
+
+"""
+grasping_control stays on the policy side of the observation boundary.
+
+The package (the gripper command gateway, its launch file and helpers) must
+not name an evaluator topic or import the simulator's ground-truth tooling
+(grasping_simulation.observations documents the boundary). Its tests may
+read evaluator data, as evaluators. The running graph is checked in
+test_observation_boundary_ros.py.
+"""
+
+import ast
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[1]
+APPLICATION_FILES = sorted(
+    [
+        *(PACKAGE_ROOT / 'grasping_control').glob('*.py'),
+        *(PACKAGE_ROOT / 'launch').glob('*.py'),
+        *(PACKAGE_ROOT / 'scripts').iterdir(),
+        *(PACKAGE_ROOT / 'config').iterdir(),
+    ]
+)
+# Test helpers used by tests only.
+TEST_HELPERS = {PACKAGE_ROOT / 'grasping_control' / 'ros_testing.py'}
+# grasping_simulation modules that read simulator ground truth.
+GROUND_TRUTH_MODULES = {
+    'grasping_simulation.contacts',
+    'grasping_simulation.headless',
+    'grasping_simulation.force_control',
+    'grasping_simulation.parameter_response',
+    'grasping_simulation.demo',
+    'mujoco',
+}
+
+
+def test_application_files_are_found() -> None:
+    names = {path.name for path in APPLICATION_FILES}
+    assert {'gateway.py', 'gripper_control.launch.py', 'grippers.yaml'} <= names
+
+
+def test_no_evaluator_topic_is_named() -> None:
+    for path in APPLICATION_FILES:
+        assert '/evaluator' not in path.read_text(encoding='utf-8'), path
+
+
+def _imports(path: Path) -> set[str]:
+    tree = ast.parse(path.read_text(encoding='utf-8'))
+    names: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names.update(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            names.add(node.module)
+            names.update(f'{node.module}.{alias.name}' for alias in node.names)
+    return names
+
+
+def test_no_ground_truth_tooling_is_imported() -> None:
+    for path in APPLICATION_FILES:
+        if path.suffix != '.py' and path.parent.name != 'scripts':
+            continue
+        if path in TEST_HELPERS:
+            continue
+        assert not _imports(path) & GROUND_TRUTH_MODULES, path

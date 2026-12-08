@@ -6,8 +6,8 @@
 #
 # Usage: sudo scripts/setup_dev_environment.sh
 #
-# The cloud environment used for this project runs the same steps as its
-# setup script; keep the two in sync (see docs/tutorials/development-environment.md).
+# The project's cloud environment should run this script as its setup script
+# rather than a copy of its steps (see docs/tutorials/development-environment.md).
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -55,7 +55,8 @@ apt-get install -y -q --no-install-recommends \
   ros-jazzy-mujoco-ros2-control ros-jazzy-mujoco-ros2-control-msgs \
   ros-jazzy-controller-manager ros-jazzy-ros2controlcli \
   ros-jazzy-joint-state-broadcaster ros-jazzy-parallel-gripper-controller \
-  ros-jazzy-position-controllers \
+  ros-jazzy-joint-trajectory-controller \
+  ros-jazzy-position-controllers ros-jazzy-control-toolbox ros-jazzy-control-msgs \
   ros-jazzy-xacro ros-jazzy-robot-state-publisher ros-jazzy-launch-testing-ros
 
 # Headless offscreen rendering for MuJoCo (MUJOCO_GL=egl) via Mesa.

@@ -1,0 +1,20 @@
+# Position PID of the force-actuated Franka hand (actuation force_pid),
+# closed by mujoco_ros2_control at the controller-manager rate (100 Hz).
+# Output: tendon force in N (actuator finger_joint1, unit gain). The output
+# clamp u_clamp_max / u_clamp_min is the effort limit; the gateway sets it
+# per goal at run time. See docs/simulation/speed-control-design.md.
+/**:
+  ros__parameters:
+    pid_gains:
+      position:
+        finger_joint1:
+          # Tuned in the headless model with the same discrete PI at 100 Hz:
+          # loop gain p * dt / damping = 0.5. i = 3000 builds a 70 N grasp
+          # within 0.5 s of contact (1000: 2 s); free-motion overshoot at
+          # 0.1 m/s 2.5 mm (docs/simulation/effort-control-design.md).
+          p: 500.0  # N/m
+          i: 3000.0  # N/(m s): builds the force up to the effort limit
+          d: 0.0  # damping comes from the actuator bias (10 N s/m)
+          u_clamp_max: 20.0  # N, default effort (the gateway sets it per goal)
+          u_clamp_min: -20.0
+          antiwindup_strategy: conditional_integration

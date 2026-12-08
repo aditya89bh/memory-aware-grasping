@@ -135,6 +135,8 @@ total.
   actuator force limits from those measurements.
 - Update the cloud environment's stored setup script to match
   `scripts/setup_dev_environment.sh` (it predates the MuJoCo packages,
-  `make` and `ament_cmake_ros`).
+  `make` and `ament_cmake_ros`). Done in assignment 02, commit 22: the
+  cloud environment now calls the repository's script
+  (`docs/tutorials/development-environment.md`).
 - Regenerate `regression_baseline.json` deliberately when MuJoCo or a model
   changes, and review the diff.
