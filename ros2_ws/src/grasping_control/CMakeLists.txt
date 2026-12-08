@@ -83,6 +83,7 @@ if(BUILD_TESTING)
   add_isolated_launch_test(test/test_evaluator_isolation_ros.py TIMEOUT 240)
   add_isolated_launch_test(test/test_adapter_integration_ros.py TIMEOUT 300)
   add_isolated_launch_test(test/test_command_deadlines_ros.py TIMEOUT 120)
+  add_isolated_launch_test(test/test_session_lifecycle_ros.py TIMEOUT 600)
 endif()
 
 ament_package()
