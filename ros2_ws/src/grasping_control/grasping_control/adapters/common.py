@@ -42,8 +42,11 @@ from grasping_control.validation import ValidationError
 
 # Joint states older than this are stale: the gateway's readiness limit.
 DEFAULT_MAX_AGE = ReadinessLimits().joint_state_timeout  # s
-# Clock skew tolerated before a stamp counts as being in the future.
-FUTURE_TOLERANCE = 1e-3  # s
+# Clock skew tolerated before a stamp counts as being in the future. With
+# simulation time, /clock and /joint_states are separate topics, and a node's
+# clock was seen 2 ms (a simulation step) behind the joint state it had just
+# received; 10 ms allows a few steps of that lag.
+FUTURE_TOLERANCE = 0.01  # s
 
 
 class AdapterError(ValueError):

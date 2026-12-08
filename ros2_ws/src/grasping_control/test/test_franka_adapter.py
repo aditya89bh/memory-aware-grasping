@@ -179,11 +179,18 @@ def test_a_missing_finger_leaves_the_aperture_unknown(adapter: FrankaHandAdapter
     assert 'finger_joint2' in observation['aperture'].reason
 
 
+def test_a_clock_lagging_by_a_few_steps_is_tolerated(adapter: FrankaHandAdapter) -> None:
+    observation = adapter.observe(_sample(stamp=10.002), now=10.0)  # /clock one step behind
+    assert observation['position'].status is ReadingStatus.MEASURED
+    assert observation.age == 0.0
+
+
 @pytest.mark.parametrize(
     'sample, now, reason',
     [
         (_sample(positions=(NAN, 0.01)), 10.0, 'finger_joint1 position is nan'),
         (_sample(stamp=10.5), 10.0, 'stamped 0.500 s ahead'),
+        (_sample(stamp=10.011), 10.0, 'stamped 0.011 s ahead'),
         (_sample(stamp=math.inf), 10.0, 'not finite'),
     ],
 )
