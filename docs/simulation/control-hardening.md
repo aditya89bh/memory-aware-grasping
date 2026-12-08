@@ -69,6 +69,7 @@ gateway:
 | Path | What reaches the actuator |
 |---|---|
 | `/gripper_controller/gripper_cmd` action (`servo`) | goals are forwarded unchanged: out-of-range goals stall at the MuJoCo control range, and NaN is not filtered by `parallel_gripper_controller` 4.43.1 |
+| `/gripper_controller/joint_trajectory` topic (`force_pid`) | joint_trajectory_controller also executes trajectories published on this topic, without any action, outcome or deadline |
 | `/gripper_controller/follow_joint_trajectory` action (`force_pid`) | trajectories are executed as sent: joint_trajectory_controller enforces neither the gateway's position limits nor its speed range; the command interface limits in the URDF and the MuJoCo control range still apply |
 | controller_manager services (`switch_controller`, `load_controller`, …) | a client can deactivate the gripper controller or activate another controller on the same command interface |
 | `mujoco_ros2_control` services and parameters | simulation reset and node parameters |
@@ -76,15 +77,37 @@ gateway:
 | `/mujoco_ros2_control_node` parameters `pid_gains.position.<joint>.*` (`force_pid`) | anyone can change the PID gains or the output clamp (effort limit) at run time |
 
 With `force_pid`, deactivating the gripper controller (a `controller_manager`
-bypass) leaves the actuator's last force applied. `mujoco_ros2_control`
-0.1.4 stops the PID for a released interface but keeps the actuator's last
-`ctrl`, so the fingers drift to a limit or an object. With the servo, the
-last `ctrl` is a position target and the fingers hold. Measured on the
-Franka hand: about 12 mm of travel within 2 s after deactivating
-`gripper_controller`. This is upstream behaviour and is not changed here.
+bypass) leaves the actuator's last force applied. See
+[controller-deactivation.md](controller-deactivation.md).
 
 The vendored upstream packages are not modified to close these paths.
-Tests and clients in this project use `/gripper/command`.
+
+### What the project's own components guarantee (assignment 03A, commit 02)
+
+`grasping_control/boundary.py` declares the supported interfaces
+(`/gripper/command`, `/gripper/ready`) and the low-level ones (the
+controller actions and topic, the simulator node's parameter services, and
+`controller_manager`'s switch, load and unload services). Two tests check
+it:
+
+| Test | Checks |
+|---|---|
+| `test_execution_boundary.py` | no file of `grasping_control` (modules, launch files, scripts, configuration) names a low-level path, except the gateway and the declaration itself |
+| `test_execution_boundary_ros.py` | on the running graph (Franka `force_pid`, Robotiq `servo`), no node except the gateway is a client of a low-level service or action, or publishes on a low-level topic; the gateway's start-up parameters are refused at run time; its timeouts are accepted |
+
+The gateway's start-up parameters (`gripper`, `limits_file`, `backend`,
+`controller_action`, `controller_name`, `controller_manager`, the readiness
+timeouts and `effort_parameters_node`) are now **read-only**. Before, a
+running gateway accepted a new value without using it, or, for later
+reads, could in principle be redirected. Only `acceptance_timeout`,
+`execution_timeout` and `cancel_timeout` can change at run time.
+
+**Still accessible** to any ROS 2 process: every path in the table above.
+Closing them would need access control at the middleware level (for
+example SROS2 permissions or a separate DDS domain). Neither is configured.
+No access control is claimed. Tests and clients in this project use
+`/gripper/command`; tests in `grasping_simulation` exercise the controllers
+directly, as the backend's own tests.
 
 ## Tests
 

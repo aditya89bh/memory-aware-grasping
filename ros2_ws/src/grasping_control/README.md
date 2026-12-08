@@ -16,6 +16,7 @@ application-level message, action or API.
 | `execution` | the outcomes a goal can end in (`succeeded`, `canceled`, `preempted`, `timeout`, `execution_failed`) |
 | `trajectory` | trajectory backend: reference ramp at the commanded speed, and the reached / stalled decision |
 | `gateway` | `gripper_command_gateway` node: `/gripper/command`, `/gripper/ready`; validates goals, applies the effort limit (PID output clamp) and executes accepted goals with bounded deadlines |
+| `boundary` | the supported command interfaces and the low-level controller and simulator paths only the gateway may use (not access control) |
 | `ros_testing` | test helpers: wait for `/gripper/ready`, wait at rest, send a command |
 
 Launch: `ros2 launch grasping_control gripper_control.launch.py system:=<gripper>`.

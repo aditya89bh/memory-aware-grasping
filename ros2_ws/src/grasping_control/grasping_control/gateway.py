@@ -80,13 +80,19 @@ from typing import Any
 from builtin_interfaces.msg import Duration
 from control_msgs.action import FollowJointTrajectory, ParallelGripperCommand
 from controller_manager_msgs.srv import ListControllers
+from grasping_control.boundary import STARTUP_PARAMETERS
 from grasping_control.execution import check_timeout, classify, Outcome, STATUS_SUCCEEDED
 from grasping_control.limits import GripperLimits, load_limits, validate
 from grasping_control.readiness import assess, Observations, ReadinessIssue, ReadinessLimits
 from grasping_control.trajectory import ramp_duration, Settled, settled
 from grasping_control.validation import ValidationResult
 from rcl_interfaces.msg import Parameter as ParameterMessage
-from rcl_interfaces.msg import ParameterType, ParameterValue, SetParametersResult
+from rcl_interfaces.msg import (
+    ParameterDescriptor,
+    ParameterType,
+    ParameterValue,
+    SetParametersResult,
+)
 from rcl_interfaces.srv import SetParameters
 import rclpy
 from rclpy.action.client import ActionClient
@@ -155,29 +161,19 @@ class GripperCommandGateway(Node):
         super().__init__('gripper_command_gateway')
         # RcutilsLogger is not annotated.
         self._log: Any = self.get_logger()
-        gripper = str(self.declare_parameter('gripper', '').value)
-        limits_file = str(self.declare_parameter('limits_file', '').value)
-        self._backend = str(self.declare_parameter('backend', 'parallel_gripper').value)
+        gripper = str(self._startup('gripper', ''))
+        limits_file = str(self._startup('limits_file', ''))
+        self._backend = str(self._startup('backend', 'parallel_gripper'))
         if self._backend not in BACKENDS:
             raise ValueError(f'unknown backend {self._backend!r}; choose one of {list(BACKENDS)}')
-        controller_action = str(
-            self.declare_parameter('controller_action', BACKENDS[self._backend]).value
-        )
-        self._controller_name = str(
-            self.declare_parameter('controller_name', 'gripper_controller').value
-        )
-        controller_manager = str(
-            self.declare_parameter('controller_manager', '/controller_manager').value
-        )
+        controller_action = str(self._startup('controller_action', BACKENDS[self._backend]))
+        self._controller_name = str(self._startup('controller_name', 'gripper_controller'))
+        controller_manager = str(self._startup('controller_manager', '/controller_manager'))
         self._readiness_limits = ReadinessLimits(
-            controller_status_timeout=float(
-                self.declare_parameter('controller_status_timeout', 2.0).value
-            ),
-            joint_state_timeout=float(self.declare_parameter('joint_state_timeout', 1.0).value),
+            controller_status_timeout=float(self._startup('controller_status_timeout', 2.0)),
+            joint_state_timeout=float(self._startup('joint_state_timeout', 1.0)),
         )
-        effort_node = str(
-            self.declare_parameter('effort_parameters_node', EFFORT_PARAMETERS_NODE).value
-        )
+        effort_node = str(self._startup('effort_parameters_node', EFFORT_PARAMETERS_NODE))
         for name, default in TIMEOUTS.items():
             check_timeout(name, self.declare_parameter(name, default).value)
         self.add_on_set_parameters_callback(self._on_set_parameters)
@@ -251,6 +247,13 @@ class GripperCommandGateway(Node):
             f'speed {self.limits.speed or "unsupported"}, '
             f'effort {self.limits.effort or "unsupported"}'
         )
+
+    def _startup(self, name: str, default: str | float) -> str | float:
+        """Declare a read-only start-up parameter (boundary.STARTUP_PARAMETERS)."""
+        assert name in STARTUP_PARAMETERS, name
+        descriptor = ParameterDescriptor(read_only=True, description='set at start-up only')
+        value: str | float = self.declare_parameter(name, default, descriptor).value
+        return value
 
     def _on_set_parameters(self, parameters: list[Parameter]) -> SetParametersResult:
         for parameter in parameters:
