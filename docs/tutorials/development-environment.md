@@ -17,9 +17,19 @@ and the build, lint and test tooling, and creates `.venv` (Python 3.12, with
 system site packages so ROS 2 Python modules are importable) with the pinned
 tools from `requirements-dev.txt`. It is idempotent.
 
-The project's cloud environment (`memory-aware-grasping`) runs the same
-installation steps as its setup script. The two must be kept in sync; the
-copy in this repository is the reference.
+The project's cloud environment (`memory-aware-grasping`) runs this script
+as its setup script (since assignment 02, commit 22):
+
+```bash
+if [ -d memory-aware-grasping ]; then
+  memory-aware-grasping/scripts/setup_dev_environment.sh
+fi
+```
+
+Before that, the cloud environment held its own copy of the steps, which had
+fallen behind: it lacked the MuJoCo and ros2_control packages, `make`,
+`ament_cmake_ros`, the EGL libraries and the package schema setup. Calling
+the repository's script removes that duplication.
 
 ## Always use the virtualenv's Python
 
@@ -54,3 +64,52 @@ started), read-only:
 
 Resolution: the `PATH` issue is documented above and `scripts/check.sh` now
 checks the interpreter version. No other reproducibility problems were found.
+
+## Reproducibility (assignment 02)
+
+What is fixed, what is checked and what is not:
+
+| Item | How it is controlled |
+|---|---|
+| OS, ROS 2 distribution, Python | Ubuntu 24.04, Jazzy, 3.12: checked by the setup script and `scripts/check.sh` |
+| Python tooling | pinned in `requirements-dev.txt` (ruff, mypy, pre-commit, PyYAML stubs) |
+| MuJoCo | `mujoco==3.12.0` in `requirements.txt`; must equal the version vendored by `mujoco_vendor` (smoke test) |
+| ROS 2 simulation and control packages | **cannot be pinned with apt**: `packages.ros.org` serves only the latest build. Their upstream versions are recorded in `dependencies.yaml` and `tests/test_dependency_smoke.py` fails when an installed version differs. Commit 22 added `control_toolbox` 4.11.1 (the PID behind the effort limit) and `control_msgs` 5.11.0 (`ParallelGripperCommand`), with the versions already installed; no version changed |
+| Simulation results | regression baselines v1 (servo) and v2 (force_pid) record the MuJoCo version and fail on any change (`docs/simulation/integration.md`) |
+| Fresh installation | CI installs from a plain `ubuntu:24.04` container with `scripts/setup_dev_environment.sh` on every push, in two jobs |
+| Benchmark provenance | `benchmarks/gripper_parameter_response/run.py` records the code revision, uncommitted changes and versions. CI runs it with `--require-clean` |
+
+### Validation record (2026-12-07)
+
+| Check | Result |
+|---|---|
+| `scripts/setup_dev_environment.sh` re-run on the development container (idempotent) | exit 0 in 24 s, 0 packages newly installed or upgraded |
+| The cloud environment's new setup script, run from the checkout's parent directory | exit 0 |
+| Fresh installation in CI (`ubuntu:24.04`), run of commit 21 | both jobs succeeded: checks 9 min 15 s, repeated launch tests 17 min 26 s |
+| Installed versions | `mujoco_ros2_control` 0.1.4, `mujoco_vendor` 0.1.2 (MuJoCo 3.12.0), `controller_manager` 4.50.0, `joint_trajectory_controller` and `parallel_gripper_controller` 4.43.1, `control_toolbox` 4.11.1, `control_msgs` 5.11.0, `ros-base` 0.11.0, Python 3.12.3 |
+
+The new cloud setup script runs only when a session's container is built
+fresh. It has been run by hand, from the directory where the environment
+runs it, but not yet by the environment itself. The first new session on
+`memory-aware-grasping` will show whether it works there.
+
+### Manual steps
+
+These are not automated:
+
+1. **Root access.** The setup script must run as root (`sudo`).
+2. **Activate the virtualenv** in every shell (`source .venv/bin/activate`),
+   and source ROS 2 (`source /opt/ros/jazzy/setup.bash`) and, for launch
+   files and headless tests, the workspace (`source ros2_ws/install/setup.bash`).
+   The headless tests outside colcon also need the repository root on
+   `PYTHONPATH`.
+3. **Upstream updates.** When `tests/test_dependency_smoke.py` reports a
+   version mismatch, ROS published a new build. Either re-validate (full
+   check, regression baselines, benchmarks) and update `dependencies.yaml`
+   in a reviewed change, or install a fixed snapshot from
+   `snapshots.ros.org`. Snapshot installation is not scripted.
+4. **Cloud environment.** If its setup script is ever changed in the cloud
+   settings, it must still call `scripts/setup_dev_environment.sh` rather
+   than copy its steps. Its allowed hosts (`packages.ros.org`,
+   `download.ros.org`, `raw.githubusercontent.com`, `github.com`, plus
+   package registries) are what the script needs.

@@ -26,6 +26,8 @@ REQUIRED_ROS_PACKAGES = (
     'controller_manager',
     'joint_state_broadcaster',
     'parallel_gripper_controller',
+    'joint_trajectory_controller',
+    'control_toolbox',
     'position_controllers',
     'xacro',
     'robot_state_publisher',
@@ -42,6 +44,12 @@ REQUIRED_PYTHON_MODULES = (
     'control_msgs.action',
     'sensor_msgs.msg',
     'mujoco_ros2_control_msgs.srv',
+    # Used by the gripper command gateway and its tests.
+    'controller_manager_msgs.srv',
+    'rcl_interfaces.srv',
+    'std_srvs.srv',
+    'trajectory_msgs.msg',
+    'nav_msgs.msg',
 )
 
 
