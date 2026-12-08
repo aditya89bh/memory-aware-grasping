@@ -214,6 +214,18 @@ class GripperAdapter:
             self.capabilities.completion,
         )
 
+    def native_command(
+        self, aperture: float, speed: float | None = None, effort: float | None = None
+    ) -> NativeCommand:
+        """
+        Return the checked native command for an aperture (m) and native speed and effort.
+
+        Speed and effort are the gripper's own native values, passed
+        unchanged; only the aperture is translated. Each adapter implements
+        the translation; raise AdapterError where it has none.
+        """
+        raise AdapterError(f'{type(self).__name__} has no aperture translation')
+
     def translated_limits(self) -> dict[str, Range]:
         """Return the ranges of translated application quantities (e.g. aperture)."""
         return {}
