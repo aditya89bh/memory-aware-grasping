@@ -229,7 +229,11 @@ class TestCancellationRecovery(unittest.TestCase):
         self._settle(1.0)
         stopped = self._position(joint)
         span = closed - opened
-        self.assertGreater(stopped, opened + 0.1 * span)
+        # The fingers left the start and stopped well short of the target.
+        # How far they got before the cancel depends on host load (9.8 % of
+        # the stroke in one CI run), so the lower bound is only the position
+        # tolerance.
+        self.assertGreater(stopped, opened + TOLERANCE[system])
         self.assertLess(stopped, closed - 0.1 * span)
         self._assert_recovered(system, opened)
 
