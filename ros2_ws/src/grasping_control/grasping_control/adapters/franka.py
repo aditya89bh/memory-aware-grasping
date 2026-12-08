@@ -68,12 +68,10 @@ class FrankaHandAdapter(GripperAdapter):
         object depends on the contact and is not commanded. None leaves an
         input to the gateway's default.
         """
-        return NativeCommand(
-            self.joint,
-            finger_from_aperture(aperture),
-            None if aperture_speed is None else finger_speed_from_aperture_speed(aperture_speed),
-            None if actuator_effort is None else finite(actuator_effort, 'actuator effort'),
-        )
+        speed = None
+        if aperture_speed is not None:
+            speed = finger_speed_from_aperture_speed(aperture_speed)
+        return self.native(finger_from_aperture(aperture), speed, actuator_effort)
 
     def native(
         self,
@@ -82,11 +80,13 @@ class FrankaHandAdapter(GripperAdapter):
         actuator_effort: float | None = None,
     ) -> NativeCommand:
         """Return a command in native units (one finger: m and m/s; actuator force: N)."""
-        return NativeCommand(
-            self.joint,
-            finite(finger_position, 'finger position'),
-            None if finger_speed is None else finite(finger_speed, 'finger speed'),
-            None if actuator_effort is None else finite(actuator_effort, 'actuator effort'),
+        return self.checked(
+            NativeCommand(
+                self.joint,
+                finite(finger_position, 'finger position'),
+                None if finger_speed is None else finite(finger_speed, 'finger speed'),
+                None if actuator_effort is None else finite(actuator_effort, 'actuator effort'),
+            )
         )
 
     @staticmethod

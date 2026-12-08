@@ -36,7 +36,9 @@ from enum import Enum
 import math
 
 from grasping_control.capabilities import CapabilityCatalog, GripperCapabilities, Observation
+from grasping_control.limits import GripperLimits, validate
 from grasping_control.readiness import ReadinessLimits
+from grasping_control.validation import ValidationError
 
 # Joint states older than this are stale: the gateway's readiness limit.
 DEFAULT_MAX_AGE = ReadinessLimits().joint_state_timeout  # s
@@ -46,6 +48,15 @@ FUTURE_TOLERANCE = 1e-3  # s
 
 class AdapterError(ValueError):
     """A request cannot be translated for this gripper."""
+
+
+class CommandRejectedError(AdapterError):
+    """A translated command violates the profile: unsupported or out of range."""
+
+    def __init__(self, errors: tuple[ValidationError, ...]) -> None:
+        """Keep the validation errors."""
+        super().__init__('; '.join(f'{e.field}: {e.code.value}: {e.message}' for e in errors))
+        self.errors = errors
 
 
 @dataclass(frozen=True)
@@ -189,6 +200,39 @@ class GripperAdapter:
         """Return the adapter for ``backend``, with the discovered profile."""
         # Options are those of the concrete adapter's constructor.
         return cls(catalog.get(cls.GRIPPER_ID, backend), **options)  # type: ignore[arg-type]
+
+    @property
+    def limits(self) -> GripperLimits:
+        """Return the command limits of this profile (None where the backend has no input)."""
+        ranges = self.capabilities.operating_limits
+        return GripperLimits(
+            self.capabilities.gripper_id,
+            self.joint,
+            ranges['position'],
+            ranges.get('speed'),
+            ranges.get('effort'),
+            self.capabilities.completion,
+        )
+
+    def checked(self, command: NativeCommand) -> NativeCommand:
+        """
+        Return ``command`` if the profile allows it; raise CommandRejectedError otherwise.
+
+        The gateway's own validation (grasping_control.limits.validate) with
+        the profile's ranges: inputs the backend does not take are
+        UNSUPPORTED, values outside a range OUT_OF_RANGE, non-finite values
+        NOT_FINITE. Nothing is clipped.
+        """
+        result = validate(
+            self.limits,
+            [command.position],
+            [] if command.speed is None else [command.speed],
+            [] if command.effort is None else [command.effort],
+            [command.joint],
+        )
+        if not result.accepted:
+            raise CommandRejectedError(result.errors)
+        return command
 
     @property
     def joint(self) -> str:

@@ -34,6 +34,7 @@ from pathlib import Path
 
 from grasping_control.adapters.common import (
     AdapterError,
+    CommandRejectedError,
     DEFAULT_MAX_AGE,
     GripperAdapter,
     JointSample,
@@ -44,6 +45,7 @@ from grasping_control.adapters.common import (
 )
 from grasping_control.capabilities import GripperCapabilities
 from grasping_control.units import finite, PiecewiseLinear, UnitError
+from grasping_control.validation import ErrorCode, ValidationError
 import yaml
 
 CALIBRATION_FILE = 'robotiq_2f85_aperture.yaml'
@@ -166,8 +168,13 @@ class RobotiqAdapter(GripperAdapter):
         """
         if self.calibration is None:
             raise AdapterError('no aperture calibration loaded: use native()')
-        angle = self.calibration.driver_angle(finite(aperture, 'aperture'))
-        return self.native(angle, driver_speed, actuator_torque)
+        opening = finite(aperture, 'aperture')
+        widest = self.calibration.max_opening
+        if not 0.0 <= opening <= widest:
+            message = f'{opening} is outside [0.0, {widest}] m (the calibrated opening)'
+            error = ValidationError(ErrorCode.OUT_OF_RANGE, 'aperture', message)
+            raise CommandRejectedError((error,))
+        return self.native(self.calibration.driver_angle(opening), driver_speed, actuator_torque)
 
     def native(
         self,
@@ -183,11 +190,13 @@ class RobotiqAdapter(GripperAdapter):
         simulated actuator's torque limit: neither a pad force nor a motor
         current).
         """
-        return NativeCommand(
-            self.joint,
-            finite(driver_position, 'driver position'),
-            None if driver_speed is None else finite(driver_speed, 'driver speed'),
-            None if actuator_torque is None else finite(actuator_torque, 'actuator torque'),
+        return self.checked(
+            NativeCommand(
+                self.joint,
+                finite(driver_position, 'driver position'),
+                None if driver_speed is None else finite(driver_speed, 'driver speed'),
+                None if actuator_torque is None else finite(actuator_torque, 'actuator torque'),
+            )
         )
 
     def _observed(self, sample: JointSample | None, state: SampleState) -> dict[str, Reading]:

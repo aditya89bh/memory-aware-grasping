@@ -24,6 +24,7 @@ from pathlib import Path
 
 from grasping_control.adapters.common import (
     AdapterError,
+    CommandRejectedError,
     JointSample,
     NativeCommand,
     ReadingStatus,
@@ -32,6 +33,7 @@ from grasping_control.adapters.robotiq import RobotiqAdapter
 from grasping_control.capabilities import CapabilityCatalog, load_capabilities
 from grasping_control.limits import load_limits
 from grasping_control.units import UnitError
+from grasping_control.validation import ErrorCode
 import pytest
 
 CONFIG = Path(__file__).resolve().parents[1] / 'config'
@@ -102,10 +104,12 @@ def test_an_opening_becomes_a_driver_angle(calibrated: RobotiqAdapter) -> None:
 
 
 def test_openings_outside_the_calibration_are_refused(calibrated: RobotiqAdapter) -> None:
-    with pytest.raises(UnitError, match='outside'):
-        calibrated.command(0.09)
-    with pytest.raises(UnitError, match='outside'):
-        calibrated.command(-0.001)
+    for opening in (0.09, -0.001):
+        with pytest.raises(CommandRejectedError) as raised:
+            calibrated.command(opening)
+        assert [(e.field, e.code) for e in raised.value.errors] == [
+            ('aperture', ErrorCode.OUT_OF_RANGE)
+        ]
     with pytest.raises(UnitError):
         calibrated.command(NAN)
 
