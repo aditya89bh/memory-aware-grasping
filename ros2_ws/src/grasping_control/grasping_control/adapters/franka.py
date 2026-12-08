@@ -27,7 +27,14 @@ m, a finger speed limit in m/s and an actuator (tendon) force limit in N.
 
 from __future__ import annotations
 
-from grasping_control.adapters.common import GripperAdapter
+from grasping_control.adapters.common import GripperAdapter, NativeCommand
+from grasping_control.units import (
+    aperture_from_finger,
+    aperture_speed_from_finger_speed,
+    finger_from_aperture,
+    finger_speed_from_aperture_speed,
+    finite,
+)
 
 # The measured joints in /joint_states.
 FINGER_JOINTS = ('finger_joint1', 'finger_joint2')
@@ -37,3 +44,51 @@ class FrankaHandAdapter(GripperAdapter):
     """Translation between application quantities and the Franka hand."""
 
     GRIPPER_ID = 'franka_hand'
+
+    def command(
+        self,
+        aperture: float,
+        aperture_speed: float | None = None,
+        actuator_effort: float | None = None,
+    ) -> NativeCommand:
+        """
+        Translate an aperture command into the native finger command.
+
+        ``aperture``: total opening in m (both fingers), sent as the
+        position of one finger (half of it). ``aperture_speed``: rate limit
+        of the total opening in m/s, sent as the finger speed (half of it).
+        ``actuator_effort``: limit on the simulated actuator force in N,
+        passed unchanged. It is **not** a grasp force: the force on an
+        object depends on the contact and is not commanded. None leaves an
+        input to the gateway's default.
+        """
+        return NativeCommand(
+            self.joint,
+            finger_from_aperture(aperture),
+            None if aperture_speed is None else finger_speed_from_aperture_speed(aperture_speed),
+            None if actuator_effort is None else finite(actuator_effort, 'actuator effort'),
+        )
+
+    def native(
+        self,
+        finger_position: float,
+        finger_speed: float | None = None,
+        actuator_effort: float | None = None,
+    ) -> NativeCommand:
+        """Return a command in native units (one finger: m and m/s; actuator force: N)."""
+        return NativeCommand(
+            self.joint,
+            finite(finger_position, 'finger position'),
+            None if finger_speed is None else finite(finger_speed, 'finger speed'),
+            None if actuator_effort is None else finite(actuator_effort, 'actuator effort'),
+        )
+
+    @staticmethod
+    def aperture_of(command: NativeCommand) -> float:
+        """Return the total aperture (m) that a native command asks for."""
+        return aperture_from_finger(command.position)
+
+    @staticmethod
+    def aperture_speed_of(command: NativeCommand) -> float | None:
+        """Return the aperture rate limit (m/s) of a native command, if it has one."""
+        return None if command.speed is None else aperture_speed_from_finger_speed(command.speed)
