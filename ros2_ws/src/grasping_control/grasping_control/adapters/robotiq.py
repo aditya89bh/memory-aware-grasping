@@ -29,6 +29,9 @@ measured: it is estimated from the angle with an offline calibration.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+from pathlib import Path
+
 from grasping_control.adapters.common import (
     DEFAULT_MAX_AGE,
     GripperAdapter,
@@ -39,7 +42,86 @@ from grasping_control.adapters.common import (
     SampleState,
 )
 from grasping_control.capabilities import GripperCapabilities
-from grasping_control.units import finite
+from grasping_control.units import finite, PiecewiseLinear, UnitError
+import yaml
+
+CALIBRATION_FILE = 'robotiq_2f85_aperture.yaml'
+
+
+def default_calibration_path() -> Path:
+    """Return the installed aperture calibration."""
+    from ament_index_python.packages import get_package_share_directory
+
+    share = Path(get_package_share_directory('grasping_control'))
+    return share / 'config' / CALIBRATION_FILE
+
+
+class CalibrationError(ValueError):
+    """The aperture calibration is invalid."""
+
+
+@dataclass(frozen=True)
+class ApertureCalibration:
+    """
+    Driver angle to pad opening, calibrated offline in free motion.
+
+    The opening decreases strictly from open (0 rad) to the pads touching
+    each other (opening 0). During contact the adaptive fingers tilt, and
+    the opening at a given angle differs from free motion (by up to about
+    2 mm for the test objects): the mapping is then an estimate, not a
+    measurement. It is computed offline from the model; no simulator
+    geometry is read at run time.
+    """
+
+    joint: str
+    mapping: PiecewiseLinear  # rad -> m, decreasing
+
+    @classmethod
+    def from_data(cls, data: object) -> ApertureCalibration:
+        """Validate and build a calibration from its file content."""
+        if not isinstance(data, dict):
+            raise CalibrationError('expected a mapping')
+        if data.get('input_unit') != 'rad' or data.get('output_unit') != 'm':
+            raise CalibrationError('expected a mapping from rad to m')
+        joint = data.get('joint')
+        if not isinstance(joint, str) or not joint:
+            raise CalibrationError('needs the joint name')
+        angles, openings = data.get('driver_angle'), data.get('opening')
+        if not isinstance(angles, list) or not isinstance(openings, list):
+            raise CalibrationError('needs lists driver_angle and opening')
+        try:
+            mapping = PiecewiseLinear.from_points(angles, openings)
+        except UnitError as error:
+            raise CalibrationError(str(error)) from None
+        if mapping.increasing:
+            raise CalibrationError('the opening must decrease as the driver angle increases')
+        if mapping.inputs[0] != 0.0 or mapping.outputs[-1] != 0.0:
+            raise CalibrationError('must span from 0 rad (open) to the pads touching (0 m)')
+        return cls(joint, mapping)
+
+    @classmethod
+    def load(cls, path: Path | None = None) -> ApertureCalibration:
+        """Load a calibration file (default: the installed one)."""
+        with (path or default_calibration_path()).open(encoding='utf-8') as stream:
+            return cls.from_data(yaml.safe_load(stream))
+
+    @property
+    def closed_angle(self) -> float:
+        """Return the driver angle at which the pads touch (rad)."""
+        return self.mapping.inputs[-1]
+
+    @property
+    def max_opening(self) -> float:
+        """Return the opening in m at 0 rad."""
+        return self.mapping.outputs[0]
+
+    def opening(self, driver_angle: float) -> float:
+        """Return the opening in m at ``driver_angle`` (rad, within the calibration)."""
+        return self.mapping.forward(driver_angle)
+
+    def driver_angle(self, opening: float) -> float:
+        """Return the driver angle in rad giving ``opening`` (m, within the calibration)."""
+        return self.mapping.inverse(opening)
 
 
 class RobotiqAdapter(GripperAdapter):

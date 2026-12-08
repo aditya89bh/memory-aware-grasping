@@ -49,6 +49,7 @@ GROUND_TRUTH_MODULES = {
     'grasping_simulation.force_control',
     'grasping_simulation.parameter_response',
     'grasping_simulation.demo',
+    'grasping_simulation.aperture_calibration',
     'mujoco',
 }
 
