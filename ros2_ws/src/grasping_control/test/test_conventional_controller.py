@@ -23,15 +23,17 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+from grasping_control.adapters.common import NativeCommand
 from grasping_control.adapters.robotiq import RobotiqAdapter
 from grasping_control.application.classifier import ClassifierSettings
 from grasping_control.application.conventional import ConventionalController, ConventionalTrial
 from grasping_control.application.grippers import create_adapter, create_session
-from grasping_control.application.profiles import load_profiles, ProfileSet
+from grasping_control.application.profiles import load_profiles, ProfileSet, RetryBudget
 from grasping_control.application.records import ExecutionStatus, Operation, OutcomeLabel
 from grasping_control.application.selection import TaskContext
-from grasping_control.application.session import GripperSession
-from grasping_control.application.testing import FakeObservations, SimulatedGripper
+from grasping_control.application.session import GatewayResponse, GripperSession
+from grasping_control.application.state import SessionState
+from grasping_control.application.testing import FakeObservations, SentGoal, SimulatedGripper
 from grasping_control.capabilities import load_capabilities
 from grasping_control.limits import load_limits
 import pytest
@@ -47,6 +49,8 @@ class _Rig:
     gripper: SimulatedGripper
     session: GripperSession
     controller: ConventionalController
+    ready_at: float | None = None  # the controller becomes ready at this time
+    frozen: bool = False  # no more joint states
 
     def run(self, **context: object) -> ConventionalTrial:
         return self.controller.run(TaskContext.from_mapping({'trial_id': 'trial-1', **context}))
@@ -88,13 +92,19 @@ def _rig(
     session.clock = lambda: observations.time
 
     def sleep(dt: float) -> None:
-        gripper.advance(dt)
+        if rig.ready_at is not None and observations.time >= rig.ready_at:
+            gripper.issue = ''
+        if not rig.frozen:
+            gripper.advance(dt)
+        else:
+            observations.time += dt  # the joint state stops arriving
         session.poll()
 
     controller = ConventionalController(
         session, profiles, classifier, sleep=sleep, clock=lambda: observations.time
     )
-    return _Rig(gripper, session, controller)
+    rig = _Rig(gripper, session, controller)
+    return rig
 
 
 @pytest.mark.parametrize('name', GRIPPERS)
@@ -179,3 +189,132 @@ def test_trials_are_deterministic(name: str) -> None:
 
 def _rig_commands(trial: ConventionalTrial) -> list[object]:
     return [result.resolved.native for result in trial.record.results if result.resolved]
+
+
+# Failure handling -----------------------------------------------------------
+
+
+def _reject(goal: SentGoal) -> bool:
+    goal.callbacks.rejected('rejected by the gateway')
+    return True
+
+
+def _timeout(goal: SentGoal) -> bool:
+    goal.callbacks.accepted()
+    goal.callbacks.finished(GatewayResponse(6, False, False, None, 'timeout', 'deadline'))
+    return True
+
+
+def _lost(goal: SentGoal) -> bool:
+    goal.callbacks.accepted()
+    goal.callbacks.failed('the gateway connection was lost')
+    return True
+
+
+def _unrequested_cancel(goal: SentGoal) -> bool:
+    goal.callbacks.accepted()
+    goal.callbacks.finished(GatewayResponse(5, False, False, None, 'canceled'))
+    return True
+
+
+def _natives(rig: _Rig) -> list[NativeCommand]:
+    return [goal.command for goal in rig.gripper.sent]
+
+
+@pytest.mark.parametrize('name', GRIPPERS)
+def test_a_rejection_is_retried_once_with_the_same_command(name: str) -> None:
+    rig = _rig(name)
+    rig.gripper.script = [_reject]
+    record = rig.run(object_category='medium').record
+    assert record.retries == 1
+    assert record.command_ids == ('trial-1-open', 'trial-1-open-retry1', 'trial-1-grasp')
+    assert [r.status for r in record.results] == [
+        ExecutionStatus.REJECTED,
+        ExecutionStatus.SUCCEEDED,
+        ExecutionStatus.ABORTED,
+    ]
+    first, again, _ = _natives(rig)
+    assert first == again  # no change of parameters
+    assert any('rejected by the gateway' in e for e in record.errors)
+
+
+def test_the_transient_budget_is_respected() -> None:
+    rig = _rig('franka_hand')
+    rig.gripper.script = [_reject, _reject]
+    record = rig.run(object_category='medium').record
+    assert record.retries == 1 and len(rig.gripper.sent) == 2  # two opens, no grasp
+    assert record.outcome is not None and 'stopped: open did not complete (rejected' in (
+        record.outcome.reason
+    )
+    key = ('franka_hand', 'trajectory', 'medium')
+    strict = replace(PROFILES.profiles[key], retries=RetryBudget(0, 0))
+    rig = _rig(
+        'franka_hand', profiles=replace(PROFILES, profiles={**PROFILES.profiles, key: strict})
+    )
+    rig.gripper.script = [_reject]
+    record = rig.run(object_category='medium').record
+    assert record.retries == 0 and len(rig.gripper.sent) == 1
+
+
+def test_an_unavailable_controller_waits_for_readiness_before_the_retry() -> None:
+    rig = _rig('franka_hand')
+    rig.gripper.issue = 'controller inactive'
+    rig.ready_at = rig.gripper.observations.time + 1.0
+    record = rig.run(object_category='medium').record
+    assert record.retries == 1 and record.results[0].status is ExecutionStatus.REJECTED
+    assert record.command_ids[:2] == ('trial-1-open', 'trial-1-open-retry1')
+    assert len(rig.gripper.sent) == 2  # the refused open was never sent
+    never = _rig('franka_hand')
+    never.gripper.issue = 'controller inactive'
+    record = never.run(object_category='medium').record
+    assert never.gripper.sent == [] and record.retries == 0
+    assert 'no retry: controller inactive' in record.errors
+
+
+@pytest.mark.parametrize('step', [0, 1])
+def test_a_timeout_stops_the_trial_without_retry_or_release(step: int) -> None:
+    rig = _rig('franka_hand')
+    rig.gripper.script = [lambda g: False] * step + [_timeout]
+    record = rig.run(object_category='medium', release_after=True).record
+    assert len(rig.gripper.sent) == step + 1  # nothing after the timeout
+    assert record.results[-1].status is ExecutionStatus.TIMEOUT and record.retries == 0
+    assert record.outcome is not None and record.outcome.label is OutcomeLabel.UNKNOWN
+    assert record.outcome.reason.startswith(f'stopped: {["open", "grasp"][step]} did not')
+
+
+@pytest.mark.parametrize('answer', [_lost, _unrequested_cancel])
+def test_an_unresolved_grasp_is_reported_not_released(answer: Callable[[SentGoal], bool]) -> None:
+    rig = _rig('robotiq_2f85')
+    rig.gripper.script = [lambda g: False, answer]
+    record = rig.run(object_category='medium', release_after=True).record
+    assert record.results[-1].status is ExecutionStatus.UNKNOWN
+    assert len(rig.gripper.sent) == 2  # no release, no re-grasp
+    assert rig.session.state.state is SessionState.RECOVERY_REQUIRED  # left to an operator
+    assert record.outcome is not None
+    assert 'recovery required (report_unresolved)' in record.outcome.reason
+    assert 'the grip is kept' in record.outcome.reason
+    assert any(e.startswith('recovery required') for e in record.errors)
+
+
+def test_missing_observations_in_the_window_are_recorded() -> None:
+    rig = _rig('franka_hand')
+
+    def grasp_then_freeze(goal: SentGoal) -> bool:
+        rig.gripper.move(goal)
+        rig.frozen = True
+        return True
+
+    rig.gripper.script = [lambda g: False, grasp_then_freeze]
+    record = rig.run(object_category='medium').record
+    assert record.outcome is not None and record.outcome.label is OutcomeLabel.UNKNOWN
+    assert any('aperture not current' in e for e in record.errors)
+
+
+def test_a_held_grasp_blocks_the_next_trial_without_releasing() -> None:
+    rig = _rig('franka_hand')
+    rig.run(object_category='medium')
+    second = rig.controller.run(TaskContext('trial-2', 'medium')).record
+    assert len(rig.gripper.sent) == 2  # only the first trial's open and grasp
+    assert second.outcome is not None
+    assert 'a grasp may be holding an object' in second.outcome.reason
+    assert rig.session.engaged
