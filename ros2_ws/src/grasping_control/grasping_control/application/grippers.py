@@ -31,6 +31,7 @@ from pathlib import Path
 
 from grasping_control.adapters.common import GripperAdapter
 from grasping_control.adapters.franka import FrankaHandAdapter
+from grasping_control.adapters.robotiq import CALIBRATION_FILE, RobotiqAdapter
 from grasping_control.application.resolution import CapabilityResolver, ResolutionPolicy
 from grasping_control.application.session import (
     CommandTransport,
@@ -46,8 +47,15 @@ def _franka(capabilities: GripperCapabilities, _: Path | None) -> GripperAdapter
     return FrankaHandAdapter(capabilities)
 
 
+def _robotiq(capabilities: GripperCapabilities, config_dir: Path | None) -> GripperAdapter:
+    # The offline aperture calibration (default: the installed one).
+    path = None if config_dir is None else config_dir / CALIBRATION_FILE
+    return RobotiqAdapter.with_calibration(capabilities, path)
+
+
 ADAPTERS: dict[str, AdapterFactory] = {
     FrankaHandAdapter.GRIPPER_ID: _franka,
+    RobotiqAdapter.GRIPPER_ID: _robotiq,
 }
 
 

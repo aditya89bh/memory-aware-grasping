@@ -183,6 +183,19 @@ class RobotiqAdapter(GripperAdapter):
             raise CommandRejectedError((error,))
         return self.native(self.calibration.driver_angle(opening), driver_speed, actuator_torque)
 
+    def native_command(
+        self, aperture: float, speed: float | None = None, effort: float | None = None
+    ) -> NativeCommand:
+        """
+        Return the checked native command for the common application interface.
+
+        ``aperture``: pad opening in m, translated with the free-motion
+        calibration (``command``). ``speed``: the driver reference speed in
+        rad/s and ``effort``: the actuator torque limit in N*m, unchanged.
+        No opening speed and no pad force are implied.
+        """
+        return self.command(aperture, speed, effort)
+
     def native(
         self,
         driver_position: float,
