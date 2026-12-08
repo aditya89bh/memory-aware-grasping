@@ -33,6 +33,9 @@ terminal response  the gateway enforces its own execution timeout
                    ``response_margin_s`` of acceptance (or of the acceptance
                    bound); without one the command ends UNKNOWN
 cancel             a cancel request is acknowledged within ``cancel_s``
+settle             after an interrupted command's terminal response, the
+                   fingers are verified stationary within ``settle_s``, or
+                   the command ends with its motion unverified
 =================  ===========================================================
 
 Times are ``time.monotonic()`` seconds (or an injected monotonic clock),
@@ -58,10 +61,17 @@ class CommandBudget:
     cancel_s: float = 2.0
     response_margin_s: float = 2.0
     gateway_execution_s: float = GATEWAY_EXECUTION_TIMEOUT
+    settle_s: float = 1.0
 
     def __post_init__(self) -> None:
         """Reject budgets that are not positive and finite."""
-        for name in ('acceptance_s', 'cancel_s', 'response_margin_s', 'gateway_execution_s'):
+        for name in (
+            'acceptance_s',
+            'cancel_s',
+            'response_margin_s',
+            'gateway_execution_s',
+            'settle_s',
+        ):
             value = getattr(self, name)
             if not (math.isfinite(value) and value > 0.0):
                 raise ValueError(f'{name} must be positive and finite, not {value!r}')

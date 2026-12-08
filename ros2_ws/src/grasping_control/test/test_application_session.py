@@ -36,6 +36,7 @@ from grasping_control.application.records import (
     CommandResult,
     ExecutionStatus,
     GraspCommand,
+    MotionDisposition,
     Operation,
     ResolvedCommand,
 )
@@ -201,8 +202,16 @@ def test_gateway_rejection_and_lost_responses(
     assert handle.result() is result
 
 
+def _settle(session: GripperSession, observations: _Observations) -> None:
+    """Publish 0.3 s of unchanged joint states, polled by the session."""
+    for _ in range(4):
+        observations.time += 0.1
+        observations.sample = JointSample(observations.time, JOINTS, (0.02, 0.02))
+        session.poll()
+
+
 def test_cancellation(parts: tuple[GripperSession, _Transport, _Observations]) -> None:
-    session, transport, _ = parts
+    session, transport, observations = parts
     handle = session.grasp(0.0)
     _, callbacks, ticket = transport.sent[0]
     callbacks.accepted()
@@ -211,9 +220,12 @@ def test_cancellation(parts: tuple[GripperSession, _Transport, _Observations]) -
     assert ticket.cancels == 1
     callbacks.cancel_response(True)
     callbacks.finished(GatewayResponse(5, False, False, None, 'canceled', 'canceled'))
+    assert handle.result() is None  # terminated; motion not yet verified
+    _settle(session, observations)
     result = handle.result()
     assert result is not None and result.status is ExecutionStatus.CANCELED
     assert result.cancel_requested and result.cancel_acknowledged is True
+    assert result.motion is MotionDisposition.STATIONARY
 
 
 def test_lateness_is_judged_when_the_response_arrived() -> None:
@@ -233,5 +245,7 @@ def test_lateness_is_judged_when_the_response_arrived() -> None:
     transport.sent[1][1].accepted()
     clock[0] = 111.5  # received after the deadline (106 + 5 s)
     transport.sent[1][1].finished(GatewayResponse(4, True, False))
+    clock[0] += 1.1  # no fresh readings: settling ends unverified
+    session.poll()
     result = handle.result()
     assert result is not None and result.status is ExecutionStatus.TIMEOUT and result.late

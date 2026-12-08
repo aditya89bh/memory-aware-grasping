@@ -219,9 +219,36 @@ def test_an_interrupted_command_needs_verified_stationary_fingers() -> None:
     observations.time += 0.1  # one fresh reading: too short to verify
     observations.set_positions(FINGER_JOINTS, (0.035, 0.035))
     transport.sent[0].callbacks.finished(GatewayResponse(5, False, False, 0.035, 'canceled'))
+    assert handle.result() is None and _state(session) is S.CANCEL_PENDING  # settling
+    with pytest.raises(BusyError):
+        session.open()
+    clock = [1000.0]
+    session.clock = lambda: clock[0]
+    handle.settle_deadline = 1000.5  # type: ignore[attr-defined]
+    clock[0] = 1001.0  # past the settle bound, with no more readings
+    session.poll()
     result = handle.result()
     assert result is not None and result.status is ExecutionStatus.CANCELED
     assert result.cancel_acknowledged is True and result.motion is MotionDisposition.UNKNOWN
     assert _state(session) is S.RECOVERY_REQUIRED
     assert 'canceled without fingers verified stationary' in session.state.recovery_reason
     assert len(transport.sent) == 1  # nothing was released or re-sent
+
+
+def test_an_interrupted_command_resolves_once_the_fingers_settle() -> None:
+    session, transport, observations = _session()
+    handle = session.move(0.06)
+    transport.sent[0].callbacks.accepted()
+    for finger in (0.030, 0.031, 0.032):  # moving
+        observations.time += 0.1
+        observations.set_positions(FINGER_JOINTS, (finger, finger))
+        session.poll()
+    handle.cancel()
+    transport.sent[0].callbacks.cancel_response(True)
+    transport.sent[0].callbacks.finished(GatewayResponse(5, False, False, 0.032, 'canceled'))
+    assert handle.result() is None
+    _settle(session, observations, 0.032)
+    result = handle.result()
+    assert result is not None and result.status is ExecutionStatus.CANCELED
+    assert result.motion is MotionDisposition.STATIONARY
+    assert _state(session) is S.IDLE

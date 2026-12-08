@@ -167,6 +167,9 @@ class SessionCommand:
         self.cancel_acknowledged: bool | None = None
         self.deadlines: CommandDeadlines | None = None
         self.notes: list[str] = []  # deadline and transport events, kept in the result
+        # An interrupted command's result, waiting for its motion to be verified.
+        self.settling: CommandResult | None = None
+        self.settle_deadline = 0.0
 
     @property
     def command_id(self) -> str:
@@ -430,6 +433,9 @@ class GripperSession:
         handle = self._active
         if handle is None or handle.deadlines is None or handle.done():
             return
+        if handle.settling is not None:
+            self._settle(handle)
+            return
         deadlines, now = handle.deadlines, self.clock()
         if deadlines.acceptance_overdue(now) and not deadlines.late_acceptance:
             _note(handle, f'no acceptance within {self.budget.acceptance_s:g} s')
@@ -456,6 +462,30 @@ class GripperSession:
                 )
             )
             handle.finish(self._result(handle, classified.status, classified.reason))
+
+    def _settle(self, handle: SessionCommand) -> None:
+        """Finish an interrupted command once its motion is verified, or its bound passes."""
+        result = handle.settling
+        assert result is not None
+        snapshot = self.get_observations()
+        motion, why = self.motion.disposition(snapshot)
+        expired = self.clock() > handle.settle_deadline
+        if motion is MotionDisposition.STATIONARY or expired:
+            errors = result.errors
+            if motion is not MotionDisposition.STATIONARY:
+                errors = (
+                    *errors,
+                    f'fingers not verified stationary within {self.budget.settle_s:g} s: {why}',
+                )
+            handle.finish(
+                replace(
+                    result,
+                    motion=motion,
+                    final_observation=snapshot,
+                    finished=Stamp.now(),
+                    errors=errors,
+                )
+            )
 
     def _cancel_requested(self, handle: SessionCommand) -> None:
         if handle.deadlines is not None:
@@ -509,17 +539,20 @@ class GripperSession:
                     deadline_expired=self._expired(handle, response.received),
                 )
             )
-            result = self._result(handle, classified.status, classified.reason)
-            handle.finish(
-                replace(
-                    result,
-                    action_status=response.action_status,
-                    gateway_outcome=response.gateway_outcome,
-                    reached_goal=response.reached_goal,
-                    stalled=response.stalled,
-                    late=classified.late,
-                )
+            result = replace(
+                self._result(handle, classified.status, classified.reason),
+                action_status=response.action_status,
+                gateway_outcome=response.gateway_outcome,
+                reached_goal=response.reached_goal,
+                stalled=response.stalled,
+                late=classified.late,
             )
+            if _interrupted(result) and result.motion is not MotionDisposition.STATIONARY:
+                # Terminated, but the fingers may still be settling: verify first.
+                handle.settling = result
+                handle.settle_deadline = self.clock() + self.budget.settle_s
+                return
+            handle.finish(result)
 
         def failed(reason: str) -> None:
             classified = classify_execution(
@@ -576,12 +609,16 @@ def _note(handle: SessionCommand, note: str) -> None:
 INTERRUPTED = (ExecutionStatus.CANCELED, ExecutionStatus.TIMEOUT)
 
 
+def _interrupted(result: CommandResult) -> bool:
+    """Return whether ``result`` ended a goal before it finished on its own."""
+    return result.status in INTERRUPTED or result.cancel_requested
+
+
 def _unresolved(result: CommandResult) -> str:
     """Return why ``result`` leaves execution unresolved ('' if it does not)."""
     if result.status is ExecutionStatus.UNKNOWN:
         return result.reason
-    interrupted = result.status in INTERRUPTED or result.cancel_requested
-    if interrupted and result.motion is not MotionDisposition.STATIONARY:
+    if _interrupted(result) and result.motion is not MotionDisposition.STATIONARY:
         return (
             f'{result.status.value} without fingers verified stationary '
             f'(motion {result.motion.value})'

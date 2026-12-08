@@ -140,15 +140,20 @@ def test_an_unacknowledged_cancel_is_recorded() -> None:
 
 
 def test_a_refused_cancel_is_recorded() -> None:
-    session, transport, _ = _session()
+    session, transport, clock = _session()
     handle = session.move(0.06)
     transport.sent[0].callbacks.accepted()
     handle.cancel()
     transport.sent[0].callbacks.cancel_response(False)
     transport.sent[0].callbacks.finished(GatewayResponse(4, True, False, 0.03, 'succeeded'))
+    session.poll()
+    assert handle.result() is None and _state(session) is SessionState.CANCEL_PENDING
+    clock.now += 1.1  # past the settle bound, with no fresh readings
+    session.poll()
     result = handle.result()
     assert result is not None and result.cancel_acknowledged is False
     assert 'the gateway refused the cancel request' in result.errors
+    assert result.errors[-1].startswith('fingers not verified stationary within 1 s')
     assert _state(session) is SessionState.RECOVERY_REQUIRED  # motion not verified
 
 
@@ -160,6 +165,8 @@ def test_an_overdue_acceptance_is_recorded_and_judged_late() -> None:
     session.poll()  # recorded once
     transport.sent[0].callbacks.accepted()
     transport.sent[0].callbacks.finished(GatewayResponse(4, True, False, 0.03, 'succeeded'))
+    clock.now += 1.1
+    session.poll()
     result = handle.result()
     assert result is not None and result.status is ExecutionStatus.TIMEOUT and result.late
     assert result.errors[0] == 'no acceptance within 2 s'

@@ -50,9 +50,18 @@ PAIRS = [
 ]
 
 
+class _Clock:
+    def __init__(self) -> None:
+        self.now = 100.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
 def _session(gripper: str, backend: str) -> tuple[GripperSession, FakeTransport]:
     transport, observations = FakeTransport(), FakeObservations(time=5.0)
     session = create_session(CATALOG, gripper, backend, transport, observations, config_dir=CONFIG)
+    session.clock = _Clock()
     if gripper == 'franka_hand':
         observations.set_positions(FINGER_JOINTS, (0.03, 0.03))
     else:
@@ -117,6 +126,10 @@ def _fail_every_way(session: GripperSession, transport: FakeTransport) -> None:
     handle.cancel()
     transport.sent[-1].callbacks.cancel_response(True)
     transport.sent[-1].callbacks.finished(GatewayResponse(5, False, False, 0.02, 'canceled'))
+    clock = session.clock
+    assert isinstance(clock, _Clock)
+    clock.now += 1.1  # past the settle bound, with no fresh readings
+    session.poll()
     assert _state(session) is SessionState.RECOVERY_REQUIRED  # motion not verified
 
 
