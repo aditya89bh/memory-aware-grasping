@@ -19,6 +19,10 @@ application-level message, action or API.
 | `boundary` | the supported command interfaces and the low-level controller and simulator paths only the gateway may use (not access control) |
 | `capabilities` | what a gripper with a backend can be commanded with and observe (commandable, observable, estimated, unavailable, evaluator-only); internal and replaceable |
 | `units` | unit conversions with a defined relationship (m and mm, aperture and finger position, calibrated monotonic mappings); never force to torque |
+| `adapters.common` | adapter base: binds a capability profile, checks commands against the gripper's limits, reports each observed quantity as measured, estimated, stale, missing, invalid or unavailable (never zero-filled); internal and replaceable |
+| `adapters.franka` | Franka hand adapter: total aperture to and from `finger_joint1` |
+| `adapters.robotiq` | Robotiq 2F-85 adapter: pad opening to and from the driver angle with the offline calibration `config/robotiq_2f85_aperture.yaml` (an estimate in contact) |
+| `adapters.gateway_client` | sends an adapter's native command to `/gripper/command` |
 | `ros_testing` | test helpers: wait for `/gripper/ready`, wait at rest, send a command |
 
 Launch: `ros2 launch grasping_control gripper_control.launch.py system:=<gripper>`.
