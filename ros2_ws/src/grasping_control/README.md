@@ -18,6 +18,7 @@ application-level message, action or API.
 | `gateway` | `gripper_command_gateway` node: `/gripper/command`, `/gripper/ready`; validates goals, applies the effort limit (PID output clamp) and executes accepted goals with bounded deadlines |
 | `boundary` | the supported command interfaces and the low-level controller and simulator paths only the gateway may use (not access control) |
 | `capabilities` | what a gripper with a backend can be commanded with and observe (commandable, observable, estimated, unavailable, evaluator-only); internal and replaceable |
+| `units` | unit conversions with a defined relationship (m and mm, aperture and finger position, calibrated monotonic mappings); never force to torque |
 | `ros_testing` | test helpers: wait for `/gripper/ready`, wait at rest, send a command |
 
 Launch: `ros2 launch grasping_control gripper_control.launch.py system:=<gripper>`.
