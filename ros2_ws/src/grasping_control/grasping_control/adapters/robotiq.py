@@ -50,6 +50,10 @@ from grasping_control.validation import ErrorCode, ValidationError
 import yaml
 
 CALIBRATION_FILE = 'robotiq_2f85_aperture.yaml'
+# A driver reading this far below 0 rad is the open stop: with force_pid the
+# open driver presses into its joint limit and was seen from 1e-4 to 1.6e-3
+# rad below it. 5e-3 rad is 0.46 mm of opening on the calibration.
+OPEN_STOP_TOLERANCE = 5e-3  # rad
 
 
 def default_calibration_path() -> Path:
@@ -232,9 +236,14 @@ class RobotiqAdapter(GripperAdapter):
         # A stale angle gives a stale estimate; a current one an estimate.
         stale = driver.status is ReadingStatus.STALE
         status = ReadingStatus.STALE if stale else ReadingStatus.ESTIMATED
-        if driver.value < 0.0:
+        if driver.value < -OPEN_STOP_TOLERANCE:
             reason = f'driver angle {driver.value} rad is below the calibrated range'
             return Reading(ReadingStatus.INVALID, 'm', reason=reason)
+        if driver.value < 0.0:
+            # The open stop: the position controller settles a hair below 0 rad.
+            reason = f'at the open stop (driver {driver.value:.2e} rad)'
+            opening = self.calibration.max_opening
+            return Reading(status, 'm', opening, _join(driver.reason, reason, ESTIMATE_NOTE))
         if driver.value > self.calibration.closed_angle:
             reason = 'pads against each other (driver beyond the calibrated range)'
             return Reading(status, 'm', 0.0, _join(driver.reason, reason))

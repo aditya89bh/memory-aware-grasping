@@ -141,6 +141,14 @@ def test_the_estimate_follows_the_driver_reading(calibrated: RobotiqAdapter) -> 
     assert (invalid.status, invalid.value) == (ReadingStatus.INVALID, None)
     negative = calibrated.observe(_driver(-0.05), now=5.0)['aperture']
     assert negative.status is ReadingStatus.INVALID
+    assert calibrated.observe(_driver(-0.0051), now=5.0)['aperture'].status is (
+        ReadingStatus.INVALID
+    )
+    at_stop = calibrated.observe(_driver(-1.6e-3), now=5.0)['aperture']
+    assert at_stop.status is ReadingStatus.ESTIMATED and 'at the open stop' in at_stop.reason
+    assert calibrated.calibration is not None
+    assert at_stop.value == calibrated.calibration.max_opening
+    assert at_stop.value == calibrated.observe(_driver(0.0), now=5.0)['aperture'].value
 
 
 def test_torque_is_never_reported_as_current_or_object_status(
