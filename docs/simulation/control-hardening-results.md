@@ -329,9 +329,9 @@ installed with the setup script on every push:
 4. **Gateway bypass.** PID clamps and controller actions are reachable
    without the gateway. Restricting them (parameter callbacks, namespaces or
    a separate domain) is undecided.
-5. **Force build-up after deactivation.** With `force_pid`, deactivating
-   the trajectory controller leaves the PID holding its last reference, and
-   the fingers drift in that state. Not investigated further.
+5. **Force build-up after deactivation.** (Investigated in assignment 03A,
+   [controller-deactivation.md](controller-deactivation.md): the last PID
+   output stays applied while the controller is inactive.)
 6. **Franka at 0.1 m/s** reaches its stop on the cylinder later in ROS 2
    (0.17–0.26 s) than the travel predicts (0.155 s). The cause was not
    investigated.
