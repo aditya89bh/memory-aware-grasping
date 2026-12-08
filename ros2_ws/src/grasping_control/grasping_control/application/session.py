@@ -42,6 +42,10 @@ from typing import Protocol
 
 from grasping_control.adapters.common import GripperAdapter, JointSample, NativeCommand
 from grasping_control.application.capabilities import ApplicationCapabilities
+from grasping_control.application.execution_status import (
+    classify_execution,
+    ExecutionEvidence,
+)
 from grasping_control.application.protocol import (
     BusyError,
     CommandHandle,
@@ -200,11 +204,6 @@ class SessionCommand:
         return True
 
 
-# Provisional mapping of the action status (refined with the gateway's
-# outcome in grasping_control.application.outcomes).
-_STATUS = {4: ExecutionStatus.SUCCEEDED, 5: ExecutionStatus.CANCELED, 6: ExecutionStatus.ABORTED}
-
-
 class GripperSession:
     """One gripper and backend, used through ``GripperProtocol``."""
 
@@ -352,11 +351,16 @@ class GripperSession:
             handle.finish(self._result(handle, ExecutionStatus.REJECTED, reason))
 
         def finished(response: GatewayResponse) -> None:
-            status = _STATUS.get(response.action_status, ExecutionStatus.UNKNOWN)
-            reason = response.detail or (
-                '' if status is ExecutionStatus.SUCCEEDED else status.value
+            classified = classify_execution(
+                ExecutionEvidence(
+                    accepted=handle.accepted_at is not None,
+                    action_status=response.action_status,
+                    gateway_outcome=response.gateway_outcome,
+                    detail=response.detail,
+                    cancel_requested=handle.cancel_requested,
+                )
             )
-            result = self._result(handle, status, reason)
+            result = self._result(handle, classified.status, classified.reason)
             handle.finish(
                 replace(
                     result,
@@ -364,11 +368,19 @@ class GripperSession:
                     gateway_outcome=response.gateway_outcome,
                     reached_goal=response.reached_goal,
                     stalled=response.stalled,
+                    late=classified.late,
                 )
             )
 
         def failed(reason: str) -> None:
-            handle.finish(self._result(handle, ExecutionStatus.UNKNOWN, reason))
+            classified = classify_execution(
+                ExecutionEvidence(
+                    accepted=handle.accepted_at is not None,
+                    rejected_reason=reason,
+                    communication_failure=reason,
+                )
+            )
+            handle.finish(self._result(handle, classified.status, classified.reason))
 
         def cancel_response(accepted_cancel: bool) -> None:
             handle.cancel_acknowledged = accepted_cancel

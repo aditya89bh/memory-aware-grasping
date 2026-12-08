@@ -30,6 +30,7 @@ application-level message, action or API.
 | `application.resolution` | resolves a requested command into a validated native one: explicit defaults (recorded), the gripper's own speed and effort quantities only, no clipping, budget within the gateway's execution timeout; reuses the gateway's limit validation |
 | `application.grippers` | creates the adapter and session for a gripper identifier (the Robotiq with its offline aperture calibration), so policies never import a gripper-specific class |
 | `application.testing` | test doubles of the session's transport and observation source (tests only) |
+| `application.execution_status` | classifies how a command ended (succeeded, rejected, aborted, canceled, timeout, unknown) from the gateway's status, outcome and flags; a late response is never an on-time success; says nothing about an object |
 | `ros_testing` | test helpers: wait for `/gripper/ready`, wait at rest, send a command |
 
 Launch: `ros2 launch grasping_control gripper_control.launch.py system:=<gripper>`.
