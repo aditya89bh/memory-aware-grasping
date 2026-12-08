@@ -21,6 +21,7 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass, replace
+import json
 from pathlib import Path
 
 from grasping_control.adapters.common import NativeCommand
@@ -29,6 +30,13 @@ from grasping_control.application.classifier import ClassifierSettings
 from grasping_control.application.conventional import ConventionalController, ConventionalTrial
 from grasping_control.application.grippers import create_adapter, create_session
 from grasping_control.application.profiles import load_profiles, ProfileSet, RetryBudget
+from grasping_control.application.recording import (
+    RECORD_SCHEMA,
+    run_metadata,
+    to_json_value,
+    trial_record,
+    TrialRecorder,
+)
 from grasping_control.application.records import ExecutionStatus, Operation, OutcomeLabel
 from grasping_control.application.selection import TaskContext
 from grasping_control.application.session import GatewayResponse, GripperSession
@@ -318,3 +326,92 @@ def test_a_held_grasp_blocks_the_next_trial_without_releasing() -> None:
     assert second.outcome is not None
     assert 'a grasp may be holding an object' in second.outcome.reason
     assert rig.session.engaged
+
+
+# Records ------------------------------------------------------------------------
+
+
+def test_a_trial_is_recorded_as_one_json_line(tmp_path: Path) -> None:
+    rig = _rig('robotiq_2f85')
+    rig.gripper.script = [_reject]
+    trial = rig.run(object_category='small', release_after=True)
+    config = [CONFIG / 'capabilities.yaml', CONFIG / 'conventional_profiles.yaml']
+    metadata = run_metadata(config, seed=7, repository=Path(__file__).resolve().parent)
+    recorder = TrialRecorder(tmp_path / 'runs' / 'trials.jsonl', metadata)
+    recorder.write(trial)
+    recorder.write(_rig('franka_hand').run(object_category='large'))
+    lines = (tmp_path / 'runs' / 'trials.jsonl').read_text().splitlines()
+    assert len(lines) == 2
+    record = json.loads(lines[0])
+    assert record['schema'] == RECORD_SCHEMA and record['diagnostic_only'] is True
+    assert record['trial_id'] == 'trial-1' and record['gripper_id'] == 'robotiq_2f85'
+    assert record['profile_id'] == 'robotiq_2f85/trajectory/small'
+    assert record['profile_version'] == '0.1.0' and record['retries'] == 1
+    assert record['command_ids'] == [
+        'trial-1-open',
+        'trial-1-open-retry1',
+        'trial-1-grasp',
+        'trial-1-release',
+    ]
+    grasp = record['commands'][2]
+    assert grasp['operation'] == 'grasp' and grasp['requested']['aperture_m'] == 0.0
+    assert grasp['resolved']['speed'] == {
+        'value': 1.0,
+        'unit': 'rad/s',
+        'quantity': 'driver_reference_speed',
+    }
+    assert grasp['resolved']['effort']['value'] == 5.0
+    assert grasp['native']['joint'] == 'left_driver_joint'
+    assert grasp['result']['status'] == 'aborted' and grasp['result']['stalled'] is True
+    assert record['commands'][0]['result']['status'] == 'rejected'
+    assert record['task_context'] == {
+        'trial_id': 'trial-1',
+        'object_category': 'small',
+        'release_after': 'True',
+        'notes': '',
+    }
+    assert record['selection']['fallback'] is False
+    assert len(record['observations']) >= 20  # 1 s window, 0.05 s period
+    assert {o['status'] for o in record['observations']} == {'estimated'}
+    assert record['outcome']['label'] == 'unknown' and record['duration_s'] >= 0.0
+    assert [e['evidence_type'] for e in record['evidence']] == [
+        'command_execution',
+        'aperture_series',
+        'task_context',
+    ]
+    assert record['provenance']['profiles_sha256'] == PROFILES.sha256
+    run = record['run']
+    assert run['seed'] == 7 and len(run['config_sha256']) == 2
+    assert run['git_commit'] != ''
+
+
+def _walk(value: object) -> list[dict[str, object]]:
+    if isinstance(value, dict):
+        return [value, *(d for v in value.values() for d in _walk(v))]
+    if isinstance(value, list):
+        return [d for v in value for d in _walk(v)]
+    return []
+
+
+def test_records_carry_no_evaluator_data() -> None:
+    record = trial_record(_rig('franka_hand').run(object_category='medium'))
+    dicts = _walk(record)
+    forbidden = {'evaluator', 'evaluator_label', 'ground_truth', 'displacement_m', 'retained'}
+    assert not forbidden & {key for d in dicts for key in d}
+    # Quantities only an evaluator has are listed as unavailable, never with a value.
+    readings = [d for d in dicts if {'status', 'unit', 'value', 'reason'} <= set(d)]
+    assert readings
+    for reading in readings:
+        if reading['status'] == 'unavailable':
+            assert reading['value'] is None
+    poses = [d['object_pose'] for d in dicts if 'object_pose' in d]
+    assert poses
+    for pose in poses:
+        assert isinstance(pose, dict)
+        assert (pose['status'], pose['value']) == ('unavailable', None)
+
+
+def test_unrecordable_values_are_refused() -> None:
+    assert to_json_value(float('nan')) == 'nan'
+    with pytest.raises(TypeError):
+        to_json_value(object())

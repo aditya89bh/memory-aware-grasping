@@ -76,6 +76,7 @@ from grasping_control.application.classifier import ClassifierSettings, classify
 from grasping_control.application.evidence import (
     aperture_evidence,
     command_evidence,
+    Evidence,
     RULE_VERSION,
     task_evidence,
 )
@@ -125,6 +126,7 @@ class ConventionalTrial:
     record: GraspRecord
     selection: Selection | None
     snapshots: tuple[ObservationSnapshot, ...] = ()
+    evidence: tuple[Evidence, ...] = ()  # what the outcome was classified from
 
 
 @dataclass
@@ -137,6 +139,7 @@ class _Trial:
     snapshots: list[ObservationSnapshot] = field(default_factory=list)
     selection: Selection | None = None
     retries: int = 0
+    evidence: list[Evidence] = field(default_factory=list)
 
 
 class ConventionalController:
@@ -195,15 +198,12 @@ class ConventionalController:
                 f'aperture not current in {len(stale)} of {len(trial.snapshots)} '
                 'observation-window samples'
             )
-        outcome = classify_grasp(
-            trial.context.trial_id,
-            [
-                command_evidence(grasped),
-                aperture_evidence(trial.snapshots),
-                task_evidence(_strings(trial.context.to_record())),
-            ],
-            self.classifier,
-        )
+        trial.evidence = [
+            command_evidence(grasped),
+            aperture_evidence(trial.snapshots),
+            task_evidence(_strings(trial.context.to_record())),
+        ]
+        outcome = classify_grasp(trial.context.trial_id, trial.evidence, self.classifier)
         if trial.context.release_after:
             released = self._execute(profile, Operation.RELEASE, trial)
             if released is None or released.status is not ExecutionStatus.SUCCEEDED:
@@ -351,7 +351,7 @@ class ConventionalController:
             errors=tuple(trial.errors),
             provenance=provenance,
         )
-        return ConventionalTrial(record, selection, tuple(trial.snapshots))
+        return ConventionalTrial(record, selection, tuple(trial.snapshots), tuple(trial.evidence))
 
     @staticmethod
     def _command_id(trial: _Trial, operation: Operation, attempt: int = 0) -> str:
