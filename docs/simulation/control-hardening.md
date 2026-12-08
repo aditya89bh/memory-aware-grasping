@@ -156,7 +156,12 @@ A wait counts as met only if the gateway observes the completion by its
 deadline. On a loaded host the gateway's deadline timer can run late, and a
 controller result that arrives after the deadline still ends the goal as
 `timeout`, with a detail saying that the controller had already ended it.
-No goal ends as `succeeded` after its execution deadline. This was found on
+No goal ends as `succeeded` after its execution deadline. How late the timer
+runs is not bounded: in one CI run a 0.05 s deadline cancelled the motion
+0.32 s after acceptance, by which time the Franka fingers had covered 32 of
+40 mm. `test_deadlines_ros.py` therefore checks that the fingers stopped no
+further than the ramp could reach by the time the goal ended, not at a fixed
+position. This was found on
 the CI runner: goals with a 0.05 s deadline and strokes of 0.45–0.8 s were
 reported as `succeeded` (Robotiq, servo), or the deadline expired only after
 the ramp had ended (Robotiq, `force_pid`).

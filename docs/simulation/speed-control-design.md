@@ -190,3 +190,12 @@ timing in ROS depends on the host's load.
   information about the real controllers.
 - The ramp runs in simulation time; deadlines stay on the wall clock
   (`control-hardening.md`).
+- The speed limit bounds the **reference**, not the finger. The finger lags
+  the reference at the start of a motion and catches up later, so over part
+  of the stroke it moves faster than the limit. Averaged from 10 % to 90 %
+  of the stroke, in the headless replica: Franka +2 to +7 % at 0.02–0.05 m/s,
+  and +7 % (closing) and +14 % (opening) at 0.1 m/s; Robotiq +0.3 to +3 %.
+  In CI, through ROS 2, the Franka opening at 0.1 m/s measured +16 %. This
+  was found by the repeated launch-test job (commit 21) and the test bound
+  set to −15 % / +25 %. A limit that also bounds the finger's own speed
+  would need a velocity limit in the loop, which is not implemented.

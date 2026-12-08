@@ -166,11 +166,17 @@ class TestDeadlines(unittest.TestCase):
         spin_until(self.node, lambda: False, 1.0)
         position = self.joints.position(JOINT)
         assert position is not None
-        # Stopped mid-stroke: it had moved (the reference advanced about 5 mm
-        # before the deadline; the finger lags it), and it is far from the
-        # target.
+        # It had moved, and it stopped where the cancellation found it: no
+        # further than the ramp could have taken it by the time the goal
+        # ended (plus 3 mm of lag and settling). How far that is depends on
+        # how late the gateway's deadline timer ran: on time, about 5 mm;
+        # on a loaded CI runner it ran 0.27 s late and the fingers had
+        # covered 32 mm. Unless the trajectory had already ended, the target
+        # was not reached.
         self.assertLess(position, OPEN - 0.001)
-        self.assertGreater(position, CLOSED + 0.01)
+        self.assertLessEqual(OPEN - position, FAST * duration + 0.003)
+        if 'before the cancellation took effect' not in str(report['detail']):
+            self.assertGreater(position, CLOSED + 0.002)  # the goal tolerance
 
     def test_preempted_goal_is_distinguished(self) -> None:
         self._move(OPEN)
