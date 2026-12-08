@@ -23,6 +23,7 @@ application-level message, action or API.
 | `adapters.franka` | Franka hand adapter: total aperture to and from `finger_joint1` |
 | `adapters.robotiq` | Robotiq 2F-85 adapter: pad opening to and from the driver angle with the offline calibration `config/robotiq_2f85_aperture.yaml` (an estimate in contact) |
 | `adapters.gateway_client` | sends an adapter's native command to `/gripper/command` |
+| `application.records` | typed, immutable application records: native parameters with their physical quantity, grasp commands (requested and resolved), command results (execution status only), grasp outcomes and trial records (diagnostic, not memory) |
 | `ros_testing` | test helpers: wait for `/gripper/ready`, wait at rest, send a command |
 
 Launch: `ros2 launch grasping_control gripper_control.launch.py system:=<gripper>`.
