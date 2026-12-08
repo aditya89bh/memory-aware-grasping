@@ -21,11 +21,13 @@
 Test doubles of the session's transport and observation source.
 
 For tests only: a transport that records goals and lets the test answer
-them, and an observation source with a settable joint state and clock.
+them, an observation source with a settable joint state and clock, and a
+deterministic simulated gripper that answers goals at once (no physics).
 """
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from grasping_control.adapters.common import JointSample, NativeCommand
@@ -93,3 +95,66 @@ class FakeObservations:
     def set_positions(self, names: tuple[str, ...], positions: tuple[float, ...]) -> None:
         """Publish a fresh joint state at the current time."""
         self.sample = JointSample(self.time, names, positions)
+
+
+@dataclass
+class SimulatedGripper(FakeTransport):
+    """
+    Answers each goal at once, like the gateway's trajectory backend would.
+
+    The fingers move to the target, or stop at ``object_width_m`` when
+    closing past an object (a stall: ABORTED, ``execution_failed``). The
+    joint state is published at the observation source's clock. ``script``
+    entries, popped one per goal, replace the default answer: each returns
+    True if it answered (or deliberately left) the goal. Gripper-specific
+    mappings are given by the caller.
+    """
+
+    observations: FakeObservations = field(default_factory=FakeObservations)
+    aperture_of: Callable[[float], float] = lambda native: native  # native position -> m
+    joint_state: Callable[[float], tuple[tuple[str, ...], tuple[float, ...]]] = lambda a: (
+        ('joint',),
+        (a,),
+    )
+    object_width_m: float | None = None
+    aperture_m: float = 0.0
+    script: list[Callable[[SentGoal], bool]] = field(default_factory=list)
+
+    def publish(self) -> None:
+        """Publish the current aperture as a fresh joint state."""
+        names, positions = self.joint_state(self.aperture_m)
+        self.observations.set_positions(names, positions)
+
+    def advance(self, dt: float) -> None:
+        """Let ``dt`` seconds pass; the joint state keeps being published."""
+        self.observations.time += dt
+        self.publish()
+
+    def dispatch(self, command: NativeCommand, callbacks: GoalCallbacks) -> FakeTicket:
+        """Record the goal and answer it (or let the script answer it)."""
+        ticket = super().dispatch(command, callbacks)
+        goal = self.sent[-1]
+        if self.script and self.script.pop(0)(goal):
+            return ticket
+        self.move(goal)
+        return ticket
+
+    def move(self, goal: SentGoal) -> None:
+        """Answer ``goal`` as the trajectory backend would."""
+        goal.callbacks.accepted()
+        target = self.aperture_of(goal.command.position)
+        width = self.object_width_m
+        if width is not None and target < width <= self.aperture_m:
+            self.aperture_m = width
+            self.advance(0.5)
+            goal.callbacks.finished(
+                GatewayResponse(
+                    6, False, True, goal.command.position, 'execution_failed', 'stalled'
+                )
+            )
+            return
+        self.aperture_m = target
+        self.advance(0.5)
+        goal.callbacks.finished(
+            GatewayResponse(4, True, False, goal.command.position, 'succeeded')
+        )
