@@ -33,6 +33,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from grasping_control.adapters.common import (
+    AdapterError,
     DEFAULT_MAX_AGE,
     GripperAdapter,
     JointSample,
@@ -129,11 +130,44 @@ class RobotiqAdapter(GripperAdapter):
 
     GRIPPER_ID = 'robotiq_2f85'
 
+    @classmethod
+    def with_calibration(
+        cls, capabilities: GripperCapabilities, path: Path | None = None
+    ) -> RobotiqAdapter:
+        """Return the adapter with the calibration at ``path`` (default: installed)."""
+        return cls(capabilities, ApertureCalibration.load(path))
+
     def __init__(
-        self, capabilities: GripperCapabilities, max_age: float = DEFAULT_MAX_AGE
+        self,
+        capabilities: GripperCapabilities,
+        calibration: ApertureCalibration | None = None,
+        max_age: float = DEFAULT_MAX_AGE,
     ) -> None:
-        """Bind the adapter to a Robotiq profile."""
+        """Bind the adapter to a Robotiq profile and, optionally, an aperture calibration."""
         super().__init__(capabilities, max_age)
+        if calibration is not None and calibration.joint != self.joint:
+            raise AdapterError(f'the calibration is for {calibration.joint}, not {self.joint}')
+        self.calibration = calibration
+
+    def command(
+        self,
+        aperture: float,
+        driver_speed: float | None = None,
+        actuator_torque: float | None = None,
+    ) -> NativeCommand:
+        """
+        Translate an opening between the pads (m) into a driver angle command.
+
+        Uses the free-motion calibration: on an object the fingers stop
+        where they meet it, whatever the commanded opening. There is no
+        opening speed: the angle-to-opening relation is not linear, so only
+        the driver speed (rad/s) is accepted. ``actuator_torque`` (N*m) is
+        the simulated actuator's limit, not a pad force or a motor current.
+        """
+        if self.calibration is None:
+            raise AdapterError('no aperture calibration loaded: use native()')
+        angle = self.calibration.driver_angle(finite(aperture, 'aperture'))
+        return self.native(angle, driver_speed, actuator_torque)
 
     def native(
         self,
@@ -157,7 +191,30 @@ class RobotiqAdapter(GripperAdapter):
         )
 
     def _observed(self, sample: JointSample | None, state: SampleState) -> dict[str, Reading]:
-        """Driver angle, measured; the aperture needs a calibration."""
+        """Driver angle, measured; the opening, estimated from it."""
         driver = self.joint_reading(sample, state, self.joint, 'rad')
-        aperture = Reading(ReadingStatus.UNAVAILABLE, 'm', reason='no aperture calibration loaded')
-        return {'position': driver, 'aperture': aperture}
+        return {'position': driver, 'aperture': self._aperture(driver)}
+
+    def _aperture(self, driver: Reading) -> Reading:
+        if self.calibration is None:
+            return Reading(ReadingStatus.UNAVAILABLE, 'm', reason='no aperture calibration loaded')
+        if driver.value is None:
+            return Reading(driver.status, 'm', reason=driver.reason)
+        # A stale angle gives a stale estimate; a current one an estimate.
+        stale = driver.status is ReadingStatus.STALE
+        status = ReadingStatus.STALE if stale else ReadingStatus.ESTIMATED
+        if driver.value < 0.0:
+            reason = f'driver angle {driver.value} rad is below the calibrated range'
+            return Reading(ReadingStatus.INVALID, 'm', reason=reason)
+        if driver.value > self.calibration.closed_angle:
+            reason = 'pads against each other (driver beyond the calibrated range)'
+            return Reading(status, 'm', 0.0, _join(driver.reason, reason))
+        opening = self.calibration.opening(driver.value)
+        return Reading(status, 'm', opening, _join(driver.reason, ESTIMATE_NOTE))
+
+
+ESTIMATE_NOTE = 'free-motion calibration; not exact while the fingers touch an object'
+
+
+def _join(*reasons: str) -> str:
+    return '; '.join(reason for reason in reasons if reason)

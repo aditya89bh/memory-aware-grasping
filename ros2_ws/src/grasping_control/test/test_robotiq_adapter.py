@@ -76,3 +76,87 @@ def test_the_driver_angle_is_measured(adapter: RobotiqAdapter) -> None:
     for quantity in ('speed', 'effort', 'grasp_force', 'motor_current', 'object_detected'):
         assert observation[quantity].status is ReadingStatus.UNAVAILABLE, quantity
         assert observation[quantity].value is None, quantity
+
+
+@pytest.fixture
+def calibrated(catalog: CapabilityCatalog) -> RobotiqAdapter:
+    return RobotiqAdapter.with_calibration(
+        catalog.get('robotiq_2f85', 'trajectory'), CONFIG / 'robotiq_2f85_aperture.yaml'
+    )
+
+
+def _driver(angle: float, stamp: float = 5.0, effort: float = NAN) -> JointSample:
+    return JointSample(stamp, ('left_driver_joint',), (angle,), (NAN,), (effort,))
+
+
+def test_an_opening_becomes_a_driver_angle(calibrated: RobotiqAdapter) -> None:
+    calibration = calibrated.calibration
+    assert calibration is not None
+    command = calibrated.command(0.05, driver_speed=0.5, actuator_torque=2.0)
+    assert command.joint == 'left_driver_joint'
+    assert 0.3 < command.position < 0.4
+    assert calibration.opening(command.position) == pytest.approx(0.05)
+    assert (command.speed, command.effort) == (0.5, 2.0)  # rad/s and N*m, unchanged
+    assert calibrated.command(calibration.max_opening).position == pytest.approx(0.0)
+    assert calibrated.command(0.0).position == pytest.approx(calibration.closed_angle)
+
+
+def test_openings_outside_the_calibration_are_refused(calibrated: RobotiqAdapter) -> None:
+    with pytest.raises(UnitError, match='outside'):
+        calibrated.command(0.09)
+    with pytest.raises(UnitError, match='outside'):
+        calibrated.command(-0.001)
+    with pytest.raises(UnitError):
+        calibrated.command(NAN)
+
+
+def test_without_a_calibration_openings_cannot_be_commanded(adapter: RobotiqAdapter) -> None:
+    with pytest.raises(AdapterError, match='no aperture calibration'):
+        adapter.command(0.05)
+
+
+def test_the_opening_is_an_estimate(calibrated: RobotiqAdapter) -> None:
+    calibration = calibrated.calibration
+    assert calibration is not None
+    angle = calibrated.command(0.05).position
+    reading = calibrated.observe(_driver(angle), now=5.0)['aperture']
+    assert reading.status is ReadingStatus.ESTIMATED
+    assert reading.value == pytest.approx(0.05)
+    assert 'not exact' in reading.reason
+    closed = calibrated.observe(_driver(0.789), now=5.0)['aperture']
+    assert (closed.status, closed.value) == (ReadingStatus.ESTIMATED, 0.0)
+    assert 'pads against each other' in closed.reason
+
+
+def test_the_estimate_follows_the_driver_reading(calibrated: RobotiqAdapter) -> None:
+    stale = calibrated.observe(_driver(0.3, stamp=5.0), now=7.0)['aperture']
+    assert stale.status is ReadingStatus.STALE and stale.value is not None
+    missing = calibrated.observe(None, now=7.0)['aperture']
+    assert (missing.status, missing.value) == (ReadingStatus.MISSING, None)
+    invalid = calibrated.observe(_driver(NAN), now=5.0)['aperture']
+    assert (invalid.status, invalid.value) == (ReadingStatus.INVALID, None)
+    negative = calibrated.observe(_driver(-0.05), now=5.0)['aperture']
+    assert negative.status is ReadingStatus.INVALID
+
+
+def test_torque_is_never_reported_as_current_or_object_status(
+    calibrated: RobotiqAdapter,
+) -> None:
+    # Even if the joint state carried an effort, it is not a measurement the
+    # profile provides, and it is never turned into a current or a detection.
+    observation = calibrated.observe(_driver(0.4, effort=3.0), now=5.0)
+    for quantity in ('effort', 'motor_current', 'object_detected', 'grasp_force'):
+        assert observation[quantity].status is ReadingStatus.UNAVAILABLE, quantity
+        assert observation[quantity].value is None, quantity
+    assert observation['motor_current'].unit == 'A'
+    assert observation['effort'].unit == 'N*m'
+
+
+def test_the_calibration_must_be_for_the_driver(catalog: CapabilityCatalog) -> None:
+    calibration = RobotiqAdapter.with_calibration(
+        catalog.get('robotiq_2f85', 'trajectory'), CONFIG / 'robotiq_2f85_aperture.yaml'
+    ).calibration
+    assert calibration is not None
+    other = type(calibration)('right_driver_joint', calibration.mapping)
+    with pytest.raises(AdapterError, match='calibration is for right_driver_joint'):
+        RobotiqAdapter(catalog.get('robotiq_2f85', 'trajectory'), other)
