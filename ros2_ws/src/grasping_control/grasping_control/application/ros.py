@@ -40,7 +40,7 @@ import json
 import time
 
 from grasping_control.adapters.common import JointSample, NativeCommand
-from grasping_control.adapters.gateway_client import GatewayClient
+from grasping_control.adapters.gateway_client import COMMAND_ACTION, GatewayClient
 from grasping_control.application.session import (
     GatewayResponse,
     GoalCallbacks,
@@ -82,7 +82,9 @@ class GatewayTransport:
     up to ``outcome_grace_s`` for its outcome message, then is delivered
     without it (the classifier treats a missing outcome conservatively); it
     is stamped on arrival with ``clock``, which must be the session's
-    monotonic clock, so the wait never makes a result late.
+    monotonic clock, so the wait never makes a result late. The action,
+    service and topic names default to the gateway's and can be changed
+    (for example into a namespace).
     """
 
     node: Node
@@ -90,6 +92,9 @@ class GatewayTransport:
     ready_max_age_s: float = 1.5
     outcome_grace_s: float = 0.5
     clock: Callable[[], float] = time.monotonic
+    command_action: str = COMMAND_ACTION
+    ready_service: str = READY_SERVICE
+    outcomes_topic: str = OUTCOMES_TOPIC
     _client: GatewayClient = field(init=False)
     _goals: dict[str, _Goal] = field(init=False, default_factory=dict)
     _pending: list[_Goal] = field(init=False, default_factory=list)
@@ -99,9 +104,9 @@ class GatewayTransport:
 
     def __post_init__(self) -> None:
         """Create the action client, readiness client and outcome subscription."""
-        self._client = GatewayClient(self.node)
-        self._trigger = self.node.create_client(Trigger, READY_SERVICE)
-        self.node.create_subscription(String, OUTCOMES_TOPIC, self._on_outcome, 10)
+        self._client = GatewayClient(self.node, self.command_action)
+        self._trigger = self.node.create_client(Trigger, self.ready_service)
+        self.node.create_subscription(String, self.outcomes_topic, self._on_outcome, 10)
         self._timers: list[Timer] = [
             self.node.create_timer(self.ready_period_s, self._poll_ready),
             self.node.create_timer(0.05, self._release_results),

@@ -7,7 +7,8 @@ find_package(ament_cmake_python REQUIRED)
 ament_python_install_package(${PROJECT_NAME})
 
 install(DIRECTORY config launch DESTINATION share/${PROJECT_NAME})
-install(PROGRAMS scripts/gripper_command_gateway DESTINATION lib/${PROJECT_NAME})
+install(PROGRAMS scripts/gripper_command_gateway scripts/conventional_grasp
+  DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
@@ -45,6 +46,7 @@ if(BUILD_TESTING)
   ament_add_pytest_test(test_conventional_profiles test/test_conventional_profiles.py)
   ament_add_pytest_test(test_profile_selection test/test_profile_selection.py)
   ament_add_pytest_test(test_conventional_controller test/test_conventional_controller.py)
+  ament_add_pytest_test(test_conventional_node test/test_conventional_node.py)
   ament_add_pytest_test(test_readiness test/test_readiness.py)
   ament_add_pytest_test(test_execution test/test_execution.py)
   ament_add_pytest_test(test_trajectory test/test_trajectory.py)

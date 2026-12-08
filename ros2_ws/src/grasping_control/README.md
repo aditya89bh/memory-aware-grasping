@@ -42,9 +42,16 @@ application-level message, action or API.
 | `application.selection` | deterministic profile selection by gripper, backend and the declared object category (explicit fallback; unsupported configurations rejected); `TaskContext` accepts declared task inputs only, so no simulator property can reach the selection |
 | `application.conventional` | the conventional baseline controller: capabilities, profile selection, validation of every command before motion, open, grasp, a bounded observation window (the last target stays commanded: not a verified hold), outcome classification, a diagnostic record, and a release only when the task asks; fixed parameters, no adaptation, bounded waits outside executor callbacks |
 | `application.recording` | diagnostic trial records as JSON Lines (`conventional-grasp-record/1`): commands as requested, resolved and sent, results, the observation series, outcome and evidence, retries and errors, and run metadata (git commit, configuration hashes, seed); written only, never read back (no retrieval); no evaluator data |
+| `application.node` | the `conventional_grasp` node: runs a fixed number of conventional trials on one gripper through the gateway, records them (JSON Lines) and exits (0 every trial ran, whatever its outcome; 1 configuration; 2 not ready; 3 stopped because the session requires recovery); declared object category, gateway and joint-state names and namespace are parameters; trajectory backend only; no custom messages |
 | `ros_testing` | test helpers: wait for `/gripper/ready`, wait at rest, send a command |
 
 Launch: `ros2 launch grasping_control gripper_control.launch.py system:=<gripper>`.
+Conventional grasping application (force_pid simulation, trajectory backend):
+`ros2 launch grasping_control conventional_grasp.launch.py system:=<gripper> [object:=<name>]
+[object_category:=<category>] [trials:=<n> release_after:=true] [record_file:=<path>]
+[namespace:=<ns>] [simulation:=false]`. `object` places a simulated object;
+`object_category` is what the task declares to the application. `ros2 launch`
+itself returns 0; the node's exit status is in its log.
 Design and bypass paths: [docs/simulation/control-hardening.md](../../../docs/simulation/control-hardening.md).
 Results of the hardening work: [docs/simulation/control-hardening-results.md](../../../docs/simulation/control-hardening-results.md).
 The package uses only policy-visible observations

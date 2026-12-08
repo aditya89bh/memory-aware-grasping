@@ -52,10 +52,10 @@ def goal_for(command: NativeCommand) -> ParallelGripperCommand.Goal:
 class GatewayClient:
     """A client of the gateway's command action."""
 
-    def __init__(self, node: Node) -> None:
-        """Create the action client on ``node``."""
+    def __init__(self, node: Node, action: str = COMMAND_ACTION) -> None:
+        """Create the action client for ``action`` on ``node``."""
         self._client = ActionClient(  # type: ignore[no-untyped-call]
-            node, ParallelGripperCommand, COMMAND_ACTION
+            node, ParallelGripperCommand, action
         )
 
     def wait_for_gateway(self, timeout: float) -> bool:
