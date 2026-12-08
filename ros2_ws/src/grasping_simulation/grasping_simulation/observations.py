@@ -72,6 +72,19 @@ POLICY_TOPICS = {
     '/gripper/command_outcomes': 'how a gateway goal ended, with the speed and effort applied',
 }
 
+# Message type of each policy-visible topic, for forwarding them to an
+# application domain (bridge_configuration).
+POLICY_TOPIC_TYPES = {
+    '/joint_states': 'sensor_msgs/msg/JointState',
+    '/dynamic_joint_states': 'control_msgs/msg/DynamicJointState',
+    '/clock': 'rosgraph_msgs/msg/Clock',
+    '/tf': 'tf2_msgs/msg/TFMessage',
+    '/tf_static': 'tf2_msgs/msg/TFMessage',
+    '/robot_description': 'std_msgs/msg/String',
+    '/gripper/command_rejections': 'std_msgs/msg/String',
+    '/gripper/command_outcomes': 'std_msgs/msg/String',
+}
+
 # Policy-visible actions and services: the gateway's interface.
 POLICY_INTERFACES = {
     '/gripper/command': 'control_msgs/action/ParallelGripperCommand (gateway)',
@@ -87,3 +100,27 @@ CONTROLLER_NAMESPACE = '/gripper_controller'
 def is_evaluator_topic(name: str) -> bool:
     """Return whether ``name`` is evaluator data."""
     return name == EVALUATOR_NAMESPACE or name.startswith(f'{EVALUATOR_NAMESPACE}/')
+
+
+def bridge_configuration(from_domain: int, to_domain: int) -> dict[str, object]:
+    """
+    Return a domain_bridge configuration forwarding the policy topics only.
+
+    The simulation (and its evaluator data) runs in ``from_domain``; nodes
+    in ``to_domain`` see the policy-visible topics and nothing else. The
+    configuration bridges topics only: domain_bridge 0.5.0 cannot forward
+    actions or services from a configuration file, so the gateway's
+    interface is not available in ``to_domain`` (see
+    docs/simulation/evaluator-separation.md).
+    """
+    if from_domain == to_domain:
+        raise ValueError(f'the application domain must differ from {from_domain}')
+    return {
+        'name': 'policy_bridge',
+        'from_domain': from_domain,
+        'to_domain': to_domain,
+        'topics': {
+            topic.lstrip('/'): {'type': message_type}
+            for topic, message_type in POLICY_TOPIC_TYPES.items()
+        },
+    }

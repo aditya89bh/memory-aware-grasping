@@ -317,8 +317,11 @@ installed with the setup script on every push:
 
 1. **Evaluator data in a separate DDS domain.** `domain_bridge` could keep
    ground truth off the application graph. This needs bridging of the
-   action, service, `/clock` and policy topics. Not prototyped; decide
-   before policies that must not see ground truth exist.
+   action, service, `/clock` and policy topics. Prototyped in assignment
+   03A (commit 03) for the topics, opt-in with `application_domain`; the
+   command path cannot be bridged with domain_bridge's configuration and
+   remains open. See
+   [evaluator-separation.md](evaluator-separation.md#separate-application-domain-prototype-assignment-03a).
 2. **controller_manager remapping warning.** `mujoco_ros2_control` 0.1.4
    hard-codes `/mujoco_actuators_states`, so the launch file must remap it,
    and controller_manager warns that remapping is deprecated. Fixing this

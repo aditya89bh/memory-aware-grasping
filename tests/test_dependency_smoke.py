@@ -31,6 +31,8 @@ REQUIRED_ROS_PACKAGES = (
     'position_controllers',
     'xacro',
     'robot_state_publisher',
+    # Optional policy-topic bridge to an application domain (assignment 03A).
+    'domain_bridge',
 )
 
 REQUIRED_PYTHON_MODULES = (

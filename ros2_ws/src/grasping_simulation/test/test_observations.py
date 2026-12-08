@@ -32,6 +32,7 @@ from pathlib import Path
 import re
 
 from grasping_simulation import observations
+import pytest
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 
@@ -61,3 +62,22 @@ def test_launch_remaps_only_the_simulator_node() -> None:
     # simulator node (node-name prefix), not applied to every node.
     assert "f'{observations.SIMULATOR_NODE}:{source}'" in launch
     assert 'observations.EVALUATOR_REMAPPINGS' in launch
+
+
+def test_every_policy_topic_has_a_type() -> None:
+    assert set(observations.POLICY_TOPIC_TYPES) == set(observations.POLICY_TOPICS)
+
+
+def test_bridge_forwards_policy_topics_only() -> None:
+    configuration = observations.bridge_configuration(5, 6)
+    assert configuration['from_domain'] == 5
+    assert configuration['to_domain'] == 6
+    topics = configuration['topics']
+    assert isinstance(topics, dict)
+    assert {f'/{topic}' for topic in topics} == set(observations.POLICY_TOPICS)
+    assert not any(observations.is_evaluator_topic(f'/{topic}') for topic in topics)
+
+
+def test_bridge_needs_two_domains() -> None:
+    with pytest.raises(ValueError, match='must differ'):
+        observations.bridge_configuration(5, 5)
