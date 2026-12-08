@@ -252,3 +252,18 @@ def test_an_interrupted_command_resolves_once_the_fingers_settle() -> None:
     assert result is not None and result.status is ExecutionStatus.CANCELED
     assert result.motion is MotionDisposition.STATIONARY
     assert _state(session) is S.IDLE
+
+
+def test_commands_need_a_current_aperture_observation() -> None:
+    session, transport, observations = _session()
+    observations.time += 5.0  # the joint state is now stale
+    with pytest.raises(NotReadyError, match=r'no current aperture observation \(stale') as stale:
+        session.open()
+    assert stale.value.result is not None and stale.value.result.errors[0].startswith('NOT_READY')
+    observations.sample = None
+    with pytest.raises(NotReadyError, match=r'no current aperture observation \(missing'):
+        session.grasp(0.0)
+    assert transport.sent == [] and _state(session) is S.IDLE
+    observations.set_positions(FINGER_JOINTS, (0.03, 0.03))
+    session.open()
+    assert len(transport.sent) == 1

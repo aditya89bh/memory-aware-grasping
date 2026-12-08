@@ -414,6 +414,13 @@ class GripperSession:
             raise GripEngagedError(reason, _rejected(command, reason, 'ENGAGED'))
         resolved = self.resolver.resolve(command)
         issue = self.transport.readiness()
+        if not issue:
+            # Without a current aperture the motion could never be verified.
+            aperture = self.get_observations().observation['aperture']
+            if not aperture.current:
+                issue = (
+                    f'no current aperture observation ({aperture.status.value}: {aperture.reason})'
+                )
         if issue:
             raise NotReadyError(issue, _rejected(command, issue, 'NOT_READY'))
         return resolved
