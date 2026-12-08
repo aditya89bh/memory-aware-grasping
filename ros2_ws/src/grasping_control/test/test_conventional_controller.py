@@ -123,7 +123,8 @@ def test_a_grasp_on_an_object_runs_the_sequence(name: str) -> None:
     assert record.command_ids == ('trial-1-open', 'trial-1-grasp')
     opened, grasped = record.results
     assert opened.status is ExecutionStatus.SUCCEEDED
-    assert grasped.status is ExecutionStatus.ABORTED and grasped.stalled
+    # A stall settles: the gateway's trajectory backend answers SUCCEEDED, stalled.
+    assert grasped.status is ExecutionStatus.SUCCEEDED and grasped.stalled
     assert grasped.resolved is not None
     profile = PROFILES.profiles[name, 'trajectory', 'medium']
     assert grasped.resolved.native.speed == profile.speed.value
@@ -242,7 +243,7 @@ def test_a_rejection_is_retried_once_with_the_same_command(name: str) -> None:
     assert [r.status for r in record.results] == [
         ExecutionStatus.REJECTED,
         ExecutionStatus.SUCCEEDED,
-        ExecutionStatus.ABORTED,
+        ExecutionStatus.SUCCEEDED,  # the grasp stalled on the object
     ]
     first, again, _ = _natives(rig)
     assert first == again  # no change of parameters
@@ -365,7 +366,7 @@ def test_a_trial_is_recorded_as_one_json_line(tmp_path: Path) -> None:
     }
     assert grasp['resolved']['effort']['value'] == 2.5
     assert grasp['native']['joint'] == 'left_driver_joint'
-    assert grasp['result']['status'] == 'aborted' and grasp['result']['stalled'] is True
+    assert grasp['result']['status'] == 'succeeded' and grasp['result']['stalled'] is True
     assert record['commands'][0]['result']['status'] == 'rejected'
     assert record['task_context'] == {
         'trial_id': 'trial-1',

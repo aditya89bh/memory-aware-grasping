@@ -103,7 +103,8 @@ class SimulatedGripper(FakeTransport):
     Answers each goal at once, like the gateway's trajectory backend would.
 
     The fingers move to the target, or stop at ``object_width_m`` when
-    closing past an object (a stall: ABORTED, ``execution_failed``). The
+    closing past an object (a stall: SUCCEEDED with ``stalled`` and not
+    ``reached_goal``, the gateway's answer for a settled stall). The
     joint state is published at the observation source's clock. ``script``
     entries, popped one per goal, replace the default answer: each returns
     True if it answered (or deliberately left) the goal. Gripper-specific
@@ -147,11 +148,8 @@ class SimulatedGripper(FakeTransport):
         if width is not None and target < width <= self.aperture_m:
             self.aperture_m = width
             self.advance(0.5)
-            goal.callbacks.finished(
-                GatewayResponse(
-                    6, False, True, goal.command.position, 'execution_failed', 'stalled'
-                )
-            )
+            measured = self.joint_state(width)[1][0]  # the gateway returns the measured position
+            goal.callbacks.finished(GatewayResponse(4, False, True, measured, 'succeeded'))
             return
         self.aperture_m = target
         self.advance(0.5)
