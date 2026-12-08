@@ -9,6 +9,9 @@ grippers.
 > MuJoCo behind ros2_control with standard controllers; what was verified, and
 > what is unavailable, is recorded in
 > [docs/simulation/validation-results.md](docs/simulation/validation-results.md).
+> Gripper command hardening (validation, deadlines, configurable speed and
+> effort), awaiting review:
+> [docs/simulation/control-hardening-results.md](docs/simulation/control-hardening-results.md).
 > No grasping policies, memory algorithms or experimental results exist yet.
 > Nothing in this repository should be read as a performance claim about the
 > real grippers.
