@@ -33,6 +33,7 @@ application-level message, action or API.
 | `application.execution_status` | classifies how a command ended (succeeded, rejected, aborted, canceled, timeout, unknown) from the gateway's status, outcome and flags; a late response is never an on-time success; says nothing about an object |
 | `application.evidence` | structured outcome evidence: source, type, indication, validity, window, clock, rule version; built from gateway results and joint-state readings only; no sensor is invented |
 | `application.classifier` | evidence-based grasp outcome (success, failure, unknown) with a versioned rule set; completion and stalls never establish success, cancellation and timeout never establish failure, evaluator evidence is refused |
+| `application.state` | the session's operating state (idle, validating, executing, holding, cancel pending, recovery required) with an explicit transition table and history; separate from command results; one command at a time, no implicit preemption; after a grasp only an explicit release is accepted; an unresolved command requires explicit recovery |
 | `ros_testing` | test helpers: wait for `/gripper/ready`, wait at rest, send a command |
 
 Launch: `ros2 launch grasping_control gripper_control.launch.py system:=<gripper>`.

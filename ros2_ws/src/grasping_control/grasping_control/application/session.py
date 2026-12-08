@@ -49,8 +49,10 @@ from grasping_control.application.execution_status import (
 from grasping_control.application.protocol import (
     BusyError,
     CommandHandle,
+    GripEngagedError,
     NotReadyError,
     OperationRefusedError,
+    RecoveryRequiredError,
     UnsupportedOperationError,
 )
 from grasping_control.application.records import (
@@ -62,6 +64,12 @@ from grasping_control.application.records import (
     Operation,
     ResolvedCommand,
     Stamp,
+)
+from grasping_control.application.state import (
+    SessionEvent,
+    SessionState,
+    SessionStateMachine,
+    StateError,
 )
 
 
@@ -132,10 +140,14 @@ class SessionCommand:
     """A command dispatched by a session (a ``CommandHandle``)."""
 
     def __init__(
-        self, resolved: ResolvedCommand, on_done: Callable[[SessionCommand], None]
+        self,
+        resolved: ResolvedCommand,
+        on_done: Callable[[SessionCommand], None],
+        on_cancel: Callable[[SessionCommand], None] | None = None,
     ) -> None:
         """Track ``resolved`` until it ends."""
         self.resolved = resolved
+        self._on_cancel = on_cancel
         self.started = Stamp.now()
         self._lock = threading.Lock()
         self._result: CommandResult | None = None
@@ -171,6 +183,8 @@ class SessionCommand:
                 return
             self.cancel_requested = True
             ticket = self._ticket
+        if self._on_cancel is not None:
+            self._on_cancel(self)
         if ticket is not None:
             ticket.cancel()
 
@@ -227,6 +241,10 @@ class GripperSession:
         self._lock = threading.Lock()
         self._active: SessionCommand | None = None
         self._counter = itertools.count(1)
+        self.state = SessionStateMachine()
+        # A grasp may be holding an object: only an explicit release is
+        # accepted until one succeeds. Not a verified hold (HOLDING).
+        self.engaged = False
 
     # -- GripperProtocol ----------------------------------------------------
 
@@ -295,6 +313,23 @@ class GripperSession:
         """Return the command executing now, if any."""
         return self._active
 
+    def recover(self, reason: str) -> None:
+        """
+        Leave RECOVERY_REQUIRED explicitly; raise NotReadyError if not safe.
+
+        Requires a ready controller and a current aperture observation.
+        Recovery never commands motion and never releases: ``engaged`` is
+        kept, so a possibly held object still needs an explicit release.
+        """
+        if self.state.state is not SessionState.RECOVERY_REQUIRED:
+            raise StateError(f'nothing to recover: session is {self.state.state.value}')
+        issue = self.transport.readiness()
+        if not issue and not self.get_observations().observation['aperture'].current:
+            issue = 'no current aperture observation'
+        if issue:
+            raise NotReadyError(f'cannot recover: {issue}', None)
+        self.state.fire(SessionEvent.RECOVERED, reason)
+
     def command(
         self,
         operation: Operation,
@@ -319,29 +354,64 @@ class GripperSession:
 
     def submit(self, command: GraspCommand) -> CommandHandle:
         """Validate and dispatch ``command``; raise OperationRefusedError if refused."""
+        with self._lock:
+            state = self.state.state
+            if state is SessionState.RECOVERY_REQUIRED:
+                reason = f'recovery required: {self.state.recovery_reason}'
+                raise RecoveryRequiredError(reason, _rejected(command, reason, 'RECOVERY'))
+            if not self.state.can(SessionEvent.SUBMIT):
+                active = self._active.command_id if self._active else 'none'
+                reason = f'session is {state.value} (active command {active})'
+                raise BusyError(reason, _rejected(command, reason, 'BUSY'))
+            self.state.fire(SessionEvent.SUBMIT, command.command_id)
+        try:
+            resolved = self._validate(command)
+        except OperationRefusedError as refused:
+            self.state.fire(SessionEvent.REFUSED, str(refused))
+            raise
+        handle = SessionCommand(resolved, self._finished, self._cancel_requested)
+        with self._lock:
+            self._active = handle
+            self.state.fire(SessionEvent.DISPATCHED, command.command_id)
+        handle.attach(self.transport.dispatch(resolved.native, self._callbacks(handle)))
+        return handle
+
+    def _validate(self, command: GraspCommand) -> ResolvedCommand:
         support = self._capabilities.operations[command.operation]
         if not support.supported:
             raise UnsupportedOperationError(
                 f'{command.operation.value} is not supported: {support.reason}',
                 _rejected(command, support.reason, 'UNSUPPORTED'),
             )
+        if self.engaged and command.operation is not Operation.RELEASE:
+            reason = 'a grasp may be holding an object: release it explicitly first'
+            raise GripEngagedError(reason, _rejected(command, reason, 'ENGAGED'))
         resolved = self.resolver.resolve(command)
+        issue = self.transport.readiness()
+        if issue:
+            raise NotReadyError(issue, _rejected(command, issue, 'NOT_READY'))
+        return resolved
+
+    def _cancel_requested(self, handle: SessionCommand) -> None:
         with self._lock:
-            if self._active is not None:
-                reason = f'command {self._active.command_id} is still active'
-                raise BusyError(reason, _rejected(command, reason, 'BUSY'))
-            issue = self.transport.readiness()
-            if issue:
-                raise NotReadyError(issue, _rejected(command, issue, 'NOT_READY'))
-            handle = SessionCommand(resolved, self._finished)
-            self._active = handle
-        handle.attach(self.transport.dispatch(resolved.native, self._callbacks(handle)))
-        return handle
+            if self._active is handle and self.state.can(SessionEvent.CANCEL_REQUESTED):
+                self.state.fire(SessionEvent.CANCEL_REQUESTED, handle.command_id)
 
     def _finished(self, handle: SessionCommand) -> None:
+        result = handle.result()
+        assert result is not None
         with self._lock:
             if self._active is handle:
                 self._active = None
+            operation = handle.operation
+            if operation is Operation.GRASP and result.status is not ExecutionStatus.REJECTED:
+                self.engaged = True
+            elif operation is Operation.RELEASE and result.status is ExecutionStatus.SUCCEEDED:
+                self.engaged = False
+            if result.status is ExecutionStatus.UNKNOWN:
+                self.state.fire(SessionEvent.UNRESOLVED, result.reason)
+            else:
+                self.state.fire(SessionEvent.RESOLVED, result.status.value)
 
     def _callbacks(self, handle: SessionCommand) -> GoalCallbacks:
         def accepted() -> None:

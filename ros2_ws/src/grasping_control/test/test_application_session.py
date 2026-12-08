@@ -153,7 +153,7 @@ def test_a_command_runs_to_its_result(
 
 def test_one_command_at_a_time(parts: tuple[GripperSession, _Transport, _Observations]) -> None:
     session, transport, _ = parts
-    first = session.grasp(0.0)
+    first = session.move(0.02)
     with pytest.raises(BusyError) as busy:
         session.move(0.05)
     assert busy.value.result is not None and busy.value.result.status is ExecutionStatus.REJECTED

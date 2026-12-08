@@ -54,6 +54,8 @@ REJECTED ``CommandResult`` for the record:
   preemption);
 - ``RecoveryRequiredError``: an earlier command ended unresolved, and
   ``recover`` must succeed first;
+- ``GripEngagedError``: a grasp may be holding an object; only an explicit
+  release is accepted (no open, move or new grasp);
 - ``NotReadyError``: the gateway or fresh observations are not available.
 
 Cancellation is an operation on an active handle (``CommandHandle.cancel``).
@@ -96,6 +98,10 @@ class BusyError(OperationRefusedError):
 
 class RecoveryRequiredError(OperationRefusedError):
     """An earlier command ended unresolved; explicit recovery is needed."""
+
+
+class GripEngagedError(OperationRefusedError):
+    """A grasp may be holding an object; only an explicit release is accepted."""
 
 
 class NotReadyError(OperationRefusedError):
