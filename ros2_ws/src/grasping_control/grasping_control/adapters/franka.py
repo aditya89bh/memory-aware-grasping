@@ -74,6 +74,19 @@ class FrankaHandAdapter(GripperAdapter):
             speed = finger_speed_from_aperture_speed(aperture_speed)
         return self.native(finger_from_aperture(aperture), speed, actuator_effort)
 
+    def native_command(
+        self, aperture: float, speed: float | None = None, effort: float | None = None
+    ) -> NativeCommand:
+        """
+        Return the checked native command for the common application interface.
+
+        ``aperture``: total opening in m, sent as half of it to
+        ``finger_joint1``. ``speed``: the native finger reference speed in
+        m/s and ``effort``: the simulated tendon force limit in N, both
+        unchanged (the application states them in native semantics).
+        """
+        return self.native(finger_from_aperture(aperture), speed, effort)
+
     def native(
         self,
         finger_position: float,

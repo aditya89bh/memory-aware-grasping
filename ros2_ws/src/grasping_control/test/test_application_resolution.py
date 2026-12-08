@@ -21,7 +21,7 @@
 
 from pathlib import Path
 
-from grasping_control.adapters.common import NativeCommand
+from grasping_control.adapters.common import GripperAdapter, NativeCommand
 from grasping_control.adapters.franka import FrankaHandAdapter
 from grasping_control.adapters.robotiq import RobotiqAdapter
 from grasping_control.application.protocol import (
@@ -52,6 +52,12 @@ class _Franka(FrankaHandAdapter):
         self, aperture: float, speed: float | None = None, effort: float | None = None
     ) -> NativeCommand:
         return self.native(aperture / 2, speed, effort)
+
+
+class _Untranslated(GripperAdapter):
+    """An adapter without an aperture translation."""
+
+    GRIPPER_ID = 'franka_hand'
 
 
 def _resolver(backend: str = 'trajectory') -> CapabilityResolver:
@@ -165,8 +171,8 @@ def test_without_a_translation_nothing_is_commanded() -> None:
     command = GraspCommand('c1', Operation.GRASP, 'robotiq_2f85', 'trajectory', 0.02)
     with pytest.raises(UnsupportedOperationError, match='no aperture translation'):
         uncalibrated.resolve(command)
-    plain = CapabilityResolver(FrankaHandAdapter(CATALOG.get('franka_hand', 'trajectory')))
-    with pytest.raises(OperationRefusedError, match='has no aperture translation'):
+    plain = CapabilityResolver(_Untranslated(CATALOG.get('franka_hand', 'trajectory')))
+    with pytest.raises(OperationRefusedError, match='no aperture translation'):
         plain.resolve(_command(aperture_m=0.0))
 
 
