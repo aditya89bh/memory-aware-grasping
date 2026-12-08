@@ -45,12 +45,18 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from enum import Enum
+from pathlib import Path
 
-from grasping_control.limits import Completion, Range
+from grasping_control.limits import Completion, GripperLimits, load_limits, Range
+import yaml
 
 
 class CapabilityError(ValueError):
-    """A capability description contradicts itself."""
+    """A capability description contradicts itself or the command limits."""
+
+
+class UnknownProfileError(LookupError):
+    """No profile exists for the requested gripper and backend."""
 
 
 class Command(Enum):
@@ -228,3 +234,178 @@ class GripperCapabilities:
             for name in requested
             if name not in self.quantities or not self.quantities[name].observable_by_application
         ]
+
+
+# The gateway's backends (grasping_control.gateway.BACKENDS).
+KNOWN_BACKENDS = ('trajectory', 'parallel_gripper')
+
+_QUANTITY_KEYS = {'unit', 'meaning', 'command', 'translates', 'observation', 'source'}
+
+
+def default_capabilities_path() -> Path:
+    """Return the installed config/capabilities.yaml."""
+    from ament_index_python.packages import get_package_share_directory
+
+    share = Path(get_package_share_directory('grasping_control'))
+    return share / 'config' / 'capabilities.yaml'
+
+
+@dataclass(frozen=True)
+class CapabilityCatalog:
+    """The profiles of every gripper and backend, as loaded and validated."""
+
+    profiles: Mapping[tuple[str, str], GripperCapabilities]
+
+    def grippers(self) -> list[str]:
+        """Return the described grippers."""
+        return sorted({gripper for gripper, _ in self.profiles})
+
+    def backends(self, gripper: str) -> list[str]:
+        """Return the backends described for ``gripper``."""
+        return sorted(backend for name, backend in self.profiles if name == gripper)
+
+    def get(self, gripper: str, backend: str) -> GripperCapabilities:
+        """Return the profile of ``gripper`` with ``backend``; UnknownProfileError if none."""
+        try:
+            return self.profiles[(gripper, backend)]
+        except KeyError:
+            known = ', '.join(f'{g}/{b}' for g, b in sorted(self.profiles))
+            raise UnknownProfileError(
+                f'no capability profile for {gripper}/{backend}; known: {known}'
+            ) from None
+
+
+def _text(entry: Mapping[str, object], key: str, where: str) -> str:
+    value = entry.get(key)
+    if not isinstance(value, str) or not value:
+        raise CapabilityError(f'{where}.{key}: needs a non-empty string')
+    return value
+
+
+def _enum[E: Enum](kind: type[E], entry: Mapping[str, object], key: str, where: str) -> E:
+    value = entry.get(key)
+    try:
+        return kind(value)
+    except ValueError:
+        choices = [member.value for member in kind]
+        raise CapabilityError(f'{where}.{key}: {value!r} is not one of {choices}') from None
+
+
+def _native_range(name: str, limits: GripperLimits, unit: str, where: str) -> Range:
+    allowed = {'position': limits.position, 'speed': limits.speed, 'effort': limits.effort}[name]
+    if allowed is None:
+        raise CapabilityError(f'{where}: native command, but grippers.yaml does not support it')
+    if allowed.unit != unit:
+        raise CapabilityError(f'{where}: unit {unit!r}, but grippers.yaml uses {allowed.unit!r}')
+    return allowed
+
+
+def _native_commands(backends: object, gripper: str) -> dict[str, set[str]]:
+    if not isinstance(backends, dict) or not backends:
+        raise CapabilityError(f'{gripper}.backends: needs at least one backend')
+    natives = {}
+    for backend, entry in backends.items():
+        where = f'{gripper}.backends.{backend}'
+        if backend not in KNOWN_BACKENDS:
+            raise CapabilityError(f'{where}: unknown backend; known: {list(KNOWN_BACKENDS)}')
+        listed = entry.get('native') if isinstance(entry, dict) else None
+        if not isinstance(listed, list) or not all(isinstance(n, str) for n in listed):
+            raise CapabilityError(f'{where}.native: needs a list of quantities')
+        if len(set(listed)) != len(listed):
+            raise CapabilityError(f'{where}.native: lists a quantity twice')
+        unknown = set(listed) - set(NATIVE_QUANTITIES)
+        if unknown:
+            raise CapabilityError(f'{where}.native: {sorted(unknown)} are not native quantities')
+        natives[backend] = set(listed)
+    return natives
+
+
+def _quantity(
+    name: str, entry: object, natives: set[str], limits: GripperLimits, where: str
+) -> Quantity:
+    if name not in QUANTITY_DIMENSIONS:
+        raise CapabilityError(f'{where}: unknown quantity')
+    if not isinstance(entry, dict):
+        raise CapabilityError(f'{where}: expected a mapping')
+    unknown = set(entry) - _QUANTITY_KEYS
+    if unknown:
+        raise CapabilityError(f'{where}: unknown keys {sorted(unknown)}')
+    unit = _text(entry, 'unit', where)
+    if unit not in UNIT_DIMENSIONS:
+        raise CapabilityError(f'{where}: unknown unit {unit!r}')
+    command = _enum(Command, entry, 'command', where)
+    observation = _enum(Observation, entry, 'observation', where)
+    source = entry.get('source')
+    if source is not None and not isinstance(source, str):
+        raise CapabilityError(f'{where}.source: needs a string')
+    translates = entry.get('translates')
+    if (command is Command.TRANSLATED) != (translates is not None):
+        raise CapabilityError(f'{where}: "translates" is required for, and only for, translated')
+    if command is Command.NATIVE and name not in NATIVE_QUANTITIES:
+        raise CapabilityError(f'{where}: only {NATIVE_QUANTITIES} are native commands')
+    if name in natives and command is not Command.NATIVE:
+        raise CapabilityError(f'{where}: a backend lists it as native, but command is {command}')
+    command_range = None
+    if command is Command.NATIVE:
+        # Checked even where no backend accepts it, so that the units agree.
+        allowed = _native_range(name, limits, unit, where)
+        if name in natives:
+            command_range = allowed
+        else:
+            command = Command.NONE
+    elif command is Command.TRANSLATED:
+        if translates not in NATIVE_QUANTITIES:
+            raise CapabilityError(f'{where}.translates: {translates!r} is not a native quantity')
+        if translates not in natives:
+            command = Command.NONE  # this backend cannot execute the native input
+    meaning = _text(entry, 'meaning', where)
+    return Quantity(name, unit, meaning, command, command_range, observation, source)
+
+
+def parse_capabilities(data: object, limits: Mapping[str, GripperLimits]) -> CapabilityCatalog:
+    """
+    Parse and validate capability profiles against the command limits.
+
+    Raises CapabilityError for an invalid or contradictory configuration:
+    unknown quantities, units, backends or keys; a unit that does not fit
+    the quantity or differs from grippers.yaml; a native command that the
+    limits do not support; an evaluator-only quantity that can be
+    commanded; an observed value without a source.
+    """
+    if not isinstance(data, dict) or not isinstance(data.get('profiles'), dict):
+        raise CapabilityError('expected a mapping with key "profiles"')
+    profiles: dict[tuple[str, str], GripperCapabilities] = {}
+    for gripper, entry in data['profiles'].items():
+        if gripper not in limits:
+            raise CapabilityError(f'{gripper}: no command limits in grippers.yaml')
+        if not isinstance(entry, dict):
+            raise CapabilityError(f'{gripper}: expected a mapping')
+        gripper_limits = limits[gripper]
+        joint = _text(entry, 'joint', gripper)
+        if joint != gripper_limits.joint:
+            raise CapabilityError(
+                f'{gripper}.joint: {joint!r}, but grippers.yaml uses {gripper_limits.joint!r}'
+            )
+        quantities = entry.get('quantities')
+        if not isinstance(quantities, dict):
+            raise CapabilityError(f'{gripper}.quantities: expected a mapping')
+        for backend, natives in _native_commands(entry.get('backends'), gripper).items():
+            built = {
+                name: _quantity(
+                    name, described, natives, gripper_limits, f'{gripper}.quantities.{name}'
+                )
+                for name, described in quantities.items()
+            }
+            profiles[(gripper, backend)] = GripperCapabilities(
+                gripper, backend, joint, built, gripper_limits.completion
+            )
+    return CapabilityCatalog(profiles)
+
+
+def load_capabilities(
+    path: Path | None = None, limits: Mapping[str, GripperLimits] | None = None
+) -> CapabilityCatalog:
+    """Load profiles (default: installed) checked against limits (default: installed)."""
+    with (path or default_capabilities_path()).open(encoding='utf-8') as stream:
+        data = yaml.safe_load(stream)
+    return parse_capabilities(data, load_limits() if limits is None else limits)
