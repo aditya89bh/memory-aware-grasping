@@ -44,6 +44,7 @@ changed. This module has no ROS dependency.
 
 Usage::
 
+    # from ros2_ws/src/grasping_simulation (the source tree):
     python -m grasping_simulation.object_library --write   # regenerate files
     python -m grasping_simulation.object_library --check   # verify them
 """
@@ -221,7 +222,11 @@ def object_mjcf(spec: ObjectSpec, library: Library) -> str:
     # A deterministic colour per family, so that families are told apart.
     digest = hashlib.sha256(spec.family.encode()).digest()
     rgba = _numbers(*(0.3 + 0.6 * byte / 255 for byte in digest[:3]), 1.0)
-    orientation = ' euler="0 0 0.785398"' if spec.shape == 'box_diagonal' else ''
+    # 45 degrees about z as a quaternion: unlike euler, independent of the
+    # compiler's angle unit (degrees in this file, radians in the scenes).
+    eighth = math.pi / 8
+    quaternion = _numbers(math.cos(eighth), 0.0, 0.0, math.sin(eighth))
+    orientation = f' quat="{quaternion}"' if spec.shape == 'box_diagonal' else ''
     return f"""<!--
   Copyright 2026 Aditya Bhatia
   SPDX-License-Identifier: MIT

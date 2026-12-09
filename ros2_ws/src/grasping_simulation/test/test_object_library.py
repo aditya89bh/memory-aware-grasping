@@ -144,3 +144,56 @@ def test_library_objects_compose_into_scenes(gripper: str, tmp_path: Path) -> No
 def test_unknown_objects_are_refused() -> None:
     with pytest.raises(ValueError, match='unknown object'):
         scenes.find_object('no_object', CONFIG)
+
+
+# Simulation stability of every library object (development, validation and
+# reserved alike): numerical checks only. No grasp outcome, retention or
+# controller performance is computed here, so that no controller choice can
+# be made against the reserved evaluation objects.
+
+
+@pytest.mark.parametrize('gripper', sorted(scenes.GRIPPERS))
+@pytest.mark.parametrize('name', LIBRARY.names)
+def test_object_rests_on_its_pedestal(gripper: str, name: str, tmp_path: Path) -> None:
+    sim = scenes.headless_scene(gripper, name, tmp_path, MJCF)
+    try:
+        root = scenes.GRIPPERS[gripper].root_body
+        start = sim.data.body('object').xpos.copy()
+        assert object_contact_forces(sim.model, sim.data, 'object', root) == {}
+        sim.step_for(4.0)
+        assert object_contact_forces(sim.model, sim.data, 'object', root) == {}
+        np.testing.assert_allclose(sim.data.body('object').xpos, start, atol=1e-3)
+        quaternion = sim.data.joint('object_joint').qpos[3:7]
+        assert 2 * np.arccos(min(1.0, abs(float(quaternion[0])))) < np.radians(0.1)
+    finally:
+        sim.close()
+
+
+SQUEEZE = {  # gripper: (closed position, default speed), config/grippers.yaml
+    'franka_hand': (0.0, 0.05),
+    'robotiq_2f85': (0.8, 1.0),
+}
+
+
+@pytest.mark.parametrize('gripper', sorted(scenes.GRIPPERS))
+@pytest.mark.parametrize('name', LIBRARY.names)
+def test_squeezing_is_numerically_stable(gripper: str, name: str, tmp_path: Path) -> None:
+    from grasping_simulation.force_control import load_gains, RampController
+
+    sim = scenes.headless_scene(gripper, name, tmp_path, MJCF, 'force_pid')
+    try:
+        actuator = scenes.GRIPPERS[gripper].actuator
+        gains = load_gains(PACKAGE / 'config' / gripper / 'pids.yaml', actuator)
+        controller = RampController(sim, actuator, gains)
+        closed, speed = SQUEEZE[gripper]
+        deepest = 0.0
+        for _ in controller.ramp(closed, speed, 2.0):  # raises if the simulation diverges
+            for index in range(sim.data.ncon):
+                deepest = min(deepest, float(sim.data.contact[index].dist))
+        # Momentary penetration up to 2.5 mm was measured when a light,
+        # low-friction cylinder is squeezed out of the Franka's grasp.
+        assert deepest > -5e-3, f'penetration {deepest * 1000:.2f} mm'
+        assert np.all(np.isfinite(sim.data.qpos))
+        assert np.all(np.isfinite(sim.data.qvel))
+    finally:
+        sim.close()
