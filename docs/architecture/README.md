@@ -21,6 +21,11 @@ specifications):
   retention criterion v2, anchored support and scenario v2, headless
   against ROS 2, an unsupported experimental stop prototype and
   observation reliability, assignment 03D.
+- [adaptive-sensing-foundation-results.md](adaptive-sensing-foundation-results.md):
+  observation validity, experimental sensing prototypes, contact, slip and
+  retention evidence benchmarks, mid-grasp effort and speed adjustment,
+  CI reliability, and a recommended minimum sensing configuration,
+  assignment 04A.
 
 Proposals awaiting a decision (not specifications):
 
