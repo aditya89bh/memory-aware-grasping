@@ -166,6 +166,31 @@ def test_anchored_support_keeps_an_off_centre_sphere_in_place(
     assert moved['free'] > 0.01
 
 
+def test_anchored_support_stores_no_momentum_from_a_push(tmp_path: Path) -> None:
+    # A finger pushing on the anchored support must not leave it moving once
+    # the push ends: with inertia alone (armature 1000, the first 03D v2 run)
+    # momentum accumulated from finger contact threw objects out of Franka
+    # grasps. Joint damping dissipates it instead.
+    sim = scenes.headless_scene(
+        'franka_hand', 'cylinder_d30', tmp_path, MJCF, removable_support=True, support='anchored'
+    )
+    try:
+        body = sim.model.body(scenes.SUPPORT_BODY).id
+        start = sim.data.body(scenes.SUPPORT_BODY).xpos.copy()
+        sim.data.xfrc_applied[body, 0] = 10.0  # N, more than the grasp forces
+        sim.step_for(0.5)
+        sim.data.xfrc_applied[body, :] = 0.0
+        sim.step_for(0.1)
+        dofadr = sim.model.joint(scenes.SUPPORT_JOINT).dofadr[0]
+        linear = slice(dofadr, dofadr + 3)
+        speed = float(np.linalg.norm(sim.data.qvel[linear]))
+        moved = float(np.linalg.norm(sim.data.body(scenes.SUPPORT_BODY).xpos - start))
+    finally:
+        sim.close()
+    assert speed < 1e-4  # m/s
+    assert moved < 0.001  # m
+
+
 def test_unknown_support_is_rejected(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match='unknown support'):
         scenes.scene_xml('franka_hand', 'cylinder_d30', MJCF, removable_support=True, support='x')

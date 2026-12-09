@@ -51,15 +51,18 @@ SUPPORT_MASS = 1.0  # kg: much heavier than any object, so that it stays put
 #             0.15 mm into the floor at the start and tilts under an
 #             off-centre object, which disturbs objects placed off-centre;
 #   anchored  the same free body with its weight compensated
-#             (gravcomp="1") and a large joint armature, so that contact
+#             (gravcomp="1") and heavy joint damping, so that contact
 #             forces barely move it (scenario v2). It is removed and
 #             restored with the same service as the free support.
 SUPPORTS = ('free', 'anchored')
-# Joint armature of the anchored support, kg (translation) and kg m^2
-# (rotation): a 2.5 N contact force accelerates it by 2.5 mm/s^2. Much
-# larger values (1e6) made the contact solution inaccurate in the
-# stability study (objects were thrown off).
-ANCHORED_SUPPORT_ARMATURE = 1000.0
+# Joint damping of the anchored support, N s/m (translation) and N m s
+# (rotation): a 2.5 N contact force moves it at 0.25 mm/s. Damping, unlike
+# inertia, stores no energy: an armature of 1000 alone let the support
+# accumulate momentum from finger contact and throw the object out of
+# Franka grasps (03D v2 run, superseded), and 1e6 made the contact
+# solution inaccurate. A small armature keeps the joint well conditioned.
+ANCHORED_SUPPORT_DAMPING = 10000.0
+ANCHORED_SUPPORT_ARMATURE = 10.0
 
 
 @dataclass(frozen=True)
@@ -205,7 +208,8 @@ def scene_xml(
         if support == 'anchored':
             joint = (
                 f'<joint name="{SUPPORT_JOINT}" type="free" '
-                f'armature="{ANCHORED_SUPPORT_ARMATURE}"/>'
+                f'armature="{ANCHORED_SUPPORT_ARMATURE}" '
+                f'damping="{ANCHORED_SUPPORT_DAMPING}"/>'
             )
             body_attributes = ' gravcomp="1"'
         pedestal = f"""<body name="{SUPPORT_BODY}" pos="0 0 {height / 2}"{body_attributes}>
