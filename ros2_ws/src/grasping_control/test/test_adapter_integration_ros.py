@@ -70,6 +70,7 @@ BACKEND = {'force_pid': 'trajectory', 'servo': 'parallel_gripper'}
 # Aperture tolerance after a goal: measured (Franka) or estimated (Robotiq).
 TOLERANCE = {'franka_hand': 0.004, 'robotiq_2f85': 0.004}  # m
 OPEN = {'franka_hand': 0.08, 'robotiq_2f85': 0.085}  # m
+CANCEL_ATTEMPTS = 3
 
 
 @pytest.mark.launch_test
@@ -198,13 +199,25 @@ class TestAdapterIntegration(unittest.TestCase):
 
     def test_cancellation(self, system: str, actuation: str) -> None:
         adapter = self._adapter(system, actuation)
-        self._open(adapter, system)
         slow = {'aperture_speed': 0.02} if system == 'franka_hand' else {}
-        handle = self._start(adapter.command(0.0, **slow))  # type: ignore[attr-defined]
-        spin_until(self.application, lambda: False, 0.1)
-        cancel = handle.cancel_goal_async()  # type: ignore[attr-defined]
-        self.assertTrue(spin_until(self.application, cancel.done, 5.0))
-        self.assertEqual(self._finish(handle), GoalStatus.STATUS_CANCELED)
+        # The Robotiq has no speed input; its stroke takes about 0.3 s. On a
+        # loaded host the cancellation can arrive after the goal has ended.
+        # The gateway then refuses it (nothing to cancel) and the attempt
+        # says nothing about cancellation, so it is repeated. A cancellation
+        # the gateway accepted must end the goal as canceled.
+        for attempt in range(CANCEL_ATTEMPTS):
+            self._open(adapter, system)
+            handle = self._start(adapter.command(0.0, **slow))  # type: ignore[attr-defined]
+            spin_until(self.application, lambda: False, 0.1)
+            cancel = handle.cancel_goal_async()  # type: ignore[attr-defined]
+            self.assertTrue(spin_until(self.application, cancel.done, 5.0))
+            status = self._finish(handle)
+            if cancel.result().goals_canceling:
+                self.assertEqual(status, GoalStatus.STATUS_CANCELED)
+                return
+            print(f'{system} ({actuation}): attempt {attempt}: the goal had ended first')
+            self.assertEqual(status, GoalStatus.STATUS_SUCCEEDED)
+        self.fail(f'no cancellation arrived during the motion in {CANCEL_ATTEMPTS} attempts')
 
     def test_execution_deadline(self, system: str, actuation: str) -> None:
         adapter = self._adapter(system, actuation)

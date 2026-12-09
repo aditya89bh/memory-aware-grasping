@@ -233,6 +233,14 @@ class TestCancellationRecovery(unittest.TestCase):
         # loaded host a fixed delay can end before the motion has started (a
         # CI run cancelled at 0 mm) or after it has nearly finished.
         slow = SLOWEST[system] if actuation == 'force_pid' else None
+        if slow is not None:
+            # The slow ramp lasts span / slow (8 s for the Robotiq), longer
+            # than EXECUTION_TIMEOUT. The test is about the cancellation, so
+            # the execution deadline must not end the goal first: on a loaded
+            # host the joint can take seconds to be seen moving (a CI run
+            # aborted the goal at its 3 s deadline before the cancellation).
+            self._set('execution_timeout', span / slow + EXECUTION_TIMEOUT)
+            self.addCleanup(self._set, 'execution_timeout', EXECUTION_TIMEOUT)
         handle = self._start(closed, slow)
         accepted = time.monotonic()
         moving = partial(self._moved_beyond, joint, opened + 2 * TOLERANCE[system])
@@ -311,6 +319,11 @@ class TestCancellationRecovery(unittest.TestCase):
         self._settle(0.05)
         started = time.monotonic()
         self._switch([], ['gripper_controller'])
+        # The loss is reported promptly once the controller is deactivated:
+        # measured from the switch's completion, not from its request, which
+        # controller_manager can answer late on a loaded host (a CI run took
+        # about 3 s).
+        switched = time.monotonic()
         try:
             status = self._wait_result(handle, EXECUTION_TIMEOUT + CANCEL_TIMEOUT + 5.0)
             elapsed = time.monotonic() - started
@@ -319,7 +332,7 @@ class TestCancellationRecovery(unittest.TestCase):
             if actuation == 'force_pid':
                 # joint_trajectory_controller aborts its goal when deactivated.
                 self.assertEqual(report['outcome'], 'execution_failed')
-                self.assertLess(elapsed, 1.0)
+                self.assertLess(time.monotonic() - switched, 1.0)
             else:
                 # parallel_gripper_controller 4.43.1 does not end its goal when
                 # deactivated; the gateway's execution deadline ends it.
