@@ -40,7 +40,7 @@ hold     Unsupported. Holding would mean keeping a grip for a bounded time
          both backends (joint_trajectory_controller and
          parallel_gripper_controller), which leaves whatever squeeze had
          built up when the hold took effect (force_pid keeps the PI
-         integral). That depends on timing: CI runs left 52-110 % of the
+         integral). That depends on timing: CI runs left 52-131 % of the
          force at the cancellation request with force_pid and 0.2-20 % of
          the limit with the servo, so the squeeze after a cancellation is
          neither kept nor released reliably. No backend observes

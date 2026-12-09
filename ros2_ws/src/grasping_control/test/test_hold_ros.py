@@ -36,7 +36,7 @@ the servo backend (parallel_gripper), this test checks:
   what the squeeze had become when the hold took effect (force_pid: the PI
   integral is kept), which on a loaded host can be more than when the
   cancellation was requested. CI runs left 74-110 % of the force at the
-  request (Franka, force_pid), 52-102 % (Robotiq, force_pid) and 0.2-20 % of
+  request (Franka, force_pid), 52-131 % (Robotiq, force_pid) and 0.2-20 % of
   the limit (Robotiq, servo). Only the effort limit bounds it.
   The goal ends as canceled, or as execution_failed when the controller
   does not confirm the cancellation within the gateway's cancel_timeout
