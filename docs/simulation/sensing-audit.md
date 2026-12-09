@@ -65,16 +65,38 @@ outcome classifier cannot reach `SUCCESS` (see
 `test_evaluator_isolation_ros.py` check that no application code reads
 these.
 
-### Other signals on the graph (not classified)
+### Other signals on the graph (classified in assignment 03D)
 
-Present on the live graph but listed in neither table above. None is
-evaluator data in content, but none is declared policy-visible either:
+Present on the live graph but listed in neither table above. Classified
+field by field on a running `force_pid` simulation (Franka hand; the
+Robotiq has the same structure with `left_driver_joint`) into **commanded
+reference**, **controller estimate or derived value**, **measurement**
+(the simulator's exact joint state as exported through ros2_control state
+interfaces) and **privileged simulator data**. None of these topics is
+declared policy-visible, the domain bridge does not forward them, and the
+retention harness records that the application subscribes to none of them
+(`run.json`, `application_subscriptions`).
 
-| Topic | Content | Observation |
-| --- | --- | --- |
-| `/gripper_controller/controller_state` (`JointTrajectoryControllerState`) | the controller's reference, measured feedback and their error, `force_pid` only | the reference/feedback error is a proxy for the commanded squeeze through the known PID gains, **not** a measured force. Used by tests as an evaluator (`test_hold_ros.py`) |
-| `/controller_manager/introspection_data/*`, `/controller_manager/statistics/*` | controller-manager introspection (pal_statistics): registered state and command interface values, timing | may carry command interface values (the reference) and controller internals; content not audited value by value |
-| `/diagnostics` | controller-manager diagnostics | timing and status only |
+| Topic | Field | Class | Note |
+| --- | --- | --- | --- |
+| `/gripper_controller/controller_state` | `reference.positions`, `velocities`, `accelerations` | commanded reference | joint_trajectory_controller's current trajectory point |
+| | `feedback.positions` | measurement | the same joint position as `/joint_states` |
+| | `feedback.velocities` | measurement, **not policy-visible elsewhere** | the joint's exact simulator velocity from the `velocity` state interface; `/joint_states` publishes no velocity |
+| | `error.positions` | derived | reference minus feedback: through the known PID gains and clamp a proxy for the commanded squeeze, not a measured force |
+| | `output` | commanded reference | the value written to the position command interface |
+| `/controller_manager/introspection_data/{names,values,full}` | `state_interface.<joint>/position` | measurement | includes `finger_joint2/position` (Franka) |
+| | `state_interface.<joint>/velocity` | measurement, **not policy-visible elsewhere** | as `feedback.velocities` |
+| | `command_interface.<joint>/position` | commanded reference | the reference the hardware's position PID tracks |
+| | `command_interface.<joint>/position.is_limited` | controller internal | joint-limit enforcement flag |
+| | `<controller>.total_triggers`, `failed_triggers`, `topic_stats.*` | controller internal | update counts and publisher statistics |
+| `/controller_manager/statistics/*` | | controller internal | controller-manager timing (pal_statistics) |
+| `/controller_manager/activity` | | controller internal | controller lifecycle states |
+| `/diagnostics` | | controller internal | timing and status only |
+| `/mujoco_ros2_control_node/wrench_markers` (`MarkerArray`) | | **privileged simulator data** | published by `ExternalWrenchPlugin` (`evaluator_tools:=true` only): RViz arrows of the external loads being applied, i.e. evaluator information. Remapped to `/evaluator/wrench_markers` in assignment 03D |
+
+No pressure, force or contact quantity appears in any of them. The
+privileged items are the joint velocity (exact, unlike any declared
+signal) and the load markers.
 
 Recommendation (a decision, not made here): declare these as
 controller-internal and keep application code from subscribing to them,
@@ -110,8 +132,10 @@ application; the two evaluator tools are enabled for evaluation only
    force is evaluator data.
 4. **Stall is the only object-related cue** available to the
    application, derived from motion (no motion before the target).
-5. **Unclassified topics.** The controller's `controller_state` and the
-   controller manager's introspection topics are on the graph but are
-   neither policy nor evaluator topics.
+5. **Controller-internal topics.** The controller's `controller_state` and
+   the controller manager's introspection topics are neither policy nor
+   evaluator topics; classified field by field above (03D). They carry the
+   commanded reference and the exact joint velocity, which no declared
+   policy signal provides.
 6. **The simulator can model more sensing** (F/T with noise) through
    configuration alone; touch and actuator-force sensing need a plugin.

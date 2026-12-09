@@ -126,6 +126,13 @@ class TestEvaluatorTools(unittest.TestCase):
             self.assertIn(service, services)
         for source in observations.EVALUATOR_REMAPPINGS:
             self.assertNotIn(source, services)
+        # The external-wrench plugin's markers show the evaluator's loads:
+        # published under the evaluator namespace only.
+        for topic in observations.EVALUATOR_TOOL_TOPICS:
+            publishers = self.node.get_publishers_info_by_topic(topic)
+            self.assertEqual({p.node_name for p in publishers}, {observations.SIMULATOR_NODE})
+        for source in observations.EVALUATOR_REMAPPINGS:
+            self.assertEqual(self.node.get_publishers_info_by_topic(source), [], source)
 
     def test_2_support_removal_drops_an_ungrasped_object(self, system: str) -> None:
         evaluator = self._evaluator(system)

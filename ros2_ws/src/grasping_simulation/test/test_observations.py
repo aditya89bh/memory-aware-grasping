@@ -39,6 +39,9 @@ PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 
 def test_evaluator_and_policy_topics_are_disjoint() -> None:
     assert all(observations.is_evaluator_topic(topic) for topic in observations.EVALUATOR_TOPICS)
+    assert all(
+        observations.is_evaluator_topic(topic) for topic in observations.EVALUATOR_TOOL_TOPICS
+    )
     policy = [*observations.POLICY_TOPICS, *observations.POLICY_INTERFACES]
     assert not [topic for topic in policy if observations.is_evaluator_topic(topic)]
     assert not observations.is_evaluator_topic('/evaluatorx')
@@ -47,7 +50,11 @@ def test_evaluator_and_policy_topics_are_disjoint() -> None:
 def test_remapped_topics_are_declared_evaluator_topics() -> None:
     for source, target in observations.EVALUATOR_REMAPPINGS.items():
         assert not observations.is_evaluator_topic(source)
-        assert target in {**observations.EVALUATOR_TOPICS, **observations.EVALUATOR_SERVICES}
+        assert target in {
+            **observations.EVALUATOR_TOPICS,
+            **observations.EVALUATOR_TOOL_TOPICS,
+            **observations.EVALUATOR_SERVICES,
+        }
 
 
 def test_evaluator_services_are_in_the_evaluator_namespace() -> None:

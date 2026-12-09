@@ -49,6 +49,9 @@ EVALUATOR_REMAPPINGS = {
     # Evaluator tools: services that change the simulated world.
     f'/{SIMULATOR_NODE}/set_free_joint_state': f'{EVALUATOR_NAMESPACE}/set_free_joint_state',
     '/external_wrench/apply_wrench': f'{EVALUATOR_NAMESPACE}/apply_wrench',
+    # The external-wrench plugin's visualisation of the evaluator's loads
+    # (created as ~/wrench_markers on the simulator node).
+    f'/{SIMULATOR_NODE}/wrench_markers': f'{EVALUATOR_NAMESPACE}/wrench_markers',
 }
 
 # Evaluator topics: (topic, message type, content).
@@ -60,6 +63,15 @@ EVALUATOR_TOPICS = {
     f'{EVALUATOR_NAMESPACE}/mujoco_actuators_states': (
         'sensor_msgs/msg/JointState',
         'MuJoCo position, velocity and actuator force share per joint',
+    ),
+}
+
+# Evaluator topics that exist only with evaluator_tools:=true (the
+# ExternalWrenchPlugin): (topic, message type, content).
+EVALUATOR_TOOL_TOPICS = {
+    f'{EVALUATOR_NAMESPACE}/wrench_markers': (
+        'visualization_msgs/msg/MarkerArray',
+        "the evaluator's external loads, as arrows (ExternalWrenchPlugin)",
     ),
 }
 
