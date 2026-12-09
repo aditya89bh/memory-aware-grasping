@@ -1,0 +1,50 @@
+{
+  "franka_hand": {
+    "age_max_s": 0.014000000000002899,
+    "age_median_s": 0.0040000000000048885,
+    "age_p99_s": 0.010000000000001563,
+    "aperture_max_m": 0.06923252441488431,
+    "aperture_min_m": -0.0012641210055541114,
+    "final_out_of_range": 24,
+    "observations": 6552,
+    "out_of_range": 462,
+    "real_time_factor_median": 0.9955719448830505,
+    "real_time_factor_p01": 0.8357986907215703,
+    "trials_out_of_range": [
+      "v1-franka_hand-cap_s030_h060_m0100_f050-r1-down_10n",
+      "v1-franka_hand-cap_s030_h060_m0100_f050-r1-down_2n5",
+      "v1-franka_hand-cap_s030_h060_m0100_f050-r1-down_5n",
+      "v1-franka_hand-cap_s030_h060_m0100_f050-r1-lateral_2n5",
+      "v1-franka_hand-cap_s030_h060_m0100_f050-r2-down_10n",
+      "v1-franka_hand-cap_s030_h060_m0100_f050-r2-down_2n5",
+      "v1-franka_hand-cap_s030_h060_m0100_f050-r2-down_5n",
+      "v1-franka_hand-cap_s030_h060_m0100_f050-r2-lateral_2n5",
+      "v1-franka_hand-cap_s030_h070_m0100_f050-r1-down_10n",
+      "v1-franka_hand-cap_s030_h070_m0100_f050-r1-down_2n5",
+      "v1-franka_hand-cap_s030_h070_m0100_f050-r1-down_5n",
+      "v1-franka_hand-cap_s030_h070_m0100_f050-r1-lateral_2n5",
+      "v1-franka_hand-cap_s030_h070_m0100_f050-r2-down_10n",
+      "v1-franka_hand-cap_s030_h070_m0100_f050-r2-down_2n5",
+      "v1-franka_hand-cap_s030_h070_m0100_f050-r2-down_5n",
+      "v1-franka_hand-cap_s030_h070_m0100_f050-r2-lateral_2n5",
+      "v1-franka_hand-cap_s030_h070_m0100_f100-r1-down_10n",
+      "v1-franka_hand-cap_s030_h070_m0100_f100-r1-down_2n5",
+      "v1-franka_hand-cap_s030_h070_m0100_f100-r1-down_5n",
+      "v1-franka_hand-cap_s030_h070_m0100_f100-r1-lateral_2n5",
+      "v1-franka_hand-cap_s030_h070_m0100_f100-r2-down_10n",
+      "v1-franka_hand-cap_s030_h070_m0100_f100-r2-lateral_2n5"
+    ]
+  },
+  "robotiq_2f85": {
+    "age_max_s": 0.018000000000000682,
+    "age_median_s": 0.0040000000000048885,
+    "age_p99_s": 0.010000000000001563,
+    "aperture_max_m": 0.07157455672839516,
+    "aperture_min_m": 0.0,
+    "observations": 6550,
+    "real_time_factor_median": 0.995368342075049,
+    "real_time_factor_p01": 0.9669020157706056,
+    "stamp_repeated": 2,
+    "trials_out_of_range": []
+  }
+}
