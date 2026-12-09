@@ -147,10 +147,16 @@ rejecting it.
 
 Cancelling a goal holds the joint at its **measured** position
 (control-hardening.md). On an object, that position is where the fingers
-already touch it, so the position error, and with it the squeeze, falls
-back towards zero: cancelling during a grasp relaxes it. This is the
-existing cancellation semantics, now with a visible effect on contact
-force. It is documented, not changed.
+already touch it, so the proportional part of the squeeze falls back
+towards zero. The integral part does not: the PID keeps it, and the squeeze
+left is what the integral had built up when the hold took effect. That
+depends on timing. In assignment 03C's CI runs a cancellation during a
+loaded grasp left 74-110 % of the force at the cancellation request (Franka)
+and 52-102 % (Robotiq); a cancellation processed late leaves more. With the
+servo models (no integral) it left 0.2-20 % of the actuator limit. The
+fingers never opened (`test_hold_ros.py`). This is the existing
+cancellation semantics, now with a visible effect on contact force. It is
+documented, not changed.
 
 ## Validation (commit 15)
 

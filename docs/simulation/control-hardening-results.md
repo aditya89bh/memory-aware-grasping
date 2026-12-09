@@ -119,12 +119,16 @@ less than 1e-4 m of motion (Franka) or 1e-3 rad (Robotiq).
 
 - Bounded waits: `acceptance_timeout` 2 s, `execution_timeout` 10 s
   (counted from the controller's acceptance), `cancel_timeout` 2 s. A goal
-  therefore always ends within the sum of the three.
+  therefore always ends within the sum of the three. (Assignment 03C: the
+  execution deadline is now counted from the forwarded request; see
+  control-hardening.md.)
 - A completion observed after its deadline is a `timeout`, never a success.
 - One outcome per accepted goal: `succeeded`, `canceled`, `preempted`,
   `timeout` or `execution_failed`.
 - Cancelling holds the joint at its measured position. On an object that
-  relaxes the grasp (see Known limitations).
+  relaxes the grasp (see Known limitations). (Assignment 03C: not reliably;
+  the squeeze left depends on when the hold takes effect, see
+  effort-control-design.md.)
 - Measured: a client cancel during a closing stroke ends the goal as
   `canceled` within about 0.15–0.18 s, with the joint stopped mid-stroke.
   Five consecutive 0.05 s deadlines all end as `timeout`, and the gateway
