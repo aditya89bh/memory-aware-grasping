@@ -110,6 +110,7 @@ _FROM_READING = {
     ReadingStatus.STALE: Validity.STALE,
     ReadingStatus.MISSING: Validity.MISSING,
     ReadingStatus.INVALID: Validity.INVALID,
+    ReadingStatus.OUT_OF_RANGE: Validity.INVALID,  # not physically meaningful
     ReadingStatus.UNAVAILABLE: Validity.MISSING,
 }
 # Order from best to worst, for combining readings.
