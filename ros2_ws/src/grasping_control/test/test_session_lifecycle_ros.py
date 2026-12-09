@@ -225,6 +225,12 @@ class TestSessionLifecycle(unittest.TestCase):
         assert reading.value is not None
         return reading.value
 
+    def _stamp(self) -> float:
+        """Return the simulation time of the latest observation."""
+        stamp = self.session.get_observations().observation.stamp
+        assert stamp is not None
+        return stamp
+
     def _spread(self, duration: float) -> float:
         """Return how much the aperture changed over ``duration`` s."""
         values, end = [self._aperture()], time.monotonic() + duration
@@ -324,13 +330,23 @@ class TestSessionLifecycle(unittest.TestCase):
     def test_c_the_execution_deadline_cancels_and_verifies(self) -> None:
         self._open()
         start = self._aperture()
+        begun = self._stamp()
         result = self._result(self._slow_move(self.session, timeout_s=0.4))
         self.assertIs(result.status, ExecutionStatus.TIMEOUT, result.reason)
         self.assertTrue(result.late and result.cancel_requested)
         self.assertIs(result.cancel_acknowledged, True)
         self.assertIs(result.motion, MotionDisposition.STATIONARY)
         stopped = self._aperture()
-        self.assertLess(stopped, start - 0.002)  # it moved, and stopped short
+        # The deadline is wall-clock time; the motion needs simulation time.
+        # Say how much simulation time passed, so that a host stall (the
+        # simulation not advancing within the deadline) is told apart from
+        # a goal that did not move.
+        simulated = self._stamp() - begun
+        self.assertLess(  # it moved, and stopped short
+            stopped,
+            start - 0.002,
+            f'moved {start - stopped:.4f} m in {simulated:.3f} s of simulation time',
+        )
         self.assertGreater(stopped, FREE + 0.002)
         self.assertLess(self._spread(0.5), STILL)
         self.assertIs(self.session.state.state, SessionState.IDLE)
