@@ -78,7 +78,9 @@ class GatewayTransport:
     ``CommandTransport`` over the gateway's action (asynchronous, non-blocking).
 
     Readiness is polled from ``/gripper/ready`` every ``ready_period_s``;
-    an answer older than ``ready_max_age_s`` is not trusted. A result waits
+    an answer older than ``ready_max_age_s`` is not trusted, and a request
+    unanswered for that long is abandoned and sent again (a request can be
+    lost, for example when it reaches a gateway that is being restarted). A result waits
     up to ``outcome_grace_s`` for its outcome message, then is delivered
     without it (the classifier treats a missing outcome conservatively); it
     is stamped on arrival with ``clock``, which must be the session's
@@ -100,7 +102,8 @@ class GatewayTransport:
     _pending: list[_Goal] = field(init=False, default_factory=list)
     _outcomes: dict[str, dict[str, object]] = field(init=False, default_factory=dict)
     _ready: tuple[float, bool, str] | None = field(init=False, default=None)
-    _ready_inflight: bool = field(init=False, default=False)
+    _ready_inflight: Future | None = field(init=False, default=None)
+    _ready_sent: float = field(init=False, default=0.0)
 
     def __post_init__(self) -> None:
         """Create the action client, readiness client and outcome subscription."""
@@ -126,14 +129,25 @@ class GatewayTransport:
         return '' if ready else message
 
     def _poll_ready(self) -> None:
-        if self._ready_inflight or not self._trigger.service_is_ready():
+        inflight = self._ready_inflight
+        if inflight is not None:
+            if time.monotonic() - self._ready_sent <= self.ready_max_age_s:
+                return
+            # Unanswered for too long: lost; stop waiting for it and ask again.
+            self._trigger.remove_pending_request(inflight)
+            self._ready_inflight = None
+        if not self._trigger.service_is_ready():
             return
-        self._ready_inflight = True
         future = self._trigger.call_async(Trigger.Request())
+        self._ready_inflight = future
+        self._ready_sent = time.monotonic()
         future.add_done_callback(self._on_ready)  # type: ignore[no-untyped-call]
 
     def _on_ready(self, future: Future) -> None:
-        self._ready_inflight = False
+        if future is self._ready_inflight:
+            self._ready_inflight = None
+        if future.cancelled():  # type: ignore[no-untyped-call]
+            return
         response = future.result()  # type: ignore[no-untyped-call]
         if response is not None:
             self._ready = (time.monotonic(), bool(response.success), str(response.message))
