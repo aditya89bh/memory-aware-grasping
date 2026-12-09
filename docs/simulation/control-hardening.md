@@ -165,18 +165,24 @@ advance at the same rate.
 | Parameter | Default | Bound |
 |---|---|---|
 | `acceptance_timeout` | 2.0 s | the controller must accept or reject the forwarded goal; expiry ends the goal as `timeout` and the forwarded goal is cancelled if it is accepted later |
-| `execution_timeout` | 10.0 s | the forwarded goal must finish, counted from its acceptance by the controller |
+| `execution_timeout` | 10.0 s | the forwarded goal must finish, counted from the forwarded request (until assignment 03C: from the acceptance as observed by the gateway) |
 | `cancel_timeout` | 2.0 s | after a deadline expires, how long to wait for the controller to confirm the cancellation |
 
-A goal therefore ends within `acceptance_timeout` + `execution_timeout` +
-`cancel_timeout` of starting, whatever the controller does. The acceptance
-latency is excluded from the execution deadline, so a short deadline bounds
-the motion rather than the transport. The timeouts can be changed at run time (`ros2 param set
+A goal therefore ends within `execution_timeout` + `cancel_timeout` of
+starting (or `acceptance_timeout`, if that is longer and the controller does
+not answer), whatever the controller does. The execution deadline used to start
+when the gateway observed the acceptance, so that a short deadline bounded the
+motion rather than the transport. A gateway that is stalled observes the
+acceptance late, though, possibly after the motion has ended: in one CI run
+(assignment 03C) a Robotiq servo goal with a 0.05 s deadline was reported as
+`succeeded` that way. The deadline is now counted from the forwarded request,
+which the gateway's own stalls cannot move; it includes the acceptance latency,
+a few milliseconds on an unloaded host. The timeouts can be changed at run time (`ros2 param set
 /gripper_command_gateway execution_timeout 5.0`). Values that are not
 finite and positive are refused. A goal reads the timeouts when it starts.
 
-A wait counts as met only if the gateway observes the completion by its
-deadline. On a loaded host the gateway's deadline timer can run late, and a
+A wait for an action in time counts as met only if the gateway observes the
+completion by its deadline. On a loaded host the gateway's deadline timer can run late, and a
 controller result that arrives after the deadline still ends the goal as
 `timeout`, with a detail saying that the controller had already ended it.
 No goal ends as `succeeded` after its execution deadline. How late the timer
@@ -188,6 +194,17 @@ position. This was found on
 the CI runner: goals with a 0.05 s deadline and strokes of 0.45–0.8 s were
 reported as `succeeded` (Robotiq, servo), or the deadline expired only after
 the ramp had ended (Robotiq, `force_pid`).
+
+A wait for a confirmation (that the controller ended a cancelled goal) is
+different: a confirmation the gateway observes late, because the gateway
+itself was stalled, is still a confirmation. A wait also ends only on the
+deadline check after the one that first found it expired. After a stall of the
+whole process the deadline timer can be served before a result that arrived
+during the stall; the second check comes after the executor has served the
+other ready callbacks. Before this change a CI run (assignment 03C) reported
+"cancellation not confirmed" for a trajectory goal after a 2.6 s stall of the
+gateway (its 0.05 s deadline was enforced 2.68 s after the request); the
+gateway could not tell a confirmation observed late from a missing one.
 
 Every accepted goal ends in exactly one outcome, published as JSON on
 `/gripper/command_outcomes` with its duration:
