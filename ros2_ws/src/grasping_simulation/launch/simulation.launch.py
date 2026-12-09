@@ -22,7 +22,7 @@
 Launch a simulated system: MuJoCo through ros2_control, headless by default.
 
     ros2 launch grasping_simulation simulation.launch.py system:=<name> [object:=<name>]
-        [actuation:=servo|force_pid] [evaluator_tools:=true]
+        [actuation:=servo|force_pid] [evaluator_tools:=true] [support:=free|anchored]
 
 Starts robot_state_publisher, the mujoco_ros2_control node and the system's
 controllers. The launch shuts down if the simulation node exits or if the
@@ -37,6 +37,9 @@ joint_trajectory_controller; docs/simulation/speed-control-design.md).
 evaluation: the pedestal becomes a removable free body (scenes.SUPPORT_BODY)
 and the external wrench plugin is loaded; both are driven through the
 services in grasping_simulation.observations.EVALUATOR_SERVICES.
+``support`` (with ``evaluator_tools``) selects that body's behaviour
+(scenes.SUPPORTS): ``free`` (default, scenario v1) or ``anchored``
+(scenario v2).
 """
 
 from pathlib import Path
@@ -113,6 +116,9 @@ def _launch_setup(context: LaunchContext) -> list[LaunchDescriptionEntity]:
     evaluator_tools = _flag(LaunchConfiguration('evaluator_tools').perform(context))
     if evaluator_tools and not object_name:
         raise ValueError('evaluator_tools needs an object')
+    support = LaunchConfiguration('support').perform(context)
+    if support != 'free' and not evaluator_tools:
+        raise ValueError('support needs evaluator_tools')
     if object_name:
         if mujoco_model:
             raise ValueError('set either object or mujoco_model, not both')
@@ -123,6 +129,7 @@ def _launch_setup(context: LaunchContext) -> list[LaunchDescriptionEntity]:
             directory,
             actuation=actuation,
             removable_support=evaluator_tools,
+            support=support,
         )
         mujoco_model = str(scene)
     elif not mujoco_model and actuation != 'servo':
@@ -240,6 +247,11 @@ def generate_launch_description() -> LaunchDescription:
                 default_value='false',
                 description='Removable support and external-wrench service for evaluation '
                 '(needs object)',
+            ),
+            DeclareLaunchArgument(
+                'support',
+                default_value='free',
+                description='Removable support behaviour: free (scenario v1) or anchored (v2)',
             ),
             DeclareLaunchArgument(
                 'controller_manager_timeout',

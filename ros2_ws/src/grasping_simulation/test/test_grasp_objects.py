@@ -139,3 +139,33 @@ def test_removable_support_holds_the_object_like_the_pedestal(
         )
     finally:
         sim.close()
+
+
+@pytest.mark.parametrize('gripper', sorted(scenes.GRIPPERS))
+def test_anchored_support_keeps_an_off_centre_sphere_in_place(
+    gripper: str, tmp_path: Path
+) -> None:
+    # Scenario v2: on the free support a sphere placed 2 mm off centre rolls
+    # away within seconds (the support sinks and tilts); the anchored support
+    # keeps it within 0.5 mm, as the static pedestal does.
+    name = 'sph_s040_h040_m0100_f080'
+    moved = {}
+    for support in scenes.SUPPORTS:
+        sim = scenes.headless_scene(
+            gripper, name, tmp_path / support, MJCF, removable_support=True, support=support
+        )
+        try:
+            sim.data.joint('object_joint').qpos[:2] += 0.002
+            mujoco.mj_forward(sim.model, sim.data)
+            start = sim.data.body('object').xpos.copy()
+            sim.step_for(4.0)
+            moved[support] = float(np.linalg.norm(sim.data.body('object').xpos - start))
+        finally:
+            sim.close()
+    assert moved['anchored'] < 0.0005
+    assert moved['free'] > 0.01
+
+
+def test_unknown_support_is_rejected(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match='unknown support'):
+        scenes.scene_xml('franka_hand', 'cylinder_d30', MJCF, removable_support=True, support='x')
