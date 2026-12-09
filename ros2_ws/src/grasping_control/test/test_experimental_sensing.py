@@ -168,6 +168,21 @@ def test_the_status_cannot_tell_an_object_from_the_target() -> None:
     )
 
 
+def test_the_status_past_the_target_is_at_requested() -> None:
+    past = detection.object_status(CLOSING, 0.85, True, 0.01)  # beyond a soft joint limit
+    assert past is detection.ObjectStatus.AT_REQUESTED
+    franka = detection.Command(0.0, 0.03, 0.0, 0.1, -1.0)
+    assert detection.object_status(franka, -0.0084, True, 0.002) is (
+        detection.ObjectStatus.AT_REQUESTED
+    )
+    assert detection.object_status(franka, 0.01, True, 0.002) is (
+        detection.ObjectStatus.CONTACT_CLOSING
+    )
+    opening = detection.Command(0.0, 0.8, 0.0, 1.0, 1.0)
+    past_open = detection.object_status(opening, -0.003, True, 0.01)
+    assert past_open is detection.ObjectStatus.AT_REQUESTED
+
+
 def test_the_closed_stop_and_the_franka_window() -> None:
     assert detection.at_closed_stop(0.789, 0.8, 1.0, 0.015)
     assert not detection.at_closed_stop(0.6, 0.8, 1.0, 0.015)

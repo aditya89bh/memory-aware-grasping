@@ -175,11 +175,15 @@ def object_status(
     ``stopped`` comes from a stall test (StallDetector without the target
     condition). Like the firmware, it cannot tell an object from a jam, and
     reports AT_REQUESTED for an empty closure and after an object is lost.
+    A position at or past the target, in the commanded direction, is at the
+    requested position: only stopping short of it is contact. (Past the
+    target is reachable in simulation through a soft joint limit, as after
+    a Franka object loss; observation validity flags it as out of range.)
     """
     if not stopped:
         return ObjectStatus.MOVING
-    remaining = command.remaining(position)
-    if abs(remaining) <= target_tolerance:
+    direction = 1.0 if command.target >= command.start else -1.0
+    if (command.target - position) * direction <= target_tolerance:
         return ObjectStatus.AT_REQUESTED
     closing = (command.target - command.start) * command.closing_sign > 0.0
     return ObjectStatus.CONTACT_CLOSING if closing else ObjectStatus.CONTACT_OPENING
