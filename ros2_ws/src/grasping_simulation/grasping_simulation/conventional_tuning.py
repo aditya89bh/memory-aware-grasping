@@ -125,8 +125,14 @@ def run_trial(
     directory: Path,
     mjcf_dir: Path,
     config_dir: Path,
+    force_n: tuple[float, float, float] | None = None,
 ) -> TuningMeasurement:
-    """Run ``trial`` headless and measure it (simulator ground truth)."""
+    """
+    Run ``trial`` headless and measure it (simulator ground truth).
+
+    The retention load is ``criteria.load_n`` downward, or the world-frame
+    force ``force_n`` if given (experimental scenarios' other loads).
+    """
     import mujoco
 
     joint = scenes.GRIPPERS[trial.gripper].actuator
@@ -162,7 +168,8 @@ def run_trial(
         support = sim.model.geom(SUPPORT_GEOM).id
         sim.model.geom_contype[support] = 0
         sim.model.geom_conaffinity[support] = 0
-        sim.data.xfrc_applied[sim.model.body(OBJECT_BODY).id, 2] = -criteria.load_n
+        load = (0.0, 0.0, -criteria.load_n) if force_n is None else force_n
+        sim.data.xfrc_applied[sim.model.body(OBJECT_BODY).id, :3] = load
         for _ in controller.ramp(trial.target, trial.speed, criteria.window_s):
             pass
         under_load = float(np.linalg.norm(sim.data.body(OBJECT_BODY).xpos - before_load))
