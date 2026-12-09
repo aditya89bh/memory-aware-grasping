@@ -79,6 +79,36 @@ OBJECTS: dict[str, GraspObject] = {
     'cube_40': GraspObject('cube_40.xml', width=0.04, height=0.04, mass=0.08),
 }
 
+
+def library_config() -> Path:
+    """Return the installed object library declaration."""
+    return (
+        Path(get_package_share_directory('grasping_simulation')) / 'config' / 'object_library.yaml'
+    )
+
+
+def find_object(name: str, library: Path | None = None) -> GraspObject:
+    """
+    Return the test object ``name``: one of OBJECTS or of the object library.
+
+    Library objects (grasping_simulation.object_library) are looked up in
+    the declaration ``library`` (default: the installed one).
+    """
+    if name in OBJECTS:
+        return OBJECTS[name]
+    from grasping_simulation.object_library import load_library
+
+    declared = load_library(library or library_config())
+    try:
+        spec = declared.get(name)
+    except KeyError:
+        raise ValueError(
+            f'unknown object {name!r}; choose one of {sorted(OBJECTS)} '
+            f'or an object of library {declared.version}'
+        ) from None
+    return GraspObject(f'{declared.directory}/{spec.name}.xml', spec.width, spec.height, spec.mass)
+
+
 GRIPPERS: dict[str, GripperScene] = {
     'franka_hand': GripperScene(
         'franka_hand/ros2_control_scene.xml',
@@ -122,11 +152,10 @@ def scene_xml(
 ) -> str:
     """Return the MJCF text of ``gripper``'s scene with ``object_name`` added."""
     scene_file = gripper_scene_file(gripper, actuation)
-    if object_name not in OBJECTS:
-        raise ValueError(f'unknown object {object_name!r}; choose one of {sorted(OBJECTS)}')
     base = (mjcf_dir or mjcf_directory()).resolve()
+    library = base.parent / 'config' / 'object_library.yaml' if mjcf_dir else None
+    grasp_object = find_object(object_name, library)
     gripper_scene = GRIPPERS[gripper]
-    grasp_object = OBJECTS[object_name]
     pedestal_height = gripper_scene.grasp_height - grasp_object.height / 2
     return f"""<mujoco model="{gripper}_{object_name}">
   <include file="{base / scene_file}"/>

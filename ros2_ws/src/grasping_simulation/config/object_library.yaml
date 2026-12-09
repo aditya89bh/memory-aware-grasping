@@ -1,0 +1,47 @@
+# Experimental object library (grasping_simulation.object_library).
+#
+# Each family is one shape; every combination of its sizes, heights, masses
+# and frictions is one object, named from its parameters. Generated files go
+# to mjcf/objects/<directory>/ with a manifest of their SHA-256 digests:
+#
+#   python -m grasping_simulation.object_library --write
+#
+# Never edit the generated files. A change of any object is a new library
+# version (new directory), so that results stay tied to the objects they
+# were obtained with. The four original objects (scenes.OBJECTS) are not
+# part of this file and are unchanged.
+#
+# Units: m, kg; friction is the sliding coefficient of every contact of the
+# object (contact priority 2; see the module docstring).
+
+schema: object-library/1
+version: v1
+directory: library_v1
+
+# Contact softness of every generated geom: the Robotiq pads' values, the
+# stiffest contact validated in this project (2 ms time step).
+contact:
+  solref: 0.004 1
+  solimp: 0.95 0.99 0.001
+
+# Declaration limits: widths both grippers can open around with margin
+# (open aperture: Franka 80 mm, Robotiq 85 mm), heights that keep the object
+# below the palm when centred at the pads, masses and frictions of rigid
+# household objects.
+limits:
+  min_width: 0.02
+  max_width: 0.07
+  min_height: 0.03
+  max_height: 0.10
+  min_mass: 0.02
+  max_mass: 0.5
+  min_friction: 0.3
+  max_friction: 1.2
+
+families:
+  cyl:
+    shape: cylinder
+    sizes: [0.025, 0.04, 0.06]  # diameter
+    heights: [0.06]
+    masses: [0.05, 0.25]
+    frictions: [0.5, 1.0]

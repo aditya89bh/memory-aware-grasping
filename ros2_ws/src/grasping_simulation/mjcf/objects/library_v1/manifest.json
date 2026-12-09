@@ -1,0 +1,138 @@
+{
+  "objects": {
+    "cyl_s025_h060_m0050_f050": {
+      "family": "cyl",
+      "file": "cyl_s025_h060_m0050_f050.xml",
+      "friction": 0.5,
+      "height_m": 0.06,
+      "mass_kg": 0.05,
+      "sha256": "15fdf581701e3e5edaef03f49eb218722dd17a2bbfa08fbf9ca3b7b0f9da2c2f",
+      "shape": "cylinder",
+      "size_m": 0.025,
+      "width_m": 0.025
+    },
+    "cyl_s025_h060_m0050_f100": {
+      "family": "cyl",
+      "file": "cyl_s025_h060_m0050_f100.xml",
+      "friction": 1.0,
+      "height_m": 0.06,
+      "mass_kg": 0.05,
+      "sha256": "1c19f8f7229aaa592dfee4f20ea719f5591edf5d6a35aaa6117b5fedcc3e812f",
+      "shape": "cylinder",
+      "size_m": 0.025,
+      "width_m": 0.025
+    },
+    "cyl_s025_h060_m0250_f050": {
+      "family": "cyl",
+      "file": "cyl_s025_h060_m0250_f050.xml",
+      "friction": 0.5,
+      "height_m": 0.06,
+      "mass_kg": 0.25,
+      "sha256": "36a1daf8149ed4d219a4d6fcb2c7188c16702fc721af03b195b107a37f1d7166",
+      "shape": "cylinder",
+      "size_m": 0.025,
+      "width_m": 0.025
+    },
+    "cyl_s025_h060_m0250_f100": {
+      "family": "cyl",
+      "file": "cyl_s025_h060_m0250_f100.xml",
+      "friction": 1.0,
+      "height_m": 0.06,
+      "mass_kg": 0.25,
+      "sha256": "979f5a76857b46acaa336b060c1d0fc75e3c614ec018e4996ff1f5c9ac925ef0",
+      "shape": "cylinder",
+      "size_m": 0.025,
+      "width_m": 0.025
+    },
+    "cyl_s040_h060_m0050_f050": {
+      "family": "cyl",
+      "file": "cyl_s040_h060_m0050_f050.xml",
+      "friction": 0.5,
+      "height_m": 0.06,
+      "mass_kg": 0.05,
+      "sha256": "26c9add860de21aae0b05b6f1c34204250e0501bac35e58ee7cd7fdb8ce7bd7b",
+      "shape": "cylinder",
+      "size_m": 0.04,
+      "width_m": 0.04
+    },
+    "cyl_s040_h060_m0050_f100": {
+      "family": "cyl",
+      "file": "cyl_s040_h060_m0050_f100.xml",
+      "friction": 1.0,
+      "height_m": 0.06,
+      "mass_kg": 0.05,
+      "sha256": "2ad4d75ff5dfbc54eee1b98c57e9158287c33e0a6d357713b02a05d9445e9456",
+      "shape": "cylinder",
+      "size_m": 0.04,
+      "width_m": 0.04
+    },
+    "cyl_s040_h060_m0250_f050": {
+      "family": "cyl",
+      "file": "cyl_s040_h060_m0250_f050.xml",
+      "friction": 0.5,
+      "height_m": 0.06,
+      "mass_kg": 0.25,
+      "sha256": "36cbf07c7097bbbc9736964ca03bfca761b6136808fa13fee5188154cbedd139",
+      "shape": "cylinder",
+      "size_m": 0.04,
+      "width_m": 0.04
+    },
+    "cyl_s040_h060_m0250_f100": {
+      "family": "cyl",
+      "file": "cyl_s040_h060_m0250_f100.xml",
+      "friction": 1.0,
+      "height_m": 0.06,
+      "mass_kg": 0.25,
+      "sha256": "3c5287db1d1ebf6f91614da1faf6ed8107e50582e5a7d26bcb495bcd467e0d70",
+      "shape": "cylinder",
+      "size_m": 0.04,
+      "width_m": 0.04
+    },
+    "cyl_s060_h060_m0050_f050": {
+      "family": "cyl",
+      "file": "cyl_s060_h060_m0050_f050.xml",
+      "friction": 0.5,
+      "height_m": 0.06,
+      "mass_kg": 0.05,
+      "sha256": "ff37ea918052761781f7f263e7c380b05add827cbe65e3cc5697fc99ac36b463",
+      "shape": "cylinder",
+      "size_m": 0.06,
+      "width_m": 0.06
+    },
+    "cyl_s060_h060_m0050_f100": {
+      "family": "cyl",
+      "file": "cyl_s060_h060_m0050_f100.xml",
+      "friction": 1.0,
+      "height_m": 0.06,
+      "mass_kg": 0.05,
+      "sha256": "297ceb66ddd1ed7d14248aa611f8c321dc21108352d3d7b299425a1256c68c39",
+      "shape": "cylinder",
+      "size_m": 0.06,
+      "width_m": 0.06
+    },
+    "cyl_s060_h060_m0250_f050": {
+      "family": "cyl",
+      "file": "cyl_s060_h060_m0250_f050.xml",
+      "friction": 0.5,
+      "height_m": 0.06,
+      "mass_kg": 0.25,
+      "sha256": "5f2b84203a445f094d77515e8411d787a7f68ebdbdaceb87e52054768b548077",
+      "shape": "cylinder",
+      "size_m": 0.06,
+      "width_m": 0.06
+    },
+    "cyl_s060_h060_m0250_f100": {
+      "family": "cyl",
+      "file": "cyl_s060_h060_m0250_f100.xml",
+      "friction": 1.0,
+      "height_m": 0.06,
+      "mass_kg": 0.25,
+      "sha256": "41b5e214fa6b8d64452f052cfadf270440ed31c67c897ffa7d420cf7a1ab85df",
+      "shape": "cylinder",
+      "size_m": 0.06,
+      "width_m": 0.06
+    }
+  },
+  "schema": "object-library/1",
+  "version": "v1"
+}
