@@ -1,0 +1,97 @@
+# Experimental scenarios, version v1 (grasping_simulation.experimental_scenarios).
+#
+# Splits:
+#   development          design and tune controllers on these objects only;
+#   validation           check choices made on development; never tune on them;
+#   reserved_evaluation  the final comparison only. Do not run these objects
+#                        while controllers are designed or tuned; expanding
+#                        this split needs allow_reserved=True.
+#
+# A change of any object, split or condition is a new version (a new file);
+# results name the version they were obtained with.
+
+schema: experimental-scenarios/1
+version: v1
+
+object_library:
+  version: v1  # config/object_library.yaml, mjcf/objects/library_v1
+  # SHA-256 of mjcf/objects/library_v1/manifest.json (checked by a test).
+  manifest_sha256: 91462d961b003b05bf6956850d89319a7af24453768575d19c3b0a6afbacdd24
+
+# How the generated objects were split (recomputed and compared by a test):
+# assign_splits(families, seed, pattern).
+assignment:
+  seed: 2026
+  pattern: [development, validation, development, reserved_evaluation]
+  # The original four objects keep their roles from the frozen conventional
+  # tuning (benchmarks/conventional_baseline_tuning/config.yaml): tuned on
+  # cylinder_d30 and cylinder_d70; cylinder_d50 and cube_40 only run with
+  # the frozen profile.
+  original:
+    development: [cylinder_d30, cylinder_d70]
+    validation: [cube_40, cylinder_d50]
+
+splits:
+  development:
+    - box_s030_h050_m0080_f100
+    - box_s030_h050_m0300_f050
+    - box_s030_h050_m0300_f100
+    - box_s050_h050_m0080_f050
+    - cap_s030_h070_m0100_f050
+    - cap_s030_h070_m0100_f100
+    - cyl_s025_h060_m0050_f100
+    - cyl_s040_h060_m0050_f050
+    - cyl_s040_h060_m0050_f100
+    - cyl_s040_h060_m0250_f050
+    - cyl_s060_h060_m0050_f100
+    - cyl_s060_h060_m0250_f100
+    - cylinder_d30
+    - cylinder_d70
+    - diag_s030_h050_m0100_f080
+    - sph_s040_h040_m0100_f080
+    - tall_s035_h070_m0150_f070
+  validation:
+    - box_s050_h050_m0080_f100
+    - box_s050_h050_m0300_f050
+    - cap_s030_h060_m0100_f050
+    - cube_40
+    - cyl_s025_h060_m0050_f050
+    - cyl_s025_h060_m0250_f100
+    - cyl_s040_h060_m0250_f100
+    - cylinder_d50
+    - diag_s040_h050_m0100_f080
+  reserved_evaluation:
+    - box_s030_h050_m0080_f050
+    - box_s050_h050_m0300_f100
+    - cap_s030_h060_m0100_f100
+    - cyl_s025_h060_m0250_f050
+    - cyl_s060_h060_m0050_f050
+    - cyl_s060_h060_m0250_f050
+    - sph_s060_h060_m0100_f080
+
+grippers: [franka_hand, robotiq_2f85]
+
+placement:
+  repetitions: 3  # nominal placement, then seeded offsets
+  seed: 2026
+  max_offset_m: 0.002  # in x and y, as in the conventional tuning
+
+# Retention criterion (grasping_simulation.evaluation.RetentionCriteria
+# defaults): after the support is removed, the object moves less than
+# max_displacement_m during window_s under the load.
+retention:
+  max_displacement_m: 0.005
+  window_s: 1.0
+
+# External loads during the retention test, N in the world frame (z up; the
+# fingers close along y). The reference load is the criterion's own.
+loads:
+  down_5n:
+    force_n: [0.0, 0.0, -5.0]
+    reference: true
+  down_2n5:
+    force_n: [0.0, 0.0, -2.5]
+  down_10n:
+    force_n: [0.0, 0.0, -10.0]
+  lateral_2n5:
+    force_n: [2.5, 0.0, 0.0]  # along the pads, across the closing direction
