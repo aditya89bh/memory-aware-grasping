@@ -118,6 +118,10 @@ REJECTIONS_TOPIC = '/gripper/command_rejections'
 OUTCOMES_TOPIC = '/gripper/command_outcomes'
 READY_SERVICE = '/gripper/ready'
 STATUS_PERIOD = 0.2  # s between controller status requests
+# A status request unanswered this long is dropped and sent again: the
+# controller manager can fail to deliver a response under load ("failed to
+# send response ... (timeout)"), and a lost response must not stop polling.
+STATUS_REQUEST_TIMEOUT = 1.0  # s
 DEADLINE_PERIOD = 0.01  # s between deadline checks
 # Default timeouts (s), all on a monotonic wall clock.
 # Detail of a goal whose client cancellation the controller did not confirm
@@ -217,7 +221,9 @@ class GripperCommandGateway(Node):
         self._joint_state_time: float | None = None
         self._status_time: float | None = None
         self._controller_state: str | None = None
-        self._status_pending = False
+        self._status_pending: Any = None  # the unanswered request's future, if any
+        self._status_sent = 0.0  # monotonic time it was sent
+        self._status_lost = 0  # requests dropped unanswered
         self._last_issues: list[str] | None = None
         self.create_subscription(
             JointState,
@@ -343,14 +349,29 @@ class GripperCommandGateway(Node):
         await self._bounded(Future(), time.monotonic() + seconds)
 
     def _poll_status(self) -> None:
-        if not self._status_pending and self._list_controllers.service_is_ready():
-            self._status_pending = True
+        now = time.monotonic()
+        pending = self._status_pending
+        if pending is not None and now - self._status_sent > STATUS_REQUEST_TIMEOUT:
+            # Lost (never answered): stop waiting for it and ask again.
+            self._list_controllers.remove_pending_request(pending)
+            self._status_pending = None
+            self._status_lost += 1
+            self.get_logger().warning(
+                f'controller status request unanswered for {now - self._status_sent:.1f} s; '
+                f'sending another ({self._status_lost} lost so far)'
+            )
+        if self._status_pending is None and self._list_controllers.service_is_ready():
             future = self._list_controllers.call_async(ListControllers.Request())
+            self._status_pending = future
+            self._status_sent = now
             future.add_done_callback(self._on_status)
         self._log_readiness_change()
 
     def _on_status(self, future: Any) -> None:  # noqa: ANN401 (rclpy Future is untyped)
-        self._status_pending = False
+        if future is self._status_pending:
+            self._status_pending = None
+        if future.cancelled():
+            return
         response = future.result()
         if response is None:
             return
