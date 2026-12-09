@@ -34,6 +34,9 @@ the servo backend (parallel_gripper), this test checks:
   cancelled. With force_pid the commanded reference moves back from inside
   the object to the measured position and the force falls (the PI integral
   keeps part of it); with the servo the squeeze is released entirely.
+  The goal ends as canceled, or as execution_failed when the controller
+  does not confirm the cancellation within the gateway's cancel_timeout
+  (an upstream race, see test_unconfirmed_cancel_ros).
 
 These are characterisations that block a supported ``hold`` and ``stop``
 (grasping_control.application.operations): nothing here is a safety or
@@ -51,6 +54,7 @@ from action_msgs.msg import GoalStatus
 from ament_index_python.packages import get_package_share_directory
 from control_msgs.action import ParallelGripperCommand
 from control_msgs.msg import JointTrajectoryControllerState
+from grasping_control.gateway import CANCEL_NOT_CONFIRMED
 from grasping_control.ros_testing import send_command, wait_at_rest, wait_for_gateway_ready
 from grasping_simulation import observations
 from grasping_simulation.ros_testing import JointStateMonitor, spin_until
@@ -68,6 +72,7 @@ from std_msgs.msg import String
 
 LAUNCH = Path(get_package_share_directory('grasping_control')) / 'launch'
 GOAL_TIMEOUT = 30.0
+CANCEL_TIMEOUT = 2.0  # s, the gateway's default
 JOINT = {'franka_hand': 'finger_joint1', 'robotiq_2f85': 'left_driver_joint'}
 OPEN = {'franka_hand': 0.04, 'robotiq_2f85': 0.0}
 CLOSED = {'franka_hand': 0.0, 'robotiq_2f85': 0.8}
@@ -243,7 +248,19 @@ class TestHold(unittest.TestCase):
         reference = self.references[-1] if self.references else None
         cancel = handle.cancel_goal_async()  # type: ignore[no-untyped-call]
         rclpy.spin_until_future_complete(self.node, cancel, timeout_sec=5.0)
-        self.assertEqual(self._result(handle, 10.0), GoalStatus.STATUS_CANCELED)
+        # The goal ends as canceled, or, if the controller never confirms the
+        # cancellation (parallel_gripper_controller 4.43.1 when its own stall
+        # check sets the result just before the cancellation arrives), as
+        # execution_failed once the gateway's cancel_timeout has passed. In
+        # both cases the fingers stay as the cancellation left them.
+        status = self._result(handle, CANCEL_TIMEOUT + 3.0)
+        goal_id = bytes(handle.goal_id.uuid).hex()
+        spin_until(self.node, lambda: any(r['goal_id'] == goal_id for r in self.reports), 5.0)
+        report = [r for r in self.reports if r['goal_id'] == goal_id][-1]
+        if status != GoalStatus.STATUS_CANCELED:
+            self.assertEqual(status, GoalStatus.STATUS_ABORTED, report)
+            self.assertEqual(report['detail'], CANCEL_NOT_CONFIRMED, report)
+            print(f'{system} ({actuation}): cancellation not confirmed by the controller')
         start = len(self.references)
         samples = self._track(system, 3.0)
         third = len(samples) // 3

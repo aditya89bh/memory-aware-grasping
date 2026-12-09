@@ -58,8 +58,10 @@ forwarded goal within ``acceptance_timeout`` and then finish it within
 ``execution_timeout``. Otherwise the forwarded
 goal is cancelled (waiting at most ``cancel_timeout`` for confirmation) and
 the goal ends as ``timeout``. Cancelling a gateway goal cancels the forwarded
-goal. Each accepted goal ends in one grasping_control.execution outcome,
-published as JSON on ``/gripper/command_outcomes``. The timeouts are
+goal; if the controller does not confirm within ``cancel_timeout``, the goal
+ends as ``execution_failed`` (the controller's state is then unknown).
+Each accepted goal ends in one grasping_control.execution outcome, published
+as JSON on ``/gripper/command_outcomes``. The timeouts are
 parameters and can be changed at run time.
 
 The controller action itself remains reachable. The gateway is the supported
@@ -118,6 +120,9 @@ READY_SERVICE = '/gripper/ready'
 STATUS_PERIOD = 0.2  # s between controller status requests
 DEADLINE_PERIOD = 0.01  # s between deadline checks
 # Default timeouts (s), all on a monotonic wall clock.
+# Detail of a goal whose client cancellation the controller did not confirm
+# within cancel_timeout (see GripperCommandGateway._bound_by_cancel).
+CANCEL_NOT_CONFIRMED = 'cancellation not confirmed by the controller within cancel_timeout'
 TIMEOUTS = {'acceptance_timeout': 2.0, 'execution_timeout': 10.0, 'cancel_timeout': 2.0}
 BACKENDS = {
     'parallel_gripper': '/gripper_controller/gripper_cmd',
@@ -232,6 +237,9 @@ class GripperCommandGateway(Node):
         self._outcomes = self.create_publisher(String, OUTCOMES_TOPIC, 10)
         # Forwarded goal handles by gateway goal id, for cancellation.
         self._forwarded: dict[bytes, object] = {}
+        # The wait for each forwarded goal's result, so that a client
+        # cancellation can bound it by cancel_timeout (_on_cancel).
+        self._result_waits: dict[bytes, Future] = {}
         self._server = ActionServer(
             self,
             ParallelGripperCommand,
@@ -383,10 +391,47 @@ class GripperCommandGateway(Node):
         return GoalResponse.ACCEPT
 
     def _on_cancel(self, goal_handle: ServerGoalHandle) -> CancelResponse:
-        forwarded = self._forwarded.get(bytes(goal_handle.goal_id.uuid))
+        key = bytes(goal_handle.goal_id.uuid)
+        forwarded = self._forwarded.get(key)
         if forwarded is not None:
             forwarded.cancel_goal_async()  # type: ignore[attr-defined]
+            self._bound_by_cancel(key)
         return CancelResponse.ACCEPT
+
+    def _bound_by_cancel(self, key: bytes) -> None:
+        """
+        Stop waiting for the forwarded result ``cancel_timeout`` after a cancellation.
+
+        A controller can accept a cancellation and never end its goal:
+        parallel_gripper_controller 4.43.1 leaves a goal without a result
+        when its own success or stall check sets the result just before
+        the cancellation arrives (realtime_tools then refuses to succeed a
+        goal that is being cancelled). Without this bound the gateway goal
+        would wait for the whole execution deadline.
+        """
+        waiter = self._result_waits.get(key)
+        if waiter is not None:
+            with self._waits_lock:
+                self._waits.append((time.monotonic() + self._timeout('cancel_timeout'), waiter))
+
+    async def _await_result(
+        self, goal_handle: ServerGoalHandle, finished: Future, deadline: float
+    ) -> bool:
+        """Wait for the forwarded result until ``deadline``, or a cancellation's bound."""
+        key = bytes(goal_handle.goal_id.uuid)
+        waiter = self._bounded(finished, deadline)
+        self._result_waits[key] = waiter
+        try:
+            if goal_handle.is_cancel_requested:
+                self._bound_by_cancel(key)
+            return bool(await waiter)
+        finally:
+            del self._result_waits[key]
+
+    @staticmethod
+    def _unconfirmed_cancel(goal_handle: ServerGoalHandle, deadline: float) -> bool:
+        """Return whether a wait ended early because a cancellation was not confirmed."""
+        return bool(goal_handle.is_cancel_requested) and time.monotonic() < deadline
 
     async def _execute(self, goal_handle: ServerGoalHandle) -> ParallelGripperCommand.Result:
         start = time.monotonic()
@@ -460,7 +505,7 @@ class GripperCommandGateway(Node):
             if goal_handle.is_cancel_requested:
                 forwarded.cancel_goal_async()
             finished = forwarded.get_result_async()
-            if await self._bounded(finished, deadline):
+            if await self._await_result(goal_handle, finished, deadline):
                 response = finished.result()
                 outcome = classify(response.status, goal_handle.is_cancel_requested)
                 detail = (
@@ -469,6 +514,8 @@ class GripperCommandGateway(Node):
                     else ''
                 )
                 return outcome, detail, response.result
+            if self._unconfirmed_cancel(goal_handle, deadline):
+                return Outcome.EXECUTION_FAILED, CANCEL_NOT_CONFIRMED, empty
             # Deadline expired: cancel and wait (bounded) for confirmation.
             forwarded.cancel_goal_async()
             confirm = time.monotonic() + self._timeout('cancel_timeout')
@@ -522,7 +569,9 @@ class GripperCommandGateway(Node):
             if goal_handle.is_cancel_requested:
                 forwarded.cancel_goal_async()
             finished = forwarded.get_result_async()
-            if not await self._bounded(finished, deadline):
+            if not await self._await_result(goal_handle, finished, deadline):
+                if self._unconfirmed_cancel(goal_handle, deadline):
+                    return Outcome.EXECUTION_FAILED, CANCEL_NOT_CONFIRMED, empty
                 # JTC holds the current position when its goal is cancelled.
                 forwarded.cancel_goal_async()
                 confirm = time.monotonic() + self._timeout('cancel_timeout')
