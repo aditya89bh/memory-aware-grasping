@@ -243,6 +243,14 @@ class TestGraspCycle(unittest.TestCase):
         spin_until(self.node, lambda: False, CANCEL_AFTER[actuation])
         cancel = handle.cancel_goal_async()  # type: ignore[no-untyped-call]
         rclpy.spin_until_future_complete(self.node, cancel, timeout_sec=5.0)
+        # A refused cancellation means the goal had already ended: the test
+        # process or the gateway stalled for the whole stroke. Say so, rather
+        # than report only the final status (04A, CI "4 != 5").
+        self.assertTrue(cancel.done(), 'no answer to the cancellation within 5 s')
+        self.assertTrue(
+            cancel.result().goals_canceling,
+            'cancellation refused: the goal had ended before it arrived',
+        )
         self.assertEqual(self._result(handle)[0], GoalStatus.STATUS_CANCELED)
         self.assertEqual(self._report_of(handle)['outcome'], 'canceled')
         self._move(system, opened)
