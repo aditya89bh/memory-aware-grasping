@@ -1,0 +1,829 @@
+{
+ "definitions": {
+  "still": {
+   "franka_hand": 0.001,
+   "robotiq_2f85": 0.02
+  },
+  "touch_n": 0.5,
+  "grasp_epsilon_m": 0.005,
+  "stall_window_s": 0.05,
+  "negative_kinds": [
+   "empty",
+   "closed_stop"
+  ],
+  "franka_grasp_window_empty_closures": "scored with an expected width of the smallest development object, as an application expecting an object would state it"
+ },
+ "grippers": {
+  "franka_hand": {
+   "truth": {
+    "closed_stop": 3,
+    "empty": 3,
+    "lost_during_load": 12,
+    "retained": 168
+   },
+   "after_load": {
+    "short_of_stop": {
+     "tp": 168,
+     "fn": 0,
+     "fp": 0,
+     "tn": 18,
+     "not_applicable": 0,
+     "by_class": {
+      "empty": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "closed_stop": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "retained": {
+       "said_retained": 168,
+       "said_not": 0
+      },
+      "lost_during_load": {
+       "said_retained": 0,
+       "said_not": 12
+      }
+     },
+     "false_positive": [],
+     "false_negative": []
+    },
+    "object_status_contact": {
+     "tp": 168,
+     "fn": 0,
+     "fp": 0,
+     "tn": 18,
+     "not_applicable": 0,
+     "by_class": {
+      "empty": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "closed_stop": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "retained": {
+       "said_retained": 168,
+       "said_not": 0
+      },
+      "lost_during_load": {
+       "said_retained": 0,
+       "said_not": 12
+      }
+     },
+     "false_positive": [],
+     "false_negative": []
+    },
+    "franka_grasp_window": {
+     "tp": 168,
+     "fn": 0,
+     "fp": 0,
+     "tn": 18,
+     "not_applicable": 0,
+     "by_class": {
+      "empty": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "closed_stop": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "retained": {
+       "said_retained": 168,
+       "said_not": 0
+      },
+      "lost_during_load": {
+       "said_retained": 0,
+       "said_not": 12
+      }
+     },
+     "false_positive": [],
+     "false_negative": []
+    },
+    "touch_both": {
+     "tp": 168,
+     "fn": 0,
+     "fp": 12,
+     "tn": 6,
+     "not_applicable": 0,
+     "by_class": {
+      "empty": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "closed_stop": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "retained": {
+       "said_retained": 168,
+       "said_not": 0
+      },
+      "lost_during_load": {
+       "said_retained": 12,
+       "said_not": 0
+      }
+     },
+     "false_positive": [
+      "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_10n",
+      "v2-franka_hand-box_s030_h050_m0300_f050-r1-down_10n",
+      "v2-franka_hand-box_s030_h050_m0300_f050-r2-down_10n",
+      "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_10n",
+      "v2-franka_hand-box_s050_h050_m0080_f050-r1-down_10n",
+      "v2-franka_hand-box_s050_h050_m0080_f050-r2-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0050_f050-r2-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0250_f050-r1-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0250_f050-r2-down_10n"
+     ],
+     "false_negative": []
+    },
+    "short_of_stop_and_touch": {
+     "tp": 168,
+     "fn": 0,
+     "fp": 0,
+     "tn": 18,
+     "not_applicable": 0,
+     "by_class": {
+      "empty": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "closed_stop": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "retained": {
+       "said_retained": 168,
+       "said_not": 0
+      },
+      "lost_during_load": {
+       "said_retained": 0,
+       "said_not": 12
+      }
+     },
+     "false_positive": [],
+     "false_negative": []
+    },
+    "short_of_stop_and_still": {
+     "tp": 168,
+     "fn": 0,
+     "fp": 0,
+     "tn": 18,
+     "not_applicable": 0,
+     "by_class": {
+      "empty": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "closed_stop": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "retained": {
+       "said_retained": 168,
+       "said_not": 0
+      },
+      "lost_during_load": {
+       "said_retained": 0,
+       "said_not": 12
+      }
+     },
+     "false_positive": [],
+     "false_negative": []
+    }
+   },
+   "after_load_out_of_range": {
+    "closed_stop": 0,
+    "empty": 0,
+    "lost_during_load": 12,
+    "retained": 0
+   },
+   "before_load": {
+    "short_of_stop": {
+     "tp": 168,
+     "fn": 0,
+     "fp": 12,
+     "tn": 6,
+     "not_applicable": 0,
+     "by_class": {
+      "empty": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "closed_stop": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "retained": {
+       "said_retained": 168,
+       "said_not": 0
+      },
+      "lost_during_load": {
+       "said_retained": 12,
+       "said_not": 0
+      }
+     },
+     "false_positive": [
+      "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_10n",
+      "v2-franka_hand-box_s030_h050_m0300_f050-r1-down_10n",
+      "v2-franka_hand-box_s030_h050_m0300_f050-r2-down_10n",
+      "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_10n",
+      "v2-franka_hand-box_s050_h050_m0080_f050-r1-down_10n",
+      "v2-franka_hand-box_s050_h050_m0080_f050-r2-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0050_f050-r2-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0250_f050-r1-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0250_f050-r2-down_10n"
+     ],
+     "false_negative": []
+    },
+    "object_status_contact": {
+     "tp": 168,
+     "fn": 0,
+     "fp": 12,
+     "tn": 6,
+     "not_applicable": 0,
+     "by_class": {
+      "empty": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "closed_stop": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "retained": {
+       "said_retained": 168,
+       "said_not": 0
+      },
+      "lost_during_load": {
+       "said_retained": 12,
+       "said_not": 0
+      }
+     },
+     "false_positive": [
+      "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_10n",
+      "v2-franka_hand-box_s030_h050_m0300_f050-r1-down_10n",
+      "v2-franka_hand-box_s030_h050_m0300_f050-r2-down_10n",
+      "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_10n",
+      "v2-franka_hand-box_s050_h050_m0080_f050-r1-down_10n",
+      "v2-franka_hand-box_s050_h050_m0080_f050-r2-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0050_f050-r2-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0250_f050-r1-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0250_f050-r2-down_10n"
+     ],
+     "false_negative": []
+    },
+    "franka_grasp_window": {
+     "tp": 168,
+     "fn": 0,
+     "fp": 12,
+     "tn": 6,
+     "not_applicable": 0,
+     "by_class": {
+      "empty": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "closed_stop": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "retained": {
+       "said_retained": 168,
+       "said_not": 0
+      },
+      "lost_during_load": {
+       "said_retained": 12,
+       "said_not": 0
+      }
+     },
+     "false_positive": [
+      "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_10n",
+      "v2-franka_hand-box_s030_h050_m0300_f050-r1-down_10n",
+      "v2-franka_hand-box_s030_h050_m0300_f050-r2-down_10n",
+      "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_10n",
+      "v2-franka_hand-box_s050_h050_m0080_f050-r1-down_10n",
+      "v2-franka_hand-box_s050_h050_m0080_f050-r2-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0050_f050-r2-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0250_f050-r1-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0250_f050-r2-down_10n"
+     ],
+     "false_negative": []
+    },
+    "touch_both": {
+     "tp": 168,
+     "fn": 0,
+     "fp": 12,
+     "tn": 6,
+     "not_applicable": 0,
+     "by_class": {
+      "empty": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "closed_stop": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "retained": {
+       "said_retained": 168,
+       "said_not": 0
+      },
+      "lost_during_load": {
+       "said_retained": 12,
+       "said_not": 0
+      }
+     },
+     "false_positive": [
+      "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_10n",
+      "v2-franka_hand-box_s030_h050_m0300_f050-r1-down_10n",
+      "v2-franka_hand-box_s030_h050_m0300_f050-r2-down_10n",
+      "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_10n",
+      "v2-franka_hand-box_s050_h050_m0080_f050-r1-down_10n",
+      "v2-franka_hand-box_s050_h050_m0080_f050-r2-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0050_f050-r2-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0250_f050-r1-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0250_f050-r2-down_10n"
+     ],
+     "false_negative": []
+    },
+    "short_of_stop_and_touch": {
+     "tp": 168,
+     "fn": 0,
+     "fp": 12,
+     "tn": 6,
+     "not_applicable": 0,
+     "by_class": {
+      "empty": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "closed_stop": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "retained": {
+       "said_retained": 168,
+       "said_not": 0
+      },
+      "lost_during_load": {
+       "said_retained": 12,
+       "said_not": 0
+      }
+     },
+     "false_positive": [
+      "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_10n",
+      "v2-franka_hand-box_s030_h050_m0300_f050-r1-down_10n",
+      "v2-franka_hand-box_s030_h050_m0300_f050-r2-down_10n",
+      "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_10n",
+      "v2-franka_hand-box_s050_h050_m0080_f050-r1-down_10n",
+      "v2-franka_hand-box_s050_h050_m0080_f050-r2-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0050_f050-r2-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0250_f050-r1-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0250_f050-r2-down_10n"
+     ],
+     "false_negative": []
+    }
+   },
+   "before_load_out_of_range": {
+    "closed_stop": 0,
+    "empty": 0,
+    "lost_during_load": 0,
+    "retained": 0
+   }
+  },
+  "robotiq_2f85": {
+   "truth": {
+    "closed_stop": 3,
+    "empty": 3,
+    "excessive_displacement": 13,
+    "lost_during_load": 2,
+    "retained": 157
+   },
+   "after_load": {
+    "short_of_stop": {
+     "tp": 157,
+     "fn": 0,
+     "fp": 1,
+     "tn": 20,
+     "not_applicable": 0,
+     "by_class": {
+      "empty": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "closed_stop": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "retained": {
+       "said_retained": 157,
+       "said_not": 0
+      },
+      "lost_during_load": {
+       "said_retained": 0,
+       "said_not": 2
+      },
+      "excessive_displacement": {
+       "said_retained": 1,
+       "said_not": 12
+      }
+     },
+     "false_positive": [
+      "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_2n5"
+     ],
+     "false_negative": []
+    },
+    "object_status_contact": {
+     "tp": 157,
+     "fn": 0,
+     "fp": 4,
+     "tn": 17,
+     "not_applicable": 0,
+     "by_class": {
+      "empty": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "closed_stop": {
+       "said_retained": 3,
+       "said_not": 0
+      },
+      "retained": {
+       "said_retained": 157,
+       "said_not": 0
+      },
+      "lost_during_load": {
+       "said_retained": 0,
+       "said_not": 2
+      },
+      "excessive_displacement": {
+       "said_retained": 1,
+       "said_not": 12
+      }
+     },
+     "false_positive": [
+      "closed_stop-robotiq_2f85-small",
+      "closed_stop-robotiq_2f85-medium",
+      "closed_stop-robotiq_2f85-large",
+      "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_2n5"
+     ],
+     "false_negative": []
+    },
+    "touch_both": {
+     "tp": 157,
+     "fn": 0,
+     "fp": 21,
+     "tn": 0,
+     "not_applicable": 0,
+     "by_class": {
+      "empty": {
+       "said_retained": 3,
+       "said_not": 0
+      },
+      "closed_stop": {
+       "said_retained": 3,
+       "said_not": 0
+      },
+      "retained": {
+       "said_retained": 157,
+       "said_not": 0
+      },
+      "lost_during_load": {
+       "said_retained": 2,
+       "said_not": 0
+      },
+      "excessive_displacement": {
+       "said_retained": 13,
+       "said_not": 0
+      }
+     },
+     "false_positive": [
+      "empty-robotiq_2f85-small",
+      "closed_stop-robotiq_2f85-small",
+      "empty-robotiq_2f85-medium",
+      "closed_stop-robotiq_2f85-medium",
+      "empty-robotiq_2f85-large",
+      "closed_stop-robotiq_2f85-large",
+      "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_5n",
+      "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_2n5",
+      "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_5n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-lateral_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_5n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-lateral_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_5n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-lateral_2n5"
+     ],
+     "false_negative": []
+    },
+    "short_of_stop_and_touch": {
+     "tp": 157,
+     "fn": 0,
+     "fp": 1,
+     "tn": 20,
+     "not_applicable": 0,
+     "by_class": {
+      "empty": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "closed_stop": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "retained": {
+       "said_retained": 157,
+       "said_not": 0
+      },
+      "lost_during_load": {
+       "said_retained": 0,
+       "said_not": 2
+      },
+      "excessive_displacement": {
+       "said_retained": 1,
+       "said_not": 12
+      }
+     },
+     "false_positive": [
+      "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_2n5"
+     ],
+     "false_negative": []
+    },
+    "short_of_stop_and_still": {
+     "tp": 157,
+     "fn": 0,
+     "fp": 1,
+     "tn": 20,
+     "not_applicable": 0,
+     "by_class": {
+      "empty": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "closed_stop": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "retained": {
+       "said_retained": 157,
+       "said_not": 0
+      },
+      "lost_during_load": {
+       "said_retained": 0,
+       "said_not": 2
+      },
+      "excessive_displacement": {
+       "said_retained": 1,
+       "said_not": 12
+      }
+     },
+     "false_positive": [
+      "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_2n5"
+     ],
+     "false_negative": []
+    }
+   },
+   "after_load_out_of_range": {
+    "closed_stop": 0,
+    "empty": 0,
+    "excessive_displacement": 0,
+    "lost_during_load": 0,
+    "retained": 0
+   },
+   "before_load": {
+    "short_of_stop": {
+     "tp": 157,
+     "fn": 0,
+     "fp": 15,
+     "tn": 6,
+     "not_applicable": 0,
+     "by_class": {
+      "empty": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "closed_stop": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "retained": {
+       "said_retained": 157,
+       "said_not": 0
+      },
+      "lost_during_load": {
+       "said_retained": 2,
+       "said_not": 0
+      },
+      "excessive_displacement": {
+       "said_retained": 13,
+       "said_not": 0
+      }
+     },
+     "false_positive": [
+      "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_5n",
+      "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_2n5",
+      "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_5n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-lateral_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_5n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-lateral_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_5n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-lateral_2n5"
+     ],
+     "false_negative": []
+    },
+    "object_status_contact": {
+     "tp": 157,
+     "fn": 0,
+     "fp": 18,
+     "tn": 3,
+     "not_applicable": 0,
+     "by_class": {
+      "empty": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "closed_stop": {
+       "said_retained": 3,
+       "said_not": 0
+      },
+      "retained": {
+       "said_retained": 157,
+       "said_not": 0
+      },
+      "lost_during_load": {
+       "said_retained": 2,
+       "said_not": 0
+      },
+      "excessive_displacement": {
+       "said_retained": 13,
+       "said_not": 0
+      }
+     },
+     "false_positive": [
+      "closed_stop-robotiq_2f85-small",
+      "closed_stop-robotiq_2f85-medium",
+      "closed_stop-robotiq_2f85-large",
+      "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_5n",
+      "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_2n5",
+      "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_5n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-lateral_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_5n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-lateral_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_5n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-lateral_2n5"
+     ],
+     "false_negative": []
+    },
+    "touch_both": {
+     "tp": 157,
+     "fn": 0,
+     "fp": 21,
+     "tn": 0,
+     "not_applicable": 0,
+     "by_class": {
+      "empty": {
+       "said_retained": 3,
+       "said_not": 0
+      },
+      "closed_stop": {
+       "said_retained": 3,
+       "said_not": 0
+      },
+      "retained": {
+       "said_retained": 157,
+       "said_not": 0
+      },
+      "lost_during_load": {
+       "said_retained": 2,
+       "said_not": 0
+      },
+      "excessive_displacement": {
+       "said_retained": 13,
+       "said_not": 0
+      }
+     },
+     "false_positive": [
+      "empty-robotiq_2f85-small",
+      "closed_stop-robotiq_2f85-small",
+      "empty-robotiq_2f85-medium",
+      "closed_stop-robotiq_2f85-medium",
+      "empty-robotiq_2f85-large",
+      "closed_stop-robotiq_2f85-large",
+      "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_5n",
+      "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_2n5",
+      "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_5n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-lateral_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_5n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-lateral_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_5n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-lateral_2n5"
+     ],
+     "false_negative": []
+    },
+    "short_of_stop_and_touch": {
+     "tp": 157,
+     "fn": 0,
+     "fp": 15,
+     "tn": 6,
+     "not_applicable": 0,
+     "by_class": {
+      "empty": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "closed_stop": {
+       "said_retained": 0,
+       "said_not": 3
+      },
+      "retained": {
+       "said_retained": 157,
+       "said_not": 0
+      },
+      "lost_during_load": {
+       "said_retained": 2,
+       "said_not": 0
+      },
+      "excessive_displacement": {
+       "said_retained": 13,
+       "said_not": 0
+      }
+     },
+     "false_positive": [
+      "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_5n",
+      "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_2n5",
+      "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_5n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-lateral_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_5n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-lateral_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_5n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-lateral_2n5"
+     ],
+     "false_negative": []
+    }
+   },
+   "before_load_out_of_range": {
+    "closed_stop": 0,
+    "empty": 0,
+    "excessive_displacement": 0,
+    "lost_during_load": 0,
+    "retained": 0
+   }
+  }
+ }
+}
