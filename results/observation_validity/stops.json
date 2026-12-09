@@ -1,0 +1,324 @@
+{
+  "records": [
+    {
+      "gripper": "franka_hand",
+      "direction": "close",
+      "actuator_output": 5.0,
+      "duration_s": 2.0,
+      "joints": {
+        "finger_joint1": {
+          "position": -1.973574009099072e-05,
+          "range": [
+            0.0,
+            0.04
+          ],
+          "beyond_range": 1.973574009099072e-05
+        },
+        "finger_joint2": {
+          "position": -1.973574009099065e-05,
+          "range": [
+            0.0,
+            0.04
+          ],
+          "beyond_range": 1.973574009099065e-05
+        }
+      }
+    },
+    {
+      "gripper": "franka_hand",
+      "direction": "open",
+      "actuator_output": 5.0,
+      "duration_s": 2.0,
+      "joints": {
+        "finger_joint1": {
+          "position": 0.04059657303096722,
+          "range": [
+            0.0,
+            0.04
+          ],
+          "beyond_range": 0.0005965730309672179
+        },
+        "finger_joint2": {
+          "position": 0.040596573031119576,
+          "range": [
+            0.0,
+            0.04
+          ],
+          "beyond_range": 0.0005965730311195752
+        }
+      }
+    },
+    {
+      "gripper": "franka_hand",
+      "direction": "close",
+      "actuator_output": 20.0,
+      "duration_s": 2.0,
+      "joints": {
+        "finger_joint1": {
+          "position": -0.013671313901817125,
+          "range": [
+            0.0,
+            0.04
+          ],
+          "beyond_range": 0.013671313901817125
+        },
+        "finger_joint2": {
+          "position": -0.01367131390181713,
+          "range": [
+            0.0,
+            0.04
+          ],
+          "beyond_range": 0.01367131390181713
+        }
+      }
+    },
+    {
+      "gripper": "franka_hand",
+      "direction": "open",
+      "actuator_output": 20.0,
+      "duration_s": 2.0,
+      "joints": {
+        "finger_joint1": {
+          "position": 0.04173913043485346,
+          "range": [
+            0.0,
+            0.04
+          ],
+          "beyond_range": 0.0017391304348534573
+        },
+        "finger_joint2": {
+          "position": 0.041739130434711766,
+          "range": [
+            0.0,
+            0.04
+          ],
+          "beyond_range": 0.001739130434711765
+        }
+      }
+    },
+    {
+      "gripper": "franka_hand",
+      "direction": "close",
+      "actuator_output": 50.0,
+      "duration_s": 2.0,
+      "joints": {
+        "finger_joint1": {
+          "position": -0.024615544895022528,
+          "range": [
+            0.0,
+            0.04
+          ],
+          "beyond_range": 0.024615544895022528
+        },
+        "finger_joint2": {
+          "position": -0.024615544895022514,
+          "range": [
+            0.0,
+            0.04
+          ],
+          "beyond_range": 0.024615544895022514
+        }
+      }
+    },
+    {
+      "gripper": "franka_hand",
+      "direction": "open",
+      "actuator_output": 50.0,
+      "duration_s": 2.0,
+      "joints": {
+        "finger_joint1": {
+          "position": 0.04434782608690903,
+          "range": [
+            0.0,
+            0.04
+          ],
+          "beyond_range": 0.004347826086909028
+        },
+        "finger_joint2": {
+          "position": 0.04434782608700402,
+          "range": [
+            0.0,
+            0.04
+          ],
+          "beyond_range": 0.004347826087004021
+        }
+      }
+    },
+    {
+      "gripper": "franka_hand",
+      "direction": "close",
+      "actuator_output": 100.0,
+      "duration_s": 2.0,
+      "joints": {
+        "finger_joint1": {
+          "position": -0.024949576225656578,
+          "range": [
+            0.0,
+            0.04
+          ],
+          "beyond_range": 0.024949576225656578
+        },
+        "finger_joint2": {
+          "position": -0.024949576225656588,
+          "range": [
+            0.0,
+            0.04
+          ],
+          "beyond_range": 0.024949576225656588
+        }
+      }
+    },
+    {
+      "gripper": "franka_hand",
+      "direction": "open",
+      "actuator_output": 100.0,
+      "duration_s": 2.0,
+      "joints": {
+        "finger_joint1": {
+          "position": 0.04869565217400128,
+          "range": [
+            0.0,
+            0.04
+          ],
+          "beyond_range": 0.008695652174001277
+        },
+        "finger_joint2": {
+          "position": 0.04869565217382482,
+          "range": [
+            0.0,
+            0.04
+          ],
+          "beyond_range": 0.00869565217382482
+        }
+      }
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "direction": "close",
+      "actuator_output": 0.5,
+      "duration_s": 2.0,
+      "joints": {
+        "left_driver_joint": {
+          "position": 0.6777370968580438,
+          "range": [
+            0.0,
+            0.8
+          ],
+          "beyond_range": 0.0
+        }
+      }
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "direction": "open",
+      "actuator_output": 0.5,
+      "duration_s": 2.0,
+      "joints": {
+        "left_driver_joint": {
+          "position": -2.7795514601663976e-05,
+          "range": [
+            0.0,
+            0.8
+          ],
+          "beyond_range": 2.7795514601663976e-05
+        }
+      }
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "direction": "close",
+      "actuator_output": 1.25,
+      "duration_s": 2.0,
+      "joints": {
+        "left_driver_joint": {
+          "position": 0.7787344591583821,
+          "range": [
+            0.0,
+            0.8
+          ],
+          "beyond_range": 0.0
+        }
+      }
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "direction": "open",
+      "actuator_output": 1.25,
+      "duration_s": 2.0,
+      "joints": {
+        "left_driver_joint": {
+          "position": -0.0001254551874556059,
+          "range": [
+            0.0,
+            0.8
+          ],
+          "beyond_range": 0.0001254551874556059
+        }
+      }
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "direction": "close",
+      "actuator_output": 2.5,
+      "duration_s": 2.0,
+      "joints": {
+        "left_driver_joint": {
+          "position": 0.7825412604708145,
+          "range": [
+            0.0,
+            0.8
+          ],
+          "beyond_range": 0.0
+        }
+      }
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "direction": "open",
+      "actuator_output": 2.5,
+      "duration_s": 2.0,
+      "joints": {
+        "left_driver_joint": {
+          "position": -0.00026198096536639715,
+          "range": [
+            0.0,
+            0.8
+          ],
+          "beyond_range": 0.00026198096536639715
+        }
+      }
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "direction": "close",
+      "actuator_output": 5.0,
+      "duration_s": 2.0,
+      "joints": {
+        "left_driver_joint": {
+          "position": 0.7891745844499868,
+          "range": [
+            0.0,
+            0.8
+          ],
+          "beyond_range": 0.0
+        }
+      }
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "direction": "open",
+      "actuator_output": 5.0,
+      "duration_s": 2.0,
+      "joints": {
+        "left_driver_joint": {
+          "position": -0.0004318717884302494,
+          "range": [
+            0.0,
+            0.8
+          ],
+          "beyond_range": 0.0004318717884302494
+        }
+      }
+    }
+  ]
+}
