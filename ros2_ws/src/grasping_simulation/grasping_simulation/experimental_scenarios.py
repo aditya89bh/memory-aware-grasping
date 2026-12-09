@@ -43,12 +43,19 @@ library manifest, so that a scenario version always means the same objects.
 
 Expanding the reserved split requires ``allow_reserved=True``. This module
 has no ROS or MuJoCo dependency.
+
+Version v2 (``config/experimental_scenarios_v2.yaml``, schema
+``experimental-scenarios/2``) keeps v1's library, splits and conditions and
+adds the evaluation support (``support``: the anchored removable support),
+the retention rule (criterion v2 thresholds) and ``exclusions``: objects
+that stay in their split but have no scenarios, each with a reason.
+``DEFAULT_FILE`` stays v1, so that the v1 benchmarks reproduce.
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import hashlib
 from pathlib import Path
 import random
@@ -58,9 +65,11 @@ import numpy as np
 import yaml
 
 SCHEMA = 'experimental-scenarios/1'
+SCHEMA_V2 = 'experimental-scenarios/2'
 SPLITS = ('development', 'validation', 'reserved_evaluation')
 PACKAGE = Path(__file__).resolve().parents[1]
 DEFAULT_FILE = PACKAGE / 'config' / 'experimental_scenarios_v1.yaml'
+V2_FILE = PACKAGE / 'config' / 'experimental_scenarios_v2.yaml'
 
 
 @dataclass(frozen=True)
@@ -100,6 +109,10 @@ class ScenarioSet:
     retention: Mapping[str, float]
     loads: tuple[Load, ...]
     assignment: Mapping[str, Any]
+    support: str = 'free'  # scenes.SUPPORTS: the removable support's behaviour
+    retention_rule: str = 'evaluator-retention/1'
+    # Objects kept in their split but without scenarios, with the reason.
+    exclusions: Mapping[str, str] = field(default_factory=dict)
 
     def split_of(self, object_name: str) -> str:
         """Return the split ``object_name`` belongs to."""
@@ -130,6 +143,8 @@ class ScenarioSet:
         result = []
         for gripper in self.grippers:
             for object_name in self.splits[split]:
+                if object_name in self.exclusions:
+                    continue
                 for repetition, offset in enumerate(self.offsets(gripper, object_name)):
                     for load in self.loads:
                         scenario_id = (
@@ -171,8 +186,9 @@ def assign_splits(
 def load_scenarios(path: Path = DEFAULT_FILE) -> ScenarioSet:
     """Load and check the scenario file at ``path``."""
     document = yaml.safe_load(path.read_text(encoding='utf-8'))
-    if document.get('schema') != SCHEMA:
-        raise ValueError(f'{path}: schema must be {SCHEMA!r}, got {document.get("schema")!r}')
+    schema = document.get('schema')
+    if schema not in (SCHEMA, SCHEMA_V2):
+        raise ValueError(f'{path}: schema must be {SCHEMA!r} or {SCHEMA_V2!r}, got {schema!r}')
     splits = {split: tuple(document['splits'][split]) for split in SPLITS}
     every = [name for names in splits.values() for name in names]
     duplicated = sorted({name for name in every if every.count(name) > 1})
@@ -190,6 +206,17 @@ def load_scenarios(path: Path = DEFAULT_FILE) -> ScenarioSet:
         raise ValueError(f'{path}: exactly one load must be the reference load')
     library = document['object_library']
     placement = document['placement']
+    extra: dict[str, Any] = {}
+    if schema == SCHEMA_V2:
+        exclusions = {str(name): str(reason) for name, reason in document['exclusions'].items()}
+        unknown = sorted(set(exclusions) - set(every))
+        if unknown:
+            raise ValueError(f'{path}: excluded objects in no split: {unknown}')
+        extra = {
+            'support': str(document['support']),
+            'retention_rule': str(document['retention_rule']),
+            'exclusions': exclusions,
+        }
     return ScenarioSet(
         version=str(document['version']),
         library_version=str(library['version']),
@@ -202,4 +229,5 @@ def load_scenarios(path: Path = DEFAULT_FILE) -> ScenarioSet:
         retention={key: float(value) for key, value in document['retention'].items()},
         loads=loads,
         assignment=document['assignment'],
+        **extra,
     )

@@ -20,11 +20,16 @@
 
 """Versioned experimental scenarios: splits, provenance and conditions."""
 
+from dataclasses import asdict
 import hashlib
 from pathlib import Path
 
 from grasping_simulation import experimental_scenarios, object_library, scenes
-from grasping_simulation.evaluation import RetentionCriteria
+from grasping_simulation.evaluation import (
+    EVALUATION_RULE_VERSION_V2,
+    RetentionCriteria,
+    RetentionCriteriaV2,
+)
 import pytest
 
 PACKAGE = Path(__file__).resolve().parents[1]
@@ -122,3 +127,45 @@ def test_assignment_spreads_small_families() -> None:
     assert len(splits['development']) == 2
     with pytest.raises(ValueError, match='unknown splits'):
         experimental_scenarios.assign_splits({'a': ['a1']}, 1, ['training'])
+
+
+# -- scenario version v2 -----------------------------------------------------
+
+V2 = experimental_scenarios.load_scenarios(experimental_scenarios.V2_FILE)
+
+
+def test_v2_keeps_the_v1_objects_splits_and_conditions() -> None:
+    assert V2.version == 'v2' and SCENARIOS.version == 'v1'
+    assert V2.splits == SCENARIOS.splits
+    assert V2.library_manifest_sha256 == SCENARIOS.library_manifest_sha256
+    assert (V2.grippers, V2.repetitions, V2.seed, V2.max_offset_m, V2.loads) == (
+        SCENARIOS.grippers,
+        SCENARIOS.repetitions,
+        SCENARIOS.seed,
+        SCENARIOS.max_offset_m,
+        SCENARIOS.loads,
+    )
+    assert V2.offsets('franka_hand', 'cylinder_d30') == SCENARIOS.offsets(
+        'franka_hand', 'cylinder_d30'
+    )
+    assert (SCENARIOS.support, SCENARIOS.exclusions) == ('free', {})
+
+
+def test_v2_uses_the_anchored_support_and_criterion_v2() -> None:
+    assert V2.support == 'anchored' and V2.support in scenes.SUPPORTS
+    assert V2.retention_rule == EVALUATION_RULE_VERSION_V2
+    criteria = RetentionCriteriaV2()
+    expected = {k: v for k, v in asdict(criteria).items() if k != 'load_n'}
+    assert V2.retention == expected
+    (reference,) = [load for load in V2.loads if load.reference]
+    assert reference.force_n == (0.0, 0.0, -criteria.load_n)
+
+
+def test_v2_excludes_only_the_upright_capsules() -> None:
+    assert sorted(V2.exclusions) == sorted(
+        name for name in LIBRARY.names if LIBRARY.get(name).shape == 'capsule'
+    )
+    for split in ('development', 'validation'):
+        names = {s.object_name for s in V2.scenarios(split)}
+        assert names == set(V2.splits[split]) - set(V2.exclusions)
+        assert {s.scenario_id.split('/')[0] for s in V2.scenarios(split)} == {'v2'}
