@@ -21,8 +21,10 @@
 """
 Measure grasp retention through the full ROS 2 and MuJoCo loop.
 
-For each scenario of the experimental set (experimental_scenarios_v1.yaml;
-development and validation splits only, never the reserved one) this
+For each scenario of the experimental set (``--scenarios v1``, the default:
+experimental_scenarios_v1.yaml; ``--scenarios v2``:
+experimental_scenarios_v2.yaml; development and validation splits only,
+never the reserved one) this
 harness launches the simulated gripper with the gateway and the evaluator
 tools (gripper_control.launch.py ... evaluator_tools:=true) and runs one
 trial in two strictly separate roles:
@@ -40,9 +42,16 @@ trial; after the controller's trial has ended (grip kept, target still
 commanded), removes the support, applies the scenario's load for the
 retention window, measures the object's displacement from
 ``/evaluator/object_odometry`` and labels it with the evaluator's criterion
-(grasping_simulation.evaluation, unchanged). Its records
-(``evaluation.jsonl``) are joined to the application's by trial id only,
-offline.
+(grasping_simulation.evaluation). Its records (``evaluation.jsonl``) are
+joined to the application's by trial id only, offline.
+
+With v1 the evaluator labels with criterion v1 (``evaluation.jsonl``). With
+v2 it uses the anchored support, also measures the rest pose (motion during
+the settle, tilt) and the object after the load (``post_load_s`` after the
+wrench ends), and classifies with criterion v2 (``evaluation_v2.jsonl``);
+the same measurements also get a v1 label in a separate file
+(``evaluation_v1.jsonl``), so the two criteria can be compared on the same
+trials.
 
 No evaluator measurement or label is passed to the application: the
 controller's trial is complete and recorded before the evaluator measures,
@@ -86,11 +95,14 @@ from grasping_control.application.selection import TaskContext
 from grasping_control.application.session import GripperSession
 from grasping_control.application.state import SessionState
 from grasping_control.capabilities import load_capabilities
+from grasping_simulation import evaluation as ev
 from grasping_simulation import scenes
 from grasping_simulation.evaluation import (
     EvaluationRecord,
+    EvaluationRecordV2,
     label_retention,
     RetentionCriteria,
+    RetentionCriteriaV2,
 )
 from grasping_simulation.experimental_scenarios import (
     DEFAULT_FILE as SCENARIO_FILE,
@@ -99,8 +111,9 @@ from grasping_simulation.experimental_scenarios import (
     load_scenarios,
     Scenario,
     ScenarioSet,
+    V2_FILE,
 )
-from grasping_simulation.ros_evaluation import LoadMeasurement, RosEvaluator
+from grasping_simulation.ros_evaluation import LOAD_MARGIN_S, LoadMeasurement, RosEvaluator
 import numpy as np
 import rclpy
 from rclpy.executors import SingleThreadedExecutor
@@ -117,9 +130,11 @@ BACKEND = 'trajectory'  # the force_pid models: the frozen profiles' backend
 # profile file's category descriptions), m.
 CATEGORY_WIDTHS = (('small', 0.040), ('medium', 0.060), ('large', 0.075))
 SETTLE_S = 0.5  # simulation time for the placed object to come to rest
+RESET_SKIP_S = 0.1  # s of the settle not counted in the rest motion (v2)
 STARTUP_TIMEOUT_S = 90.0
 RELEASE_TIMEOUT_S = 15.0
 SIM_TIME = Parameter('use_sim_time', value=True)  # type: ignore[no-untyped-call]
+SCENARIO_FILES = {'v1': SCENARIO_FILE, 'v2': V2_FILE}
 
 
 def declared_category(width_m: float) -> str:
@@ -237,17 +252,42 @@ def evaluate(
     return measurement, drift
 
 
+def tilt_deg(wxyz: np.ndarray) -> float:  # type: ignore[type-arg]
+    """Return the angle (degrees) between a body's z axis and the world's."""
+    _, x, y, _ = (float(value) for value in wxyz)
+    return float(np.degrees(np.arccos(np.clip(1.0 - 2.0 * (x * x + y * y), -1.0, 1.0))))
+
+
+@dataclass(frozen=True)
+class Phases:
+    """The evaluator's per-phase measurements of one trial (criterion v2 names)."""
+
+    measurements: dict[str, float | None]
+    load: LoadMeasurement
+
+
 def run_scenario(
     roles: Roles,
     scenario: Scenario,
     criteria: RetentionCriteria,
     recorder: TrialRecorder,
-) -> tuple[ConventionalTrial, EvaluationRecord, str]:
-    """Run one trial: place, application grasp, evaluation, release."""
+    criteria_v2: RetentionCriteriaV2 | None = None,
+) -> tuple[ConventionalTrial, EvaluationRecord, EvaluationRecordV2 | None, str]:
+    """
+    Run one trial: place, application grasp, evaluation, release.
+
+    Returns the v1 evaluation and, with ``criteria_v2``, the v2 one; both
+    from the same measurements.
+    """
     grasp_point = scenes.GRIPPERS[scenario.gripper].grasp_height
     placed = (scenario.offset_m[0], scenario.offset_m[1], grasp_point)
     roles.evaluator.reset(placed)
+    reset = roles.evaluator.latest()
+    assert reset is not None
     rest = roles.evaluator.settle(SETTLE_S)
+    # Rest motion is measured from RESET_SKIP_S after the reset request, so
+    # that poses published before the reset took effect are not counted.
+    settle = roles.evaluator.samples_between(reset.stamp + RESET_SKIP_S, rest.stamp)
     width = scenes.find_object(scenario.object_name).width
     context = TaskContext(
         trial_id(scenario),
@@ -261,6 +301,15 @@ def run_scenario(
     held = roles.evaluator.latest()
     assert held is not None
     measurement, removal_drift = evaluate(roles, scenario, criteria)
+    after: float | None = None
+    if criteria_v2 is not None:
+        # After the load: the wrench ends LOAD_MARGIN_S after the window.
+        ended = measurement.start.stamp + criteria_v2.window_s + LOAD_MARGIN_S
+        try:
+            sample = roles.evaluator.wait_until(ended + criteria_v2.post_load_s, timeout=30.0)
+            after = float(np.linalg.norm(sample.position - measurement.start.position))
+        except TimeoutError:
+            after = None
     label = label_retention(measurement.displacement_m, criteria)
     if not measurement.applied:
         label = label_retention(None, criteria)
@@ -283,12 +332,51 @@ def run_scenario(
         },
         source='evaluator:ros2',
     )
+    evaluation_v2 = None
+    if criteria_v2 is not None:
+        first = settle[0] if settle else rest
+        phases: dict[str, float | None] = {
+            ev.PLACEMENT_ERROR: float(np.linalg.norm(rest.position - np.array(placed))),
+            ev.PLACEMENT_TILT: tilt_deg(rest.orientation),
+            ev.REST_MOTION: max(
+                (float(np.linalg.norm(s.position - first.position)) for s in settle),
+                default=0.0,
+            ),
+            ev.GRASP_DISPLACEMENT: float(np.linalg.norm(held.position - rest.position)),
+            ev.REMOVAL_DISPLACEMENT: removal_drift,
+            ev.LOAD_DISPLACEMENT: measurement.displacement_m,
+            ev.POST_LOAD_DISPLACEMENT: after,
+            ev.LOAD_APPLIED: 1.0 if measurement.applied else 0.0,
+            ev.LOAD_WINDOW: measurement.end.stamp - measurement.start.stamp,
+        }
+        result = ev.classify_retention_v2(phases, criteria_v2)
+        evaluation_v2 = EvaluationRecordV2(
+            trial_id=context.trial_id,
+            gripper=scenario.gripper,
+            backend=BACKEND,
+            object_name=scenario.object_name,
+            classification=result.classification,
+            reason=result.reason,
+            criteria=criteria_v2,
+            measurements={
+                **phases,
+                'load_fx_n': scenario.load.force_n[0],
+                'load_fy_n': scenario.load.force_n[1],
+                'load_fz_n': scenario.load.force_n[2],
+                'held_dx_m': float(held.position[0] - rest.position[0]),
+                'held_dy_m': float(held.position[1] - rest.position[1]),
+                'held_dz_m': float(held.position[2] - rest.position[2]),
+            },
+            source='evaluator:ros2',
+        )
     problem = release(roles.session)
-    return trial, evaluation, problem
+    return trial, evaluation, evaluation_v2, problem
 
 
 @contextmanager
-def simulation(gripper: str, object_name: str, log: Path) -> Iterator[subprocess.Popen[bytes]]:
+def simulation(
+    gripper: str, object_name: str, log: Path, support: str = 'free'
+) -> Iterator[subprocess.Popen[bytes]]:
     """Launch the gripper, gateway and evaluator tools; stop them afterwards."""
     with log.open('ab') as stream:
         process = subprocess.Popen(
@@ -300,6 +388,7 @@ def simulation(gripper: str, object_name: str, log: Path) -> Iterator[subprocess
                 f'system:={gripper}',
                 f'object:={object_name}',
                 'evaluator_tools:=true',
+                f'support:={support}',
             ],
             stdout=stream,
             stderr=subprocess.STDOUT,
@@ -317,13 +406,25 @@ def simulation(gripper: str, object_name: str, log: Path) -> Iterator[subprocess
 
 
 def criteria_of(scenarios: ScenarioSet, scenario: Scenario) -> RetentionCriteria:
-    """Return the retention criterion with the scenario's load magnitude."""
+    """Return retention criterion v1 with the scenario's load magnitude."""
     magnitude = float(np.linalg.norm(scenario.load.force_n))
+    retention = scenarios.retention
     return RetentionCriteria(
-        max_displacement_m=float(scenarios.retention['max_displacement_m']),
-        window_s=float(scenarios.retention['window_s']),
+        # A v2 scenario set gives v1's threshold as its load tolerance.
+        max_displacement_m=float(
+            retention.get('max_displacement_m', retention.get('max_load_displacement_m', 0.0))
+        ),
+        window_s=float(retention['window_s']),
         load_n=magnitude,
     )
+
+
+def criteria_v2_of(scenarios: ScenarioSet, scenario: Scenario) -> RetentionCriteriaV2 | None:
+    """Return retention criterion v2 for a v2 scenario set (None for v1)."""
+    if scenarios.retention_rule != ev.EVALUATION_RULE_VERSION_V2:
+        return None
+    magnitude = float(np.linalg.norm(scenario.load.force_n))
+    return RetentionCriteriaV2(**dict(scenarios.retention), load_n=magnitude)
 
 
 def select(
@@ -353,7 +454,11 @@ def select(
 
 
 def run(
-    chosen: Sequence[Scenario], scenarios: ScenarioSet, output: Path, log: object = print
+    chosen: Sequence[Scenario],
+    scenarios: ScenarioSet,
+    output: Path,
+    log: object = print,
+    scenario_file: Path = SCENARIO_FILE,
 ) -> dict[str, object]:
     """Run ``chosen`` (grouped by gripper and object, one launch each)."""
     assert callable(log)
@@ -363,13 +468,16 @@ def run(
     if profiles.status != 'frozen':
         raise SystemExit(f'the profile file is {profiles.status!r}, not frozen')
     metadata = run_metadata(
-        [Path(profiles.source), Path(SCENARIO_FILE)],
+        [Path(profiles.source), Path(scenario_file)],
         seed=scenarios.seed,
         repository=REPOSITORY,
         extra={'harness': 'benchmarks/ros_retention/measure.py', 'role': 'application'},
     )
     recorder = TrialRecorder(output / 'application.jsonl', metadata)
-    evaluation_file = output / 'evaluation.jsonl'
+    v2 = scenarios.retention_rule == ev.EVALUATION_RULE_VERSION_V2
+    # v2 runs keep the two criteria's records in separate files.
+    evaluation_file = output / ('evaluation_v1.jsonl' if v2 else 'evaluation.jsonl')
+    evaluation_v2_file = output / 'evaluation_v2.jsonl'
     groups: dict[tuple[str, str], list[Scenario]] = {}
     for scenario in chosen:
         groups.setdefault((scenario.gripper, scenario.object_name), []).append(scenario)
@@ -378,22 +486,32 @@ def run(
     rclpy.init()
     try:
         for (gripper, object_name), group in groups.items():
-            with simulation(gripper, object_name, output / 'launch.log'):
+            with simulation(gripper, object_name, output / 'launch.log', scenarios.support):
                 roles = start_roles(gripper, object_name, profiles)
                 try:
                     boundary[f'{gripper}/{object_name}'] = application_subscriptions(roles)
                     for scenario in group:
-                        trial, evaluation, problem = run_scenario(
-                            roles, scenario, criteria_of(scenarios, scenario), recorder
+                        trial, evaluation, evaluation_v2, problem = run_scenario(
+                            roles,
+                            scenario,
+                            criteria_of(scenarios, scenario),
+                            recorder,
+                            criteria_v2_of(scenarios, scenario),
                         )
                         with evaluation_file.open('a', encoding='utf-8') as stream:
                             stream.write(evaluation.to_json() + '\n')
+                        v2_label = ''
+                        if evaluation_v2 is not None:
+                            with evaluation_v2_file.open('a', encoding='utf-8') as stream:
+                                stream.write(evaluation_v2.to_json() + '\n')
+                            v2_label = f'; v2 {evaluation_v2.classification.value}'
                         outcome = trial.record.outcome
                         log(
                             f'{evaluation.trial_id}: application '
                             f'{"none" if outcome is None else outcome.label.value}; evaluator '
-                            f'{evaluation.label.value} '
+                            f'v1 {evaluation.label.value} '
                             f'({evaluation.measurements["displacement_under_load_m"]:.5f} m)'
+                            + v2_label
                             + (f'; {problem}' if problem else '')
                         )
                         if problem:
@@ -405,6 +523,8 @@ def run(
         try_shutdown()
     summary: dict[str, object] = {
         'scenario_set': scenarios.version,
+        'support': scenarios.support,
+        'retention_rule': scenarios.retention_rule,
         'profiles_sha256': profiles.sha256,
         'trials': len(chosen),
         'problems': problems,
@@ -423,11 +543,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument('--load', action='append', default=[])
     parser.add_argument('--repetitions', type=int, default=None)
     parser.add_argument('--output', type=Path, default=None)
+    parser.add_argument('--scenarios', choices=sorted(SCENARIO_FILES), default='v1')
     arguments = parser.parse_args(argv)
     if os.environ.get('ROS_DOMAIN_ID', '0') in ('', '0'):
         print('set ROS_DOMAIN_ID to a domain of its own', file=sys.stderr)
         return 1
-    scenarios = load_scenarios()
+    scenario_file = SCENARIO_FILES[arguments.scenarios]
+    scenarios = load_scenarios(scenario_file)
     chosen = select(
         scenarios,
         arguments.split,
@@ -437,7 +559,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         arguments.repetitions,
     )
     output = arguments.output or DEFAULT_OUTPUT / '_'.join(arguments.split)
-    summary = run(chosen, scenarios, output)
+    summary = run(chosen, scenarios, output, scenario_file=scenario_file)
     print(json.dumps({k: v for k, v in summary.items() if k != 'application_subscriptions'}))
     return 1 if summary['problems'] else 0
 

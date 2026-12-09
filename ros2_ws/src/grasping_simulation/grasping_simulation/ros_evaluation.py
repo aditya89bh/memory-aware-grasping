@@ -195,6 +195,11 @@ class RosEvaluator:
             before = [sample for sample in self._samples if sample.stamp <= stamp]
         return before[-1] if before else None
 
+    def samples_between(self, start: float, end: float) -> list[ObjectSample]:
+        """Return the object poses with simulation time in ``[start, end]``."""
+        with self._lock:
+            return [sample for sample in self._samples if start <= sample.stamp <= end]
+
     def wait_until(self, stamp: float, timeout: float) -> ObjectSample:
         """Wait for an object pose at or after simulation time ``stamp``."""
 
