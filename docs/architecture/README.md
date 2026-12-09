@@ -17,6 +17,10 @@ specifications):
 - [experimental-infrastructure-results.md](experimental-infrastructure-results.md):
   timing fixes, hold and stop blockers, sensing audit, object library and
   splits, and retention through ROS 2, assignment 03C.
+- [experimental-methodology-hardening-results.md](experimental-methodology-hardening-results.md):
+  retention criterion v2, anchored support and scenario v2, headless
+  against ROS 2, an unsupported experimental stop prototype and
+  observation reliability, assignment 03D.
 
 Proposals awaiting a decision (not specifications):
 
