@@ -14,3 +14,11 @@ specifications):
   common gripper interface, gripper session, outcome classification and the
   conventional baseline controller with its tuning, assignment 03B
   (simulation only; preliminary tuning).
+- [experimental-infrastructure-results.md](experimental-infrastructure-results.md):
+  timing fixes, hold and stop blockers, sensing audit, object library and
+  splits, and retention through ROS 2, assignment 03C.
+
+Proposals awaiting a decision (not specifications):
+
+- [gripper-sensing-feasibility.md](gripper-sensing-feasibility.md): which
+  gripper sensing could be simulated realistically, assignment 03C.

@@ -119,6 +119,7 @@ FINDINGS = {
         'load; cancelling only ends the active goal; controller deactivation leaves the '
         'last force applied (not a stop)',
         (
+            'docs/architecture/experimental-infrastructure-results.md',
             'docs/simulation/controller-deactivation.md',
             'test/test_controller_deactivation_ros.py',
             'test/test_hold_ros.py',
