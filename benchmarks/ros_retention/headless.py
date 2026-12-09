@@ -201,9 +201,16 @@ def run_trial_v2(
         rest = body.xpos.copy()
         tilt = _tilt_deg(body.xquat)
         travel = abs(trial.opened - controller.position())
-        controller.move(trial.opened, settings.open_speed, travel / settings.open_speed)
+        # The object's path from the rest pose to the held pose, once per
+        # control period (as the evaluator's samples, for the peak speed).
+        path = [(sim.time, tuple(body.xpos))]
+        for stamp, _, _ in controller.ramp(
+            trial.opened, settings.open_speed, travel / settings.open_speed
+        ):
+            path.append((stamp, tuple(body.xpos)))
         duration = abs(trial.target - trial.opened) / trial.speed + settings.observation_window_s
-        controller.move(trial.target, trial.speed, duration)
+        for stamp, _, _ in controller.ramp(trial.target, trial.speed, duration):
+            path.append((stamp, tuple(body.xpos)))
         held = body.xpos.copy()
         support = sim.data.joint(scenes.SUPPORT_JOINT)
         support.qpos[0] = SUPPORT_PARKING_X
@@ -227,6 +234,7 @@ def run_trial_v2(
         ev.POST_LOAD_DISPLACEMENT: float(np.linalg.norm(after - start)),
         ev.LOAD_APPLIED: 1.0,
         ev.LOAD_WINDOW: window,
+        ev.GRASP_PEAK_SPEED: ev.peak_speed(path),
     }
 
 
