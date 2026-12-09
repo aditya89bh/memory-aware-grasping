@@ -47,7 +47,12 @@ def test_evaluator_and_policy_topics_are_disjoint() -> None:
 def test_remapped_topics_are_declared_evaluator_topics() -> None:
     for source, target in observations.EVALUATOR_REMAPPINGS.items():
         assert not observations.is_evaluator_topic(source)
-        assert target in observations.EVALUATOR_TOPICS
+        assert target in {**observations.EVALUATOR_TOPICS, **observations.EVALUATOR_SERVICES}
+
+
+def test_evaluator_services_are_in_the_evaluator_namespace() -> None:
+    assert all(observations.is_evaluator_topic(name) for name in observations.EVALUATOR_SERVICES)
+    assert set(observations.EVALUATOR_SERVICES) <= set(observations.EVALUATOR_REMAPPINGS.values())
 
 
 def test_object_odometry_goes_to_the_evaluator() -> None:

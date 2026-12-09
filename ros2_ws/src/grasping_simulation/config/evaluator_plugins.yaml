@@ -1,0 +1,11 @@
+# mujoco_ros2_control plugins for retention evaluation, loaded by
+# simulation.launch.py with evaluator_tools:=true. The ExternalWrenchPlugin
+# (mujoco_ros2_control_plugins 0.1.4) applies a wrench to a named body for a
+# duration through its apply_wrench service, which the launch remaps to
+# /evaluator/apply_wrench (grasping_simulation.observations). Evaluator tool:
+# no application component may call it.
+mujoco_ros2_control_node:
+  ros__parameters:
+    mujoco_plugins:
+      external_wrench:
+        type: mujoco_ros2_control_plugins/ExternalWrenchPlugin

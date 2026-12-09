@@ -39,6 +39,13 @@ if TYPE_CHECKING:
     from grasping_simulation.headless import HeadlessSimulation
 
 PEDESTAL_RADIUS = 0.008  # m; well inside the fingers' closing envelope
+# The removable support (evaluation scenes): the pedestal as a free body
+# standing on the floor, which the evaluator can move away through
+# mujoco_ros2_control's set_free_joint_state service, as the headless
+# evaluation removes the static pedestal's collisions.
+SUPPORT_BODY = 'support'
+SUPPORT_JOINT = 'support_joint'
+SUPPORT_MASS = 1.0  # kg: much heavier than any object, so that it stays put
 
 
 @dataclass(frozen=True)
@@ -147,24 +154,46 @@ def gripper_scene_file(gripper: str, actuation: str = 'servo') -> str:
     return force_scene
 
 
+def pedestal_height(gripper: str, object_name: str, library: Path | None = None) -> float:
+    """Return the height (m) of the pedestal that puts the object at the grasp point."""
+    return GRIPPERS[gripper].grasp_height - find_object(object_name, library).height / 2
+
+
 def scene_xml(
-    gripper: str, object_name: str, mjcf_dir: Path | None = None, actuation: str = 'servo'
+    gripper: str,
+    object_name: str,
+    mjcf_dir: Path | None = None,
+    actuation: str = 'servo',
+    removable_support: bool = False,
 ) -> str:
-    """Return the MJCF text of ``gripper``'s scene with ``object_name`` added."""
+    """
+    Return the MJCF text of ``gripper``'s scene with ``object_name`` added.
+
+    With ``removable_support`` the pedestal is a free body (``SUPPORT_BODY``)
+    standing on the floor instead of a static geom; its geom keeps the name
+    ``pedestal``.
+    """
     scene_file = gripper_scene_file(gripper, actuation)
     base = (mjcf_dir or mjcf_directory()).resolve()
     library = base.parent / 'config' / 'object_library.yaml' if mjcf_dir else None
     grasp_object = find_object(object_name, library)
     gripper_scene = GRIPPERS[gripper]
-    pedestal_height = gripper_scene.grasp_height - grasp_object.height / 2
+    height = pedestal_height(gripper, object_name, library)
+    pedestal = f"""<geom name="pedestal" type="cylinder" size="{PEDESTAL_RADIUS} {height / 2}"
+      pos="0 0 {height / 2}" rgba="0.5 0.5 0.5 1"/>"""
+    if removable_support:
+        pedestal = f"""<body name="{SUPPORT_BODY}" pos="0 0 {height / 2}">
+      <freejoint name="{SUPPORT_JOINT}"/>
+      <geom name="pedestal" type="cylinder" size="{PEDESTAL_RADIUS} {height / 2}"
+        mass="{SUPPORT_MASS}" rgba="0.5 0.5 0.5 1"/>
+    </body>"""
     return f"""<mujoco model="{gripper}_{object_name}">
   <include file="{base / scene_file}"/>
   <asset>
     <model name="grasp_object" file="{base / 'objects' / grasp_object.file}"/>
   </asset>
   <worldbody>
-    <geom name="pedestal" type="cylinder" size="{PEDESTAL_RADIUS} {pedestal_height / 2}"
-      pos="0 0 {pedestal_height / 2}" rgba="0.5 0.5 0.5 1"/>
+    {pedestal}
     <frame pos="0 0 {gripper_scene.grasp_height}">
       <attach model="grasp_object" body="object" prefix=""/>
     </frame>
@@ -179,11 +208,14 @@ def write_scene(
     directory: Path,
     mjcf_dir: Path | None = None,
     actuation: str = 'servo',
+    removable_support: bool = False,
 ) -> Path:
     """Write the composed scene into ``directory`` and return its path."""
     directory.mkdir(parents=True, exist_ok=True)
-    path = directory / f'{gripper}_{object_name}_{actuation}.xml'
-    path.write_text(scene_xml(gripper, object_name, mjcf_dir, actuation), encoding='utf-8')
+    suffix = '_removable' if removable_support else ''
+    path = directory / f'{gripper}_{object_name}_{actuation}{suffix}.xml'
+    text = scene_xml(gripper, object_name, mjcf_dir, actuation, removable_support)
+    path.write_text(text, encoding='utf-8')
     return path
 
 
@@ -193,6 +225,7 @@ def headless_scene(
     directory: Path,
     mjcf_dir: Path | None = None,
     actuation: str = 'servo',
+    removable_support: bool = False,
 ) -> HeadlessSimulation:
     """
     Load a gripper scene in the MuJoCo Python bindings, gripper open.
@@ -210,7 +243,7 @@ def headless_scene(
     if object_name is None:
         path = (mjcf_dir or mjcf_directory()) / gripper_scene_file(gripper, actuation)
     else:
-        path = write_scene(gripper, object_name, directory, mjcf_dir, actuation)
+        path = write_scene(gripper, object_name, directory, mjcf_dir, actuation, removable_support)
     sim = HeadlessSimulation(path)
     open_positions = dict(GRIPPERS[gripper].open_positions)
     for joint, position in open_positions.items():

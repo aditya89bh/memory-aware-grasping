@@ -52,6 +52,7 @@ GROUND_TRUTH_MODULES = {
     'grasping_simulation.aperture_calibration',
     'grasping_simulation.evaluation',
     'grasping_simulation.conventional_tuning',
+    'grasping_simulation.ros_evaluation',
     'mujoco',
 }
 

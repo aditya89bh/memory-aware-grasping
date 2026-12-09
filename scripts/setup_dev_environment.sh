@@ -53,6 +53,7 @@ apt-get install -y -q --no-install-recommends \
 # description/launch tooling. See docs/design-decisions/0002-simulation-dependencies.md.
 apt-get install -y -q --no-install-recommends \
   ros-jazzy-mujoco-ros2-control ros-jazzy-mujoco-ros2-control-msgs \
+  ros-jazzy-mujoco-ros2-control-plugins \
   ros-jazzy-controller-manager ros-jazzy-ros2controlcli \
   ros-jazzy-joint-state-broadcaster ros-jazzy-parallel-gripper-controller \
   ros-jazzy-joint-trajectory-controller \

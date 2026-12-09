@@ -113,3 +113,29 @@ def test_object_starts_free_between_open_fingers(
 def test_scene_includes_unmodified_gripper_scene(gripper: str) -> None:
     text = scenes.scene_xml(gripper, 'cylinder_d30', MJCF)
     assert f'<include file="{(MJCF / scenes.GRIPPERS[gripper].scene).resolve()}"/>' in text
+
+
+@pytest.mark.parametrize('gripper', sorted(scenes.GRIPPERS))
+@pytest.mark.parametrize('object_name', sorted(scenes.OBJECTS))
+def test_removable_support_holds_the_object_like_the_pedestal(
+    gripper: str, object_name: str, tmp_path: Path
+) -> None:
+    # Evaluation scenes (evaluator_tools): the pedestal is a free body of the
+    # same shape, so the object starts and rests as on the static pedestal.
+    sim = scenes.headless_scene(gripper, object_name, tmp_path, MJCF, removable_support=True)
+    try:
+        height = scenes.pedestal_height(
+            gripper, object_name, MJCF.parent / 'config' / 'object_library.yaml'
+        )
+        assert sim.model.joint(scenes.SUPPORT_JOINT).type == mujoco.mjtJoint.mjJNT_FREE
+        np.testing.assert_allclose(sim.data.body(scenes.SUPPORT_BODY).xpos, [0.0, 0.0, height / 2])
+        start = sim.data.body('object').xpos.copy()
+        np.testing.assert_allclose(start, [0.0, 0.0, scenes.GRIPPERS[gripper].grasp_height])
+        sim.step_for(4.0)
+        assert _object_gripper_contacts(sim, gripper) == 0
+        np.testing.assert_allclose(sim.data.body('object').xpos, start, atol=1e-3)
+        np.testing.assert_allclose(
+            sim.data.body(scenes.SUPPORT_BODY).xpos, [0.0, 0.0, height / 2], atol=1e-3
+        )
+    finally:
+        sim.close()

@@ -84,7 +84,9 @@ otherwise.
 ## Simulator capabilities that could provide sensing
 
 What mujoco_ros2_control 0.1.4 and its plugins offer, checked against the
-installed binaries and interface definitions. Nothing here is enabled.
+installed binaries and interface definitions. None of it is visible to the
+application; the two evaluator tools are enabled for evaluation only
+(docs/simulation/evaluator-separation.md, "Evaluator tools").
 
 | Capability | How | Notes |
 | --- | --- | --- |
@@ -92,8 +94,8 @@ installed binaries and interface definitions. Nothing here is enabled.
 | IMU, frame position and orientation, magnetometer | MJCF `accelerometer`/`gyro`, `framepos`, `framequat`, `magnetometer` sensors mapped the same way | not relevant to a fixed gripper |
 | Sensor noise | per sensor component, `gaussian` or `uniform` with a standard deviation | applies to mapped sensors; joint state interfaces have no noise option |
 | Joint effort state | not verified as available: the hardware interface library contains the message "Joint state effort is not supported; leave 'effort' empty." | the actuator force is available only on the simulator's own actuator-state topic (evaluator); confirm before relying on an `effort` state interface |
-| Free-body state | `FreeJointStatePublisherPlugin`: free-body poses and twists (`FreeJointStateArray`), and `~/set_free_joint_state` (`SetFreeJointState`) to set them | privileged; useful to the evaluator (reproducible support removal, resets) |
-| External wrench | `ExternalWrenchPlugin`: `~/apply_wrench` (`ApplyExternalWrench`) applies a wrench to a named body for a duration | evaluator tool for controlled external loads |
+| Free-body state | `FreeJointStatePublisherPlugin`: free-body poses and twists (`FreeJointStateArray`); setting them is a built-in service of the simulator node, `~/set_free_joint_state` (`SetFreeJointState`), present in every launch | privileged; the launch now remaps the service to `/evaluator/set_free_joint_state` (evaluator tool: support removal) |
+| External wrench | `ExternalWrenchPlugin`: `apply_wrench` (`ApplyExternalWrench`) applies a wrench to a named body for a duration | evaluator tool for controlled external loads; loaded only with `evaluator_tools:=true` and remapped to `/evaluator/apply_wrench`. The force is rotated by the body's orientation (body frame), although the message comment says world frame |
 | Touch (contact normal force in a site volume), actuator force sensors | MJCF `touch`, `actuatorfrc` | exist in MuJoCo but are not among the sensor types mujoco_ros2_control 0.1.4 maps; exposing them would need a plugin (`MuJoCoROS2ControlPluginBase`) or another node |
 
 ## Findings

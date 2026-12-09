@@ -22,10 +22,10 @@
 Launch a simulated gripper with the gripper command gateway.
 
     ros2 launch grasping_control gripper_control.launch.py system:=<gripper>
-        [object:=<name>] [actuation:=servo|force_pid]
+        [object:=<name>] [actuation:=servo|force_pid] [evaluator_tools:=true]
 
 Includes grasping_simulation's simulation.launch.py with the same ``system``,
-``object`` and ``actuation`` and starts the gateway for that gripper with the
+``object``, ``actuation`` and ``evaluator_tools`` and starts the gateway for that gripper with the
 matching backend: ``force_pid`` uses the trajectory backend (speed and effort
 inputs), ``servo`` the parallel_gripper backend. Without ``actuation``, each
 gripper uses its default (ACTUATION below). Clients command the gripper
@@ -72,6 +72,7 @@ def _launch_setup(context: LaunchContext) -> list[LaunchDescriptionEntity]:
                 'system': system,
                 'object': LaunchConfiguration('object').perform(context),
                 'actuation': actuation,
+                'evaluator_tools': LaunchConfiguration('evaluator_tools').perform(context),
             }.items(),
         ),
         Node(
@@ -124,6 +125,11 @@ def generate_launch_description() -> LaunchDescription:
                 'limits_file',
                 default_value='',
                 description='Gripper limits YAML; empty for the installed config/grippers.yaml',
+            ),
+            DeclareLaunchArgument(
+                'evaluator_tools',
+                default_value='false',
+                description='Removable support and external loads for evaluation (needs object)',
             ),
             DeclareLaunchArgument(
                 'application_domain',

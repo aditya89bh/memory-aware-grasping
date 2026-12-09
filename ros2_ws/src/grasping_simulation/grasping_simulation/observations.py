@@ -46,6 +46,9 @@ SIMULATOR_NODE = 'mujoco_ros2_control_node'
 # launch file remaps them (node-scoped remapping of SIMULATOR_NODE).
 EVALUATOR_REMAPPINGS = {
     '/mujoco_actuators_states': f'{EVALUATOR_NAMESPACE}/mujoco_actuators_states',
+    # Evaluator tools: services that change the simulated world.
+    f'/{SIMULATOR_NODE}/set_free_joint_state': f'{EVALUATOR_NAMESPACE}/set_free_joint_state',
+    '/external_wrench/apply_wrench': f'{EVALUATOR_NAMESPACE}/apply_wrench',
 }
 
 # Evaluator topics: (topic, message type, content).
@@ -58,6 +61,28 @@ EVALUATOR_TOPICS = {
         'sensor_msgs/msg/JointState',
         'MuJoCo position, velocity and actuator force share per joint',
     ),
+}
+
+# Evaluator services: (service, type, effect). apply_wrench exists only when
+# the simulation is launched with evaluator_tools:=true (ExternalWrenchPlugin).
+EVALUATOR_SERVICES = {
+    f'{EVALUATOR_NAMESPACE}/set_free_joint_state': (
+        'mujoco_ros2_control_msgs/srv/SetFreeJointState',
+        'set the pose and velocity of free bodies (grasp object, removable support)',
+    ),
+    f'{EVALUATOR_NAMESPACE}/apply_wrench': (
+        'mujoco_ros2_control_msgs/srv/ApplyExternalWrench',
+        'apply a wrench to a named body for a duration (external loads)',
+    ),
+}
+
+# Simulation services that remain on the simulator node: they change the
+# simulated world, so they are evaluator tools too, but existing tests call
+# them under this name (docs/simulation/sensing-audit.md).
+SIMULATOR_SERVICES = {
+    f'/{SIMULATOR_NODE}/set_pause': 'pause or resume the simulation',
+    f'/{SIMULATOR_NODE}/step_simulation': 'step a paused simulation',
+    f'/{SIMULATOR_NODE}/reset_world': 'reset the simulated world',
 }
 
 # Policy-visible topics of the simulated gripper system: (topic, content).

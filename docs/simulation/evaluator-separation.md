@@ -43,9 +43,45 @@ simulator node `mujoco_ros2_control_node`:
 | `/evaluator/object_odometry` | grasp object pose and twist (`nav_msgs/Odometry`) | hardware parameter `odom_topic` in `urdf/mujoco_system.xacro` |
 | `/evaluator/mujoco_actuators_states` | MuJoCo position, velocity and actuator force share per joint | launch remapping of `/mujoco_actuators_states`, scoped to the simulator node |
 
-Contact forces, object displacement and retention are read only headless,
-through MuJoCo, by tests and benchmarks (`contacts`, `force_control`,
-`parameter_response`). They are not on the ROS 2 graph.
+Contact forces are read only headless, through MuJoCo, by tests and
+benchmarks (`contacts`, `force_control`, `parameter_response`). They are
+not on the ROS 2 graph. Object displacement and retention are measured
+headless or, through ROS 2, by the evaluator tools below from
+`/evaluator/object_odometry`.
+
+### Evaluator tools (assignment 03C)
+
+Services that change the simulated world, for retention evaluation through
+the full ROS 2 loop (`EVALUATOR_SERVICES`; client:
+`grasping_simulation.ros_evaluation.RosEvaluator`):
+
+| Service | Effect | Available |
+|---|---|---|
+| `/evaluator/set_free_joint_state` | set the pose and velocity of free bodies: remove the support (move it beside the gripper) | every launch; built-in service of the simulator node, remapped from `/mujoco_ros2_control_node/set_free_joint_state` |
+| `/evaluator/apply_wrench` | apply a force to the object for a duration (external load) | `evaluator_tools:=true`: loads `ExternalWrenchPlugin` (`config/evaluator_plugins.yaml`), remapped from `/external_wrench/apply_wrench` |
+| `/mujoco_ros2_control_node/reset_world` | restore the loaded scene's initial state (optionally with the object elsewhere), reset the hardware PIDs, keep the simulation time | every launch; with `set_pause` and `step_simulation`, left under the simulator node, where `test_simulation_lifecycle` uses them (`SIMULATOR_SERVICES`) |
+
+With `evaluator_tools:=true` (needs `object`) the scene's pedestal is a
+free body (`scenes.SUPPORT_BODY`, 1 kg, same shape) instead of a static
+geom. The headless evaluation removes the static pedestal's collisions;
+moving the free body away has the same effect: on `cylinder_d50`,
+`cube_40` and a 300 g box, both grippers, the displacement under 5 N agreed
+within 0.06 mm, and the object's resting drift on the free support was
+0.2 mm or less.
+
+These services are privileged, like the evaluator topics: no application
+component may call them (`grasping_control`'s boundary test lists
+`ros_evaluation` as a ground-truth module). As with topics, this is a
+convention checked by tests, not access control; `reset_world`,
+`set_pause` and `step_simulation` were already on the graph before 03C.
+
+`ExternalWrenchPlugin` 0.1.4 rotates the requested force by the body's
+current orientation, although its message comment says the wrench is in
+the world frame. `RosEvaluator.apply_load` therefore converts a world-frame
+force into the object's frame at the start of the load; the force then
+turns with the object, while the headless `xfrc_applied` load stays in the
+world frame. For the small rotations of a retained object the difference
+is negligible; for a slipping object it is not.
 
 ## Checks
 
@@ -55,6 +91,7 @@ through MuJoCo, by tests and benchmarks (`contacts`, `force_control`,
 | `grasping_control/test/test_observation_boundary.py` | the package's code, launch files, scripts and configuration name no evaluator topic and import no ground-truth module (`contacts`, `headless`, `force_control`, `parameter_response`, `demo`, `mujoco`) |
 | `grasping_control/test/test_observation_boundary_ros.py` | on the running graph, for both grippers: the gateway subscribes only to policy topics, its controller's action topics, `/clock` and `/parameter_events`; no node except the test subscribes to an evaluator topic; each evaluator topic is published, only by the simulator node, and the unremapped name has no publisher; a goal's result carries no measured effort, and its outcome message only the documented fields |
 | `grasping_simulation/test/test_evaluator_ground_truth.py` (existing) | evaluator topics carry the expected data |
+| `grasping_simulation/test/test_evaluator_tools.py` (03C) | the tools exist only under `/evaluator`; the removable support holds the object at the grasp point, its removal drops an ungrasped object, `reset_world` restores it (with an offset); a lateral load pushes in the world direction; under the reference load a grasped object is measured retained (Robotiq servo) or not (Franka servo) |
 | `grasping_simulation/test/test_observations.py` (03A) | every policy topic has a message type; the bridge configuration forwards exactly the policy topics, none of them evaluator data, and needs two different domains |
 | `grasping_control/test/test_evaluator_isolation_ros.py` (03A) | with `application_domain`: see [the prototype](#separate-application-domain-prototype-assignment-03a) |
 
