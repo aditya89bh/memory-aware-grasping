@@ -28,8 +28,10 @@ from grasping_simulation.evaluation import (
     EvaluationRecordV2,
     EvaluatorLabel,
     GRASP_DISPLACEMENT,
+    GRASP_JOINT_EXCURSION,
     GRASP_PEAK_SPEED,
     join_by_trial,
+    joint_excursion,
     label_retention,
     LOAD_APPLIED,
     LOAD_DISPLACEMENT,
@@ -125,6 +127,7 @@ def _phases(**changes: float | None) -> dict[str, float | None]:
         LOAD_APPLIED: 1.0,
         LOAD_WINDOW: 1.0,
         GRASP_PEAK_SPEED: 0.02,
+        GRASP_JOINT_EXCURSION: 0.0,
     }
     values.update(changes)
     return values
@@ -150,6 +153,13 @@ def _phases(**changes: float | None) -> dict[str, float | None]:
         # 03D: a non-physical ejection (simulation failure) is not a gripping failure.
         ({GRASP_PEAK_SPEED: 14.0, GRASP_DISPLACEMENT: 8.5}, RetentionClass.INVALID_EVALUATION),
         ({GRASP_PEAK_SPEED: float('inf')}, RetentionClass.INVALID_EVALUATION),
+        # 03D: fingers crossed at -0.0099 m (range 0 to 0.04) at only 2 m/s.
+        ({GRASP_JOINT_EXCURSION: 0.25, GRASP_PEAK_SPEED: 2.0}, RetentionClass.INVALID_EVALUATION),
+        # 03C: fingers 0.63 mm past the limit after a capsule fell: physical.
+        (
+            {GRASP_JOINT_EXCURSION: 0.016, GRASP_DISPLACEMENT: 0.18},
+            RetentionClass.LOST_DURING_GRASP,
+        ),
         # A real drop from the grasp point stays below the speed limit.
         ({GRASP_PEAK_SPEED: 1.7, GRASP_DISPLACEMENT: 0.186}, RetentionClass.LOST_DURING_GRASP),
         # An unstable placement is not a gripping failure, even if lost later.
@@ -183,12 +193,21 @@ def test_v2_retrospective_skips_only_unrecorded_checks() -> None:
 
 
 def test_v2_physical_validity_check_is_skipped_without_its_measurement() -> None:
-    result = classify_retention_v2(_phases(**{GRASP_PEAK_SPEED: None}), V2)
+    missing = {GRASP_PEAK_SPEED: None, GRASP_JOINT_EXCURSION: None}
+    result = classify_retention_v2(_phases(**missing), V2)
     assert result.classification is RetentionClass.RETAINED
-    assert result.skipped == (GRASP_PEAK_SPEED,)
+    assert result.skipped == (GRASP_PEAK_SPEED, GRASP_JOINT_EXCURSION)
     nonphysical = classify_retention_v2(_phases(**{GRASP_PEAK_SPEED: 9.0}), V2)
     assert nonphysical.reason.startswith('non-physical simulation')
     assert nonphysical.skipped == ()
+
+
+def test_joint_excursion_is_a_fraction_of_the_range() -> None:
+    assert joint_excursion(0.02, 0.0, 0.04) == 0.0
+    assert joint_excursion(-0.01, 0.0, 0.04) == pytest.approx(0.25)
+    assert joint_excursion(0.0605, 0.0, 0.04) == pytest.approx(0.5125)
+    with pytest.raises(ValueError, match='empty joint range'):
+        joint_excursion(0.0, 0.1, 0.1)
 
 
 def test_peak_speed_from_consecutive_samples() -> None:

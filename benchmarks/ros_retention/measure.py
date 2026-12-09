@@ -72,6 +72,7 @@ evaluation.jsonl, run.json).
 from __future__ import annotations
 
 import argparse
+from collections import deque
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -120,6 +121,7 @@ from rclpy.executors import SingleThreadedExecutor
 from rclpy.node import Node
 from rclpy.parameter import Parameter
 from rclpy.utilities import try_shutdown
+from sensor_msgs.msg import JointState
 
 HERE = Path(__file__).resolve().parent
 REPOSITORY = HERE.parents[1]
@@ -150,6 +152,40 @@ def trial_id(scenario: Scenario) -> str:
     return scenario.scenario_id.replace('/', '-')
 
 
+ACTUATOR_STATES = '/evaluator/mujoco_actuators_states'
+
+
+class JointMonitor:
+    """
+    The gripper's joint positions from the evaluator's actuator states.
+
+    Evaluator only (simulator ground truth): records, per message, how far
+    the gripper's interface joints lie outside their MuJoCo range.
+    """
+
+    def __init__(self, node: Node, gripper: str) -> None:
+        """Subscribe on the evaluator's ``node`` for ``gripper``'s joints."""
+        self._ranges = scenes.joint_ranges(gripper)
+        self._lock = threading.Lock()
+        self._excursions: deque[tuple[float, float]] = deque(maxlen=50000)
+        node.create_subscription(JointState, ACTUATOR_STATES, self._on_state, 100)
+
+    def _on_state(self, message: JointState) -> None:
+        stamp = message.header.stamp.sec + message.header.stamp.nanosec * 1e-9
+        worst = 0.0
+        for name, position in zip(message.name, message.position, strict=False):
+            if name in self._ranges:
+                worst = max(worst, ev.joint_excursion(float(position), *self._ranges[name]))
+        with self._lock:
+            self._excursions.append((stamp, worst))
+
+    def largest_between(self, start: float, end: float) -> float | None:
+        """Return the largest excursion with stamps in ``[start, end]`` (None if none)."""
+        with self._lock:
+            found = [value for stamp, value in self._excursions if start <= stamp <= end]
+        return max(found) if found else None
+
+
 @dataclass
 class Roles:
     """The two roles of one launch: application and evaluator, separate nodes."""
@@ -161,6 +197,7 @@ class Roles:
     evaluator: RosEvaluator
     executors: tuple[SingleThreadedExecutor, SingleThreadedExecutor]
     threads: tuple[threading.Thread, threading.Thread]
+    joints: JointMonitor
 
     def close(self) -> None:
         """Stop spinning and destroy both nodes."""
@@ -184,6 +221,7 @@ def start_roles(gripper: str, object_name: str, profiles: ProfileSet) -> Roles:
     evaluator = RosEvaluator(
         evaluator_node, scenes.pedestal_height(gripper, object_name), spin=False
     )
+    joints = JointMonitor(evaluator_node, gripper)
     executors = (SingleThreadedExecutor(), SingleThreadedExecutor())
     executors[0].add_node(application)
     executors[1].add_node(evaluator_node)
@@ -201,6 +239,7 @@ def start_roles(gripper: str, object_name: str, profiles: ProfileSet) -> Roles:
         evaluator,
         executors,
         threads,
+        joints,
     )
     why = wait_until_ready(transport, session, STARTUP_TIMEOUT_S)
     if why:
@@ -354,6 +393,7 @@ def run_scenario(
                     for sample in roles.evaluator.samples_between(rest.stamp, held.stamp)
                 ]
             ),
+            ev.GRASP_JOINT_EXCURSION: roles.joints.largest_between(rest.stamp, held.stamp),
         }
         result = ev.classify_retention_v2(phases, criteria_v2)
         evaluation_v2 = EvaluationRecordV2(

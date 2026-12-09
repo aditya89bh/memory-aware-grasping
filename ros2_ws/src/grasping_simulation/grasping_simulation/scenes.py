@@ -89,6 +89,9 @@ class GripperScene:
     # Scene with the force actuator closed by mujoco_ros2_control's PID
     # (actuation 'force_pid'), if the gripper has one.
     force_scene: str | None = None
+    # Joints with ros2_control interfaces (in mujoco_actuators_states), whose
+    # range the evaluator checks for non-physical states.
+    interface_joints: tuple[str, ...] = ()
 
 
 # Actuation variants: 'servo' (MuJoCo position servo, the default) and
@@ -141,6 +144,7 @@ GRIPPERS: dict[str, GripperScene] = {
         actuator='finger_joint1',
         open_positions=(('finger_joint1', 0.04), ('finger_joint2', 0.04)),
         force_scene='franka_hand/ros2_control_force_scene.xml',
+        interface_joints=('finger_joint1', 'finger_joint2'),
     ),
     'robotiq_2f85': GripperScene(
         'robotiq_2f85/ros2_control_scene.xml',
@@ -148,6 +152,7 @@ GRIPPERS: dict[str, GripperScene] = {
         root_body='base_mount',
         actuator='left_driver_joint',
         force_scene='robotiq_2f85/ros2_control_force_scene.xml',
+        interface_joints=('left_driver_joint',),
     ),
 }
 
@@ -289,3 +294,18 @@ def headless_scene(
         sim.data.actuator(actuator).ctrl[0] = open_positions.get(actuator, 0.0)
     mujoco.mj_forward(sim.model, sim.data)
     return sim
+
+
+def joint_ranges(gripper: str, mjcf_dir: Path | None = None) -> dict[str, tuple[float, float]]:
+    """Return the MuJoCo range of each of the gripper's ``interface_joints``."""
+    import mujoco
+
+    path = (mjcf_dir or mjcf_directory()) / gripper_scene_file(gripper, 'force_pid')
+    model = mujoco.MjModel.from_xml_path(str(path))
+    ranges = {}
+    for name in GRIPPERS[gripper].interface_joints:
+        joint = model.joint(name)
+        if not model.jnt_limited[joint.id]:
+            raise ValueError(f'{gripper} joint {name} has no range')
+        ranges[name] = (float(joint.range[0]), float(joint.range[1]))
+    return ranges

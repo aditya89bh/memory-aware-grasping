@@ -203,14 +203,26 @@ def run_trial_v2(
         travel = abs(trial.opened - controller.position())
         # The object's path from the rest pose to the held pose, once per
         # control period (as the evaluator's samples, for the peak speed).
+        # And the gripper joints' largest excursion beyond their range.
+        ranges = scenes.joint_ranges(trial.gripper)
+
+        def excursion() -> float:
+            return max(
+                ev.joint_excursion(float(sim.data.joint(name).qpos[0]), *limits)
+                for name, limits in ranges.items()
+            )
+
         path = [(sim.time, tuple(body.xpos))]
+        excursions = [excursion()]
         for stamp, _, _ in controller.ramp(
             trial.opened, settings.open_speed, travel / settings.open_speed
         ):
             path.append((stamp, tuple(body.xpos)))
+            excursions.append(excursion())
         duration = abs(trial.target - trial.opened) / trial.speed + settings.observation_window_s
         for stamp, _, _ in controller.ramp(trial.target, trial.speed, duration):
             path.append((stamp, tuple(body.xpos)))
+            excursions.append(excursion())
         held = body.xpos.copy()
         support = sim.data.joint(scenes.SUPPORT_JOINT)
         support.qpos[0] = SUPPORT_PARKING_X
@@ -235,6 +247,7 @@ def run_trial_v2(
         ev.LOAD_APPLIED: 1.0,
         ev.LOAD_WINDOW: window,
         ev.GRASP_PEAK_SPEED: ev.peak_speed(path),
+        ev.GRASP_JOINT_EXCURSION: max(excursions),
     }
 
 

@@ -111,6 +111,7 @@ retention:
   max_load_displacement_m: 0.005
   lost_displacement_m: 0.05
   max_object_speed_m_s: 2.5  # above it during the grasp: non-physical simulation
+  max_joint_excursion: 0.1  # gripper joint beyond its range (fraction): non-physical
   window_s: 1.0
   min_window_fraction: 0.95
   post_load_s: 0.5

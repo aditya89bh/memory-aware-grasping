@@ -119,7 +119,12 @@ LOAD_WINDOW = 'load_window_s'  # measured window length, s
 # consecutive evaluator samples. Checked when present: a speed no physical
 # event of the trial can produce means the simulation itself failed.
 GRASP_PEAK_SPEED = 'grasp_peak_speed_m_s'
-OPTIONAL_MEASUREMENTS = (GRASP_PEAK_SPEED,)
+# Largest excursion of a gripper joint beyond its range between the rest and
+# the held pose, as a fraction of that range (simulator ground truth). The
+# simulator's soft joint limits allow a little; fingers driven far past
+# their limits (crossed, or opened beyond the hand) are a simulation failure.
+GRASP_JOINT_EXCURSION = 'grasp_joint_excursion'
+OPTIONAL_MEASUREMENTS = (GRASP_PEAK_SPEED, GRASP_JOINT_EXCURSION)
 
 V2_MEASUREMENTS = (
     PLACEMENT_ERROR,
@@ -158,6 +163,10 @@ class RetentionCriteriaV2:
     # object dropped from the highest grasp point reaches 1.8 m/s on the
     # floor, and the fingers close at most at 0.1 m/s (aperture).
     max_object_speed_m_s: float = 2.5
+    # Above this joint excursion (fraction of the range) the trial is
+    # non-physical: 03C's largest legitimate one (Franka fingers closing on
+    # nothing after a capsule fell) was 0.63 mm of a 40 mm range (0.016).
+    max_joint_excursion: float = 0.1
     window_s: float = 1.0
     min_window_fraction: float = 0.95  # of window_s, measured
     post_load_s: float = 0.5  # observed after the load ends
@@ -228,18 +237,20 @@ def classify_retention_v2(
         return RetentionResult(RetentionClass.INVALID_EVALUATION, 'load not applied', skipped)
     if values[LOAD_WINDOW] < criteria.min_window_fraction * criteria.window_s:
         return RetentionResult(RetentionClass.INVALID_EVALUATION, 'load window too short', skipped)
-    speed = measurements.get(GRASP_PEAK_SPEED)
-    if speed is not None:
-        checked = _finite(speed)
+    validity = (
+        (GRASP_PEAK_SPEED, criteria.max_object_speed_m_s),
+        (GRASP_JOINT_EXCURSION, criteria.max_joint_excursion),
+    )
+    for name, limit in validity:
+        if measurements.get(name) is None:
+            continue
+        checked = _finite(measurements.get(name))
         if checked is None:
-            return RetentionResult(
-                RetentionClass.INVALID_EVALUATION, f'{GRASP_PEAK_SPEED} invalid', skipped
-            )
-        if checked > criteria.max_object_speed_m_s:
+            return RetentionResult(RetentionClass.INVALID_EVALUATION, f'{name} invalid', skipped)
+        if checked > limit:
             return RetentionResult(
                 RetentionClass.INVALID_EVALUATION,
-                f'non-physical simulation: {GRASP_PEAK_SPEED} {checked:.6g} > '
-                f'{criteria.max_object_speed_m_s:.6g}',
+                f'non-physical simulation: {name} {checked:.6g} > {limit:.6g}',
                 skipped,
             )
 
@@ -303,6 +314,14 @@ def peak_speed(samples: Sequence[tuple[float, Sequence[float]]]) -> float | None
             best = speed if best is None else max(best, speed)
         previous = (stamp, position)
     return best
+
+
+def joint_excursion(position: float, lower: float, upper: float) -> float:
+    """Return how far ``position`` lies outside ``[lower, upper]``, as a fraction of the range."""
+    if not upper > lower:
+        raise ValueError(f'empty joint range [{lower}, {upper}]')
+    beyond = max(lower - position, position - upper, 0.0)
+    return beyond / (upper - lower)
 
 
 def v2_measurements_from_v1(measurements: Mapping[str, float | None]) -> dict[str, float | None]:

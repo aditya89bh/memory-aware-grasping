@@ -147,6 +147,7 @@
     "evaluator-retention/2-retrospective"
   ],
   "skipped_checks": [
+    "grasp_joint_excursion",
     "grasp_peak_speed_m_s",
     "load_applied",
     "placement_tilt_deg",
