@@ -34,19 +34,34 @@ release  Supported. An explicit command that opens to the release aperture
          the only command accepted; a successful release ends that state.
 hold     Unsupported. Holding would mean keeping a grip for a bounded time
          and knowing it held. Blockers: once a grasp goal ends the last
-         target simply stays commanded (no hold behaviour of its own);
-         cancelling holds the *measured* position, which relaxes a squeeze;
-         and no backend observes retention, so a hold could not be
-         verified. The HOLDING session state is therefore never entered.
+         target simply stays commanded (the squeeze stays at the actuator
+         limit; test/test_hold_ros.py), which is no hold behaviour of its
+         own; cancelling a loaded grasp holds the *measured* position on
+         both backends (joint_trajectory_controller and
+         parallel_gripper_controller), which relaxes the squeeze (force_pid:
+         to 55-90 %; servo: to under 6 %); and no backend observes
+         retention, so a hold could not be verified. The HOLDING session
+         state is therefore never entered.
 stop     Unsupported. Stopping would mean ceasing commanded motion at once,
-         whether or not a goal is active. Blockers: the gateway has no stop
-         interface; cancelling the active goal (``CommandHandle.cancel``) is
-         supported but only ends that goal, holding the measured position,
-         and its effect is verified afterwards (motion disposition), not
-         guaranteed; deactivating the controller is **not** a stop: with
-         force_pid the last actuator force stays applied and the fingers
-         keep moving until they meet an obstacle. There is no emergency stop
-         in this system and none is claimed.
+         whether or not a goal is active, without relaxing a grip.
+         Blockers: neither controller can hold its own current reference;
+         both hold the measured position when a goal ends early, which
+         relaxes a squeeze. A gateway stop that holds the reference sampled
+         from ``controller_state`` was prototyped and rejected: under CPU
+         load the gateway's executor saw the reference up to ~120 ms late,
+         so the held position fell behind the reference, in the opening
+         direction (1.2 mm Franka, 8-12 mrad Robotiq), and a stop at first
+         touch holds a reference at the surface, where no squeeze has been
+         commanded yet. A reliable stop has to be taken inside the
+         real-time control loop (a controller that holds its reference).
+         Cancelling the active goal (``CommandHandle.cancel``) is supported
+         but only ends that goal, holding the measured position, and its
+         effect is verified afterwards (motion disposition), not guaranteed;
+         deactivating the controller is **not** a stop: with force_pid the
+         last actuator force stays applied and the fingers keep moving until
+         they meet an obstacle. There is no emergency stop in this system
+         and none is claimed. See
+         docs/architecture/experimental-infrastructure-results.md.
 """
 
 from __future__ import annotations
@@ -80,19 +95,26 @@ FINDINGS = {
         Operation.HOLD,
         False,
         'keep a grip for a bounded time and verify it held',
-        'no hold behaviour after a grasp goal ends, cancelling relaxes a squeeze, '
-        'and no backend observes retention',
-        ('docs/simulation/control-hardening-results.md', 'test/test_cancellation_recovery_ros.py'),
+        'no hold behaviour after a grasp goal ends, cancelling relaxes a squeeze '
+        '(both controllers hold the measured position), and no backend observes retention',
+        (
+            'docs/simulation/control-hardening-results.md',
+            'test/test_cancellation_recovery_ros.py',
+            'test/test_hold_ros.py',
+        ),
     ),
     Operation.STOP: OperationFinding(
         Operation.STOP,
         False,
         'cease commanded motion at once, with or without an active goal',
-        'the gateway has no stop interface; cancelling only ends the active goal; '
-        'controller deactivation leaves the last force applied (not a stop)',
+        'neither controller holds its own reference (both hold the measured position, '
+        'relaxing a squeeze) and a gateway-side reference hold lags the controller under '
+        'load; cancelling only ends the active goal; controller deactivation leaves the '
+        'last force applied (not a stop)',
         (
             'docs/simulation/controller-deactivation.md',
             'test/test_controller_deactivation_ros.py',
+            'test/test_hold_ros.py',
         ),
     ),
 }
