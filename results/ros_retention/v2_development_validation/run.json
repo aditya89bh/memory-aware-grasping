@@ -1,0 +1,332 @@
+{
+  "scenario_set": "v2",
+  "support": "anchored",
+  "retention_rule": "evaluator-retention/2",
+  "profiles_sha256": "75ba576bc44ecbea871866dbff607eb32eb46f94dca1983e360f3d773d49680c",
+  "trials": 552,
+  "problems": [],
+  "application_subscriptions": {
+    "franka_hand/box_s030_h050_m0080_f100": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "franka_hand/box_s030_h050_m0300_f050": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "franka_hand/box_s030_h050_m0300_f100": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "franka_hand/box_s050_h050_m0080_f050": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "franka_hand/cyl_s025_h060_m0050_f100": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "franka_hand/cyl_s040_h060_m0050_f050": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "franka_hand/cyl_s040_h060_m0050_f100": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "franka_hand/cyl_s040_h060_m0250_f050": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "franka_hand/cyl_s060_h060_m0050_f100": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "franka_hand/cyl_s060_h060_m0250_f100": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "franka_hand/cylinder_d30": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "franka_hand/cylinder_d70": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "franka_hand/diag_s030_h050_m0100_f080": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "franka_hand/sph_s040_h040_m0100_f080": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "franka_hand/tall_s035_h070_m0150_f070": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "robotiq_2f85/box_s030_h050_m0080_f100": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "robotiq_2f85/box_s030_h050_m0300_f050": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "robotiq_2f85/box_s030_h050_m0300_f100": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "robotiq_2f85/box_s050_h050_m0080_f050": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "robotiq_2f85/cyl_s025_h060_m0050_f100": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "robotiq_2f85/cyl_s040_h060_m0050_f050": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "robotiq_2f85/cyl_s040_h060_m0050_f100": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "robotiq_2f85/cyl_s040_h060_m0250_f050": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "robotiq_2f85/cyl_s060_h060_m0050_f100": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "robotiq_2f85/cyl_s060_h060_m0250_f100": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "robotiq_2f85/cylinder_d30": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "robotiq_2f85/cylinder_d70": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "robotiq_2f85/diag_s030_h050_m0100_f080": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "robotiq_2f85/sph_s040_h040_m0100_f080": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "robotiq_2f85/tall_s035_h070_m0150_f070": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "franka_hand/box_s050_h050_m0080_f100": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "franka_hand/box_s050_h050_m0300_f050": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "franka_hand/cube_40": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "franka_hand/cyl_s025_h060_m0050_f050": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "franka_hand/cyl_s025_h060_m0250_f100": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "franka_hand/cyl_s040_h060_m0250_f100": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "franka_hand/cylinder_d50": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "franka_hand/diag_s040_h050_m0100_f080": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "robotiq_2f85/box_s050_h050_m0080_f100": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "robotiq_2f85/box_s050_h050_m0300_f050": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "robotiq_2f85/cube_40": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "robotiq_2f85/cyl_s025_h060_m0050_f050": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "robotiq_2f85/cyl_s025_h060_m0250_f100": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "robotiq_2f85/cyl_s040_h060_m0250_f100": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "robotiq_2f85/cylinder_d50": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ],
+    "robotiq_2f85/diag_s040_h050_m0100_f080": [
+      "/clock",
+      "/gripper/command/_action/feedback",
+      "/gripper/command/_action/status",
+      "/gripper/command_outcomes",
+      "/joint_states"
+    ]
+  }
+}
