@@ -509,10 +509,23 @@ None was applied.
 
 ## G. Validation
 
-*Filled in from the final runs (see Reproduction).*
-
-- Unit and launch tests (`colcon test`, grasping_simulation and
-  grasping_control): see the final report.
+- Local, full `colcon test` of grasping_simulation and grasping_control
+  at `bedb046`: 69 CTest targets, **1806 tests, 0 errors, 0 failures,
+  7 skipped**.
+- Under CPU load (4 busy processes on 4 CPUs): `test_grasp_cycle_ros` and
+  `test_adapter_integration_ros` passed 3 of 3 each after the gateway fix.
+- GitHub CI on this branch, at the time of writing:
+  - passed: `fbe652f`, `b5d723e`, `8456e71`, `d6aa8c1`, `1d01aba`;
+  - failed: `84226c6`, `b42f93a`, `d8b3430`. Every failure is a
+    wall-clock bound in a launch test (for example 1.26 s, 2.01 s and
+    2.98 s not less than 1.0 s; a readiness check not raised in time) or
+    an outcome after a stalled controller. These are the same classes as
+    in 03D (section F). The failing tests vary from run to run, and none
+    is in the code changed by those commits;
+  - later commits were still queued or running.
+  - A gateway "process has died" in one run is an `RCLError` from a
+    second `rcl_shutdown` at teardown, after the test ended. It is
+    pre-existing and not an assertion failure.
 - Frozen conventional baseline: `tune.py --split development` and
   `--split held_out` with `--require-clean`, then `compare.py`: **all four
   files reproduced**.
@@ -616,7 +629,8 @@ python benchmarks/conventional_baseline_tuning/compare.py /tmp/baseline
 | `5c0ee81` | E16–E18: adjustment measurements |
 | `2d4a8c7` | F19: gateway cancellation race |
 | `103f2e5` | F19: test diagnostic (additional) |
-| this commit | G22 and D15: results and the comparative sensing report (combined) |
+| `bedb046` | G22 and D15: results and the comparative sensing report (combined) |
+| this commit | G21: validation results (additional: the test run finished after `bedb046`) |
 
 The comparative sensing report (D15) is combined into this page. No
 separate commit was made for E18 (analysis only, in this page).
