@@ -84,6 +84,19 @@ def _imports(path: Path) -> set[str]:
     return names
 
 
+EXPERIMENTAL_PACKAGE = PACKAGE_ROOT / 'grasping_control' / 'experimental'
+
+
+def test_production_code_does_not_use_the_experimental_prototypes() -> None:
+    # The experimental sensing prototypes (assignment 04A) are not inputs of
+    # the application, the session, the classifier or the gateway.
+    for path in APPLICATION_FILES:
+        if path.suffix != '.py' or EXPERIMENTAL_PACKAGE in path.parents:
+            continue
+        imported = _imports(path)
+        assert not any(name.startswith('grasping_control.experimental') for name in imported), path
+
+
 def test_no_ground_truth_tooling_is_imported() -> None:
     for path in APPLICATION_FILES:
         if path.suffix != '.py' and path.parent.name != 'scripts':
