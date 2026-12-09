@@ -23,11 +23,26 @@ import json
 from pathlib import Path
 
 from grasping_simulation.evaluation import (
+    classify_retention_v2,
     EvaluationRecord,
+    EvaluationRecordV2,
     EvaluatorLabel,
+    GRASP_DISPLACEMENT,
     join_by_trial,
     label_retention,
+    LOAD_APPLIED,
+    LOAD_DISPLACEMENT,
+    LOAD_WINDOW,
+    NOT_IN_V1,
+    PLACEMENT_ERROR,
+    PLACEMENT_TILT,
+    POST_LOAD_DISPLACEMENT,
+    REMOVAL_DISPLACEMENT,
+    REST_MOTION,
+    RetentionClass,
     RetentionCriteria,
+    RetentionCriteriaV2,
+    v2_measurements_from_v1,
     write_evaluations,
 )
 import pytest
@@ -88,3 +103,99 @@ def test_records_are_joined_offline_by_trial_id() -> None:
         join_by_trial(repeated, [])
     with pytest.raises(ValueError, match='needs a trial id'):
         _record('')
+
+
+# -- criterion v2 ------------------------------------------------------------
+
+V2 = RetentionCriteriaV2()
+
+
+def _phases(**changes: float | None) -> dict[str, float | None]:
+    values: dict[str, float | None] = {
+        PLACEMENT_ERROR: 0.0002,
+        PLACEMENT_TILT: 0.1,
+        REST_MOTION: 0.0001,
+        GRASP_DISPLACEMENT: 0.0015,
+        REMOVAL_DISPLACEMENT: 0.0001,
+        LOAD_DISPLACEMENT: 0.0003,
+        POST_LOAD_DISPLACEMENT: 0.0004,
+        LOAD_APPLIED: 1.0,
+        LOAD_WINDOW: 1.0,
+    }
+    values.update(changes)
+    return values
+
+
+@pytest.mark.parametrize(
+    ('changes', 'expected'),
+    [
+        ({}, RetentionClass.RETAINED),
+        ({PLACEMENT_ERROR: 0.0013}, RetentionClass.INVALID_PLACEMENT),
+        ({PLACEMENT_TILT: 5.0}, RetentionClass.INVALID_PLACEMENT),
+        ({REST_MOTION: 0.002}, RetentionClass.INVALID_PLACEMENT),
+        ({GRASP_DISPLACEMENT: 0.186}, RetentionClass.LOST_DURING_GRASP),
+        ({REMOVAL_DISPLACEMENT: 0.09}, RetentionClass.LOST_DURING_SUPPORT_REMOVAL),
+        ({LOAD_DISPLACEMENT: 1.4}, RetentionClass.LOST_DURING_LOAD),
+        ({POST_LOAD_DISPLACEMENT: 0.3}, RetentionClass.LOST_DURING_LOAD),
+        ({GRASP_DISPLACEMENT: 0.0216}, RetentionClass.EXCESSIVE_DISPLACEMENT),
+        ({LOAD_DISPLACEMENT: 0.0075}, RetentionClass.EXCESSIVE_DISPLACEMENT),
+        ({LOAD_DISPLACEMENT: None}, RetentionClass.INVALID_EVALUATION),
+        ({GRASP_DISPLACEMENT: float('nan')}, RetentionClass.INVALID_EVALUATION),
+        ({LOAD_APPLIED: 0.0}, RetentionClass.INVALID_EVALUATION),
+        ({LOAD_WINDOW: 0.5}, RetentionClass.INVALID_EVALUATION),
+        # An unstable placement is not a gripping failure, even if lost later.
+        ({PLACEMENT_ERROR: 0.004, GRASP_DISPLACEMENT: 0.2}, RetentionClass.INVALID_PLACEMENT),
+    ],
+)
+def test_v2_classifications(changes: dict[str, float | None], expected: RetentionClass) -> None:
+    assert classify_retention_v2(_phases(**changes), V2).classification is expected
+
+
+def test_v2_never_retains_an_object_dropped_before_the_load() -> None:
+    # 03C: on the floor, a dropped object does not move under a downward load.
+    dropped = _phases(**{GRASP_DISPLACEMENT: 0.1865, LOAD_DISPLACEMENT: 0.00002})
+    assert label_retention(0.00002, CRITERIA) is EvaluatorLabel.RETAINED  # v1, unchanged
+    assert classify_retention_v2(dropped, V2).classification is RetentionClass.LOST_DURING_GRASP
+
+
+def test_v2_retrospective_skips_only_unrecorded_checks() -> None:
+    v1 = {
+        'placement_error_m': 0.0027,
+        'displacement_before_load_m': 0.1865,
+        'drift_at_support_removal_m': 0.0,
+        'displacement_under_load_m': 0.00002,
+        'load_window_s': 1.0,
+    }
+    mapped = v2_measurements_from_v1(v1)
+    assert classify_retention_v2(mapped, V2).classification is RetentionClass.INVALID_EVALUATION
+    result = classify_retention_v2(mapped, V2, retrospective=True)
+    assert result.classification is RetentionClass.INVALID_PLACEMENT
+    assert set(result.skipped) == set(NOT_IN_V1)
+
+
+def test_v2_criteria_are_validated() -> None:
+    with pytest.raises(ValueError, match='finite and positive'):
+        RetentionCriteriaV2(window_s=0.0)
+    with pytest.raises(ValueError, match='below lost_displacement_m'):
+        RetentionCriteriaV2(max_load_displacement_m=0.06)
+    with pytest.raises(ValueError, match='at most 1'):
+        RetentionCriteriaV2(min_window_fraction=1.5)
+
+
+def test_v2_records_keep_their_rule_version(tmp_path: Path) -> None:
+    result = classify_retention_v2(_phases(), V2)
+    record = EvaluationRecordV2(
+        't1',
+        'franka_hand',
+        'trajectory',
+        'cylinder_d50',
+        result.classification,
+        result.reason,
+        V2,
+        _phases(),
+    )
+    path = tmp_path / 'evaluations_v2.jsonl'
+    write_evaluations([record], path)
+    entry = json.loads(path.read_text(encoding='utf-8'))
+    assert entry['rule_version'] == 'evaluator-retention/2'
+    assert entry['classification'] == 'retained' and 'label' not in entry
