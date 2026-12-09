@@ -1,0 +1,1441 @@
+{
+ "excluded_non_physical_or_invalid_placement": {
+  "robotiq_2f85": 8
+ },
+ "scenario_trials_without_contact": [],
+ "detectors": {
+  "franka_hand": {
+   "stall_50ms": {
+    "object_trials": 180,
+    "detected": 180,
+    "missed": [],
+    "early": [],
+    "empty_trials": 9,
+    "false_alarms": [],
+    "by_class": {
+     "retained": {
+      "trials": 168,
+      "detected": 168
+     },
+     "lost_during_load": {
+      "trials": 12,
+      "detected": 12
+     }
+    },
+    "missed_count": 0,
+    "early_count": 0,
+    "false_alarm_count": 0,
+    "latency_s": {
+     "median": 0.06000000000000005,
+     "p95": 0.26000000000000023,
+     "max": 0.41000000000000025
+    }
+   },
+   "stall_100ms": {
+    "object_trials": 180,
+    "detected": 180,
+    "missed": [],
+    "early": [],
+    "empty_trials": 9,
+    "false_alarms": [],
+    "by_class": {
+     "retained": {
+      "trials": 168,
+      "detected": 168
+     },
+     "lost_during_load": {
+      "trials": 12,
+      "detected": 12
+     }
+    },
+    "missed_count": 0,
+    "early_count": 0,
+    "false_alarm_count": 0,
+    "latency_s": {
+     "median": 0.1100000000000001,
+     "p95": 0.29000000000000026,
+     "max": 0.42000000000000026
+    }
+   },
+   "stall_1000ms": {
+    "object_trials": 180,
+    "detected": 172,
+    "missed": [
+     "v2-franka_hand-box_s030_h050_m0300_f100-r1-down_5n",
+     "v2-franka_hand-box_s030_h050_m0300_f100-r1-down_2n5",
+     "v2-franka_hand-box_s030_h050_m0300_f100-r1-down_10n",
+     "v2-franka_hand-box_s030_h050_m0300_f100-r1-lateral_2n5",
+     "v2-franka_hand-box_s030_h050_m0300_f100-r2-down_5n",
+     "v2-franka_hand-box_s030_h050_m0300_f100-r2-down_2n5",
+     "v2-franka_hand-box_s030_h050_m0300_f100-r2-down_10n",
+     "v2-franka_hand-box_s030_h050_m0300_f100-r2-lateral_2n5"
+    ],
+    "early": [],
+    "empty_trials": 9,
+    "false_alarms": [],
+    "by_class": {
+     "retained": {
+      "trials": 168,
+      "detected": 160
+     },
+     "lost_during_load": {
+      "trials": 12,
+      "detected": 12
+     }
+    },
+    "missed_count": 8,
+    "early_count": 0,
+    "false_alarm_count": 0,
+    "latency_s": {
+     "median": 1.0000000000000009,
+     "p95": 1.100000000000001,
+     "max": 1.1900000000000008
+    }
+   },
+   "stall_50ms_without_stop_gate": {
+    "object_trials": 180,
+    "detected": 180,
+    "missed": [],
+    "early": [],
+    "empty_trials": 9,
+    "false_alarms": [],
+    "by_class": {
+     "retained": {
+      "trials": 168,
+      "detected": 168
+     },
+     "lost_during_load": {
+      "trials": 12,
+      "detected": 12
+     }
+    },
+    "missed_count": 0,
+    "early_count": 0,
+    "false_alarm_count": 0,
+    "latency_s": {
+     "median": 0.06000000000000005,
+     "p95": 0.26000000000000023,
+     "max": 0.41000000000000025
+    }
+   },
+   "velocity_drop": {
+    "object_trials": 180,
+    "detected": 180,
+    "missed": [],
+    "early": [],
+    "empty_trials": 9,
+    "false_alarms": [],
+    "by_class": {
+     "retained": {
+      "trials": 168,
+      "detected": 168
+     },
+     "lost_during_load": {
+      "trials": 12,
+      "detected": 12
+     }
+    },
+    "missed_count": 0,
+    "early_count": 0,
+    "false_alarm_count": 0,
+    "latency_s": {
+     "median": 0.0,
+     "p95": 0.010000000000000009,
+     "max": 0.030000000000000027
+    }
+   },
+   "ramp_lag_0.0005": {
+    "object_trials": 180,
+    "detected": 0,
+    "missed": [],
+    "early": [
+     "v2-franka_hand-box_s030_h050_m0080_f100-r0-down_5n",
+     "v2-franka_hand-box_s030_h050_m0080_f100-r0-down_2n5",
+     "v2-franka_hand-box_s030_h050_m0080_f100-r0-down_10n",
+     "v2-franka_hand-box_s030_h050_m0080_f100-r0-lateral_2n5",
+     "v2-franka_hand-box_s030_h050_m0080_f100-r1-down_5n",
+     "v2-franka_hand-box_s030_h050_m0080_f100-r1-down_2n5",
+     "v2-franka_hand-box_s030_h050_m0080_f100-r1-down_10n",
+     "v2-franka_hand-box_s030_h050_m0080_f100-r1-lateral_2n5",
+     "v2-franka_hand-box_s030_h050_m0080_f100-r2-down_5n",
+     "v2-franka_hand-box_s030_h050_m0080_f100-r2-down_2n5",
+     "v2-franka_hand-box_s030_h050_m0080_f100-r2-down_10n",
+     "v2-franka_hand-box_s030_h050_m0080_f100-r2-lateral_2n5",
+     "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_5n",
+     "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_2n5",
+     "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_10n",
+     "v2-franka_hand-box_s030_h050_m0300_f050-r0-lateral_2n5",
+     "v2-franka_hand-box_s030_h050_m0300_f050-r1-down_5n",
+     "v2-franka_hand-box_s030_h050_m0300_f050-r1-down_2n5",
+     "v2-franka_hand-box_s030_h050_m0300_f050-r1-down_10n",
+     "v2-franka_hand-box_s030_h050_m0300_f050-r1-lateral_2n5",
+     "v2-franka_hand-box_s030_h050_m0300_f050-r2-down_5n",
+     "v2-franka_hand-box_s030_h050_m0300_f050-r2-down_2n5",
+     "v2-franka_hand-box_s030_h050_m0300_f050-r2-down_10n",
+     "v2-franka_hand-box_s030_h050_m0300_f050-r2-lateral_2n5",
+     "v2-franka_hand-box_s030_h050_m0300_f100-r0-down_5n",
+     "v2-franka_hand-box_s030_h050_m0300_f100-r0-down_2n5",
+     "v2-franka_hand-box_s030_h050_m0300_f100-r0-down_10n",
+     "v2-franka_hand-box_s030_h050_m0300_f100-r0-lateral_2n5",
+     "v2-franka_hand-box_s030_h050_m0300_f100-r1-down_5n",
+     "v2-franka_hand-box_s030_h050_m0300_f100-r1-down_2n5",
+     "v2-franka_hand-box_s030_h050_m0300_f100-r1-down_10n",
+     "v2-franka_hand-box_s030_h050_m0300_f100-r1-lateral_2n5",
+     "v2-franka_hand-box_s030_h050_m0300_f100-r2-down_5n",
+     "v2-franka_hand-box_s030_h050_m0300_f100-r2-down_2n5",
+     "v2-franka_hand-box_s030_h050_m0300_f100-r2-down_10n",
+     "v2-franka_hand-box_s030_h050_m0300_f100-r2-lateral_2n5",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_5n",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_2n5",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_10n",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r0-lateral_2n5",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r1-down_5n",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r1-down_2n5",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r1-down_10n",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r1-lateral_2n5",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r2-down_5n",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r2-down_2n5",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r2-down_10n",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r2-lateral_2n5",
+     "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-down_5n",
+     "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-down_2n5",
+     "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-down_10n",
+     "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-lateral_2n5",
+     "v2-franka_hand-cyl_s025_h060_m0050_f100-r1-down_5n",
+     "v2-franka_hand-cyl_s025_h060_m0050_f100-r1-down_2n5",
+     "v2-franka_hand-cyl_s025_h060_m0050_f100-r1-down_10n",
+     "v2-franka_hand-cyl_s025_h060_m0050_f100-r1-lateral_2n5",
+     "v2-franka_hand-cyl_s025_h060_m0050_f100-r2-down_5n",
+     "v2-franka_hand-cyl_s025_h060_m0050_f100-r2-down_2n5",
+     "v2-franka_hand-cyl_s025_h060_m0050_f100-r2-down_10n",
+     "v2-franka_hand-cyl_s025_h060_m0050_f100-r2-lateral_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_5n",
+     "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_10n",
+     "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-lateral_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-down_5n",
+     "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-down_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-down_10n",
+     "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-lateral_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0050_f050-r2-down_5n",
+     "v2-franka_hand-cyl_s040_h060_m0050_f050-r2-down_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0050_f050-r2-down_10n",
+     "v2-franka_hand-cyl_s040_h060_m0050_f050-r2-lateral_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-down_5n",
+     "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-down_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-down_10n",
+     "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-lateral_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0050_f100-r1-down_5n",
+     "v2-franka_hand-cyl_s040_h060_m0050_f100-r1-down_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0050_f100-r1-down_10n",
+     "v2-franka_hand-cyl_s040_h060_m0050_f100-r1-lateral_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0050_f100-r2-down_5n",
+     "v2-franka_hand-cyl_s040_h060_m0050_f100-r2-down_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0050_f100-r2-down_10n",
+     "v2-franka_hand-cyl_s040_h060_m0050_f100-r2-lateral_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_5n",
+     "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_10n",
+     "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-lateral_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0250_f050-r1-down_5n",
+     "v2-franka_hand-cyl_s040_h060_m0250_f050-r1-down_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0250_f050-r1-down_10n",
+     "v2-franka_hand-cyl_s040_h060_m0250_f050-r1-lateral_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0250_f050-r2-down_5n",
+     "v2-franka_hand-cyl_s040_h060_m0250_f050-r2-down_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0250_f050-r2-down_10n",
+     "v2-franka_hand-cyl_s040_h060_m0250_f050-r2-lateral_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-down_5n",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-down_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-down_10n",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-lateral_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r1-down_5n",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r1-down_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r1-down_10n",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r1-lateral_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r2-down_5n",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r2-down_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r2-down_10n",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r2-lateral_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-down_5n",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-down_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-down_10n",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-lateral_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r1-down_5n",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r1-down_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r1-down_10n",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r1-lateral_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r2-down_5n",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r2-down_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r2-down_10n",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r2-lateral_2n5",
+     "v2-franka_hand-cylinder_d30-r0-down_5n",
+     "v2-franka_hand-cylinder_d30-r0-down_2n5",
+     "v2-franka_hand-cylinder_d30-r0-down_10n",
+     "v2-franka_hand-cylinder_d30-r0-lateral_2n5",
+     "v2-franka_hand-cylinder_d30-r1-down_5n",
+     "v2-franka_hand-cylinder_d30-r1-down_2n5",
+     "v2-franka_hand-cylinder_d30-r1-down_10n",
+     "v2-franka_hand-cylinder_d30-r1-lateral_2n5",
+     "v2-franka_hand-cylinder_d30-r2-down_5n",
+     "v2-franka_hand-cylinder_d30-r2-down_2n5",
+     "v2-franka_hand-cylinder_d30-r2-down_10n",
+     "v2-franka_hand-cylinder_d30-r2-lateral_2n5",
+     "v2-franka_hand-cylinder_d70-r0-down_5n",
+     "v2-franka_hand-cylinder_d70-r0-down_2n5",
+     "v2-franka_hand-cylinder_d70-r0-down_10n",
+     "v2-franka_hand-cylinder_d70-r0-lateral_2n5",
+     "v2-franka_hand-cylinder_d70-r1-down_5n",
+     "v2-franka_hand-cylinder_d70-r1-down_2n5",
+     "v2-franka_hand-cylinder_d70-r1-down_10n",
+     "v2-franka_hand-cylinder_d70-r1-lateral_2n5",
+     "v2-franka_hand-cylinder_d70-r2-down_5n",
+     "v2-franka_hand-cylinder_d70-r2-down_2n5",
+     "v2-franka_hand-cylinder_d70-r2-down_10n",
+     "v2-franka_hand-cylinder_d70-r2-lateral_2n5",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r0-down_5n",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r0-down_2n5",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r0-down_10n",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r0-lateral_2n5",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r1-down_5n",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r1-down_2n5",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r1-down_10n",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r1-lateral_2n5",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r2-down_5n",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r2-down_2n5",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r2-down_10n",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r2-lateral_2n5",
+     "v2-franka_hand-sph_s040_h040_m0100_f080-r0-down_5n",
+     "v2-franka_hand-sph_s040_h040_m0100_f080-r0-down_2n5",
+     "v2-franka_hand-sph_s040_h040_m0100_f080-r0-down_10n",
+     "v2-franka_hand-sph_s040_h040_m0100_f080-r0-lateral_2n5",
+     "v2-franka_hand-sph_s040_h040_m0100_f080-r1-down_5n",
+     "v2-franka_hand-sph_s040_h040_m0100_f080-r1-down_2n5",
+     "v2-franka_hand-sph_s040_h040_m0100_f080-r1-down_10n",
+     "v2-franka_hand-sph_s040_h040_m0100_f080-r1-lateral_2n5",
+     "v2-franka_hand-sph_s040_h040_m0100_f080-r2-down_5n",
+     "v2-franka_hand-sph_s040_h040_m0100_f080-r2-down_2n5",
+     "v2-franka_hand-sph_s040_h040_m0100_f080-r2-down_10n",
+     "v2-franka_hand-sph_s040_h040_m0100_f080-r2-lateral_2n5",
+     "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_5n",
+     "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_2n5",
+     "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_10n",
+     "v2-franka_hand-tall_s035_h070_m0150_f070-r0-lateral_2n5",
+     "v2-franka_hand-tall_s035_h070_m0150_f070-r1-down_5n",
+     "v2-franka_hand-tall_s035_h070_m0150_f070-r1-down_2n5",
+     "v2-franka_hand-tall_s035_h070_m0150_f070-r1-down_10n",
+     "v2-franka_hand-tall_s035_h070_m0150_f070-r1-lateral_2n5",
+     "v2-franka_hand-tall_s035_h070_m0150_f070-r2-down_5n",
+     "v2-franka_hand-tall_s035_h070_m0150_f070-r2-down_2n5",
+     "v2-franka_hand-tall_s035_h070_m0150_f070-r2-down_10n",
+     "v2-franka_hand-tall_s035_h070_m0150_f070-r2-lateral_2n5"
+    ],
+    "empty_trials": 9,
+    "false_alarms": [
+     "empty-franka_hand-small",
+     "closed_stop-franka_hand-small",
+     "open_stop-franka_hand-small",
+     "empty-franka_hand-medium",
+     "closed_stop-franka_hand-medium",
+     "open_stop-franka_hand-medium",
+     "empty-franka_hand-large",
+     "closed_stop-franka_hand-large",
+     "open_stop-franka_hand-large"
+    ],
+    "by_class": {
+     "retained": {
+      "trials": 168,
+      "detected": 0
+     },
+     "lost_during_load": {
+      "trials": 12,
+      "detected": 0
+     }
+    },
+    "missed_count": 0,
+    "early_count": 180,
+    "false_alarm_count": 9
+   },
+   "ramp_lag_0.001": {
+    "object_trials": 180,
+    "detected": 0,
+    "missed": [],
+    "early": [
+     "v2-franka_hand-box_s030_h050_m0080_f100-r0-down_5n",
+     "v2-franka_hand-box_s030_h050_m0080_f100-r0-down_2n5",
+     "v2-franka_hand-box_s030_h050_m0080_f100-r0-down_10n",
+     "v2-franka_hand-box_s030_h050_m0080_f100-r0-lateral_2n5",
+     "v2-franka_hand-box_s030_h050_m0080_f100-r1-down_5n",
+     "v2-franka_hand-box_s030_h050_m0080_f100-r1-down_2n5",
+     "v2-franka_hand-box_s030_h050_m0080_f100-r1-down_10n",
+     "v2-franka_hand-box_s030_h050_m0080_f100-r1-lateral_2n5",
+     "v2-franka_hand-box_s030_h050_m0080_f100-r2-down_5n",
+     "v2-franka_hand-box_s030_h050_m0080_f100-r2-down_2n5",
+     "v2-franka_hand-box_s030_h050_m0080_f100-r2-down_10n",
+     "v2-franka_hand-box_s030_h050_m0080_f100-r2-lateral_2n5",
+     "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_5n",
+     "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_2n5",
+     "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_10n",
+     "v2-franka_hand-box_s030_h050_m0300_f050-r0-lateral_2n5",
+     "v2-franka_hand-box_s030_h050_m0300_f050-r1-down_5n",
+     "v2-franka_hand-box_s030_h050_m0300_f050-r1-down_2n5",
+     "v2-franka_hand-box_s030_h050_m0300_f050-r1-down_10n",
+     "v2-franka_hand-box_s030_h050_m0300_f050-r1-lateral_2n5",
+     "v2-franka_hand-box_s030_h050_m0300_f050-r2-down_5n",
+     "v2-franka_hand-box_s030_h050_m0300_f050-r2-down_2n5",
+     "v2-franka_hand-box_s030_h050_m0300_f050-r2-down_10n",
+     "v2-franka_hand-box_s030_h050_m0300_f050-r2-lateral_2n5",
+     "v2-franka_hand-box_s030_h050_m0300_f100-r0-down_5n",
+     "v2-franka_hand-box_s030_h050_m0300_f100-r0-down_2n5",
+     "v2-franka_hand-box_s030_h050_m0300_f100-r0-down_10n",
+     "v2-franka_hand-box_s030_h050_m0300_f100-r0-lateral_2n5",
+     "v2-franka_hand-box_s030_h050_m0300_f100-r1-down_5n",
+     "v2-franka_hand-box_s030_h050_m0300_f100-r1-down_2n5",
+     "v2-franka_hand-box_s030_h050_m0300_f100-r1-down_10n",
+     "v2-franka_hand-box_s030_h050_m0300_f100-r1-lateral_2n5",
+     "v2-franka_hand-box_s030_h050_m0300_f100-r2-down_5n",
+     "v2-franka_hand-box_s030_h050_m0300_f100-r2-down_2n5",
+     "v2-franka_hand-box_s030_h050_m0300_f100-r2-down_10n",
+     "v2-franka_hand-box_s030_h050_m0300_f100-r2-lateral_2n5",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_5n",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_2n5",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_10n",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r0-lateral_2n5",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r1-down_5n",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r1-down_2n5",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r1-down_10n",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r1-lateral_2n5",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r2-down_5n",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r2-down_2n5",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r2-down_10n",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r2-lateral_2n5",
+     "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-down_5n",
+     "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-down_2n5",
+     "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-down_10n",
+     "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-lateral_2n5",
+     "v2-franka_hand-cyl_s025_h060_m0050_f100-r1-down_5n",
+     "v2-franka_hand-cyl_s025_h060_m0050_f100-r1-down_2n5",
+     "v2-franka_hand-cyl_s025_h060_m0050_f100-r1-down_10n",
+     "v2-franka_hand-cyl_s025_h060_m0050_f100-r1-lateral_2n5",
+     "v2-franka_hand-cyl_s025_h060_m0050_f100-r2-down_5n",
+     "v2-franka_hand-cyl_s025_h060_m0050_f100-r2-down_2n5",
+     "v2-franka_hand-cyl_s025_h060_m0050_f100-r2-down_10n",
+     "v2-franka_hand-cyl_s025_h060_m0050_f100-r2-lateral_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_5n",
+     "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_10n",
+     "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-lateral_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-down_5n",
+     "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-down_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-down_10n",
+     "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-lateral_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0050_f050-r2-down_5n",
+     "v2-franka_hand-cyl_s040_h060_m0050_f050-r2-down_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0050_f050-r2-down_10n",
+     "v2-franka_hand-cyl_s040_h060_m0050_f050-r2-lateral_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-down_5n",
+     "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-down_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-down_10n",
+     "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-lateral_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0050_f100-r1-down_5n",
+     "v2-franka_hand-cyl_s040_h060_m0050_f100-r1-down_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0050_f100-r1-down_10n",
+     "v2-franka_hand-cyl_s040_h060_m0050_f100-r1-lateral_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0050_f100-r2-down_5n",
+     "v2-franka_hand-cyl_s040_h060_m0050_f100-r2-down_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0050_f100-r2-down_10n",
+     "v2-franka_hand-cyl_s040_h060_m0050_f100-r2-lateral_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_5n",
+     "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_10n",
+     "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-lateral_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0250_f050-r1-down_5n",
+     "v2-franka_hand-cyl_s040_h060_m0250_f050-r1-down_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0250_f050-r1-down_10n",
+     "v2-franka_hand-cyl_s040_h060_m0250_f050-r1-lateral_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0250_f050-r2-down_5n",
+     "v2-franka_hand-cyl_s040_h060_m0250_f050-r2-down_2n5",
+     "v2-franka_hand-cyl_s040_h060_m0250_f050-r2-down_10n",
+     "v2-franka_hand-cyl_s040_h060_m0250_f050-r2-lateral_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-down_5n",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-down_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-down_10n",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-lateral_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r1-down_5n",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r1-down_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r1-down_10n",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r1-lateral_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r2-down_5n",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r2-down_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r2-down_10n",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r2-lateral_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-down_5n",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-down_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-down_10n",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-lateral_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r1-down_5n",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r1-down_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r1-down_10n",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r1-lateral_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r2-down_5n",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r2-down_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r2-down_10n",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r2-lateral_2n5",
+     "v2-franka_hand-cylinder_d30-r0-down_5n",
+     "v2-franka_hand-cylinder_d30-r0-down_2n5",
+     "v2-franka_hand-cylinder_d30-r0-down_10n",
+     "v2-franka_hand-cylinder_d30-r0-lateral_2n5",
+     "v2-franka_hand-cylinder_d30-r1-down_5n",
+     "v2-franka_hand-cylinder_d30-r1-down_2n5",
+     "v2-franka_hand-cylinder_d30-r1-down_10n",
+     "v2-franka_hand-cylinder_d30-r1-lateral_2n5",
+     "v2-franka_hand-cylinder_d30-r2-down_5n",
+     "v2-franka_hand-cylinder_d30-r2-down_2n5",
+     "v2-franka_hand-cylinder_d30-r2-down_10n",
+     "v2-franka_hand-cylinder_d30-r2-lateral_2n5",
+     "v2-franka_hand-cylinder_d70-r0-down_5n",
+     "v2-franka_hand-cylinder_d70-r0-down_2n5",
+     "v2-franka_hand-cylinder_d70-r0-down_10n",
+     "v2-franka_hand-cylinder_d70-r0-lateral_2n5",
+     "v2-franka_hand-cylinder_d70-r1-down_5n",
+     "v2-franka_hand-cylinder_d70-r1-down_2n5",
+     "v2-franka_hand-cylinder_d70-r1-down_10n",
+     "v2-franka_hand-cylinder_d70-r1-lateral_2n5",
+     "v2-franka_hand-cylinder_d70-r2-down_5n",
+     "v2-franka_hand-cylinder_d70-r2-down_2n5",
+     "v2-franka_hand-cylinder_d70-r2-down_10n",
+     "v2-franka_hand-cylinder_d70-r2-lateral_2n5",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r0-down_5n",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r0-down_2n5",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r0-down_10n",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r0-lateral_2n5",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r1-down_5n",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r1-down_2n5",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r1-down_10n",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r1-lateral_2n5",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r2-down_5n",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r2-down_2n5",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r2-down_10n",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r2-lateral_2n5",
+     "v2-franka_hand-sph_s040_h040_m0100_f080-r0-down_5n",
+     "v2-franka_hand-sph_s040_h040_m0100_f080-r0-down_2n5",
+     "v2-franka_hand-sph_s040_h040_m0100_f080-r0-down_10n",
+     "v2-franka_hand-sph_s040_h040_m0100_f080-r0-lateral_2n5",
+     "v2-franka_hand-sph_s040_h040_m0100_f080-r1-down_5n",
+     "v2-franka_hand-sph_s040_h040_m0100_f080-r1-down_2n5",
+     "v2-franka_hand-sph_s040_h040_m0100_f080-r1-down_10n",
+     "v2-franka_hand-sph_s040_h040_m0100_f080-r1-lateral_2n5",
+     "v2-franka_hand-sph_s040_h040_m0100_f080-r2-down_5n",
+     "v2-franka_hand-sph_s040_h040_m0100_f080-r2-down_2n5",
+     "v2-franka_hand-sph_s040_h040_m0100_f080-r2-down_10n",
+     "v2-franka_hand-sph_s040_h040_m0100_f080-r2-lateral_2n5",
+     "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_5n",
+     "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_2n5",
+     "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_10n",
+     "v2-franka_hand-tall_s035_h070_m0150_f070-r0-lateral_2n5",
+     "v2-franka_hand-tall_s035_h070_m0150_f070-r1-down_5n",
+     "v2-franka_hand-tall_s035_h070_m0150_f070-r1-down_2n5",
+     "v2-franka_hand-tall_s035_h070_m0150_f070-r1-down_10n",
+     "v2-franka_hand-tall_s035_h070_m0150_f070-r1-lateral_2n5",
+     "v2-franka_hand-tall_s035_h070_m0150_f070-r2-down_5n",
+     "v2-franka_hand-tall_s035_h070_m0150_f070-r2-down_2n5",
+     "v2-franka_hand-tall_s035_h070_m0150_f070-r2-down_10n",
+     "v2-franka_hand-tall_s035_h070_m0150_f070-r2-lateral_2n5"
+    ],
+    "empty_trials": 9,
+    "false_alarms": [
+     "empty-franka_hand-small",
+     "closed_stop-franka_hand-small",
+     "empty-franka_hand-medium",
+     "closed_stop-franka_hand-medium",
+     "empty-franka_hand-large",
+     "closed_stop-franka_hand-large"
+    ],
+    "by_class": {
+     "retained": {
+      "trials": 168,
+      "detected": 0
+     },
+     "lost_during_load": {
+      "trials": 12,
+      "detected": 0
+     }
+    },
+    "missed_count": 0,
+    "early_count": 180,
+    "false_alarm_count": 6
+   },
+   "ramp_lag_0.002": {
+    "object_trials": 180,
+    "detected": 120,
+    "missed": [],
+    "early": [
+     "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_5n",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_2n5",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_10n",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r0-lateral_2n5",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r1-down_5n",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r1-down_2n5",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r1-down_10n",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r1-lateral_2n5",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r2-down_5n",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r2-down_2n5",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r2-down_10n",
+     "v2-franka_hand-box_s050_h050_m0080_f050-r2-lateral_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-down_5n",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-down_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-down_10n",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-lateral_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r1-down_5n",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r1-down_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r1-down_10n",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r1-lateral_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r2-down_5n",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r2-down_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r2-down_10n",
+     "v2-franka_hand-cyl_s060_h060_m0050_f100-r2-lateral_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-down_5n",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-down_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-down_10n",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-lateral_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r1-down_5n",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r1-down_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r1-down_10n",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r1-lateral_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r2-down_5n",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r2-down_2n5",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r2-down_10n",
+     "v2-franka_hand-cyl_s060_h060_m0250_f100-r2-lateral_2n5",
+     "v2-franka_hand-cylinder_d70-r0-down_5n",
+     "v2-franka_hand-cylinder_d70-r0-down_2n5",
+     "v2-franka_hand-cylinder_d70-r0-down_10n",
+     "v2-franka_hand-cylinder_d70-r0-lateral_2n5",
+     "v2-franka_hand-cylinder_d70-r1-down_5n",
+     "v2-franka_hand-cylinder_d70-r1-down_2n5",
+     "v2-franka_hand-cylinder_d70-r1-down_10n",
+     "v2-franka_hand-cylinder_d70-r1-lateral_2n5",
+     "v2-franka_hand-cylinder_d70-r2-down_5n",
+     "v2-franka_hand-cylinder_d70-r2-down_2n5",
+     "v2-franka_hand-cylinder_d70-r2-down_10n",
+     "v2-franka_hand-cylinder_d70-r2-lateral_2n5",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r0-down_5n",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r0-down_2n5",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r0-down_10n",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r0-lateral_2n5",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r1-down_5n",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r1-down_2n5",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r1-down_10n",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r1-lateral_2n5",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r2-down_5n",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r2-down_2n5",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r2-down_10n",
+     "v2-franka_hand-diag_s030_h050_m0100_f080-r2-lateral_2n5"
+    ],
+    "empty_trials": 9,
+    "false_alarms": [
+     "empty-franka_hand-medium",
+     "closed_stop-franka_hand-medium",
+     "empty-franka_hand-large",
+     "closed_stop-franka_hand-large"
+    ],
+    "by_class": {
+     "retained": {
+      "trials": 168,
+      "detected": 111
+     },
+     "lost_during_load": {
+      "trials": 12,
+      "detected": 9
+     }
+    },
+    "missed_count": 0,
+    "early_count": 60,
+    "false_alarm_count": 4,
+    "latency_s": {
+     "median": 0.015000000000000013,
+     "p95": 0.030000000000000027,
+     "max": 0.030000000000000027
+    }
+   },
+   "touch_both_0.05N": {
+    "object_trials": 180,
+    "detected": 180,
+    "missed": [],
+    "early": [],
+    "empty_trials": 9,
+    "false_alarms": [],
+    "by_class": {
+     "retained": {
+      "trials": 168,
+      "detected": 168
+     },
+     "lost_during_load": {
+      "trials": 12,
+      "detected": 12
+     }
+    },
+    "missed_count": 0,
+    "early_count": 0,
+    "false_alarm_count": 0,
+    "latency_s": {
+     "median": 0.010000000000000009,
+     "p95": 0.26000000000000023,
+     "max": 0.31000000000000016
+    }
+   },
+   "touch_any_0.05N": {
+    "object_trials": 180,
+    "detected": 180,
+    "missed": [],
+    "early": [],
+    "empty_trials": 9,
+    "false_alarms": [],
+    "by_class": {
+     "retained": {
+      "trials": 168,
+      "detected": 168
+     },
+     "lost_during_load": {
+      "trials": 12,
+      "detected": 12
+     }
+    },
+    "missed_count": 0,
+    "early_count": 0,
+    "false_alarm_count": 0,
+    "latency_s": {
+     "median": 0.0,
+     "p95": 0.0,
+     "max": 0.0
+    }
+   },
+   "touch_both_0.5N": {
+    "object_trials": 180,
+    "detected": 180,
+    "missed": [],
+    "early": [],
+    "empty_trials": 9,
+    "false_alarms": [],
+    "by_class": {
+     "retained": {
+      "trials": 168,
+      "detected": 168
+     },
+     "lost_during_load": {
+      "trials": 12,
+      "detected": 12
+     }
+    },
+    "missed_count": 0,
+    "early_count": 0,
+    "false_alarm_count": 0,
+    "latency_s": {
+     "median": 0.020000000000000018,
+     "p95": 0.26000000000000023,
+     "max": 0.31000000000000016
+    }
+   },
+   "touch_any_0.5N": {
+    "object_trials": 180,
+    "detected": 180,
+    "missed": [],
+    "early": [],
+    "empty_trials": 9,
+    "false_alarms": [],
+    "by_class": {
+     "retained": {
+      "trials": 168,
+      "detected": 168
+     },
+     "lost_during_load": {
+      "trials": 12,
+      "detected": 12
+     }
+    },
+    "missed_count": 0,
+    "early_count": 0,
+    "false_alarm_count": 0,
+    "latency_s": {
+     "median": 0.0,
+     "p95": 0.0,
+     "max": 0.010000000000000009
+    }
+   }
+  },
+  "robotiq_2f85": {
+   "stall_50ms": {
+    "object_trials": 172,
+    "detected": 172,
+    "missed": [],
+    "early": [],
+    "empty_trials": 9,
+    "false_alarms": [],
+    "by_class": {
+     "retained": {
+      "trials": 157,
+      "detected": 157
+     },
+     "lost_during_load": {
+      "trials": 2,
+      "detected": 2
+     },
+     "excessive_displacement": {
+      "trials": 13,
+      "detected": 13
+     }
+    },
+    "missed_count": 0,
+    "early_count": 0,
+    "false_alarm_count": 0,
+    "latency_s": {
+     "median": 0.08999999999999997,
+     "p95": 0.3600000000000002,
+     "max": 0.39000000000000024
+    }
+   },
+   "stall_100ms": {
+    "object_trials": 172,
+    "detected": 172,
+    "missed": [],
+    "early": [],
+    "empty_trials": 9,
+    "false_alarms": [],
+    "by_class": {
+     "retained": {
+      "trials": 157,
+      "detected": 157
+     },
+     "lost_during_load": {
+      "trials": 2,
+      "detected": 2
+     },
+     "excessive_displacement": {
+      "trials": 13,
+      "detected": 13
+     }
+    },
+    "missed_count": 0,
+    "early_count": 0,
+    "false_alarm_count": 0,
+    "latency_s": {
+     "median": 0.13000000000000012,
+     "p95": 0.40000000000000024,
+     "max": 0.4400000000000003
+    }
+   },
+   "stall_1000ms": {
+    "object_trials": 172,
+    "detected": 160,
+    "missed": [
+     "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_5n",
+     "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_2n5",
+     "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_10n",
+     "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-lateral_2n5",
+     "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_5n",
+     "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_2n5",
+     "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_10n",
+     "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-lateral_2n5",
+     "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_5n",
+     "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_2n5",
+     "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_10n",
+     "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-lateral_2n5"
+    ],
+    "early": [],
+    "empty_trials": 9,
+    "false_alarms": [],
+    "by_class": {
+     "retained": {
+      "trials": 157,
+      "detected": 157
+     },
+     "lost_during_load": {
+      "trials": 2,
+      "detected": 2
+     },
+     "excessive_displacement": {
+      "trials": 13,
+      "detected": 1
+     }
+    },
+    "missed_count": 12,
+    "early_count": 0,
+    "false_alarm_count": 0,
+    "latency_s": {
+     "median": 0.9800000000000008,
+     "p95": 1.0300000000000007,
+     "max": 1.040000000000001
+    }
+   },
+   "stall_50ms_without_stop_gate": {
+    "object_trials": 172,
+    "detected": 172,
+    "missed": [],
+    "early": [],
+    "empty_trials": 9,
+    "false_alarms": [
+     "closed_stop-robotiq_2f85-small",
+     "closed_stop-robotiq_2f85-medium",
+     "closed_stop-robotiq_2f85-large"
+    ],
+    "by_class": {
+     "retained": {
+      "trials": 157,
+      "detected": 157
+     },
+     "lost_during_load": {
+      "trials": 2,
+      "detected": 2
+     },
+     "excessive_displacement": {
+      "trials": 13,
+      "detected": 13
+     }
+    },
+    "missed_count": 0,
+    "early_count": 0,
+    "false_alarm_count": 3,
+    "latency_s": {
+     "median": 0.08999999999999997,
+     "p95": 0.3600000000000002,
+     "max": 0.39000000000000024
+    }
+   },
+   "velocity_drop": {
+    "object_trials": 172,
+    "detected": 172,
+    "missed": [],
+    "early": [],
+    "empty_trials": 9,
+    "false_alarms": [],
+    "by_class": {
+     "retained": {
+      "trials": 157,
+      "detected": 157
+     },
+     "lost_during_load": {
+      "trials": 2,
+      "detected": 2
+     },
+     "excessive_displacement": {
+      "trials": 13,
+      "detected": 13
+     }
+    },
+    "missed_count": 0,
+    "early_count": 0,
+    "false_alarm_count": 0,
+    "latency_s": {
+     "median": 0.020000000000000018,
+     "p95": 0.06000000000000005,
+     "max": 0.07000000000000006
+    }
+   },
+   "ramp_lag_0.02": {
+    "object_trials": 172,
+    "detected": 4,
+    "missed": [],
+    "early": [
+     "v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_5n",
+     "v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_10n",
+     "v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-lateral_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0080_f100-r1-down_5n",
+     "v2-robotiq_2f85-box_s030_h050_m0080_f100-r1-down_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0080_f100-r1-down_10n",
+     "v2-robotiq_2f85-box_s030_h050_m0080_f100-r1-lateral_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0080_f100-r2-down_5n",
+     "v2-robotiq_2f85-box_s030_h050_m0080_f100-r2-down_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0080_f100-r2-down_10n",
+     "v2-robotiq_2f85-box_s030_h050_m0080_f100-r2-lateral_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f050-r0-down_5n",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f050-r0-down_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f050-r0-down_10n",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f050-r0-lateral_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f050-r1-down_5n",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f050-r1-down_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f050-r1-down_10n",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f050-r1-lateral_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f050-r2-down_5n",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f050-r2-down_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f050-r2-down_10n",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f050-r2-lateral_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f100-r0-down_5n",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f100-r0-down_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f100-r0-down_10n",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f100-r0-lateral_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f100-r1-down_5n",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f100-r1-down_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f100-r1-down_10n",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f100-r1-lateral_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f100-r2-down_5n",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f100-r2-down_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f100-r2-down_10n",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f100-r2-lateral_2n5",
+     "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_5n",
+     "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_2n5",
+     "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_10n",
+     "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-lateral_2n5",
+     "v2-robotiq_2f85-box_s050_h050_m0080_f050-r1-down_5n",
+     "v2-robotiq_2f85-box_s050_h050_m0080_f050-r1-down_2n5",
+     "v2-robotiq_2f85-box_s050_h050_m0080_f050-r1-down_10n",
+     "v2-robotiq_2f85-box_s050_h050_m0080_f050-r1-lateral_2n5",
+     "v2-robotiq_2f85-box_s050_h050_m0080_f050-r2-down_5n",
+     "v2-robotiq_2f85-box_s050_h050_m0080_f050-r2-down_2n5",
+     "v2-robotiq_2f85-box_s050_h050_m0080_f050-r2-down_10n",
+     "v2-robotiq_2f85-box_s050_h050_m0080_f050-r2-lateral_2n5",
+     "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_5n",
+     "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_2n5",
+     "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_10n",
+     "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-lateral_2n5",
+     "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r0-down_5n",
+     "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r0-down_2n5",
+     "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r0-down_10n",
+     "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r0-lateral_2n5",
+     "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r1-down_5n",
+     "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r1-down_2n5",
+     "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r1-down_10n",
+     "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r1-lateral_2n5",
+     "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r2-down_5n",
+     "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r2-down_2n5",
+     "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r2-down_10n",
+     "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r2-lateral_2n5",
+     "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r0-down_5n",
+     "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r0-down_2n5",
+     "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r0-down_10n",
+     "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r0-lateral_2n5",
+     "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r1-down_5n",
+     "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r1-down_2n5",
+     "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r1-down_10n",
+     "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r1-lateral_2n5",
+     "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r2-down_5n",
+     "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r2-down_2n5",
+     "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r2-down_10n",
+     "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r2-lateral_2n5",
+     "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r0-down_5n",
+     "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r0-down_2n5",
+     "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r0-down_10n",
+     "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r0-lateral_2n5",
+     "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r1-down_5n",
+     "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r1-down_2n5",
+     "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r1-down_10n",
+     "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r1-lateral_2n5",
+     "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r2-down_5n",
+     "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r2-down_2n5",
+     "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r2-down_10n",
+     "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r2-lateral_2n5",
+     "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r0-down_5n",
+     "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r0-down_2n5",
+     "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r0-down_10n",
+     "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r0-lateral_2n5",
+     "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r1-down_5n",
+     "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r1-down_2n5",
+     "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r1-down_10n",
+     "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r1-lateral_2n5",
+     "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r0-down_5n",
+     "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r0-down_2n5",
+     "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r0-down_10n",
+     "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r0-lateral_2n5",
+     "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r1-down_5n",
+     "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r1-down_2n5",
+     "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r1-down_10n",
+     "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r1-lateral_2n5",
+     "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r2-down_5n",
+     "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r2-down_2n5",
+     "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r2-down_10n",
+     "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r2-lateral_2n5",
+     "v2-robotiq_2f85-cylinder_d30-r0-down_5n",
+     "v2-robotiq_2f85-cylinder_d30-r0-down_2n5",
+     "v2-robotiq_2f85-cylinder_d30-r0-down_10n",
+     "v2-robotiq_2f85-cylinder_d30-r0-lateral_2n5",
+     "v2-robotiq_2f85-cylinder_d30-r1-down_5n",
+     "v2-robotiq_2f85-cylinder_d30-r1-down_2n5",
+     "v2-robotiq_2f85-cylinder_d30-r1-down_10n",
+     "v2-robotiq_2f85-cylinder_d30-r1-lateral_2n5",
+     "v2-robotiq_2f85-cylinder_d30-r2-down_5n",
+     "v2-robotiq_2f85-cylinder_d30-r2-down_2n5",
+     "v2-robotiq_2f85-cylinder_d30-r2-down_10n",
+     "v2-robotiq_2f85-cylinder_d30-r2-lateral_2n5",
+     "v2-robotiq_2f85-cylinder_d70-r0-down_5n",
+     "v2-robotiq_2f85-cylinder_d70-r0-down_2n5",
+     "v2-robotiq_2f85-cylinder_d70-r0-down_10n",
+     "v2-robotiq_2f85-cylinder_d70-r0-lateral_2n5",
+     "v2-robotiq_2f85-cylinder_d70-r1-down_5n",
+     "v2-robotiq_2f85-cylinder_d70-r1-down_2n5",
+     "v2-robotiq_2f85-cylinder_d70-r1-down_10n",
+     "v2-robotiq_2f85-cylinder_d70-r1-lateral_2n5",
+     "v2-robotiq_2f85-cylinder_d70-r2-down_5n",
+     "v2-robotiq_2f85-cylinder_d70-r2-down_2n5",
+     "v2-robotiq_2f85-cylinder_d70-r2-down_10n",
+     "v2-robotiq_2f85-cylinder_d70-r2-lateral_2n5",
+     "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-down_5n",
+     "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-down_2n5",
+     "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-down_10n",
+     "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-lateral_2n5",
+     "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r1-down_5n",
+     "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r1-down_2n5",
+     "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r1-down_10n",
+     "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r1-lateral_2n5",
+     "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r2-down_5n",
+     "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r2-down_2n5",
+     "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r2-down_10n",
+     "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r2-lateral_2n5",
+     "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_5n",
+     "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_2n5",
+     "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_10n",
+     "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-lateral_2n5",
+     "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_5n",
+     "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_2n5",
+     "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_10n",
+     "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-lateral_2n5",
+     "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_5n",
+     "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_2n5",
+     "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_10n",
+     "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-lateral_2n5",
+     "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r0-down_5n",
+     "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r0-down_2n5",
+     "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r0-down_10n",
+     "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r0-lateral_2n5",
+     "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r1-down_5n",
+     "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r1-down_2n5",
+     "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r1-down_10n",
+     "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r1-lateral_2n5",
+     "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r2-down_5n",
+     "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r2-down_2n5",
+     "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r2-down_10n",
+     "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r2-lateral_2n5"
+    ],
+    "empty_trials": 9,
+    "false_alarms": [
+     "empty-robotiq_2f85-small",
+     "closed_stop-robotiq_2f85-small",
+     "empty-robotiq_2f85-medium",
+     "closed_stop-robotiq_2f85-medium",
+     "empty-robotiq_2f85-large",
+     "closed_stop-robotiq_2f85-large"
+    ],
+    "by_class": {
+     "retained": {
+      "trials": 157,
+      "detected": 4
+     },
+     "lost_during_load": {
+      "trials": 2,
+      "detected": 0
+     },
+     "excessive_displacement": {
+      "trials": 13,
+      "detected": 0
+     }
+    },
+    "missed_count": 0,
+    "early_count": 168,
+    "false_alarm_count": 6,
+    "latency_s": {
+     "median": 0.0,
+     "p95": 0.0,
+     "max": 0.0
+    }
+   },
+   "ramp_lag_0.05": {
+    "object_trials": 172,
+    "detected": 96,
+    "missed": [],
+    "early": [
+     "v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_5n",
+     "v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_10n",
+     "v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-lateral_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0080_f100-r1-down_5n",
+     "v2-robotiq_2f85-box_s030_h050_m0080_f100-r1-down_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0080_f100-r1-down_10n",
+     "v2-robotiq_2f85-box_s030_h050_m0080_f100-r1-lateral_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0080_f100-r2-down_5n",
+     "v2-robotiq_2f85-box_s030_h050_m0080_f100-r2-down_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0080_f100-r2-down_10n",
+     "v2-robotiq_2f85-box_s030_h050_m0080_f100-r2-lateral_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f050-r0-down_5n",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f050-r0-down_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f050-r0-down_10n",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f050-r0-lateral_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f050-r1-down_5n",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f050-r1-down_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f050-r1-down_10n",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f050-r1-lateral_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f050-r2-down_5n",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f050-r2-down_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f050-r2-down_10n",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f050-r2-lateral_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f100-r0-down_5n",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f100-r0-down_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f100-r0-down_10n",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f100-r0-lateral_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f100-r1-down_5n",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f100-r1-down_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f100-r1-down_10n",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f100-r1-lateral_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f100-r2-down_5n",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f100-r2-down_2n5",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f100-r2-down_10n",
+     "v2-robotiq_2f85-box_s030_h050_m0300_f100-r2-lateral_2n5",
+     "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_5n",
+     "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_2n5",
+     "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_10n",
+     "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-lateral_2n5",
+     "v2-robotiq_2f85-box_s050_h050_m0080_f050-r1-down_5n",
+     "v2-robotiq_2f85-box_s050_h050_m0080_f050-r1-down_2n5",
+     "v2-robotiq_2f85-box_s050_h050_m0080_f050-r1-down_10n",
+     "v2-robotiq_2f85-box_s050_h050_m0080_f050-r1-lateral_2n5",
+     "v2-robotiq_2f85-box_s050_h050_m0080_f050-r2-down_5n",
+     "v2-robotiq_2f85-box_s050_h050_m0080_f050-r2-down_2n5",
+     "v2-robotiq_2f85-box_s050_h050_m0080_f050-r2-down_10n",
+     "v2-robotiq_2f85-box_s050_h050_m0080_f050-r2-lateral_2n5",
+     "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_5n",
+     "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_2n5",
+     "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_10n",
+     "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-lateral_2n5",
+     "v2-robotiq_2f85-cylinder_d30-r0-down_5n",
+     "v2-robotiq_2f85-cylinder_d30-r0-down_2n5",
+     "v2-robotiq_2f85-cylinder_d30-r0-down_10n",
+     "v2-robotiq_2f85-cylinder_d30-r0-lateral_2n5",
+     "v2-robotiq_2f85-cylinder_d30-r1-down_5n",
+     "v2-robotiq_2f85-cylinder_d30-r1-down_2n5",
+     "v2-robotiq_2f85-cylinder_d30-r1-down_10n",
+     "v2-robotiq_2f85-cylinder_d30-r1-lateral_2n5",
+     "v2-robotiq_2f85-cylinder_d30-r2-down_5n",
+     "v2-robotiq_2f85-cylinder_d30-r2-down_2n5",
+     "v2-robotiq_2f85-cylinder_d30-r2-down_10n",
+     "v2-robotiq_2f85-cylinder_d30-r2-lateral_2n5",
+     "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-down_5n",
+     "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-down_2n5",
+     "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-down_10n",
+     "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-lateral_2n5",
+     "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r1-down_5n",
+     "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r1-down_2n5",
+     "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r1-down_10n",
+     "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r1-lateral_2n5",
+     "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r2-down_5n",
+     "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r2-down_2n5",
+     "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r2-down_10n",
+     "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r2-lateral_2n5"
+    ],
+    "empty_trials": 9,
+    "false_alarms": [
+     "empty-robotiq_2f85-small",
+     "closed_stop-robotiq_2f85-small",
+     "empty-robotiq_2f85-medium",
+     "closed_stop-robotiq_2f85-medium",
+     "empty-robotiq_2f85-large",
+     "closed_stop-robotiq_2f85-large"
+    ],
+    "by_class": {
+     "retained": {
+      "trials": 157,
+      "detected": 84
+     },
+     "lost_during_load": {
+      "trials": 2,
+      "detected": 0
+     },
+     "excessive_displacement": {
+      "trials": 13,
+      "detected": 12
+     }
+    },
+    "missed_count": 0,
+    "early_count": 76,
+    "false_alarm_count": 6,
+    "latency_s": {
+     "median": 0.020000000000000018,
+     "p95": 0.06000000000000005,
+     "max": 0.07000000000000006
+    }
+   },
+   "ramp_lag_0.1": {
+    "object_trials": 172,
+    "detected": 172,
+    "missed": [],
+    "early": [],
+    "empty_trials": 9,
+    "false_alarms": [
+     "closed_stop-robotiq_2f85-small",
+     "empty-robotiq_2f85-medium",
+     "closed_stop-robotiq_2f85-medium",
+     "empty-robotiq_2f85-large",
+     "closed_stop-robotiq_2f85-large"
+    ],
+    "by_class": {
+     "retained": {
+      "trials": 157,
+      "detected": 157
+     },
+     "lost_during_load": {
+      "trials": 2,
+      "detected": 2
+     },
+     "excessive_displacement": {
+      "trials": 13,
+      "detected": 13
+     }
+    },
+    "missed_count": 0,
+    "early_count": 0,
+    "false_alarm_count": 5,
+    "latency_s": {
+     "median": 0.06000000000000005,
+     "p95": 0.10000000000000009,
+     "max": 0.1200000000000001
+    }
+   },
+   "effort": {
+    "object_trials": 172,
+    "detected": 172,
+    "missed": [],
+    "early": [],
+    "empty_trials": 9,
+    "false_alarms": [],
+    "by_class": {
+     "retained": {
+      "trials": 157,
+      "detected": 157
+     },
+     "lost_during_load": {
+      "trials": 2,
+      "detected": 2
+     },
+     "excessive_displacement": {
+      "trials": 13,
+      "detected": 13
+     }
+    },
+    "missed_count": 0,
+    "early_count": 0,
+    "false_alarm_count": 0,
+    "latency_s": {
+     "median": 0.050000000000000044,
+     "p95": 0.3200000000000002,
+     "max": 0.3500000000000002
+    }
+   },
+   "touch_both_0.05N": {
+    "object_trials": 172,
+    "detected": 172,
+    "missed": [],
+    "early": [],
+    "empty_trials": 9,
+    "false_alarms": [],
+    "by_class": {
+     "retained": {
+      "trials": 157,
+      "detected": 157
+     },
+     "lost_during_load": {
+      "trials": 2,
+      "detected": 2
+     },
+     "excessive_displacement": {
+      "trials": 13,
+      "detected": 13
+     }
+    },
+    "missed_count": 0,
+    "early_count": 0,
+    "false_alarm_count": 0,
+    "latency_s": {
+     "median": 0.030000000000000027,
+     "p95": 0.10000000000000009,
+     "max": 0.13000000000000012
+    }
+   },
+   "touch_any_0.05N": {
+    "object_trials": 172,
+    "detected": 172,
+    "missed": [],
+    "early": [],
+    "empty_trials": 9,
+    "false_alarms": [],
+    "by_class": {
+     "retained": {
+      "trials": 157,
+      "detected": 157
+     },
+     "lost_during_load": {
+      "trials": 2,
+      "detected": 2
+     },
+     "excessive_displacement": {
+      "trials": 13,
+      "detected": 13
+     }
+    },
+    "missed_count": 0,
+    "early_count": 0,
+    "false_alarm_count": 0,
+    "latency_s": {
+     "median": 0.020000000000000018,
+     "p95": 0.050000000000000044,
+     "max": 0.06000000000000005
+    }
+   },
+   "touch_both_0.5N": {
+    "object_trials": 172,
+    "detected": 172,
+    "missed": [],
+    "early": [],
+    "empty_trials": 9,
+    "false_alarms": [],
+    "by_class": {
+     "retained": {
+      "trials": 157,
+      "detected": 157
+     },
+     "lost_during_load": {
+      "trials": 2,
+      "detected": 2
+     },
+     "excessive_displacement": {
+      "trials": 13,
+      "detected": 13
+     }
+    },
+    "missed_count": 0,
+    "early_count": 0,
+    "false_alarm_count": 0,
+    "latency_s": {
+     "median": 0.030000000000000027,
+     "p95": 0.10000000000000009,
+     "max": 0.13000000000000012
+    }
+   },
+   "touch_any_0.5N": {
+    "object_trials": 172,
+    "detected": 172,
+    "missed": [],
+    "early": [],
+    "empty_trials": 9,
+    "false_alarms": [],
+    "by_class": {
+     "retained": {
+      "trials": 157,
+      "detected": 157
+     },
+     "lost_during_load": {
+      "trials": 2,
+      "detected": 2
+     },
+     "excessive_displacement": {
+      "trials": 13,
+      "detected": 13
+     }
+    },
+    "missed_count": 0,
+    "early_count": 0,
+    "false_alarm_count": 0,
+    "latency_s": {
+     "median": 0.020000000000000018,
+     "p95": 0.050000000000000044,
+     "max": 0.06000000000000005
+    }
+   }
+  }
+ }
+}
