@@ -65,7 +65,9 @@ LAUNCH = Path(get_package_share_directory('grasping_control')) / 'launch'
 GOAL_TIMEOUT = 20.0
 JOINT = 'finger_joint1'
 OPEN, CLOSED = 0.04, 0.0
-FAST = 0.1  # m/s, the configured maximum speed
+SLOW = 0.01  # m/s per finger: the 0.04 m stroke takes STROKE seconds
+STROKE = (OPEN - CLOSED) / SLOW
+DEADLINE = 0.5  # s after acceptance, well inside the stroke
 
 
 @pytest.mark.launch_test
@@ -147,36 +149,34 @@ class TestDeadlines(unittest.TestCase):
 
     def test_expired_deadline_cancels_the_goal(self) -> None:
         self._move(OPEN)
-        # At the maximum speed (0.1 m/s per finger) the stroke takes 0.4 s; a
-        # deadline of 0.05 s after acceptance expires during the motion.
-        self.assertTrue(self._set('execution_timeout', 0.05))
+        # The deadline must expire while the trajectory is still running.
+        # The gateway notices expiry in executor callbacks, which a loaded
+        # host can delay by a large fraction of a second (0.27 s observed on
+        # CI, enough to outlast a 0.4 s stroke at the maximum speed). At the
+        # slow speed the stroke takes 4 s, so a 0.5 s deadline expires with
+        # 3.5 s of motion left: far more than any scheduling delay, and the
+        # outcome no longer depends on how promptly the timer runs.
+        self.assertTrue(self._set('execution_timeout', DEADLINE))
         count = len(self.outcomes)
-        outcome = send_command(self.node, self.gateway, CLOSED, GOAL_TIMEOUT, velocity=FAST)
+        outcome = send_command(self.node, self.gateway, CLOSED, GOAL_TIMEOUT, velocity=SLOW)
         self.assertEqual(outcome.status, GoalStatus.STATUS_ABORTED)
         report = self._next_outcome(count)
         self.assertEqual(report['outcome'], 'timeout')
-        # The forwarded goal (or trajectory) was cancelled and confirmed.
-        self.assertIn('cancelled', str(report['detail']))
-        self.assertNotIn('not confirmed', str(report['detail']))
+        # The trajectory was cancelled during the ramp, and confirmed.
+        self.assertIn('during the ramp; trajectory cancelled', str(report['detail']))
         duration = report['duration']
         assert isinstance(duration, float)
-        self.assertGreaterEqual(duration, 0.05)
-        self.assertLess(duration, 2.0 + 0.05 + 2.0)  # acceptance + execution + cancel
-        # The controller stops at the position reached when cancelled.
+        self.assertGreaterEqual(duration, DEADLINE)
+        self.assertLess(duration, STROKE)
+        # The controller stops at the position reached when cancelled: it had
+        # moved, no further than the ramp could have taken it by the time the
+        # goal ended (plus 3 mm of lag and settling), and short of the target.
         spin_until(self.node, lambda: False, 1.0)
         position = self.joints.position(JOINT)
         assert position is not None
-        # It had moved, and it stopped where the cancellation found it: no
-        # further than the ramp could have taken it by the time the goal
-        # ended (plus 3 mm of lag and settling). How far that is depends on
-        # how late the gateway's deadline timer ran: on time, about 5 mm;
-        # on a loaded CI runner it ran 0.27 s late and the fingers had
-        # covered 32 mm. Unless the trajectory had already ended, the target
-        # was not reached.
         self.assertLess(position, OPEN - 0.001)
-        self.assertLessEqual(OPEN - position, FAST * duration + 0.003)
-        if 'before the cancellation took effect' not in str(report['detail']):
-            self.assertGreater(position, CLOSED + 0.002)  # the goal tolerance
+        self.assertLessEqual(OPEN - position, SLOW * duration + 0.003)
+        self.assertGreater(position, CLOSED + 0.002)  # the goal tolerance
 
     def test_preempted_goal_is_distinguished(self) -> None:
         self._move(OPEN)
