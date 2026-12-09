@@ -45,7 +45,7 @@ in docs/architecture/experimental-methodology-hardening-results.md.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from enum import Enum
 import json
@@ -102,7 +102,7 @@ class RetentionClass(Enum):
     LOST_DURING_LOAD = 'lost_during_load'  # in the window or just after it
     EXCESSIVE_DISPLACEMENT = 'excessive_displacement'  # held, but moved too far
     RETAINED = 'retained'
-    INVALID_EVALUATION = 'invalid_evaluation'  # missing or invalid measurement
+    INVALID_EVALUATION = 'invalid_evaluation'  # missing, invalid or non-physical
 
 
 # Measurement names (metres unless stated) of a v2 evaluation record.
@@ -115,6 +115,11 @@ LOAD_DISPLACEMENT = 'load_displacement_m'  # over the load window (v1's measure)
 POST_LOAD_DISPLACEMENT = 'post_load_displacement_m'  # load start to after the load
 LOAD_APPLIED = 'load_applied'  # 1.0 if the simulator accepted the load
 LOAD_WINDOW = 'load_window_s'  # measured window length, s
+# Largest object speed (m/s) between the rest pose and the held pose, from
+# consecutive evaluator samples. Checked when present: a speed no physical
+# event of the trial can produce means the simulation itself failed.
+GRASP_PEAK_SPEED = 'grasp_peak_speed_m_s'
+OPTIONAL_MEASUREMENTS = (GRASP_PEAK_SPEED,)
 
 V2_MEASUREMENTS = (
     PLACEMENT_ERROR,
@@ -149,6 +154,10 @@ class RetentionCriteriaV2:
     max_removal_displacement_m: float = 0.005
     max_load_displacement_m: float = 0.005  # criterion v1's threshold
     lost_displacement_m: float = 0.05
+    # Above this object speed during the grasp the trial is non-physical: an
+    # object dropped from the highest grasp point reaches 1.8 m/s on the
+    # floor, and the fingers close at most at 0.1 m/s (aperture).
+    max_object_speed_m_s: float = 2.5
     window_s: float = 1.0
     min_window_fraction: float = 0.95  # of window_s, measured
     post_load_s: float = 0.5  # observed after the load ends
@@ -195,13 +204,16 @@ def classify_retention_v2(
     Classify one trial from its per-phase measurements (criterion v2).
 
     Checks in trial order, the first failing one deciding: the measurements
-    (invalid evaluation), the placement, then the grasp, support removal and
+    and the physical validity of the simulation (invalid evaluation), the
+    placement, then the grasp, support removal and
     load phases (lost above ``lost_displacement_m``), then the tolerances
     (excessive displacement). With ``retrospective`` (records measured for
     criterion v1), the measurements in ``NOT_IN_V1`` may be missing; the
-    checks needing them are skipped and listed in the result.
+    checks needing them are skipped and listed in the result. A missing
+    ``OPTIONAL_MEASUREMENTS`` value skips its check, listed likewise.
     """
     skipped = tuple(name for name in NOT_IN_V1 if retrospective and measurements.get(name) is None)
+    skipped += tuple(name for name in OPTIONAL_MEASUREMENTS if measurements.get(name) is None)
     values: dict[str, float] = {}
     for name in V2_MEASUREMENTS:
         if name in skipped:
@@ -216,6 +228,20 @@ def classify_retention_v2(
         return RetentionResult(RetentionClass.INVALID_EVALUATION, 'load not applied', skipped)
     if values[LOAD_WINDOW] < criteria.min_window_fraction * criteria.window_s:
         return RetentionResult(RetentionClass.INVALID_EVALUATION, 'load window too short', skipped)
+    speed = measurements.get(GRASP_PEAK_SPEED)
+    if speed is not None:
+        checked = _finite(speed)
+        if checked is None:
+            return RetentionResult(
+                RetentionClass.INVALID_EVALUATION, f'{GRASP_PEAK_SPEED} invalid', skipped
+            )
+        if checked > criteria.max_object_speed_m_s:
+            return RetentionResult(
+                RetentionClass.INVALID_EVALUATION,
+                f'non-physical simulation: {GRASP_PEAK_SPEED} {checked:.6g} > '
+                f'{criteria.max_object_speed_m_s:.6g}',
+                skipped,
+            )
 
     def get(name: str) -> float | None:
         return values.get(name)
@@ -258,6 +284,25 @@ def classify_retention_v2(
                 RetentionClass.EXCESSIVE_DISPLACEMENT, f'{name} {value:.6g} > {limit:.6g}', skipped
             )
     return RetentionResult(RetentionClass.RETAINED, 'within every tolerance', skipped)
+
+
+def peak_speed(samples: Sequence[tuple[float, Sequence[float]]]) -> float | None:
+    """
+    Return the largest speed (m/s) between consecutive ``(stamp, position)`` samples.
+
+    A sample whose stamp is not after the previous kept sample's is ignored
+    (a repeated reading). Returns None with fewer than two distinct stamps.
+    """
+    best: float | None = None
+    previous: tuple[float, Sequence[float]] | None = None
+    for stamp, position in samples:
+        if previous is not None:
+            if stamp <= previous[0]:
+                continue
+            speed = math.dist(previous[1], position) / (stamp - previous[0])
+            best = speed if best is None else max(best, speed)
+        previous = (stamp, position)
+    return best
 
 
 def v2_measurements_from_v1(measurements: Mapping[str, float | None]) -> dict[str, float | None]:

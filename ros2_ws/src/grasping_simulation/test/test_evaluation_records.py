@@ -28,12 +28,15 @@ from grasping_simulation.evaluation import (
     EvaluationRecordV2,
     EvaluatorLabel,
     GRASP_DISPLACEMENT,
+    GRASP_PEAK_SPEED,
     join_by_trial,
     label_retention,
     LOAD_APPLIED,
     LOAD_DISPLACEMENT,
     LOAD_WINDOW,
     NOT_IN_V1,
+    OPTIONAL_MEASUREMENTS,
+    peak_speed,
     PLACEMENT_ERROR,
     PLACEMENT_TILT,
     POST_LOAD_DISPLACEMENT,
@@ -121,6 +124,7 @@ def _phases(**changes: float | None) -> dict[str, float | None]:
         POST_LOAD_DISPLACEMENT: 0.0004,
         LOAD_APPLIED: 1.0,
         LOAD_WINDOW: 1.0,
+        GRASP_PEAK_SPEED: 0.02,
     }
     values.update(changes)
     return values
@@ -143,6 +147,11 @@ def _phases(**changes: float | None) -> dict[str, float | None]:
         ({GRASP_DISPLACEMENT: float('nan')}, RetentionClass.INVALID_EVALUATION),
         ({LOAD_APPLIED: 0.0}, RetentionClass.INVALID_EVALUATION),
         ({LOAD_WINDOW: 0.5}, RetentionClass.INVALID_EVALUATION),
+        # 03D: a non-physical ejection (simulation failure) is not a gripping failure.
+        ({GRASP_PEAK_SPEED: 14.0, GRASP_DISPLACEMENT: 8.5}, RetentionClass.INVALID_EVALUATION),
+        ({GRASP_PEAK_SPEED: float('inf')}, RetentionClass.INVALID_EVALUATION),
+        # A real drop from the grasp point stays below the speed limit.
+        ({GRASP_PEAK_SPEED: 1.7, GRASP_DISPLACEMENT: 0.186}, RetentionClass.LOST_DURING_GRASP),
         # An unstable placement is not a gripping failure, even if lost later.
         ({PLACEMENT_ERROR: 0.004, GRASP_DISPLACEMENT: 0.2}, RetentionClass.INVALID_PLACEMENT),
     ],
@@ -170,7 +179,23 @@ def test_v2_retrospective_skips_only_unrecorded_checks() -> None:
     assert classify_retention_v2(mapped, V2).classification is RetentionClass.INVALID_EVALUATION
     result = classify_retention_v2(mapped, V2, retrospective=True)
     assert result.classification is RetentionClass.INVALID_PLACEMENT
-    assert set(result.skipped) == set(NOT_IN_V1)
+    assert set(result.skipped) == set(NOT_IN_V1) | set(OPTIONAL_MEASUREMENTS)
+
+
+def test_v2_physical_validity_check_is_skipped_without_its_measurement() -> None:
+    result = classify_retention_v2(_phases(**{GRASP_PEAK_SPEED: None}), V2)
+    assert result.classification is RetentionClass.RETAINED
+    assert result.skipped == (GRASP_PEAK_SPEED,)
+    nonphysical = classify_retention_v2(_phases(**{GRASP_PEAK_SPEED: 9.0}), V2)
+    assert nonphysical.reason.startswith('non-physical simulation')
+    assert nonphysical.skipped == ()
+
+
+def test_peak_speed_from_consecutive_samples() -> None:
+    samples = [(0.0, (0.0, 0.0, 0.0)), (0.01, (0.0, 0.001, 0.0)), (0.01, (5.0, 0.0, 0.0))]
+    samples.append((0.02, (0.0, 0.2, 0.0)))  # an ejection: 0.199 m in 10 ms
+    assert peak_speed(samples) == pytest.approx(19.9)
+    assert peak_speed(samples[:1]) is None
 
 
 def test_v2_criteria_are_validated() -> None:

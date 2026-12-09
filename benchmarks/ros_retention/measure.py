@@ -348,6 +348,12 @@ def run_scenario(
             ev.POST_LOAD_DISPLACEMENT: after,
             ev.LOAD_APPLIED: 1.0 if measurement.applied else 0.0,
             ev.LOAD_WINDOW: measurement.end.stamp - measurement.start.stamp,
+            ev.GRASP_PEAK_SPEED: ev.peak_speed(
+                [
+                    (sample.stamp, tuple(sample.position))
+                    for sample in roles.evaluator.samples_between(rest.stamp, held.stamp)
+                ]
+            ),
         }
         result = ev.classify_retention_v2(phases, criteria_v2)
         evaluation_v2 = EvaluationRecordV2(
