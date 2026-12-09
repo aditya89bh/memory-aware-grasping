@@ -23,7 +23,7 @@ Launch a simulated gripper with the gripper command gateway.
 
     ros2 launch grasping_control gripper_control.launch.py system:=<gripper>
         [object:=<name>] [actuation:=servo|force_pid] [evaluator_tools:=true]
-        [support:=free|anchored]
+        [support:=free|anchored] [experimental_stop:=true]
 
 Includes grasping_simulation's simulation.launch.py with the same ``system``,
 ``object``, ``actuation``, ``evaluator_tools`` and ``support`` and starts the
@@ -76,6 +76,7 @@ def _launch_setup(context: LaunchContext) -> list[LaunchDescriptionEntity]:
                 'actuation': actuation,
                 'evaluator_tools': LaunchConfiguration('evaluator_tools').perform(context),
                 'support': LaunchConfiguration('support').perform(context),
+                'experimental_stop': LaunchConfiguration('experimental_stop').perform(context),
             }.items(),
         ),
         Node(
@@ -138,6 +139,11 @@ def generate_launch_description() -> LaunchDescription:
                 'support',
                 default_value='free',
                 description='Removable support behaviour: free (scenario v1) or anchored (v2)',
+            ),
+            DeclareLaunchArgument(
+                'experimental_stop',
+                default_value='false',
+                description='EXPERIMENTAL controller-level stop prototype (not supported)',
             ),
             DeclareLaunchArgument(
                 'application_domain',

@@ -23,6 +23,7 @@ Launch a simulated system: MuJoCo through ros2_control, headless by default.
 
     ros2 launch grasping_simulation simulation.launch.py system:=<name> [object:=<name>]
         [actuation:=servo|force_pid] [evaluator_tools:=true] [support:=free|anchored]
+        [experimental_stop:=true]
 
 Starts robot_state_publisher, the mujoco_ros2_control node and the system's
 controllers. The launch shuts down if the simulation node exits or if the
@@ -40,6 +41,9 @@ services in grasping_simulation.observations.EVALUATOR_SERVICES.
 ``support`` (with ``evaluator_tools``) selects that body's behaviour
 (scenes.SUPPORTS): ``free`` (default, scenario v1) or ``anchored``
 (scenario v2).
+``experimental_stop`` (force_pid only) also loads the EXPERIMENTAL
+controller-level stop prototype, inactive (config/<system>/stop_controller.yaml,
+grasping_simulation.experimental_stop); it is not a supported operation.
 """
 
 from pathlib import Path
@@ -117,6 +121,10 @@ def _launch_setup(context: LaunchContext) -> list[LaunchDescriptionEntity]:
     if evaluator_tools and not object_name:
         raise ValueError('evaluator_tools needs an object')
     support = LaunchConfiguration('support').perform(context)
+    experimental_stop = _flag(LaunchConfiguration('experimental_stop').perform(context))
+    if experimental_stop and actuation != 'force_pid':
+        raise ValueError('experimental_stop needs actuation force_pid')
+    stop_file = str(PACKAGE_SHARE / 'config' / system / 'stop_controller.yaml')
     if support != 'free' and not evaluator_tools:
         raise ValueError('support needs evaluator_tools')
     if object_name:
@@ -171,6 +179,7 @@ def _launch_setup(context: LaunchContext) -> list[LaunchDescriptionEntity]:
                 {'use_sim_time': True},
                 controllers_file,
                 *([str(PACKAGE_SHARE / EVALUATOR_PLUGINS)] if evaluator_tools else []),
+                *([stop_file] if experimental_stop else []),
             ],
             # Simulator ground truth goes to the evaluator namespace, away from
             # the topics a controller may observe (grasping_simulation.observations).
@@ -188,7 +197,26 @@ def _launch_setup(context: LaunchContext) -> list[LaunchDescriptionEntity]:
         ),
         spawner,
         RegisterEventHandler(OnProcessExit(target_action=spawner, on_exit=_shutdown_on_failure)),
+        *([_stop_spawner(stop_file, context)] if experimental_stop else []),
     ]
+
+
+def _stop_spawner(stop_file: str, context: LaunchContext) -> Node:
+    """Load the experimental stop controller, inactive (experimental_stop)."""
+    return Node(
+        package='controller_manager',
+        executable='spawner',
+        name='stop_spawner',
+        arguments=[
+            'gripper_stop_controller',
+            '--inactive',
+            '--param-file',
+            stop_file,
+            '--controller-manager-timeout',
+            LaunchConfiguration('controller_manager_timeout').perform(context),
+        ],
+        output='screen',
+    )
 
 
 def _flag(value: str) -> bool:
@@ -252,6 +280,12 @@ def generate_launch_description() -> LaunchDescription:
                 'support',
                 default_value='free',
                 description='Removable support behaviour: free (scenario v1) or anchored (v2)',
+            ),
+            DeclareLaunchArgument(
+                'experimental_stop',
+                default_value='false',
+                description='EXPERIMENTAL: load the controller-level stop prototype, inactive '
+                '(force_pid only; not a supported operation)',
             ),
             DeclareLaunchArgument(
                 'controller_manager_timeout',

@@ -42,7 +42,8 @@ APPLICATION_FILES = sorted(
 )
 # Test helpers used by tests only.
 TEST_HELPERS = {PACKAGE_ROOT / 'grasping_control' / 'ros_testing.py'}
-# grasping_simulation modules that read simulator ground truth.
+# grasping_simulation modules that read simulator ground truth or act on the
+# simulation outside the gateway (experimental_stop).
 GROUND_TRUTH_MODULES = {
     'grasping_simulation.contacts',
     'grasping_simulation.headless',
@@ -53,6 +54,7 @@ GROUND_TRUTH_MODULES = {
     'grasping_simulation.evaluation',
     'grasping_simulation.conventional_tuning',
     'grasping_simulation.ros_evaluation',
+    'grasping_simulation.experimental_stop',
     'mujoco',
 }
 
