@@ -61,6 +61,9 @@ OBJECT = 'cylinder_d50'
 # Gripper -> (open goal, closing goal) of the servo model.
 GOALS = {'franka_hand': (0.04, 0.0), 'robotiq_2f85': (0.0, 0.8)}
 REST_TOLERANCE = 0.5e-3  # m
+# The Robotiq servo grip sags 0.48-0.53 mm under cylinder_d50's weight once
+# the support is removed (measured; the Franka 0.015 mm).
+SAG_LIMIT = 1e-3  # m
 RETENTION_LIMIT = 5e-3  # m, the scenario set's retention criterion
 # Gripper -> whether its servo model retains OBJECT under the reference load.
 RETAINS = {'franka_hand': False, 'robotiq_2f85': True}
@@ -162,7 +165,13 @@ class TestEvaluatorTools(unittest.TestCase):
             held = evaluator.settle(0.5)
             evaluator.remove_support()
             unsupported = evaluator.settle(0.3)
-            self.assertLess(np.linalg.norm(unsupported.position - held.position), REST_TOLERANCE)
+            moved = unsupported.position - held.position
+            print(f'{system}: moved at support removal {np.round(moved * 1e3, 3)} mm')
+            # Removing the support does not push the object: the support moves
+            # away horizontally. The object may sag as the grip takes its
+            # weight.
+            self.assertLess(np.linalg.norm(moved[:2]), REST_TOLERANCE)
+            self.assertLess(abs(moved[2]), SAG_LIMIT)
             measurement = evaluator.apply_load((0.0, 0.0, -5.0), 1.0)
             self.assertTrue(measurement.applied)
             retained = measurement.displacement_m <= RETENTION_LIMIT
