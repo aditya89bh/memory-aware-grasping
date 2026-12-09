@@ -82,7 +82,12 @@ CONFIGURATIONS = [
 ]
 # Time into a full closing stroke at which a client cancels: the servo closes
 # the Robotiq in about 0.45 s; force_pid strokes take 0.8 s at default speed.
-CANCEL_AFTER = {'servo': 0.1, 'force_pid': 0.2}
+# The trajectory backend (force_pid) closes at the minimum speed during the
+# cancellation test: a full stroke takes 8 s on both grippers
+# (config/grippers.yaml). The servo backend accepts no speed; its position
+# actuator closes the Robotiq to 90 % of the stroke 0.25 s after acceptance.
+SLOWEST = {'franka_hand': 0.005, 'robotiq_2f85': 0.1}
+SERVO_NINETY_PERCENT = 0.25  # s after acceptance, measured
 # Tolerances on the final position after recovery (native units).
 TOLERANCE = {'franka_hand': 1e-3, 'robotiq_2f85': 0.02}
 
@@ -177,10 +182,13 @@ class TestCancellationRecovery(unittest.TestCase):
     def _settle(self, seconds: float) -> None:
         spin_until(self.node, lambda: False, seconds)
 
-    def _start(self, target: float) -> ClientGoalHandle:
+    def _start(self, target: float, velocity: float | None = None) -> ClientGoalHandle:
         wait_for_gateway_ready(self.node, timeout=10.0)
+        command = JointState(position=[target])
+        if velocity is not None:
+            command.velocity = [velocity]
         future = self.gateway.send_goal_async(  # type: ignore[no-untyped-call]
-            ParallelGripperCommand.Goal(command=JointState(position=[target]))
+            ParallelGripperCommand.Goal(command=command)
         )
         rclpy.spin_until_future_complete(self.node, future, timeout_sec=5.0)
         handle: ClientGoalHandle = future.result()
@@ -218,24 +226,41 @@ class TestCancellationRecovery(unittest.TestCase):
 
     def test_cancel_during_motion(self, system: str, actuation: str) -> None:
         joint, opened, closed = self._limits(system)
+        span = closed - opened
         self._open(system)
         count = len(self.outcomes)
-        handle = self._start(closed)
-        self._settle(CANCEL_AFTER[actuation])
+        # Cancel once the joint is seen moving, not after a fixed delay: on a
+        # loaded host a fixed delay can end before the motion has started (a
+        # CI run cancelled at 0 mm) or after it has nearly finished.
+        slow = SLOWEST[system] if actuation == 'force_pid' else None
+        handle = self._start(closed, slow)
+        accepted = time.monotonic()
+        moving = partial(self._moved_beyond, joint, opened + 2 * TOLERANCE[system])
+        self.assertTrue(spin_until(self.node, moving, 5.0), 'the joint did not move')
         cancel = handle.cancel_goal_async()  # type: ignore[no-untyped-call]
         rclpy.spin_until_future_complete(self.node, cancel, timeout_sec=5.0)
         self.assertEqual(self._wait_result(handle, 5.0), GoalStatus.STATUS_CANCELED)
+        confirmed = time.monotonic() - accepted
         self.assertEqual(self._outcome_after(count)['outcome'], 'canceled')
+        at_confirmation = self._position(joint)
         self._settle(1.0)
         stopped = self._position(joint)
-        span = closed - opened
-        # The fingers left the start and stopped well short of the target.
-        # How far they got before the cancel depends on host load (9.8 % of
-        # the stroke in one CI run), so the lower bound is only the position
-        # tolerance.
+        print(f'{system} ({actuation}): cancel confirmed {confirmed:.3f} s after acceptance')
+        # The fingers left the start, and they stay where the cancellation
+        # stopped them: no further motion towards the target.
         self.assertGreater(stopped, opened + TOLERANCE[system])
-        self.assertLess(stopped, closed - 0.1 * span)
+        self.assertLess(stopped, at_confirmation + TOLERANCE[system])
+        self.assertLess(stopped, closed - TOLERANCE[system])
+        # Well short of the target. At the minimum speed the cancellation has
+        # 8 s to take effect. The servo stroke is too fast for a guarantee: a
+        # confirmation later than the servo's 90 % time cannot be mid-stroke.
+        if actuation == 'force_pid' or confirmed < SERVO_NINETY_PERCENT:
+            self.assertLess(stopped, closed - 0.1 * span)
         self._assert_recovered(system, opened)
+
+    def _moved_beyond(self, joint: str, position: float) -> bool:
+        current = self.joints.position(joint)
+        return current is not None and current > position
 
     def test_cancel_after_completion_has_no_effect(self, system: str) -> None:
         joint, opened, closed = self._limits(system)
