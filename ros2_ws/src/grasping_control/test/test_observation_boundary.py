@@ -55,6 +55,7 @@ GROUND_TRUTH_MODULES = {
     'grasping_simulation.conventional_tuning',
     'grasping_simulation.ros_evaluation',
     'grasping_simulation.experimental_stop',
+    'grasping_simulation.instrumented',
     'mujoco',
 }
 

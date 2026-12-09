@@ -105,6 +105,19 @@ class HeadlessSimulation:
         self._closed = False
         self.reset()
 
+    @classmethod
+    def from_model(cls, model: mujoco.MjModel, name: str) -> HeadlessSimulation:
+        """Wrap an already compiled model (``name`` labels it in errors)."""
+        sim = cls.__new__(cls)
+        sim._model = model
+        sim._data = mujoco.MjData(model)
+        sim._path = Path(name)
+        sim._keyframe = None
+        sim._renderers = {}
+        sim._closed = False
+        sim.reset()
+        return sim
+
     @property
     def model(self) -> mujoco.MjModel:
         """Return the compiled mujoco.MjModel."""
