@@ -32,6 +32,11 @@ gripper_controller:
     # Tolerances are not checked (0): a finger blocked by an object must not
     # abort the trajectory. The gateway decides reached or stalled from the
     # measured position.
+    # On activation, hold the measured position instead of the last value
+    # left in the command interface (the default). A reference left over
+    # from before a deactivation would otherwise move the fingers back to it
+    # (docs/simulation/controller-deactivation.md).
+    set_last_command_interface_value_as_state_on_activation: false
     constraints:
       stopped_velocity_tolerance: 0.0
       goal_time: 0.0

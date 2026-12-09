@@ -87,7 +87,9 @@ building `mujoco_ros2_control` from source.
 `controller-manager`, `ros2controlcli`, `joint-state-broadcaster`,
 `parallel-gripper-controller`, `joint-trajectory-controller` (added for the
 force-actuated grippers, assignment 02), `position-controllers`, `xacro`,
-`robot-state-publisher` and `launch-testing-ros`. Only the controllers that
+`robot-state-publisher`, `launch-testing-ros` and `domain-bridge` (added in
+assignment 03A for the optional application-domain bridge,
+[evaluator-separation.md](../simulation/evaluator-separation.md)). Only the controllers that
 are used are installed, not the `ros2_controllers` metapackage.
 `ros-jazzy-mujoco-ros2-control-plugins` is pulled in as a dependency of
 `mujoco-ros2-control`.

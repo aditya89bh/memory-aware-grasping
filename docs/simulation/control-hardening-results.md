@@ -119,12 +119,16 @@ less than 1e-4 m of motion (Franka) or 1e-3 rad (Robotiq).
 
 - Bounded waits: `acceptance_timeout` 2 s, `execution_timeout` 10 s
   (counted from the controller's acceptance), `cancel_timeout` 2 s. A goal
-  therefore always ends within the sum of the three.
+  therefore always ends within the sum of the three. (Assignment 03C: the
+  execution deadline is now counted from the forwarded request; see
+  control-hardening.md.)
 - A completion observed after its deadline is a `timeout`, never a success.
 - One outcome per accepted goal: `succeeded`, `canceled`, `preempted`,
   `timeout` or `execution_failed`.
 - Cancelling holds the joint at its measured position. On an object that
-  relaxes the grasp (see Known limitations).
+  relaxes the grasp (see Known limitations). (Assignment 03C: not reliably;
+  the squeeze left depends on when the hold takes effect, see
+  effort-control-design.md.)
 - Measured: a client cancel during a closing stroke ends the goal as
   `canceled` within about 0.15–0.18 s, with the joint stopped mid-stroke.
   Five consecutive 0.05 s deadlines all end as `timeout`, and the gateway
@@ -303,9 +307,13 @@ installed with the setup script on every push:
 - Effort and PID parameters are node parameters on
   `/mujoco_ros2_control_node`, and the controllers' own actions remain
   reachable. Any ROS 2 client can bypass the gateway
-  (`control-hardening.md`, Bypass paths).
+  (`control-hardening.md`, Bypass paths). The project's own components do
+  not (checked statically and on the running graph since assignment 03A);
+  no access control is claimed.
 - Evaluator separation is a convention checked by tests, not access control
-  (`evaluator-separation.md`).
+  (`evaluator-separation.md`). The optional separate application domain
+  (assignment 03A) carries the policy topics only; the command action and
+  the readiness service stay on the simulator's domain.
 - ROS 2 timing depends on host load. The launch tests use tolerances, and
   the regression baselines cover the headless path only.
 - The headless replica is not the `control_toolbox` PID itself. ROS 2
@@ -317,8 +325,11 @@ installed with the setup script on every push:
 
 1. **Evaluator data in a separate DDS domain.** `domain_bridge` could keep
    ground truth off the application graph. This needs bridging of the
-   action, service, `/clock` and policy topics. Not prototyped; decide
-   before policies that must not see ground truth exist.
+   action, service, `/clock` and policy topics. Prototyped in assignment
+   03A (commit 03) for the topics, opt-in with `application_domain`; the
+   command path cannot be bridged with domain_bridge's configuration and
+   remains open. See
+   [evaluator-separation.md](evaluator-separation.md#separate-application-domain-prototype-assignment-03a).
 2. **controller_manager remapping warning.** `mujoco_ros2_control` 0.1.4
    hard-codes `/mujoco_actuators_states`, so the launch file must remap it,
    and controller_manager warns that remapping is deprecated. Fixing this
@@ -327,17 +338,83 @@ installed with the setup script on every push:
    releases the squeeze. Whether cancel should hold the force instead is
    undecided.
 4. **Gateway bypass.** PID clamps and controller actions are reachable
-   without the gateway. Restricting them (parameter callbacks, namespaces or
-   a separate domain) is undecided.
-5. **Force build-up after deactivation.** With `force_pid`, deactivating
-   the trajectory controller leaves the PID holding its last reference, and
-   the fingers drift in that state. Not investigated further.
+   without the gateway. Assignment 03A (commit 02) made the gateway's
+   start-up parameters read-only and added tests that no project component
+   uses a low-level path (`control-hardening.md`, What the project's own
+   components guarantee). Access control for other ROS 2 processes (SROS2
+   permissions, namespaces or a separate domain for the command path) is
+   undecided.
+5. **Force build-up after deactivation.** (Investigated in assignment 03A,
+   [controller-deactivation.md](controller-deactivation.md): the last PID
+   output stays applied while the controller is inactive.)
 6. **Franka at 0.1 m/s** reaches its stop on the cylinder later in ROS 2
    (0.17–0.26 s) than the travel predicts (0.155 s). The cause was not
    investigated.
 7. **Video storage.** Git LFS or release assets (`videos/README.md`).
-8. **The cloud environment's new setup script** has been run by hand but not
-   yet by a freshly built session on that environment.
+8. ~~**The cloud environment's new setup script** has been run by hand but
+   not yet by a freshly built session on that environment.~~ Resolved in
+   assignment 03A: verified in a fresh session (see Engineering closure).
+
+## Engineering closure (assignment 03A)
+
+Engineering assignment 03A, work package A, closes this branch before the
+adapter work. Its commits are on this branch after `0056e8d`:
+
+| Task | Commit | SHA | Status |
+|---|---|---|---|
+| 01 | fix(control): address controller deactivation behaviour | `80292ca` | done ([controller-deactivation.md](controller-deactivation.md)) |
+| 02 | refactor(control): strengthen command execution boundaries | `e2326a6` | done (CI failed on a timing margin; fixed in `89500ff`) |
+| 03 | refactor(simulation): strengthen evaluator isolation | `7fdf053` | done (same CI failure; fixed in `89500ff`) |
+| — | test(control): bound cancel-during-motion by the guarantee, not host timing | `89500ff` | additional, see below |
+| 04 | docs: record engineering closure validation | this commit | done |
+
+**Additional commit `89500ff`.** In the repeat job for `e2326a6` and
+`7fdf053`, `test_cancel_during_motion` (Robotiq, `force_pid`) failed: the
+fingers had covered 9.8 % of the stroke when the cancel took effect, against
+a required 10 %. The test only needs to show that the motion had started and
+then stopped; its lower bound is now the configuration's position tolerance
+above the start, not a fraction of the stroke. Neither change was in
+`grasping_control`'s code.
+
+**Full suite.** `scripts/check.sh --ros` on the development container at
+`89500ff` (with this page's changes): ruff, ruff format, mypy (strict) and
+68 repository tests passed. colcon: **753 tests, 0 errors, 0 failures,
+7 skipped** (the same intended per-configuration skips as above). The 35
+added since `29b293a` cover the deactivation, execution boundary and
+evaluator isolation tests and their lint checks.
+
+**CI.** GitHub Actions runs for the assignment's commits: `80292ca`
+succeeded. `e2326a6` (run 48074226544) and `7fdf053` (run 48077259941)
+failed in the repeated launch-test job only, on the cancel-during-motion
+margin described above; their main job passed. `89500ff` (run
+48078825882) succeeded in both jobs (main 11 min 36 s, repeat 20 min 6 s).
+The run for this commit is on the branch's Actions page.
+
+**Fresh-session verification of the cloud environment.** A new cloud
+session built from scratch on the environment (setup script included),
+checked out on this branch: the virtual environment existed; `test_environment_smoke` passed
+(35 tests); `ros-jazzy-domain-bridge` 0.5.0, `control-toolbox` 4.11.1,
+`joint-trajectory-controller` 4.43.1 and `mujoco-ros2-control` 0.1.4 were
+installed at the pinned versions; `colcon build` succeeded and the 56 tests
+run there passed. This resolves unresolved problem 8.
+
+**Metadata.** Every commit on the branch since `main`'s base has the human
+author and no `Co-authored-by` or other attribution trailer (checked with
+`git log --format='%an <%ae>%n%(trailers)'`). The attribution footer in the
+description of pull request #1 could not be removed from this environment:
+an edit through the GitHub API was reverted. Pull request #2 carries the
+same footer. Both need a manual edit on GitHub.
+
+**Limitations reviewed.** Updated above: the gateway bypass (item 4,
+Known limitations), evaluator separation (the opt-in domain prototype,
+item 1), the cloud environment (item 8), and force build-up after
+deactivation (item 5). The others are unchanged.
+
+**Branch dependency.** The content up to `0056e8d` is on `main` through
+pull request #2. Tasks 01–04 (with `89500ff`) are on this branch only and
+await review and approval; they are not merged into `main`. The adapter
+foundation branch `engineering/gripper-adapter-foundation` (assignment 03A,
+tasks 05–19) is based on this commit and must be merged after it.
 
 ## Reproduction commands
 

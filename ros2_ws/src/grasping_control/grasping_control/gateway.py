@@ -54,12 +54,14 @@ Accepted goals are executed through one of two backends (parameter
   docs/simulation/effort-control-design.md.
 
 Every wait is bounded on a monotonic clock: the controller must accept the
-forwarded goal within ``acceptance_timeout`` and then finish it within
-``execution_timeout``. Otherwise the forwarded
-goal is cancelled (waiting at most ``cancel_timeout`` for confirmation) and
-the goal ends as ``timeout``. Cancelling a gateway goal cancels the forwarded
-goal. Each accepted goal ends in one grasping_control.execution outcome,
-published as JSON on ``/gripper/command_outcomes``. The timeouts are
+forwarded goal within ``acceptance_timeout`` and finish it within
+``execution_timeout``, both counted from the forwarded request. Otherwise
+the forwarded goal is cancelled (waiting at most ``cancel_timeout`` for
+confirmation) and the goal ends as ``timeout``. Cancelling a gateway goal cancels the forwarded
+goal; if the controller does not confirm within ``cancel_timeout``, the goal
+ends as ``execution_failed`` (the controller's state is then unknown).
+Each accepted goal ends in one grasping_control.execution outcome, published
+as JSON on ``/gripper/command_outcomes``. The timeouts are
 parameters and can be changed at run time.
 
 The controller action itself remains reachable. The gateway is the supported
@@ -70,7 +72,7 @@ docs/simulation/control-hardening.md.
 from __future__ import annotations
 
 from collections import deque
-from dataclasses import replace
+from dataclasses import dataclass, replace
 import json
 from pathlib import Path
 import threading
@@ -80,13 +82,19 @@ from typing import Any
 from builtin_interfaces.msg import Duration
 from control_msgs.action import FollowJointTrajectory, ParallelGripperCommand
 from controller_manager_msgs.srv import ListControllers
+from grasping_control.boundary import STARTUP_PARAMETERS
 from grasping_control.execution import check_timeout, classify, Outcome, STATUS_SUCCEEDED
 from grasping_control.limits import GripperLimits, load_limits, validate
 from grasping_control.readiness import assess, Observations, ReadinessIssue, ReadinessLimits
 from grasping_control.trajectory import ramp_duration, Settled, settled
 from grasping_control.validation import ValidationResult
 from rcl_interfaces.msg import Parameter as ParameterMessage
-from rcl_interfaces.msg import ParameterType, ParameterValue, SetParametersResult
+from rcl_interfaces.msg import (
+    ParameterDescriptor,
+    ParameterType,
+    ParameterValue,
+    SetParametersResult,
+)
 from rcl_interfaces.srv import SetParameters
 import rclpy
 from rclpy.action.client import ActionClient
@@ -110,8 +118,15 @@ REJECTIONS_TOPIC = '/gripper/command_rejections'
 OUTCOMES_TOPIC = '/gripper/command_outcomes'
 READY_SERVICE = '/gripper/ready'
 STATUS_PERIOD = 0.2  # s between controller status requests
+# A status request unanswered this long is dropped and sent again: the
+# controller manager can fail to deliver a response under load ("failed to
+# send response ... (timeout)"), and a lost response must not stop polling.
+STATUS_REQUEST_TIMEOUT = 1.0  # s
 DEADLINE_PERIOD = 0.01  # s between deadline checks
 # Default timeouts (s), all on a monotonic wall clock.
+# Detail of a goal whose client cancellation the controller did not confirm
+# within cancel_timeout (see GripperCommandGateway._bound_by_cancel).
+CANCEL_NOT_CONFIRMED = 'cancellation not confirmed by the controller within cancel_timeout'
 TIMEOUTS = {'acceptance_timeout': 2.0, 'execution_timeout': 10.0, 'cancel_timeout': 2.0}
 BACKENDS = {
     'parallel_gripper': '/gripper_controller/gripper_cmd',
@@ -147,6 +162,15 @@ def validate_goal(limits: GripperLimits, goal: ParallelGripperCommand.Goal) -> V
     )
 
 
+@dataclass
+class _Wait:
+    """A bounded wait: ``waiter`` ends False at ``deadline`` unless it ended before."""
+
+    deadline: float  # time.monotonic()
+    waiter: Future
+    expired: bool = False  # a deadline check has found the deadline passed
+
+
 class GripperCommandGateway(Node):
     """Validate gripper goals and forward accepted ones to the controller."""
 
@@ -155,29 +179,19 @@ class GripperCommandGateway(Node):
         super().__init__('gripper_command_gateway')
         # RcutilsLogger is not annotated.
         self._log: Any = self.get_logger()
-        gripper = str(self.declare_parameter('gripper', '').value)
-        limits_file = str(self.declare_parameter('limits_file', '').value)
-        self._backend = str(self.declare_parameter('backend', 'parallel_gripper').value)
+        gripper = str(self._startup('gripper', ''))
+        limits_file = str(self._startup('limits_file', ''))
+        self._backend = str(self._startup('backend', 'parallel_gripper'))
         if self._backend not in BACKENDS:
             raise ValueError(f'unknown backend {self._backend!r}; choose one of {list(BACKENDS)}')
-        controller_action = str(
-            self.declare_parameter('controller_action', BACKENDS[self._backend]).value
-        )
-        self._controller_name = str(
-            self.declare_parameter('controller_name', 'gripper_controller').value
-        )
-        controller_manager = str(
-            self.declare_parameter('controller_manager', '/controller_manager').value
-        )
+        controller_action = str(self._startup('controller_action', BACKENDS[self._backend]))
+        self._controller_name = str(self._startup('controller_name', 'gripper_controller'))
+        controller_manager = str(self._startup('controller_manager', '/controller_manager'))
         self._readiness_limits = ReadinessLimits(
-            controller_status_timeout=float(
-                self.declare_parameter('controller_status_timeout', 2.0).value
-            ),
-            joint_state_timeout=float(self.declare_parameter('joint_state_timeout', 1.0).value),
+            controller_status_timeout=float(self._startup('controller_status_timeout', 2.0)),
+            joint_state_timeout=float(self._startup('joint_state_timeout', 1.0)),
         )
-        effort_node = str(
-            self.declare_parameter('effort_parameters_node', EFFORT_PARAMETERS_NODE).value
-        )
+        effort_node = str(self._startup('effort_parameters_node', EFFORT_PARAMETERS_NODE))
         for name, default in TIMEOUTS.items():
             check_timeout(name, self.declare_parameter(name, default).value)
         self.add_on_set_parameters_callback(self._on_set_parameters)
@@ -207,7 +221,9 @@ class GripperCommandGateway(Node):
         self._joint_state_time: float | None = None
         self._status_time: float | None = None
         self._controller_state: str | None = None
-        self._status_pending = False
+        self._status_pending: Any = None  # the unanswered request's future, if any
+        self._status_sent = 0.0  # monotonic time it was sent
+        self._status_lost = 0  # requests dropped unanswered
         self._last_issues: list[str] | None = None
         self.create_subscription(
             JointState,
@@ -224,8 +240,8 @@ class GripperCommandGateway(Node):
         )
         self.create_timer(STATUS_PERIOD, self._poll_status, callback_group=group)
         self.create_service(Trigger, READY_SERVICE, self._on_ready, callback_group=group)
-        # Bounded waits: (monotonic deadline, waiter), checked on a steady clock.
-        self._waits: list[tuple[float, Future]] = []
+        # Bounded waits, checked on a steady clock.
+        self._waits: list[_Wait] = []
         self._waits_lock = threading.Lock()
         self.create_timer(
             DEADLINE_PERIOD,
@@ -236,6 +252,9 @@ class GripperCommandGateway(Node):
         self._outcomes = self.create_publisher(String, OUTCOMES_TOPIC, 10)
         # Forwarded goal handles by gateway goal id, for cancellation.
         self._forwarded: dict[bytes, object] = {}
+        # The wait for each forwarded goal's result, so that a client
+        # cancellation can bound it by cancel_timeout (_on_cancel).
+        self._result_waits: dict[bytes, Future] = {}
         self._server = ActionServer(
             self,
             ParallelGripperCommand,
@@ -252,6 +271,13 @@ class GripperCommandGateway(Node):
             f'effort {self.limits.effort or "unsupported"}'
         )
 
+    def _startup(self, name: str, default: str | float) -> str | float:
+        """Declare a read-only start-up parameter (boundary.STARTUP_PARAMETERS)."""
+        assert name in STARTUP_PARAMETERS, name
+        descriptor = ParameterDescriptor(read_only=True, description='set at start-up only')
+        value: str | float = self.declare_parameter(name, default, descriptor).value
+        return value
+
     def _on_set_parameters(self, parameters: list[Parameter]) -> SetParametersResult:
         for parameter in parameters:
             if parameter.name in TIMEOUTS:
@@ -264,7 +290,7 @@ class GripperCommandGateway(Node):
     def _timeout(self, name: str) -> float:
         return float(self.get_parameter(name).value)
 
-    def _bounded(self, future: Future, deadline: float) -> Future:
+    def _bounded(self, future: Future, deadline: float, *, confirmation: bool = False) -> Future:
         """
         Return a future that completes when ``future`` does or at ``deadline``.
 
@@ -272,27 +298,45 @@ class GripperCommandGateway(Node):
         otherwise. A completion observed only after the deadline counts as
         expiry: on a loaded host the deadline timer can run late, and a
         result that arrives late must not count as in time.
+
+        With ``confirmation`` the wait is for a confirmation (that the
+        controller ended a goal), not for an action in time: a confirmation
+        observed after the deadline, because the gateway itself was stalled,
+        is still a confirmation.
         """
         waiter = Future()
 
         def complete(_: Future) -> None:
-            in_time = time.monotonic() <= deadline
+            in_time = confirmation or time.monotonic() <= deadline
             with self._waits_lock:
                 if not waiter.done():
                     waiter.set_result(in_time)
 
         with self._waits_lock:
-            self._waits.append((deadline, waiter))
+            self._waits.append(_Wait(deadline, waiter))
         future.add_done_callback(complete)
         return waiter
 
     def _expire_waits(self) -> None:
+        """
+        End the waits whose deadline has passed.
+
+        A wait is ended on the tick after the one that first found it
+        expired. After a stall of the whole process the deadline timer can be
+        served before a result that arrived during the stall; the next tick
+        comes only after the executor has served the other ready callbacks,
+        so a result that had already arrived is taken into account.
+        """
         now = time.monotonic()
         with self._waits_lock:
-            for deadline, waiter in self._waits:
-                if deadline <= now and not waiter.done():
-                    waiter.set_result(False)
-            self._waits = [(d, w) for d, w in self._waits if not w.done()]
+            for wait in self._waits:
+                if wait.waiter.done() or wait.deadline > now:
+                    continue
+                if wait.expired:
+                    wait.waiter.set_result(False)
+                else:
+                    wait.expired = True
+            self._waits = [wait for wait in self._waits if not wait.waiter.done()]
 
     def _on_joint_state(self, message: JointState) -> None:
         self._joint_state_time = time.monotonic()
@@ -305,14 +349,29 @@ class GripperCommandGateway(Node):
         await self._bounded(Future(), time.monotonic() + seconds)
 
     def _poll_status(self) -> None:
-        if not self._status_pending and self._list_controllers.service_is_ready():
-            self._status_pending = True
+        now = time.monotonic()
+        pending = self._status_pending
+        if pending is not None and now - self._status_sent > STATUS_REQUEST_TIMEOUT:
+            # Lost (never answered): stop waiting for it and ask again.
+            self._list_controllers.remove_pending_request(pending)
+            self._status_pending = None
+            self._status_lost += 1
+            self.get_logger().warning(
+                f'controller status request unanswered for {now - self._status_sent:.1f} s; '
+                f'sending another ({self._status_lost} lost so far)'
+            )
+        if self._status_pending is None and self._list_controllers.service_is_ready():
             future = self._list_controllers.call_async(ListControllers.Request())
+            self._status_pending = future
+            self._status_sent = now
             future.add_done_callback(self._on_status)
         self._log_readiness_change()
 
     def _on_status(self, future: Any) -> None:  # noqa: ANN401 (rclpy Future is untyped)
-        self._status_pending = False
+        if future is self._status_pending:
+            self._status_pending = None
+        if future.cancelled():
+            return
         response = future.result()
         if response is None:
             return
@@ -380,10 +439,48 @@ class GripperCommandGateway(Node):
         return GoalResponse.ACCEPT
 
     def _on_cancel(self, goal_handle: ServerGoalHandle) -> CancelResponse:
-        forwarded = self._forwarded.get(bytes(goal_handle.goal_id.uuid))
+        key = bytes(goal_handle.goal_id.uuid)
+        forwarded = self._forwarded.get(key)
         if forwarded is not None:
             forwarded.cancel_goal_async()  # type: ignore[attr-defined]
+            self._bound_by_cancel(key)
         return CancelResponse.ACCEPT
+
+    def _bound_by_cancel(self, key: bytes) -> None:
+        """
+        Stop waiting for the forwarded result ``cancel_timeout`` after a cancellation.
+
+        A controller can accept a cancellation and never end its goal:
+        parallel_gripper_controller 4.43.1 leaves a goal without a result
+        when its own success or stall check sets the result just before
+        the cancellation arrives (realtime_tools then refuses to succeed a
+        goal that is being cancelled). Without this bound the gateway goal
+        would wait for the whole execution deadline.
+        """
+        waiter = self._result_waits.get(key)
+        if waiter is not None:
+            with self._waits_lock:
+                deadline = time.monotonic() + self._timeout('cancel_timeout')
+                self._waits.append(_Wait(deadline, waiter))
+
+    async def _await_result(
+        self, goal_handle: ServerGoalHandle, finished: Future, deadline: float
+    ) -> bool:
+        """Wait for the forwarded result until ``deadline``, or a cancellation's bound."""
+        key = bytes(goal_handle.goal_id.uuid)
+        waiter = self._bounded(finished, deadline)
+        self._result_waits[key] = waiter
+        try:
+            if goal_handle.is_cancel_requested:
+                self._bound_by_cancel(key)
+            return bool(await waiter)
+        finally:
+            del self._result_waits[key]
+
+    @staticmethod
+    def _unconfirmed_cancel(goal_handle: ServerGoalHandle, deadline: float) -> bool:
+        """Return whether a wait ended early because a cancellation was not confirmed."""
+        return bool(goal_handle.is_cancel_requested) and time.monotonic() < deadline
 
     async def _execute(self, goal_handle: ServerGoalHandle) -> ParallelGripperCommand.Result:
         start = time.monotonic()
@@ -440,8 +537,9 @@ class GripperCommandGateway(Node):
             goal_handle.publish_feedback(message.feedback)
 
         # Forward exactly the validated goal.
+        requested = time.monotonic()
         sent = self._controller.send_goal_async(goal_handle.request, feedback_callback=relay)
-        acceptance = time.monotonic() + self._timeout('acceptance_timeout')
+        acceptance = requested + self._timeout('acceptance_timeout')
         if not await self._bounded(sent, acceptance):
             # Cancel the forwarded goal if the controller accepts it later.
             sent.add_done_callback(self._cancel_if_accepted)
@@ -449,15 +547,17 @@ class GripperCommandGateway(Node):
         forwarded = sent.result()
         if not forwarded.accepted:
             return Outcome.EXECUTION_FAILED, 'controller rejected the goal', empty
-        # The execution deadline starts once the controller has accepted.
-        deadline = time.monotonic() + self._timeout('execution_timeout')
+        # The execution deadline is counted from the request: the gateway may
+        # observe the acceptance late (when it is stalled), and that must not
+        # extend the deadline.
+        deadline = requested + self._timeout('execution_timeout')
         key = bytes(goal_handle.goal_id.uuid)
         self._forwarded[key] = forwarded
         try:
             if goal_handle.is_cancel_requested:
                 forwarded.cancel_goal_async()
             finished = forwarded.get_result_async()
-            if await self._bounded(finished, deadline):
+            if await self._await_result(goal_handle, finished, deadline):
                 response = finished.result()
                 outcome = classify(response.status, goal_handle.is_cancel_requested)
                 detail = (
@@ -466,10 +566,12 @@ class GripperCommandGateway(Node):
                     else ''
                 )
                 return outcome, detail, response.result
+            if self._unconfirmed_cancel(goal_handle, deadline):
+                return Outcome.EXECUTION_FAILED, CANCEL_NOT_CONFIRMED, empty
             # Deadline expired: cancel and wait (bounded) for confirmation.
             forwarded.cancel_goal_async()
             confirm = time.monotonic() + self._timeout('cancel_timeout')
-            if await self._bounded(finished, confirm):
+            if await self._bounded(finished, confirm, confirmation=True):
                 response = finished.result()
                 if classify(response.status, True) is Outcome.CANCELED:
                     detail = 'execution deadline expired; forwarded goal cancelled'
@@ -506,24 +608,27 @@ class GripperCommandGateway(Node):
                 return Outcome.PREEMPTED, 'replaced by a newer goal', empty
         start_position = self._history[-1][1]
         duration = ramp_duration(start_position, command.position, speed)
+        requested = time.monotonic()
         sent = self._controller.send_goal_async(self._trajectory(command.position, duration))
-        if not await self._bounded(sent, time.monotonic() + self._timeout('acceptance_timeout')):
+        if not await self._bounded(sent, requested + self._timeout('acceptance_timeout')):
             sent.add_done_callback(self._cancel_if_accepted)
             return Outcome.TIMEOUT, 'controller did not answer the goal request', empty
         forwarded = sent.result()
         if not forwarded.accepted:
             return Outcome.EXECUTION_FAILED, 'controller rejected the trajectory', empty
-        deadline = time.monotonic() + self._timeout('execution_timeout')
+        deadline = requested + self._timeout('execution_timeout')  # as in _forward
         self._forwarded[key] = forwarded
         try:
             if goal_handle.is_cancel_requested:
                 forwarded.cancel_goal_async()
             finished = forwarded.get_result_async()
-            if not await self._bounded(finished, deadline):
+            if not await self._await_result(goal_handle, finished, deadline):
+                if self._unconfirmed_cancel(goal_handle, deadline):
+                    return Outcome.EXECUTION_FAILED, CANCEL_NOT_CONFIRMED, empty
                 # JTC holds the current position when its goal is cancelled.
                 forwarded.cancel_goal_async()
                 confirm = time.monotonic() + self._timeout('cancel_timeout')
-                if not await self._bounded(finished, confirm):
+                if not await self._bounded(finished, confirm, confirmation=True):
                     detail = (
                         'execution deadline expired during the ramp; cancellation not confirmed'
                     )

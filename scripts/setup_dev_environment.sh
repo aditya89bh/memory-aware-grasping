@@ -53,11 +53,13 @@ apt-get install -y -q --no-install-recommends \
 # description/launch tooling. See docs/design-decisions/0002-simulation-dependencies.md.
 apt-get install -y -q --no-install-recommends \
   ros-jazzy-mujoco-ros2-control ros-jazzy-mujoco-ros2-control-msgs \
+  ros-jazzy-mujoco-ros2-control-plugins \
   ros-jazzy-controller-manager ros-jazzy-ros2controlcli \
   ros-jazzy-joint-state-broadcaster ros-jazzy-parallel-gripper-controller \
   ros-jazzy-joint-trajectory-controller \
   ros-jazzy-position-controllers ros-jazzy-control-toolbox ros-jazzy-control-msgs \
-  ros-jazzy-xacro ros-jazzy-robot-state-publisher ros-jazzy-launch-testing-ros
+  ros-jazzy-xacro ros-jazzy-robot-state-publisher ros-jazzy-launch-testing-ros \
+  ros-jazzy-domain-bridge
 
 # Headless offscreen rendering for MuJoCo (MUJOCO_GL=egl) via Mesa.
 apt-get install -y -q --no-install-recommends libegl1 libgl1-mesa-dri

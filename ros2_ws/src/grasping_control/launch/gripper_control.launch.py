@@ -22,24 +22,35 @@
 Launch a simulated gripper with the gripper command gateway.
 
     ros2 launch grasping_control gripper_control.launch.py system:=<gripper>
-        [object:=<name>] [actuation:=servo|force_pid]
+        [object:=<name>] [actuation:=servo|force_pid] [evaluator_tools:=true]
+        [support:=free|anchored] [experimental_stop:=true]
 
 Includes grasping_simulation's simulation.launch.py with the same ``system``,
-``object`` and ``actuation`` and starts the gateway for that gripper with the
-matching backend: ``force_pid`` uses the trajectory backend (speed and effort
-inputs), ``servo`` the parallel_gripper backend. Without ``actuation``, each
+``object``, ``actuation``, ``evaluator_tools`` and ``support`` and starts the
+gateway for that gripper with the matching backend: ``force_pid`` uses the
+trajectory backend (speed and effort inputs), ``servo`` the parallel_gripper
+backend. Without ``actuation``, each
 gripper uses its default (ACTUATION below). Clients command the gripper
 through ``/gripper/command``.
+
+With ``application_domain:=<id>`` (a ROS 2 domain other than the launch's
+ROS_DOMAIN_ID), a domain_bridge also forwards the policy-visible topics,
+and only those, to that domain (prototype of evaluator isolation; topics
+only, no command path; see evaluator-separation.md in docs/simulation).
 """
 
+import os
 from pathlib import Path
+import tempfile
 
 from ament_index_python.packages import get_package_share_directory
+from grasping_simulation.observations import bridge_configuration
 from launch import LaunchContext, LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction
 from launch.launch_description_entity import LaunchDescriptionEntity
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+import yaml
 
 SIMULATION_LAUNCH = (
     Path(get_package_share_directory('grasping_simulation')) / 'launch' / 'simulation.launch.py'
@@ -56,13 +67,16 @@ def _launch_setup(context: LaunchContext) -> list[LaunchDescriptionEntity]:
     actuation = LaunchConfiguration('actuation').perform(context) or ACTUATION[system]
     if actuation not in BACKEND:
         raise ValueError(f'unknown actuation {actuation!r}; choose one of {sorted(BACKEND)}')
-    return [
+    entities: list[LaunchDescriptionEntity] = [
         IncludeLaunchDescription(
             str(SIMULATION_LAUNCH),
             launch_arguments={
                 'system': system,
                 'object': LaunchConfiguration('object').perform(context),
                 'actuation': actuation,
+                'evaluator_tools': LaunchConfiguration('evaluator_tools').perform(context),
+                'support': LaunchConfiguration('support').perform(context),
+                'experimental_stop': LaunchConfiguration('experimental_stop').perform(context),
             }.items(),
         ),
         Node(
@@ -79,6 +93,23 @@ def _launch_setup(context: LaunchContext) -> list[LaunchDescriptionEntity]:
             output='screen',
         ),
     ]
+    application_domain = LaunchConfiguration('application_domain').perform(context)
+    if application_domain:
+        entities.append(_policy_bridge(int(application_domain)))
+    return entities
+
+
+def _policy_bridge(application_domain: int) -> Node:
+    """Forward the policy-visible topics to ``application_domain``."""
+    simulation_domain = int(os.environ.get('ROS_DOMAIN_ID', '0') or '0')
+    configuration = bridge_configuration(simulation_domain, application_domain)
+    with tempfile.NamedTemporaryFile(
+        'w', prefix='policy_bridge_', suffix='.yaml', delete=False
+    ) as file:
+        yaml.safe_dump(configuration, file)
+    return Node(
+        package='domain_bridge', executable='domain_bridge', arguments=[file.name], output='log'
+    )
 
 
 def generate_launch_description() -> LaunchDescription:
@@ -98,6 +129,26 @@ def generate_launch_description() -> LaunchDescription:
                 'limits_file',
                 default_value='',
                 description='Gripper limits YAML; empty for the installed config/grippers.yaml',
+            ),
+            DeclareLaunchArgument(
+                'evaluator_tools',
+                default_value='false',
+                description='Removable support and external loads for evaluation (needs object)',
+            ),
+            DeclareLaunchArgument(
+                'support',
+                default_value='free',
+                description='Removable support behaviour: free (scenario v1) or anchored (v2)',
+            ),
+            DeclareLaunchArgument(
+                'experimental_stop',
+                default_value='false',
+                description='EXPERIMENTAL controller-level stop prototype (not supported)',
+            ),
+            DeclareLaunchArgument(
+                'application_domain',
+                default_value='',
+                description='Forward the policy topics to this ROS 2 domain (optional)',
             ),
             OpaqueFunction(function=_launch_setup),
         ]

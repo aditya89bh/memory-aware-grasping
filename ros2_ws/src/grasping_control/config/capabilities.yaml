@@ -1,0 +1,189 @@
+# Capability profiles of the simulated grippers (grasping_control.capabilities).
+#
+# INTERNAL AND REPLACEABLE: describes what the simulation provides today. It
+# is not the final common gripper interface and makes no claim about the
+# real Franka hand or Robotiq 2F-85.
+#
+# Per quantity:
+#   unit         native unit for position, speed and effort
+#   meaning      what the value physically is
+#   command      native      a gateway input; its range comes from
+#                            config/grippers.yaml, and only the backends
+#                            listing it under "native" accept it
+#                translated  the adapter converts it into the native
+#                            quantity named by "translates"
+#                none        cannot be commanded
+#   observation  observable      measured and published to applications
+#                estimated       computed with a model that can be wrong
+#                unavailable     not provided anywhere
+#                evaluator_only  simulator ground truth; evaluation code only
+#   source       where an observable or estimated value comes from
+#   semantic     speed and effort only: the physical quantity the native
+#                value limits (grasping_control.capabilities.NATIVE_SEMANTICS)
+#
+# Per backend:
+#   native       native quantities the backend accepts
+#   operations   application operations it supports (docs/architecture/0004)
+#   restrictions backend-specific limitations an application must respect
+# unsupported_operations: why the remaining operations are not supported.
+#
+# Actuator effort is a limit on a simulated actuator, not a grasp force, and
+# a simulated torque is not a motor current: they are separate quantities.
+
+profiles:
+  franka_hand:
+    joint: finger_joint1
+    backends:
+      trajectory:  # force_pid actuation
+        native: [position, speed, effort]
+        operations: [open, move, grasp, release]
+        restrictions:
+          - speed limits the finger reference ramp; the finger can briefly move faster
+          - effort limits the tendon force; the force on an object is not commanded
+          - after a stalled result the target stays commanded, so the force can keep rising
+          - cancelling holds the measured position, which can relax a grasp
+      parallel_gripper:  # servo actuation
+        native: [position]
+        operations: [open, move, grasp, release]
+        restrictions:
+          - position only; speed and effort are rejected
+    unsupported_operations:
+      hold: >-
+        not validated: cancelling holds the measured position, which relaxes a
+        grasp, and the last target stays commanded after completion
+      stop: >-
+        not validated: cancellation holds the measured position, and
+        deactivating a controller mid-motion can leave the fingers moving
+    quantities:
+      position:
+        unit: m
+        meaning: opening of one finger (finger_joint1)
+        command: native
+        observation: observable
+        source: /joint_states position of finger_joint1
+      speed:
+        unit: m/s
+        meaning: rate limit of one finger's position reference
+        semantic: finger_reference_speed
+        command: native
+        # /joint_states velocity is NaN; MuJoCo's joint velocity is
+        # evaluator data only.
+        observation: evaluator_only
+      effort:
+        unit: N
+        meaning: limit on the simulated actuator (tendon) force shared by both fingers; not a grasp force
+        semantic: actuator_tendon_force_limit
+        command: native
+        observation: evaluator_only  # MuJoCo actuator force, evaluator data
+      aperture:
+        unit: m
+        meaning: total opening, finger_joint1 + finger_joint2 (commanded as twice the finger position)
+        command: translated
+        translates: position
+        observation: observable
+        source: /joint_states positions of finger_joint1 and finger_joint2
+      aperture_speed:
+        unit: m/s
+        meaning: rate limit of the total opening, twice the finger rate limit
+        command: translated
+        translates: speed
+        observation: evaluator_only
+      grasp_force:
+        unit: N
+        meaning: normal force between the fingers and the object
+        command: none
+        observation: evaluator_only  # MuJoCo contacts, headless evaluation only
+      motor_current:
+        unit: A
+        meaning: motor current
+        command: none
+        observation: unavailable  # not modelled
+      object_detected:
+        unit: bool
+        meaning: whether the gripper reports holding an object
+        command: none
+        observation: unavailable  # not modelled; never inferred from ground truth
+      object_pose:
+        unit: pose
+        meaning: pose of the grasp object
+        command: none
+        observation: evaluator_only  # object odometry, evaluator data
+
+  robotiq_2f85:
+    joint: left_driver_joint
+    backends:
+      trajectory:  # force_pid actuation
+        native: [position, speed, effort]
+        operations: [open, move, grasp, release]
+        restrictions:
+          - speed limits the driver reference ramp in rad/s; no opening speed is implied
+          - effort limits the driver tendon torque in N*m; not a pad force or a motor current
+          - after a stalled result the target stays commanded, so the force can keep rising
+          - cancelling holds the measured position, which can relax a grasp
+      parallel_gripper:  # servo actuation
+        native: [position]
+        operations: [open, move, grasp, release]
+        restrictions:
+          - position only; speed and effort are rejected
+    unsupported_operations:
+      hold: >-
+        not validated: cancelling holds the measured position, which relaxes a
+        grasp, and the last target stays commanded after completion
+      stop: >-
+        not validated: cancellation holds the measured position, and
+        deactivating a controller mid-motion can leave the fingers moving
+    quantities:
+      position:
+        unit: rad
+        meaning: driver (knuckle) angle of left_driver_joint, 0 open
+        command: native
+        observation: observable
+        source: /joint_states position of left_driver_joint
+      speed:
+        unit: rad/s
+        meaning: rate limit of the driver angle reference
+        semantic: driver_reference_speed
+        command: native
+        observation: evaluator_only
+      effort:
+        unit: N*m
+        meaning: limit on the simulated actuator torque on the driver tendon; not a pad force, not a motor current
+        semantic: driver_torque_limit
+        command: native
+        observation: evaluator_only  # MuJoCo actuator force, evaluator data
+      aperture:
+        unit: m
+        meaning: opening between the finger pads
+        command: translated
+        translates: position
+        # Offline calibration of driver angle to pad opening in free motion;
+        # not exact once the adaptive fingers touch an object.
+        observation: estimated
+        source: calibrated mapping of /joint_states left_driver_joint
+      aperture_speed:
+        unit: m/s
+        meaning: rate of change of the pad opening
+        # The angle-to-opening mapping is not linear, so a driver rate limit
+        # is not an opening rate limit.
+        command: none
+        observation: unavailable
+      grasp_force:
+        unit: N
+        meaning: normal force between the pads and the object
+        command: none
+        observation: evaluator_only  # MuJoCo contacts, headless evaluation only
+      motor_current:
+        unit: A
+        meaning: motor current (gCU on the real gripper)
+        command: none
+        observation: unavailable  # the simulation models a torque, not a current
+      object_detected:
+        unit: bool
+        meaning: object detection status (gOBJ on the real gripper)
+        command: none
+        observation: unavailable  # not modelled; never inferred from ground truth
+      object_pose:
+        unit: pose
+        meaning: pose of the grasp object
+        command: none
+        observation: evaluator_only  # object odometry, evaluator data

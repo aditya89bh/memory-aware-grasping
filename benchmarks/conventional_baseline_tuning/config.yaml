@@ -1,0 +1,49 @@
+# Conventional baseline tuning (grasping_simulation.conventional_tuning; tune.py).
+#
+# The split is fixed before any run. Parameters are tuned on the development
+# objects only; the held-out objects are run only with the frozen profile file
+# (config/conventional_profiles.yaml), never with the grid. With two
+# development and two held-out objects the results are preliminary.
+#
+# Native units: franka_hand speed m/s per finger, effort N (tendon force);
+# robotiq_2f85 speed rad/s (driver), effort N*m (driver torque). Grids stay
+# within ros2_ws/src/grasping_control/config/grippers.yaml and are never
+# compared across grippers.
+
+schema: conventional-baseline-tuning/1
+backend: trajectory  # the profiles' backend (headless force_pid replica)
+split:
+  development: [cylinder_d30, cylinder_d70]
+  held_out: [cylinder_d50, cube_40]
+# The object category each object is declared as (TaskContext.object_category),
+# selecting the profile's open aperture; widths: d30 30 mm, d70 70 mm,
+# d50 50 mm, cube 40 mm (config/conventional_profiles.yaml categories).
+categories:
+  cylinder_d30: small
+  cylinder_d70: large
+  cylinder_d50: medium
+  cube_40: small
+repetitions:
+  count: 3  # per object and combination: nominal placement, then seeded offsets
+  seed: 2026
+  max_offset_m: 0.002  # object placement offset in x and y
+# Retention criterion: the evaluator's RetentionCriteria defaults (5 mm under
+# a 5 N downward load for 1 s, support removed); fixed, not tuned.
+retention:
+  max_displacement_m: 0.005
+  window_s: 1.0
+  load_n: 5.0
+
+grippers:
+  franka_hand:
+    seed: {speed: 0.05, effort: 20.0}  # profile values before tuning
+    speeds: [0.02, 0.05, 0.1]
+    efforts: [5.0, 10.0, 20.0, 40.0]
+    settle_tolerance: 0.0005  # m of finger position
+    open_speed: 0.1
+  robotiq_2f85:
+    seed: {speed: 1.0, effort: 5.0}
+    speeds: [0.5, 1.0, 1.5]
+    efforts: [0.5, 1.0, 2.5, 5.0]
+    settle_tolerance: 0.005  # rad of driver angle
+    open_speed: 1.5

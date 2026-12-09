@@ -1,0 +1,161 @@
+{
+  "problems": [],
+  "grippers": {
+    "franka_hand": {
+      "ros2": {
+        "settle_s": {
+          "trials": 15,
+          "median": 0.5,
+          "min": 0.5,
+          "max": 0.5019999999999998
+        },
+        "application_s": {
+          "trials": 15,
+          "median": 2.72,
+          "min": 2.5220000000000002,
+          "max": 3.014
+        },
+        "grasp_end_to_support_removed_s": {
+          "trials": 15,
+          "median": 0.009999999999999787,
+          "min": 0.009999999999999787,
+          "max": 0.020000000000000462
+        },
+        "support_removed_to_load_start_s": {
+          "trials": 15,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "grasp_end_to_load_start_s": {
+          "trials": 15,
+          "median": 0.009999999999999787,
+          "min": 0.009999999999999787,
+          "max": 0.020000000000000462
+        }
+      },
+      "headless": {
+        "settle_s": {
+          "trials": 15,
+          "median": 0.5,
+          "min": 0.5,
+          "max": 0.5
+        },
+        "closing_and_window_s": {
+          "trials": 15,
+          "median": 1.3,
+          "min": 1.3,
+          "max": 1.4
+        },
+        "observation_window_s": {
+          "trials": 15,
+          "median": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "grasp_end_to_support_removed_s": {
+          "trials": 15,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "support_removed_to_load_start_s": {
+          "trials": 15,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "grasp_end_to_load_start_s": {
+          "trials": 15,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "load_s": {
+          "trials": 15,
+          "median": 1.2,
+          "min": 1.2,
+          "max": 1.2
+        }
+      }
+    },
+    "robotiq_2f85": {
+      "ros2": {
+        "settle_s": {
+          "trials": 15,
+          "median": 0.5,
+          "min": 0.4999999999999999,
+          "max": 0.5099999999999998
+        },
+        "application_s": {
+          "trials": 15,
+          "median": 2.912,
+          "min": 2.7620000000000005,
+          "max": 3.7199999999999998
+        },
+        "grasp_end_to_support_removed_s": {
+          "trials": 15,
+          "median": 0.009999999999999787,
+          "min": 0.009999999999999787,
+          "max": 0.020000000000000462
+        },
+        "support_removed_to_load_start_s": {
+          "trials": 15,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "grasp_end_to_load_start_s": {
+          "trials": 15,
+          "median": 0.009999999999999787,
+          "min": 0.009999999999999787,
+          "max": 0.020000000000000462
+        }
+      },
+      "headless": {
+        "settle_s": {
+          "trials": 15,
+          "median": 0.5,
+          "min": 0.5,
+          "max": 0.5
+        },
+        "closing_and_window_s": {
+          "trials": 15,
+          "median": 1.3475515326782093,
+          "min": 1.3475515326782093,
+          "max": 1.5144263489299963
+        },
+        "observation_window_s": {
+          "trials": 15,
+          "median": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "grasp_end_to_support_removed_s": {
+          "trials": 15,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "support_removed_to_load_start_s": {
+          "trials": 15,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "grasp_end_to_load_start_s": {
+          "trials": 15,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "load_s": {
+          "trials": 15,
+          "median": 1.2,
+          "min": 1.2,
+          "max": 1.2
+        }
+      }
+    }
+  }
+}

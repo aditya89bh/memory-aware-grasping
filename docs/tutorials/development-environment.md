@@ -78,6 +78,22 @@ What is fixed, what is checked and what is not:
 | Simulation results | regression baselines v1 (servo) and v2 (force_pid) record the MuJoCo version and fail on any change (`docs/simulation/integration.md`) |
 | Fresh installation | CI installs from a plain `ubuntu:24.04` container with `scripts/setup_dev_environment.sh` on every push, in two jobs |
 | Benchmark provenance | `benchmarks/gripper_parameter_response/run.py` records the code revision, uncommitted changes and versions. CI runs it with `--require-clean` |
+| Conventional baseline (assignment 03B) | CI reruns `benchmarks/conventional_baseline_tuning/tune.py` (development and held-out, `--require-clean`) and `compare.py` fails the job unless the committed results are reproduced: the same selection, the same held-out profile file, and per trial the same native parameters and evaluator label (continuous measurements within tolerances) |
+| Launch tests, repeated | the `gripper-control-repeat` job runs every `grasping_control` launch test (`_ros`) three times on a fresh runner, including `test_conventional_grasping_ros` (the `conventional_grasp` node end to end on both grippers) |
+
+### Skipped tests
+
+`colcon test-result` reports 7 skipped tests. Each skip is by design: a
+launch test is parametrized over several launch configurations, and a test
+case that does not apply to one configuration skips itself there with a
+reason. No test is skipped for a missing dependency or a known failure.
+
+| Test file | Test case | Configuration | Reason |
+|---|---|---|---|
+| `test_speed_response_ros` | `test_fingers_stop_at_the_object` | Franka, Robotiq without an object | needs the grasp object |
+| `test_speed_response_ros` | `test_stroke_duration_follows_the_speed` | Franka, Robotiq with `cylinder_d50` | free motion only |
+| `test_effort_ros` | `test_unapplied_effort_fails_without_motion` | Franka, Robotiq with the effort node present | needs a missing effort node |
+| `test_effort_ros` | `test_effort_sets_the_pid_clamp` | Franka with the effort node absent | needs the simulation node |
 
 ### Validation record (2026-12-07)
 

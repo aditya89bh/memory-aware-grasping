@@ -69,6 +69,7 @@ gateway:
 | Path | What reaches the actuator |
 |---|---|
 | `/gripper_controller/gripper_cmd` action (`servo`) | goals are forwarded unchanged: out-of-range goals stall at the MuJoCo control range, and NaN is not filtered by `parallel_gripper_controller` 4.43.1 |
+| `/gripper_controller/joint_trajectory` topic (`force_pid`) | joint_trajectory_controller also executes trajectories published on this topic, without any action, outcome or deadline |
 | `/gripper_controller/follow_joint_trajectory` action (`force_pid`) | trajectories are executed as sent: joint_trajectory_controller enforces neither the gateway's position limits nor its speed range; the command interface limits in the URDF and the MuJoCo control range still apply |
 | controller_manager services (`switch_controller`, `load_controller`, …) | a client can deactivate the gripper controller or activate another controller on the same command interface |
 | `mujoco_ros2_control` services and parameters | simulation reset and node parameters |
@@ -76,15 +77,37 @@ gateway:
 | `/mujoco_ros2_control_node` parameters `pid_gains.position.<joint>.*` (`force_pid`) | anyone can change the PID gains or the output clamp (effort limit) at run time |
 
 With `force_pid`, deactivating the gripper controller (a `controller_manager`
-bypass) leaves the actuator's last force applied. `mujoco_ros2_control`
-0.1.4 stops the PID for a released interface but keeps the actuator's last
-`ctrl`, so the fingers drift to a limit or an object. With the servo, the
-last `ctrl` is a position target and the fingers hold. Measured on the
-Franka hand: about 12 mm of travel within 2 s after deactivating
-`gripper_controller`. This is upstream behaviour and is not changed here.
+bypass) leaves the actuator's last force applied. See
+[controller-deactivation.md](controller-deactivation.md).
 
 The vendored upstream packages are not modified to close these paths.
-Tests and clients in this project use `/gripper/command`.
+
+### What the project's own components guarantee (assignment 03A, commit 02)
+
+`grasping_control/boundary.py` declares the supported interfaces
+(`/gripper/command`, `/gripper/ready`) and the low-level ones (the
+controller actions and topic, the simulator node's parameter services, and
+`controller_manager`'s switch, load and unload services). Two tests check
+it:
+
+| Test | Checks |
+|---|---|
+| `test_execution_boundary.py` | no file of `grasping_control` (modules, launch files, scripts, configuration) names a low-level path, except the gateway and the declaration itself |
+| `test_execution_boundary_ros.py` | on the running graph (Franka `force_pid`, Robotiq `servo`), no node except the gateway is a client of a low-level service or action, or publishes on a low-level topic; the gateway's start-up parameters are refused at run time; its timeouts are accepted |
+
+The gateway's start-up parameters (`gripper`, `limits_file`, `backend`,
+`controller_action`, `controller_name`, `controller_manager`, the readiness
+timeouts and `effort_parameters_node`) are now **read-only**. Before, a
+running gateway accepted a new value without using it, or, for later
+reads, could in principle be redirected. Only `acceptance_timeout`,
+`execution_timeout` and `cancel_timeout` can change at run time.
+
+**Still accessible** to any ROS 2 process: every path in the table above.
+Closing them would need access control at the middleware level (for
+example SROS2 permissions or a separate DDS domain). Neither is configured.
+No access control is claimed. Tests and clients in this project use
+`/gripper/command`; tests in `grasping_simulation` exercise the controllers
+directly, as the backend's own tests.
 
 ## Tests
 
@@ -142,18 +165,24 @@ advance at the same rate.
 | Parameter | Default | Bound |
 |---|---|---|
 | `acceptance_timeout` | 2.0 s | the controller must accept or reject the forwarded goal; expiry ends the goal as `timeout` and the forwarded goal is cancelled if it is accepted later |
-| `execution_timeout` | 10.0 s | the forwarded goal must finish, counted from its acceptance by the controller |
+| `execution_timeout` | 10.0 s | the forwarded goal must finish, counted from the forwarded request (until assignment 03C: from the acceptance as observed by the gateway) |
 | `cancel_timeout` | 2.0 s | after a deadline expires, how long to wait for the controller to confirm the cancellation |
 
-A goal therefore ends within `acceptance_timeout` + `execution_timeout` +
-`cancel_timeout` of starting, whatever the controller does. The acceptance
-latency is excluded from the execution deadline, so a short deadline bounds
-the motion rather than the transport. The timeouts can be changed at run time (`ros2 param set
+A goal therefore ends within `execution_timeout` + `cancel_timeout` of
+starting (or `acceptance_timeout`, if that is longer and the controller does
+not answer), whatever the controller does. The execution deadline used to start
+when the gateway observed the acceptance, so that a short deadline bounded the
+motion rather than the transport. A gateway that is stalled observes the
+acceptance late, though, possibly after the motion has ended: in one CI run
+(assignment 03C) a Robotiq servo goal with a 0.05 s deadline was reported as
+`succeeded` that way. The deadline is now counted from the forwarded request,
+which the gateway's own stalls cannot move; it includes the acceptance latency,
+a few milliseconds on an unloaded host. The timeouts can be changed at run time (`ros2 param set
 /gripper_command_gateway execution_timeout 5.0`). Values that are not
 finite and positive are refused. A goal reads the timeouts when it starts.
 
-A wait counts as met only if the gateway observes the completion by its
-deadline. On a loaded host the gateway's deadline timer can run late, and a
+A wait for an action in time counts as met only if the gateway observes the
+completion by its deadline. On a loaded host the gateway's deadline timer can run late, and a
 controller result that arrives after the deadline still ends the goal as
 `timeout`, with a detail saying that the controller had already ended it.
 No goal ends as `succeeded` after its execution deadline. How late the timer
@@ -165,6 +194,17 @@ position. This was found on
 the CI runner: goals with a 0.05 s deadline and strokes of 0.45–0.8 s were
 reported as `succeeded` (Robotiq, servo), or the deadline expired only after
 the ramp had ended (Robotiq, `force_pid`).
+
+A wait for a confirmation (that the controller ended a cancelled goal) is
+different: a confirmation the gateway observes late, because the gateway
+itself was stalled, is still a confirmation. A wait also ends only on the
+deadline check after the one that first found it expired. After a stall of the
+whole process the deadline timer can be served before a result that arrived
+during the stall; the second check comes after the executor has served the
+other ready callbacks. Before this change a CI run (assignment 03C) reported
+"cancellation not confirmed" for a trajectory goal after a 2.6 s stall of the
+gateway (its 0.05 s deadline was enforced 2.68 s after the request); the
+gateway could not tell a confirmation observed late from a missing one.
 
 Every accepted goal ends in exactly one outcome, published as JSON on
 `/gripper/command_outcomes` with its duration:
@@ -204,6 +244,9 @@ the Robotiq's default became `force_pid` (commit 10):
 | cancel request for a finished goal | nothing is cancelled; the joint does not move |
 | five consecutive goals with `execution_timeout` 0.05 s | all `timeout` (ABORTED), each with the forwarded goal cancelled during the motion |
 | gripper controller deactivated 0.05 s into a goal | `servo` (Robotiq): `parallel_gripper_controller` 4.43.1 does not end its goal; the gateway ends it as `timeout` at the 3 s deadline (3.05–3.08 s), and the cancellation is confirmed. `force_pid` (both grippers): `joint_trajectory_controller` aborts its goal at deactivation, and the gateway reports `execution_failed` within 0.07–0.14 s |
+
+What the fingers do while the controller is inactive, and on reactivation,
+is described in [controller-deactivation.md](controller-deactivation.md).
 
 After every scenario, `/gripper/ready` reports ready again (after
 reactivation, in the last case), and the next goal reaches its target.

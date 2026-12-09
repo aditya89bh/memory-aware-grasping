@@ -113,3 +113,84 @@ def test_object_starts_free_between_open_fingers(
 def test_scene_includes_unmodified_gripper_scene(gripper: str) -> None:
     text = scenes.scene_xml(gripper, 'cylinder_d30', MJCF)
     assert f'<include file="{(MJCF / scenes.GRIPPERS[gripper].scene).resolve()}"/>' in text
+
+
+@pytest.mark.parametrize('gripper', sorted(scenes.GRIPPERS))
+@pytest.mark.parametrize('object_name', sorted(scenes.OBJECTS))
+def test_removable_support_holds_the_object_like_the_pedestal(
+    gripper: str, object_name: str, tmp_path: Path
+) -> None:
+    # Evaluation scenes (evaluator_tools): the pedestal is a free body of the
+    # same shape, so the object starts and rests as on the static pedestal.
+    sim = scenes.headless_scene(gripper, object_name, tmp_path, MJCF, removable_support=True)
+    try:
+        height = scenes.pedestal_height(
+            gripper, object_name, MJCF.parent / 'config' / 'object_library.yaml'
+        )
+        assert sim.model.joint(scenes.SUPPORT_JOINT).type == mujoco.mjtJoint.mjJNT_FREE
+        np.testing.assert_allclose(sim.data.body(scenes.SUPPORT_BODY).xpos, [0.0, 0.0, height / 2])
+        start = sim.data.body('object').xpos.copy()
+        np.testing.assert_allclose(start, [0.0, 0.0, scenes.GRIPPERS[gripper].grasp_height])
+        sim.step_for(4.0)
+        assert _object_gripper_contacts(sim, gripper) == 0
+        np.testing.assert_allclose(sim.data.body('object').xpos, start, atol=1e-3)
+        np.testing.assert_allclose(
+            sim.data.body(scenes.SUPPORT_BODY).xpos, [0.0, 0.0, height / 2], atol=1e-3
+        )
+    finally:
+        sim.close()
+
+
+@pytest.mark.parametrize('gripper', sorted(scenes.GRIPPERS))
+def test_anchored_support_keeps_an_off_centre_sphere_in_place(
+    gripper: str, tmp_path: Path
+) -> None:
+    # Scenario v2: on the free support a sphere placed 2 mm off centre rolls
+    # away within seconds (the support sinks and tilts); the anchored support
+    # keeps it within 0.5 mm, as the static pedestal does.
+    name = 'sph_s040_h040_m0100_f080'
+    moved = {}
+    for support in scenes.SUPPORTS:
+        sim = scenes.headless_scene(
+            gripper, name, tmp_path / support, MJCF, removable_support=True, support=support
+        )
+        try:
+            sim.data.joint('object_joint').qpos[:2] += 0.002
+            mujoco.mj_forward(sim.model, sim.data)
+            start = sim.data.body('object').xpos.copy()
+            sim.step_for(4.0)
+            moved[support] = float(np.linalg.norm(sim.data.body('object').xpos - start))
+        finally:
+            sim.close()
+    assert moved['anchored'] < 0.0005
+    assert moved['free'] > 0.01
+
+
+def test_anchored_support_stores_no_momentum_from_a_push(tmp_path: Path) -> None:
+    # A finger pushing on the anchored support must not leave it moving once
+    # the push ends: with inertia alone (armature 1000, the first 03D v2 run)
+    # momentum accumulated from finger contact threw objects out of Franka
+    # grasps. Joint damping dissipates it instead.
+    sim = scenes.headless_scene(
+        'franka_hand', 'cylinder_d30', tmp_path, MJCF, removable_support=True, support='anchored'
+    )
+    try:
+        body = sim.model.body(scenes.SUPPORT_BODY).id
+        start = sim.data.body(scenes.SUPPORT_BODY).xpos.copy()
+        sim.data.xfrc_applied[body, 0] = 10.0  # N, more than the grasp forces
+        sim.step_for(0.5)
+        sim.data.xfrc_applied[body, :] = 0.0
+        sim.step_for(0.1)
+        dofadr = sim.model.joint(scenes.SUPPORT_JOINT).dofadr[0]
+        linear = slice(dofadr, dofadr + 3)
+        speed = float(np.linalg.norm(sim.data.qvel[linear]))
+        moved = float(np.linalg.norm(sim.data.body(scenes.SUPPORT_BODY).xpos - start))
+    finally:
+        sim.close()
+    assert speed < 1e-4  # m/s
+    assert moved < 0.001  # m
+
+
+def test_unknown_support_is_rejected(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match='unknown support'):
+        scenes.scene_xml('franka_hand', 'cylinder_d30', MJCF, removable_support=True, support='x')

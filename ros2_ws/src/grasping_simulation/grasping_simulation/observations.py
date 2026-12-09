@@ -46,6 +46,12 @@ SIMULATOR_NODE = 'mujoco_ros2_control_node'
 # launch file remaps them (node-scoped remapping of SIMULATOR_NODE).
 EVALUATOR_REMAPPINGS = {
     '/mujoco_actuators_states': f'{EVALUATOR_NAMESPACE}/mujoco_actuators_states',
+    # Evaluator tools: services that change the simulated world.
+    f'/{SIMULATOR_NODE}/set_free_joint_state': f'{EVALUATOR_NAMESPACE}/set_free_joint_state',
+    '/external_wrench/apply_wrench': f'{EVALUATOR_NAMESPACE}/apply_wrench',
+    # The external-wrench plugin's visualisation of the evaluator's loads
+    # (created as ~/wrench_markers on the simulator node).
+    f'/{SIMULATOR_NODE}/wrench_markers': f'{EVALUATOR_NAMESPACE}/wrench_markers',
 }
 
 # Evaluator topics: (topic, message type, content).
@@ -60,6 +66,37 @@ EVALUATOR_TOPICS = {
     ),
 }
 
+# Evaluator topics that exist only with evaluator_tools:=true (the
+# ExternalWrenchPlugin): (topic, message type, content).
+EVALUATOR_TOOL_TOPICS = {
+    f'{EVALUATOR_NAMESPACE}/wrench_markers': (
+        'visualization_msgs/msg/MarkerArray',
+        "the evaluator's external loads, as arrows (ExternalWrenchPlugin)",
+    ),
+}
+
+# Evaluator services: (service, type, effect). apply_wrench exists only when
+# the simulation is launched with evaluator_tools:=true (ExternalWrenchPlugin).
+EVALUATOR_SERVICES = {
+    f'{EVALUATOR_NAMESPACE}/set_free_joint_state': (
+        'mujoco_ros2_control_msgs/srv/SetFreeJointState',
+        'set the pose and velocity of free bodies (grasp object, removable support)',
+    ),
+    f'{EVALUATOR_NAMESPACE}/apply_wrench': (
+        'mujoco_ros2_control_msgs/srv/ApplyExternalWrench',
+        'apply a wrench to a named body for a duration (external loads)',
+    ),
+}
+
+# Simulation services that remain on the simulator node: they change the
+# simulated world, so they are evaluator tools too, but existing tests call
+# them under this name (docs/simulation/sensing-audit.md).
+SIMULATOR_SERVICES = {
+    f'/{SIMULATOR_NODE}/set_pause': 'pause or resume the simulation',
+    f'/{SIMULATOR_NODE}/step_simulation': 'step a paused simulation',
+    f'/{SIMULATOR_NODE}/reset_world': 'reset the simulated world',
+}
+
 # Policy-visible topics of the simulated gripper system: (topic, content).
 POLICY_TOPICS = {
     '/joint_states': 'measured position of the actuated joints (velocity and effort NaN)',
@@ -70,6 +107,19 @@ POLICY_TOPICS = {
     '/robot_description': 'URDF of the gripper',
     '/gripper/command_rejections': 'why the gateway rejected a goal',
     '/gripper/command_outcomes': 'how a gateway goal ended, with the speed and effort applied',
+}
+
+# Message type of each policy-visible topic, for forwarding them to an
+# application domain (bridge_configuration).
+POLICY_TOPIC_TYPES = {
+    '/joint_states': 'sensor_msgs/msg/JointState',
+    '/dynamic_joint_states': 'control_msgs/msg/DynamicJointState',
+    '/clock': 'rosgraph_msgs/msg/Clock',
+    '/tf': 'tf2_msgs/msg/TFMessage',
+    '/tf_static': 'tf2_msgs/msg/TFMessage',
+    '/robot_description': 'std_msgs/msg/String',
+    '/gripper/command_rejections': 'std_msgs/msg/String',
+    '/gripper/command_outcomes': 'std_msgs/msg/String',
 }
 
 # Policy-visible actions and services: the gateway's interface.
@@ -87,3 +137,27 @@ CONTROLLER_NAMESPACE = '/gripper_controller'
 def is_evaluator_topic(name: str) -> bool:
     """Return whether ``name`` is evaluator data."""
     return name == EVALUATOR_NAMESPACE or name.startswith(f'{EVALUATOR_NAMESPACE}/')
+
+
+def bridge_configuration(from_domain: int, to_domain: int) -> dict[str, object]:
+    """
+    Return a domain_bridge configuration forwarding the policy topics only.
+
+    The simulation (and its evaluator data) runs in ``from_domain``; nodes
+    in ``to_domain`` see the policy-visible topics and nothing else. The
+    configuration bridges topics only: domain_bridge 0.5.0 cannot forward
+    actions or services from a configuration file, so the gateway's
+    interface is not available in ``to_domain`` (see
+    docs/simulation/evaluator-separation.md).
+    """
+    if from_domain == to_domain:
+        raise ValueError(f'the application domain must differ from {from_domain}')
+    return {
+        'name': 'policy_bridge',
+        'from_domain': from_domain,
+        'to_domain': to_domain,
+        'topics': {
+            topic.lstrip('/'): {'type': message_type}
+            for topic, message_type in POLICY_TOPIC_TYPES.items()
+        },
+    }

@@ -1,0 +1,76 @@
+# Experimental object library (grasping_simulation.object_library).
+#
+# Each family is one shape; every combination of its sizes, heights, masses
+# and frictions is one object, named from its parameters. Generated files go
+# to mjcf/objects/<directory>/ with a manifest of their SHA-256 digests:
+#
+#   python -m grasping_simulation.object_library --write
+#
+# Never edit the generated files. A change of any object is a new library
+# version (new directory), so that results stay tied to the objects they
+# were obtained with. The four original objects (scenes.OBJECTS) are not
+# part of this file and are unchanged.
+#
+# Units: m, kg; friction is the sliding coefficient of every contact of the
+# object (contact priority 2; see the module docstring).
+
+schema: object-library/1
+version: v1
+directory: library_v1
+
+# Contact softness of every generated geom: the Robotiq pads' values, the
+# stiffest contact validated in this project (2 ms time step).
+contact:
+  solref: 0.004 1
+  solimp: 0.95 0.99 0.001
+
+# Declaration limits: widths both grippers can open around with margin
+# (open aperture: Franka 80 mm, Robotiq 85 mm), heights that keep the object
+# clear of the open gripper when centred at the pads, masses and frictions of rigid
+# household objects.
+limits:
+  min_width: 0.02
+  max_width: 0.07
+  min_height: 0.03
+  max_height: 0.07  # 80 mm and taller touch the open gripper (measured)
+  min_mass: 0.02
+  max_mass: 0.5
+  min_friction: 0.3
+  max_friction: 1.2
+
+families:
+  cyl:
+    shape: cylinder
+    sizes: [0.025, 0.04, 0.06]  # diameter
+    heights: [0.06]
+    masses: [0.05, 0.25]
+    frictions: [0.5, 1.0]
+  box:
+    shape: box  # square in plan view, faces towards the fingers
+    sizes: [0.03, 0.05]  # side length
+    heights: [0.05]
+    masses: [0.08, 0.3]
+    frictions: [0.5, 1.0]
+  diag:
+    shape: box_diagonal  # rotated 45 degrees: edges towards the fingers
+    sizes: [0.03, 0.04]  # side length; width across the fingers is side * sqrt(2)
+    heights: [0.05]
+    masses: [0.1]
+    frictions: [0.8]
+  cap:
+    shape: capsule  # upright; a 50 mm capsule topples off the pedestal (measured)
+    sizes: [0.03]  # diameter
+    heights: [0.06, 0.07]
+    masses: [0.1]
+    frictions: [0.5, 1.0]
+  tall:
+    shape: cylinder
+    sizes: [0.035]
+    heights: [0.07]
+    masses: [0.15]
+    frictions: [0.7]
+  sph:
+    shape: sphere
+    sizes: [0.04, 0.06]  # diameter
+    masses: [0.1]
+    frictions: [0.8]

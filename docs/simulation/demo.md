@@ -95,3 +95,55 @@ other renders, the videos are generated and not stored in the repository
 `test/test_parameter_demo.py` checks the output and that the runs show the
 parameter effects (faster limits move faster; the lowest effort loses the
 loaded object, the others hold it).
+
+## Conventional grasping application (assignment 03B)
+
+`scripts/demo_conventional_grasping.py` runs the conventional grasping
+application through ROS 2: for each scenario it launches
+`conventional_grasp.launch.py` (force_pid simulation, gateway and the
+`conventional_grasp` node) in its own ROS 2 domain, with one trial and a
+release, and writes the application's records and a summary table. Nothing
+binary is written, and nothing is stored in the repository.
+
+```bash
+python scripts/demo_conventional_grasping.py --output /tmp/conventional_demo
+```
+
+`--scenario <name>` (repeatable) runs some scenarios only. All four take
+about 20 s.
+
+| Scenario | Gripper | Simulated object | Declared category |
+|---|---|---|---|
+| `franka-cylinder` | Franka hand | `cylinder_d50` | medium |
+| `robotiq-cylinder` | Robotiq 2F-85 | `cylinder_d50` | medium |
+| `franka-empty` | Franka hand | none | small |
+| `robotiq-empty` | Robotiq 2F-85 | none | small |
+
+Output: `<scenario>.jsonl` (the application's trial records),
+`<scenario>.log` (the launch output) and `summary.md`. A run on the
+assignment's final code gave:
+
+| Scenario | Commands | Grasp aperture (application reading) | Application outcome |
+|---|---|---|---|
+| `franka-cylinder` | open, grasp, release succeeded (the grasp stalled on the object) | 49.0 mm (measured) | unknown |
+| `robotiq-cylinder` | open, grasp, release succeeded (stalled) | 50.8 mm (estimated) | unknown |
+| `franka-empty` | open, grasp, release succeeded | about 0 mm (measured; −1.2 mm in one run) | failure |
+| `robotiq-empty` | open, grasp, release succeeded | 0.1 mm (estimated) | unknown |
+
+How to read it:
+
+- The simulated object is set up by the demo; the application receives only
+  the declared category.
+- Command statuses are execution results. A completed grasp, or one that
+  stalled on the object, is **not** a successful grasp, and the demo makes
+  no such claim.
+- The application outcome is the application's own classification from its
+  own evidence. With an object between the fingers it has no evidence about
+  the object, so the outcome is `unknown`. The Franka's empty closure is a
+  `failure` because its measured aperture shows nothing between the
+  fingers. The Robotiq's aperture is an estimate, so the same situation
+  stays `unknown`.
+- None of this is an evaluator label. Independent retention under load is
+  measured separately, by the evaluator, in
+  `results/conventional_baseline_tuning/` (headless replica of the
+  trajectory backend).

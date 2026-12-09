@@ -1,0 +1,529 @@
+{
+  "scenarios": {
+    "headless": 624,
+    "ros2": 624,
+    "compared": 624,
+    "missing_in_ros2": 0
+  },
+  "agreement": {
+    "agree": 573,
+    "disagree": 51
+  },
+  "by_gripper_and_load": {
+    "franka_hand/down_10n": {
+      "retained/retained": 52,
+      "not_retained/not_retained": 24,
+      "retained/not_retained": 2
+    },
+    "franka_hand/down_2n5": {
+      "retained/retained": 72,
+      "retained/not_retained": 6
+    },
+    "franka_hand/down_5n": {
+      "retained/retained": 75,
+      "retained/not_retained": 3
+    },
+    "franka_hand/lateral_2n5": {
+      "retained/retained": 72,
+      "retained/not_retained": 6
+    },
+    "robotiq_2f85/down_10n": {
+      "retained/retained": 63,
+      "retained/not_retained": 5,
+      "not_retained/not_retained": 7,
+      "not_retained/retained": 3
+    },
+    "robotiq_2f85/down_2n5": {
+      "retained/retained": 66,
+      "retained/not_retained": 5,
+      "not_retained/not_retained": 3,
+      "not_retained/retained": 4
+    },
+    "robotiq_2f85/down_5n": {
+      "retained/retained": 65,
+      "retained/not_retained": 4,
+      "not_retained/not_retained": 4,
+      "not_retained/retained": 5
+    },
+    "robotiq_2f85/lateral_2n5": {
+      "retained/retained": 67,
+      "retained/not_retained": 8,
+      "not_retained/not_retained": 3
+    }
+  },
+  "retained_displacement_difference_m": {
+    "franka_hand": {
+      "count": 271,
+      "median": -1.9837334970024666e-07,
+      "median_abs": 1.5804686181277637e-06,
+      "max_abs": 0.0009368800241922162
+    },
+    "robotiq_2f85": {
+      "count": 261,
+      "median": -1.150412625890786e-06,
+      "median_abs": 6.0887695060626705e-06,
+      "max_abs": 0.003357607159114411
+    }
+  },
+  "disagreements": [
+    {
+      "trial_id": "v1-franka_hand-cap_s030_h060_m0100_f050-r1-down_2n5",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0008439073614616637,
+      "ros2_before_load_m": 0.21378270146447753,
+      "headless_under_load_m": 7.508967134492437e-05,
+      "ros2_under_load_m": 0.007890018926456221
+    },
+    {
+      "trial_id": "v1-franka_hand-cap_s030_h060_m0100_f050-r1-lateral_2n5",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0008439073614616637,
+      "ros2_before_load_m": 0.2471655108726378,
+      "headless_under_load_m": 1.6326197158274877e-05,
+      "ros2_under_load_m": 1.2970783930154155
+    },
+    {
+      "trial_id": "v1-franka_hand-cap_s030_h060_m0100_f050-r2-down_2n5",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0011537005975506601,
+      "ros2_before_load_m": 0.23491537521919412,
+      "headless_under_load_m": 6.959842207082135e-05,
+      "ros2_under_load_m": 0.009219886480627118
+    },
+    {
+      "trial_id": "v1-franka_hand-cap_s030_h060_m0100_f050-r2-lateral_2n5",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0011537005975506601,
+      "ros2_before_load_m": 0.24771679211598346,
+      "headless_under_load_m": 7.671161369464147e-05,
+      "ros2_under_load_m": 3.9764455299617807
+    },
+    {
+      "trial_id": "v1-franka_hand-cap_s030_h070_m0100_f050-r1-down_2n5",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.00012505100494201684,
+      "ros2_before_load_m": 0.13266299533917647,
+      "headless_under_load_m": 7.890968450163122e-05,
+      "ros2_under_load_m": 0.007636782177166843
+    },
+    {
+      "trial_id": "v1-franka_hand-cap_s030_h070_m0100_f050-r1-down_5n",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.00012505100494201684,
+      "ros2_before_load_m": 0.13264174837341247,
+      "headless_under_load_m": 0.00012189335507213851,
+      "ros2_under_load_m": 0.007557990067585988
+    },
+    {
+      "trial_id": "v1-franka_hand-cap_s030_h070_m0100_f050-r1-lateral_2n5",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.00012505100494201684,
+      "ros2_before_load_m": 0.13264303828902632,
+      "headless_under_load_m": 8.969579803099434e-05,
+      "ros2_under_load_m": 1.9184640912049589
+    },
+    {
+      "trial_id": "v1-franka_hand-cap_s030_h070_m0100_f050-r2-down_2n5",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0008618592466675651,
+      "ros2_before_load_m": 0.20702196103727183,
+      "headless_under_load_m": 7.93203884994176e-05,
+      "ros2_under_load_m": 0.008320441634222069
+    },
+    {
+      "trial_id": "v1-franka_hand-cap_s030_h070_m0100_f050-r2-down_5n",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0008618592466675651,
+      "ros2_before_load_m": 0.2081340297541198,
+      "headless_under_load_m": 0.00013085669196691207,
+      "ros2_under_load_m": 0.016400884408983806
+    },
+    {
+      "trial_id": "v1-franka_hand-cap_s030_h070_m0100_f050-r2-lateral_2n5",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0008618592466675651,
+      "ros2_before_load_m": 0.21110506638379672,
+      "headless_under_load_m": 1.6613697568030996e-05,
+      "ros2_under_load_m": 1.1451803111953045
+    },
+    {
+      "trial_id": "v1-franka_hand-cap_s030_h070_m0100_f100-r1-down_10n",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0010021508501008446,
+      "ros2_before_load_m": 0.13053863371345428,
+      "headless_under_load_m": 0.00021404868623024816,
+      "ros2_under_load_m": 0.009182040099746464
+    },
+    {
+      "trial_id": "v1-franka_hand-cap_s030_h070_m0100_f100-r1-down_2n5",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0010021508501008446,
+      "ros2_before_load_m": 0.13053955320106506,
+      "headless_under_load_m": 6.904251848113993e-05,
+      "ros2_under_load_m": 0.009358853478316442
+    },
+    {
+      "trial_id": "v1-franka_hand-cap_s030_h070_m0100_f100-r1-down_5n",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0010021508501008446,
+      "ros2_before_load_m": 0.13071857450609561,
+      "headless_under_load_m": 0.00011552175229910518,
+      "ros2_under_load_m": 0.009319439873238643
+    },
+    {
+      "trial_id": "v1-franka_hand-cap_s030_h070_m0100_f100-r1-lateral_2n5",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0010021508501008446,
+      "ros2_before_load_m": 0.13071771501727367,
+      "headless_under_load_m": 3.2797236444867725e-05,
+      "ros2_under_load_m": 0.5533596906914778
+    },
+    {
+      "trial_id": "v1-franka_hand-cap_s030_h070_m0100_f100-r2-down_10n",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0014995881135909288,
+      "ros2_before_load_m": 0.1711261533212276,
+      "headless_under_load_m": 0.0007168897201483482,
+      "ros2_under_load_m": 0.20928633300616245
+    },
+    {
+      "trial_id": "v1-franka_hand-cap_s030_h070_m0100_f100-r2-down_2n5",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0014995881135909288,
+      "ros2_before_load_m": 0.013357748560743891,
+      "headless_under_load_m": 0.00010250898092922285,
+      "ros2_under_load_m": 0.036639823937167436
+    },
+    {
+      "trial_id": "v1-franka_hand-cap_s030_h070_m0100_f100-r2-lateral_2n5",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0014995881135909288,
+      "ros2_before_load_m": 0.18006067356139951,
+      "headless_under_load_m": 6.902596204236371e-05,
+      "ros2_under_load_m": 2.3254624469983667
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cap_s030_h060_m0100_f050-r1-down_10n",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0012200191563240832,
+      "ros2_before_load_m": 0.4288260740200205,
+      "headless_under_load_m": 0.00022021413657098013,
+      "ros2_under_load_m": 0.4674764612726186
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cap_s030_h060_m0100_f050-r1-down_2n5",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0012200191563240832,
+      "ros2_before_load_m": 0.3414780699692576,
+      "headless_under_load_m": 6.206371934665847e-05,
+      "ros2_under_load_m": 0.009676897439246043
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cap_s030_h060_m0100_f050-r1-down_5n",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0012200191563240832,
+      "ros2_before_load_m": 0.29739987721044703,
+      "headless_under_load_m": 0.00011464372146969427,
+      "ros2_under_load_m": 0.012933013489365429
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cap_s030_h060_m0100_f050-r1-lateral_2n5",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0012200191563240832,
+      "ros2_before_load_m": 0.35970879724535726,
+      "headless_under_load_m": 6.300978446576084e-05,
+      "ros2_under_load_m": 2.843072838195065
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cap_s030_h060_m0100_f050-r2-down_10n",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0017678823290266706,
+      "ros2_before_load_m": 0.4063243534399333,
+      "headless_under_load_m": 0.00022019614670588228,
+      "ros2_under_load_m": 0.33986242948979994
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cap_s030_h060_m0100_f050-r2-down_2n5",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0017678823290266706,
+      "ros2_before_load_m": 0.45821572758126905,
+      "headless_under_load_m": 6.156030350740387e-05,
+      "ros2_under_load_m": 0.012774575414704906
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cap_s030_h060_m0100_f050-r2-down_5n",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0017678823290266706,
+      "ros2_before_load_m": 0.4345421109688866,
+      "headless_under_load_m": 0.00011444501289756025,
+      "ros2_under_load_m": 0.09497339793400582
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cap_s030_h060_m0100_f050-r2-lateral_2n5",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0017678823290266706,
+      "ros2_before_load_m": 0.4346656772042659,
+      "headless_under_load_m": 5.767965792441771e-05,
+      "ros2_under_load_m": 2.993843575916976
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cap_s030_h070_m0100_f050-r1-lateral_2n5",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0003441734549667203,
+      "ros2_before_load_m": 0.18647363370147008,
+      "headless_under_load_m": 2.394145758970028e-05,
+      "ros2_under_load_m": 1.6097699857577232
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cap_s030_h070_m0100_f050-r2-down_10n",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0009887157440434998,
+      "ros2_before_load_m": 0.3081512174008274,
+      "headless_under_load_m": 0.0002944105403983486,
+      "ros2_under_load_m": 0.8798053891092956
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cap_s030_h070_m0100_f050-r2-down_2n5",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0009887157440434998,
+      "ros2_before_load_m": 0.28394998609116245,
+      "headless_under_load_m": 8.914210414154559e-05,
+      "ros2_under_load_m": 0.01140828914877881
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cap_s030_h070_m0100_f050-r2-lateral_2n5",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0009887157440434998,
+      "ros2_before_load_m": 0.1993231684636523,
+      "headless_under_load_m": 0.00010134070642470633,
+      "ros2_under_load_m": 0.8367422590930859
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cap_s030_h070_m0100_f100-r1-down_10n",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0010526775273593367,
+      "ros2_before_load_m": 0.1419048226135251,
+      "headless_under_load_m": 0.0004349411467491058,
+      "ros2_under_load_m": 0.008720755035402478
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cap_s030_h070_m0100_f100-r1-down_2n5",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0010526775273593367,
+      "ros2_before_load_m": 0.14179528728096902,
+      "headless_under_load_m": 0.0002631236083103181,
+      "ros2_under_load_m": 0.008679687159039128
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cap_s030_h070_m0100_f100-r1-down_5n",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0010526775273593367,
+      "ros2_before_load_m": 0.14190942859564296,
+      "headless_under_load_m": 0.00031742801209473133,
+      "ros2_under_load_m": 0.008456074019834442
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cap_s030_h070_m0100_f100-r1-lateral_2n5",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0010526775273593367,
+      "ros2_before_load_m": 0.14190305320412686,
+      "headless_under_load_m": 0.000193334161018474,
+      "ros2_under_load_m": 1.0182271561369545
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cap_s030_h070_m0100_f100-r2-down_10n",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0003219877679633231,
+      "ros2_before_load_m": 0.142411606745429,
+      "headless_under_load_m": 0.00021974414196256607,
+      "ros2_under_load_m": 0.008523384989244959
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cap_s030_h070_m0100_f100-r2-down_2n5",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0003219877679633231,
+      "ros2_before_load_m": 0.14238107749400492,
+      "headless_under_load_m": 6.420720279698049e-05,
+      "ros2_under_load_m": 0.008597931810186836
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cap_s030_h070_m0100_f100-r2-down_5n",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0003219877679633231,
+      "ros2_before_load_m": 0.14237026252205226,
+      "headless_under_load_m": 0.00011538841559687124,
+      "ros2_under_load_m": 0.00862662647141058
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cap_s030_h070_m0100_f100-r2-lateral_2n5",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.0003219877679633231,
+      "ros2_before_load_m": 0.14229391712206718,
+      "headless_under_load_m": 6.606967233166845e-05,
+      "ros2_under_load_m": 1.418939341300074
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cyl_s025_h060_m0050_f050-r0-lateral_2n5",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 5.491636841317872e-06,
+      "ros2_before_load_m": 0.14640836100626697,
+      "headless_under_load_m": 0.0005146486909987676,
+      "ros2_under_load_m": 5.268889785834545
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_2n5",
+      "headless": "not_retained",
+      "ros2": "retained",
+      "headless_before_load_m": 0.001417165835424083,
+      "ros2_before_load_m": 0.001408157687264861,
+      "headless_under_load_m": 0.0404047476832909,
+      "ros2_under_load_m": 0.0001324636464788888
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_5n",
+      "headless": "not_retained",
+      "ros2": "retained",
+      "headless_before_load_m": 0.001417165835424083,
+      "ros2_before_load_m": 0.0014090822114781868,
+      "headless_under_load_m": 0.40897254094751073,
+      "ros2_under_load_m": 0.0002805559111546407
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cyl_s025_h060_m0050_f100-r2-down_10n",
+      "headless": "not_retained",
+      "ros2": "retained",
+      "headless_before_load_m": 0.0020459091197586325,
+      "ros2_before_load_m": 0.002146450197443684,
+      "headless_under_load_m": 0.47649724509626573,
+      "ros2_under_load_m": 0.0009487687526826968
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cyl_s025_h060_m0050_f100-r2-down_2n5",
+      "headless": "not_retained",
+      "ros2": "retained",
+      "headless_before_load_m": 0.0020459091197586325,
+      "ros2_before_load_m": 0.0021422809017440495,
+      "headless_under_load_m": 0.18553164686559667,
+      "ros2_under_load_m": 8.47024945770916e-05
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cyl_s025_h060_m0050_f100-r2-down_5n",
+      "headless": "not_retained",
+      "ros2": "retained",
+      "headless_before_load_m": 0.0020459091197586325,
+      "ros2_before_load_m": 0.0021422675174611167,
+      "headless_under_load_m": 0.15448143316914645,
+      "ros2_under_load_m": 0.0004203486952411934
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cyl_s025_h060_m0250_f100-r1-down_10n",
+      "headless": "not_retained",
+      "ros2": "retained",
+      "headless_before_load_m": 0.001919568723690449,
+      "ros2_before_load_m": 0.002500556280274375,
+      "headless_under_load_m": 0.15390178862116363,
+      "ros2_under_load_m": 0.00010894881382306593
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cyl_s025_h060_m0250_f100-r1-down_2n5",
+      "headless": "not_retained",
+      "ros2": "retained",
+      "headless_before_load_m": 0.001919568723690449,
+      "ros2_before_load_m": 0.0024938146303551435,
+      "headless_under_load_m": 0.05273308923015868,
+      "ros2_under_load_m": 4.5704641366420403e-05
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cyl_s025_h060_m0250_f100-r1-down_5n",
+      "headless": "not_retained",
+      "ros2": "retained",
+      "headless_before_load_m": 0.001919568723690449,
+      "ros2_before_load_m": 0.002487855986535105,
+      "headless_under_load_m": 0.1614457464510688,
+      "ros2_under_load_m": 7.245184458822763e-05
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cyl_s025_h060_m0250_f100-r2-down_2n5",
+      "headless": "not_retained",
+      "ros2": "retained",
+      "headless_before_load_m": 0.001284389526867095,
+      "ros2_before_load_m": 0.0018231966361484779,
+      "headless_under_load_m": 0.12278346160996392,
+      "ros2_under_load_m": 0.0003100499962390714
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cyl_s025_h060_m0250_f100-r2-down_5n",
+      "headless": "not_retained",
+      "ros2": "retained",
+      "headless_before_load_m": 0.001284389526867095,
+      "ros2_before_load_m": 0.0018280951615462031,
+      "headless_under_load_m": 0.1600689295141737,
+      "ros2_under_load_m": 0.0010406790436362833
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cyl_s025_h060_m0250_f100-r2-lateral_2n5",
+      "headless": "retained",
+      "ros2": "not_retained",
+      "headless_before_load_m": 0.001284389526867095,
+      "ros2_before_load_m": 0.001824310357196731,
+      "headless_under_load_m": 0.00016939745636269083,
+      "ros2_under_load_m": 0.04736104539743339
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cyl_s040_h060_m0050_f100-r2-down_10n",
+      "headless": "not_retained",
+      "ros2": "retained",
+      "headless_before_load_m": 0.009269885807177634,
+      "ros2_before_load_m": 0.0012882108658517208,
+      "headless_under_load_m": 0.4947151815514086,
+      "ros2_under_load_m": 0.0004269167134485567
+    },
+    {
+      "trial_id": "v1-robotiq_2f85-cyl_s040_h060_m0050_f100-r2-down_5n",
+      "headless": "not_retained",
+      "ros2": "retained",
+      "headless_before_load_m": 0.009269885807177634,
+      "ros2_before_load_m": 0.0012863165574868508,
+      "headless_under_load_m": 0.21178646316048533,
+      "ros2_under_load_m": 0.0003123369462152005
+    }
+  ]
+}

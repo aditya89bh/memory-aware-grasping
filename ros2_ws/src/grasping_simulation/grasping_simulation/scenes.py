@@ -39,6 +39,30 @@ if TYPE_CHECKING:
     from grasping_simulation.headless import HeadlessSimulation
 
 PEDESTAL_RADIUS = 0.008  # m; well inside the fingers' closing envelope
+# The removable support (evaluation scenes): the pedestal as a free body
+# standing on the floor, which the evaluator can move away through
+# mujoco_ros2_control's set_free_joint_state service, as the headless
+# evaluation removes the static pedestal's collisions.
+SUPPORT_BODY = 'support'
+SUPPORT_JOINT = 'support_joint'
+SUPPORT_MASS = 1.0  # kg: much heavier than any object, so that it stays put
+# How the removable support behaves until the evaluator moves it:
+#   free      a plain free body on the floor (scenario v1): it sinks about
+#             0.15 mm into the floor at the start and tilts under an
+#             off-centre object, which disturbs objects placed off-centre;
+#   anchored  the same free body with its weight compensated
+#             (gravcomp="1") and heavy joint damping, so that contact
+#             forces barely move it (scenario v2). It is removed and
+#             restored with the same service as the free support.
+SUPPORTS = ('free', 'anchored')
+# Joint damping of the anchored support, N s/m (translation) and N m s
+# (rotation): a 2.5 N contact force moves it at 0.25 mm/s. Damping, unlike
+# inertia, stores no energy: an armature of 1000 alone let the support
+# accumulate momentum from finger contact and throw the object out of
+# Franka grasps (03D v2 run, superseded), and 1e6 made the contact
+# solution inaccurate. A small armature keeps the joint well conditioned.
+ANCHORED_SUPPORT_DAMPING = 10000.0
+ANCHORED_SUPPORT_ARMATURE = 10.0
 
 
 @dataclass(frozen=True)
@@ -65,6 +89,9 @@ class GripperScene:
     # Scene with the force actuator closed by mujoco_ros2_control's PID
     # (actuation 'force_pid'), if the gripper has one.
     force_scene: str | None = None
+    # Joints with ros2_control interfaces (in mujoco_actuators_states), whose
+    # range the evaluator checks for non-physical states.
+    interface_joints: tuple[str, ...] = ()
 
 
 # Actuation variants: 'servo' (MuJoCo position servo, the default) and
@@ -79,6 +106,36 @@ OBJECTS: dict[str, GraspObject] = {
     'cube_40': GraspObject('cube_40.xml', width=0.04, height=0.04, mass=0.08),
 }
 
+
+def library_config() -> Path:
+    """Return the installed object library declaration."""
+    return (
+        Path(get_package_share_directory('grasping_simulation')) / 'config' / 'object_library.yaml'
+    )
+
+
+def find_object(name: str, library: Path | None = None) -> GraspObject:
+    """
+    Return the test object ``name``: one of OBJECTS or of the object library.
+
+    Library objects (grasping_simulation.object_library) are looked up in
+    the declaration ``library`` (default: the installed one).
+    """
+    if name in OBJECTS:
+        return OBJECTS[name]
+    from grasping_simulation.object_library import load_library
+
+    declared = load_library(library or library_config())
+    try:
+        spec = declared.get(name)
+    except KeyError:
+        raise ValueError(
+            f'unknown object {name!r}; choose one of {sorted(OBJECTS)} '
+            f'or an object of library {declared.version}'
+        ) from None
+    return GraspObject(f'{declared.directory}/{spec.name}.xml', spec.width, spec.height, spec.mass)
+
+
 GRIPPERS: dict[str, GripperScene] = {
     'franka_hand': GripperScene(
         'franka_hand/ros2_control_scene.xml',
@@ -87,6 +144,7 @@ GRIPPERS: dict[str, GripperScene] = {
         actuator='finger_joint1',
         open_positions=(('finger_joint1', 0.04), ('finger_joint2', 0.04)),
         force_scene='franka_hand/ros2_control_force_scene.xml',
+        interface_joints=('finger_joint1', 'finger_joint2'),
     ),
     'robotiq_2f85': GripperScene(
         'robotiq_2f85/ros2_control_scene.xml',
@@ -94,6 +152,7 @@ GRIPPERS: dict[str, GripperScene] = {
         root_body='base_mount',
         actuator='left_driver_joint',
         force_scene='robotiq_2f85/ros2_control_force_scene.xml',
+        interface_joints=('left_driver_joint',),
     ),
 }
 
@@ -117,25 +176,59 @@ def gripper_scene_file(gripper: str, actuation: str = 'servo') -> str:
     return force_scene
 
 
+def pedestal_height(gripper: str, object_name: str, library: Path | None = None) -> float:
+    """Return the height (m) of the pedestal that puts the object at the grasp point."""
+    return GRIPPERS[gripper].grasp_height - find_object(object_name, library).height / 2
+
+
 def scene_xml(
-    gripper: str, object_name: str, mjcf_dir: Path | None = None, actuation: str = 'servo'
+    gripper: str,
+    object_name: str,
+    mjcf_dir: Path | None = None,
+    actuation: str = 'servo',
+    removable_support: bool = False,
+    support: str = 'free',
 ) -> str:
-    """Return the MJCF text of ``gripper``'s scene with ``object_name`` added."""
+    """
+    Return the MJCF text of ``gripper``'s scene with ``object_name`` added.
+
+    With ``removable_support`` the pedestal is a free body (``SUPPORT_BODY``)
+    standing on the floor instead of a static geom; its geom keeps the name
+    ``pedestal``. ``support`` (one of ``SUPPORTS``) selects how that body
+    behaves.
+    """
+    if support not in SUPPORTS:
+        raise ValueError(f'unknown support {support!r}; choose one of {list(SUPPORTS)}')
     scene_file = gripper_scene_file(gripper, actuation)
-    if object_name not in OBJECTS:
-        raise ValueError(f'unknown object {object_name!r}; choose one of {sorted(OBJECTS)}')
     base = (mjcf_dir or mjcf_directory()).resolve()
+    library = base.parent / 'config' / 'object_library.yaml' if mjcf_dir else None
+    grasp_object = find_object(object_name, library)
     gripper_scene = GRIPPERS[gripper]
-    grasp_object = OBJECTS[object_name]
-    pedestal_height = gripper_scene.grasp_height - grasp_object.height / 2
+    height = pedestal_height(gripper, object_name, library)
+    pedestal = f"""<geom name="pedestal" type="cylinder" size="{PEDESTAL_RADIUS} {height / 2}"
+      pos="0 0 {height / 2}" rgba="0.5 0.5 0.5 1"/>"""
+    if removable_support:
+        joint = f'<freejoint name="{SUPPORT_JOINT}"/>'
+        body_attributes = ''
+        if support == 'anchored':
+            joint = (
+                f'<joint name="{SUPPORT_JOINT}" type="free" '
+                f'armature="{ANCHORED_SUPPORT_ARMATURE}" '
+                f'damping="{ANCHORED_SUPPORT_DAMPING}"/>'
+            )
+            body_attributes = ' gravcomp="1"'
+        pedestal = f"""<body name="{SUPPORT_BODY}" pos="0 0 {height / 2}"{body_attributes}>
+      {joint}
+      <geom name="pedestal" type="cylinder" size="{PEDESTAL_RADIUS} {height / 2}"
+        mass="{SUPPORT_MASS}" rgba="0.5 0.5 0.5 1"/>
+    </body>"""
     return f"""<mujoco model="{gripper}_{object_name}">
   <include file="{base / scene_file}"/>
   <asset>
     <model name="grasp_object" file="{base / 'objects' / grasp_object.file}"/>
   </asset>
   <worldbody>
-    <geom name="pedestal" type="cylinder" size="{PEDESTAL_RADIUS} {pedestal_height / 2}"
-      pos="0 0 {pedestal_height / 2}" rgba="0.5 0.5 0.5 1"/>
+    {pedestal}
     <frame pos="0 0 {gripper_scene.grasp_height}">
       <attach model="grasp_object" body="object" prefix=""/>
     </frame>
@@ -150,11 +243,17 @@ def write_scene(
     directory: Path,
     mjcf_dir: Path | None = None,
     actuation: str = 'servo',
+    removable_support: bool = False,
+    support: str = 'free',
 ) -> Path:
     """Write the composed scene into ``directory`` and return its path."""
     directory.mkdir(parents=True, exist_ok=True)
-    path = directory / f'{gripper}_{object_name}_{actuation}.xml'
-    path.write_text(scene_xml(gripper, object_name, mjcf_dir, actuation), encoding='utf-8')
+    suffix = '_removable' if removable_support else ''
+    if removable_support and support != 'free':
+        suffix += f'_{support}'
+    path = directory / f'{gripper}_{object_name}_{actuation}{suffix}.xml'
+    text = scene_xml(gripper, object_name, mjcf_dir, actuation, removable_support, support)
+    path.write_text(text, encoding='utf-8')
     return path
 
 
@@ -164,6 +263,8 @@ def headless_scene(
     directory: Path,
     mjcf_dir: Path | None = None,
     actuation: str = 'servo',
+    removable_support: bool = False,
+    support: str = 'free',
 ) -> HeadlessSimulation:
     """
     Load a gripper scene in the MuJoCo Python bindings, gripper open.
@@ -181,7 +282,9 @@ def headless_scene(
     if object_name is None:
         path = (mjcf_dir or mjcf_directory()) / gripper_scene_file(gripper, actuation)
     else:
-        path = write_scene(gripper, object_name, directory, mjcf_dir, actuation)
+        path = write_scene(
+            gripper, object_name, directory, mjcf_dir, actuation, removable_support, support
+        )
     sim = HeadlessSimulation(path)
     open_positions = dict(GRIPPERS[gripper].open_positions)
     for joint, position in open_positions.items():
@@ -191,3 +294,18 @@ def headless_scene(
         sim.data.actuator(actuator).ctrl[0] = open_positions.get(actuator, 0.0)
     mujoco.mj_forward(sim.model, sim.data)
     return sim
+
+
+def joint_ranges(gripper: str, mjcf_dir: Path | None = None) -> dict[str, tuple[float, float]]:
+    """Return the MuJoCo range of each of the gripper's ``interface_joints``."""
+    import mujoco
+
+    path = (mjcf_dir or mjcf_directory()) / gripper_scene_file(gripper, 'force_pid')
+    model = mujoco.MjModel.from_xml_path(str(path))
+    ranges = {}
+    for name in GRIPPERS[gripper].interface_joints:
+        joint = model.joint(name)
+        if not model.jnt_limited[joint.id]:
+            raise ValueError(f'{gripper} joint {name} has no range')
+        ranges[name] = (float(joint.range[0]), float(joint.range[1]))
+    return ranges

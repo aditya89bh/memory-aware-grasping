@@ -1,0 +1,16 @@
+# EXPERIMENTAL (assignment 03D): controller-level stop prototype, force_pid
+# actuation only. Loaded only with simulation.launch.py experimental_stop:=true,
+# and spawned inactive. Not a supported gripper operation: no application or
+# gateway interface uses it (grasping_simulation.experimental_stop).
+#
+# Activating this controller in place of gripper_controller (one strict
+# switch) stops the joint trajectory controller's ramp inside the control
+# loop: a JointGroupPositionController writes nothing until it receives a
+# command, so the hardware's position command keeps the last reference the
+# trajectory controller wrote, and mujoco_ros2_control's position PID keeps
+# tracking that reference (docs/architecture/experimental-methodology-hardening-results.md).
+gripper_stop_controller:
+  ros__parameters:
+    type: position_controllers/JointGroupPositionController
+    joints:
+      - finger_joint1

@@ -1,0 +1,199 @@
+{
+ "gripper": "robotiq_2f85",
+ "split": "held_out",
+ "objects": [
+  "cylinder_d50",
+  "cube_40"
+ ],
+ "config": "benchmarks/conventional_baseline_tuning/config.yaml",
+ "config_sha256": "38c21242b29187fe1ea85f0f9a96099b42b93ee613e665fddb66890ff3d36610",
+ "profiles": {
+  "source": "ros2_ws/src/grasping_control/config/conventional_profiles.yaml",
+  "sha256": "75ba576bc44ecbea871866dbff607eb32eb46f94dca1983e360f3d773d49680c",
+  "version": "0.3.0",
+  "status": "frozen"
+ },
+ "code_revision": "0790f02332dbea47fc5b467ae681831dda991c47",
+ "uncommitted_changes": false,
+ "environment": {
+  "python": "3.12.3",
+  "mujoco": "3.12.0",
+  "platform": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39"
+ },
+ "retention": {
+  "max_displacement_m": 0.005,
+  "window_s": 1.0,
+  "load_n": 5.0,
+  "rule_version": "evaluator-retention/1"
+ },
+ "model": "headless replica of the trajectory backend (grasping_simulation.force_control)",
+ "evaluator_data": "simulator ground truth; offline tuning only, never a controller input",
+ "settings": {
+  "observation_window_s": 1.0,
+  "settle_tolerance": 0.005,
+  "open_speed": 1.5
+ },
+ "preliminary": true,
+ "summaries": [
+  {
+   "gripper": "robotiq_2f85",
+   "speed": 1.5,
+   "effort": 2.5,
+   "trials": 6,
+   "retained": 6,
+   "retention_rate": 1.0,
+   "mean_closing_duration_s": 0.23500000000000018,
+   "max_closing_duration_s": 0.32000000000000023,
+   "mean_actuator_effort": 2.5004805818569324,
+   "mean_contact_force_n": 52.27421600316955,
+   "max_displacement_under_load_m": 0.0008201792159446129,
+   "repeatable": true
+  }
+ ],
+ "trials": [
+  {
+   "gripper": "robotiq_2f85",
+   "object_name": "cylinder_d50",
+   "split": "held_out",
+   "repetition": 0,
+   "opened": 0.057803831141504516,
+   "target": 0.776008,
+   "speed": 1.5,
+   "effort": 2.5,
+   "offset_m": [
+    0.0,
+    0.0
+   ],
+   "closing_duration_s": 0.32000000000000023,
+   "first_contact_s": 0.21000000000000013,
+   "final_position": 0.3393358671444053,
+   "actuator_effort": 2.499764367957958,
+   "effort_saturated": true,
+   "contact_force_n": 55.8492220889608,
+   "displacement_before_load_m": 0.00039971367453729966,
+   "displacement_under_load_m": 0.0008201792159446129,
+   "label": "retained",
+   "profile": "robotiq_2f85/trajectory/medium"
+  },
+  {
+   "gripper": "robotiq_2f85",
+   "object_name": "cylinder_d50",
+   "split": "held_out",
+   "repetition": 1,
+   "opened": 0.057803831141504516,
+   "target": 0.776008,
+   "speed": 1.5,
+   "effort": 2.5,
+   "offset_m": [
+    -0.0012842607452982554,
+    0.0005596526628606183
+   ],
+   "closing_duration_s": 0.2700000000000002,
+   "first_contact_s": 0.18000000000000016,
+   "final_position": 0.3355883297939845,
+   "actuator_effort": 2.5002880154169618,
+   "effort_saturated": true,
+   "contact_force_n": 53.24143432173228,
+   "displacement_before_load_m": 0.0013546025994902134,
+   "displacement_under_load_m": 0.0006682130364085891,
+   "label": "retained",
+   "profile": "robotiq_2f85/trajectory/medium"
+  },
+  {
+   "gripper": "robotiq_2f85",
+   "object_name": "cylinder_d50",
+   "split": "held_out",
+   "repetition": 2,
+   "opened": 0.057803831141504516,
+   "target": 0.776008,
+   "speed": 1.5,
+   "effort": 2.5,
+   "offset_m": [
+    -0.00013092639542605948,
+    -0.0005179978915678079
+   ],
+   "closing_duration_s": 0.25000000000000017,
+   "first_contact_s": 0.20000000000000018,
+   "final_position": 0.33637313133085456,
+   "actuator_effort": 2.503437062334203,
+   "effort_saturated": true,
+   "contact_force_n": 60.20470802724575,
+   "displacement_before_load_m": 0.00035947684065197903,
+   "displacement_under_load_m": 0.0006272909931860069,
+   "label": "retained",
+   "profile": "robotiq_2f85/trajectory/medium"
+  },
+  {
+   "gripper": "robotiq_2f85",
+   "object_name": "cube_40",
+   "split": "held_out",
+   "repetition": 0,
+   "opened": 0.254680700982686,
+   "target": 0.776008,
+   "speed": 1.5,
+   "effort": 2.5,
+   "offset_m": [
+    0.0,
+    0.0
+   ],
+   "closing_duration_s": 0.19000000000000014,
+   "first_contact_s": 0.20000000000000015,
+   "final_position": 0.44391288802244316,
+   "actuator_effort": 2.4999914731796804,
+   "effort_saturated": true,
+   "contact_force_n": 47.875623650058884,
+   "displacement_before_load_m": 9.39020281854294e-05,
+   "displacement_under_load_m": 7.108840309371373e-05,
+   "label": "retained",
+   "profile": "robotiq_2f85/trajectory/small"
+  },
+  {
+   "gripper": "robotiq_2f85",
+   "object_name": "cube_40",
+   "split": "held_out",
+   "repetition": 1,
+   "opened": 0.254680700982686,
+   "target": 0.776008,
+   "speed": 1.5,
+   "effort": 2.5,
+   "offset_m": [
+    -0.0012842607452982554,
+    0.0005596526628606183
+   ],
+   "closing_duration_s": 0.19000000000000014,
+   "first_contact_s": 0.18000000000000013,
+   "final_position": 0.44389735138012304,
+   "actuator_effort": 2.499432550365289,
+   "effort_saturated": true,
+   "contact_force_n": 48.335684004481536,
+   "displacement_before_load_m": 0.0012440687566937683,
+   "displacement_under_load_m": 0.00012358127037069008,
+   "label": "retained",
+   "profile": "robotiq_2f85/trajectory/small"
+  },
+  {
+   "gripper": "robotiq_2f85",
+   "object_name": "cube_40",
+   "split": "held_out",
+   "repetition": 2,
+   "opened": 0.254680700982686,
+   "target": 0.776008,
+   "speed": 1.5,
+   "effort": 2.5,
+   "offset_m": [
+    -0.00013092639542605948,
+    -0.0005179978915678079
+   ],
+   "closing_duration_s": 0.19000000000000014,
+   "first_contact_s": 0.20000000000000015,
+   "final_position": 0.4439280504047917,
+   "actuator_effort": 2.4999700218875027,
+   "effort_saturated": true,
+   "contact_force_n": 48.13862392653803,
+   "displacement_before_load_m": 9.473777688674443e-05,
+   "displacement_under_load_m": 9.348360926656523e-05,
+   "label": "retained",
+   "profile": "robotiq_2f85/trajectory/small"
+  }
+ ]
+}

@@ -34,21 +34,27 @@ from pathlib import Path
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 APPLICATION_FILES = sorted(
     [
-        *(PACKAGE_ROOT / 'grasping_control').glob('*.py'),
-        *(PACKAGE_ROOT / 'launch').glob('*.py'),
+        *(PACKAGE_ROOT / 'grasping_control').rglob('*.py'),
+        *(PACKAGE_ROOT / 'launch').rglob('*.py'),
         *(PACKAGE_ROOT / 'scripts').iterdir(),
         *(PACKAGE_ROOT / 'config').iterdir(),
     ]
 )
 # Test helpers used by tests only.
 TEST_HELPERS = {PACKAGE_ROOT / 'grasping_control' / 'ros_testing.py'}
-# grasping_simulation modules that read simulator ground truth.
+# grasping_simulation modules that read simulator ground truth or act on the
+# simulation outside the gateway (experimental_stop).
 GROUND_TRUTH_MODULES = {
     'grasping_simulation.contacts',
     'grasping_simulation.headless',
     'grasping_simulation.force_control',
     'grasping_simulation.parameter_response',
     'grasping_simulation.demo',
+    'grasping_simulation.aperture_calibration',
+    'grasping_simulation.evaluation',
+    'grasping_simulation.conventional_tuning',
+    'grasping_simulation.ros_evaluation',
+    'grasping_simulation.experimental_stop',
     'mujoco',
 }
 
@@ -56,6 +62,8 @@ GROUND_TRUTH_MODULES = {
 def test_application_files_are_found() -> None:
     names = {path.name for path in APPLICATION_FILES}
     assert {'gateway.py', 'gripper_control.launch.py', 'grippers.yaml'} <= names
+    # Subpackages are scanned too.
+    assert {'franka.py', 'gateway_client.py', 'capabilities.yaml'} <= names
 
 
 def test_no_evaluator_topic_is_named() -> None:

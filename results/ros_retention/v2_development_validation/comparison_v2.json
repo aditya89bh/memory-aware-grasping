@@ -1,0 +1,411 @@
+{
+  "scenario_set": "v2",
+  "trials": {
+    "ros2": 552,
+    "headless": 552,
+    "joined": 552
+  },
+  "classifications": [
+    {
+      "source": "headless",
+      "split": "development",
+      "gripper": "franka_hand",
+      "classification": "lost_during_load",
+      "trials": 12
+    },
+    {
+      "source": "headless",
+      "split": "development",
+      "gripper": "franka_hand",
+      "classification": "retained",
+      "trials": 168
+    },
+    {
+      "source": "headless",
+      "split": "development",
+      "gripper": "robotiq_2f85",
+      "classification": "excessive_displacement",
+      "trials": 13
+    },
+    {
+      "source": "headless",
+      "split": "development",
+      "gripper": "robotiq_2f85",
+      "classification": "invalid_evaluation",
+      "trials": 8
+    },
+    {
+      "source": "headless",
+      "split": "development",
+      "gripper": "robotiq_2f85",
+      "classification": "lost_during_load",
+      "trials": 2
+    },
+    {
+      "source": "headless",
+      "split": "development",
+      "gripper": "robotiq_2f85",
+      "classification": "retained",
+      "trials": 157
+    },
+    {
+      "source": "headless",
+      "split": "validation",
+      "gripper": "franka_hand",
+      "classification": "lost_during_load",
+      "trials": 6
+    },
+    {
+      "source": "headless",
+      "split": "validation",
+      "gripper": "franka_hand",
+      "classification": "retained",
+      "trials": 90
+    },
+    {
+      "source": "headless",
+      "split": "validation",
+      "gripper": "robotiq_2f85",
+      "classification": "excessive_displacement",
+      "trials": 4
+    },
+    {
+      "source": "headless",
+      "split": "validation",
+      "gripper": "robotiq_2f85",
+      "classification": "lost_during_grasp",
+      "trials": 4
+    },
+    {
+      "source": "headless",
+      "split": "validation",
+      "gripper": "robotiq_2f85",
+      "classification": "lost_during_load",
+      "trials": 11
+    },
+    {
+      "source": "headless",
+      "split": "validation",
+      "gripper": "robotiq_2f85",
+      "classification": "retained",
+      "trials": 77
+    },
+    {
+      "source": "ros2",
+      "split": "development",
+      "gripper": "franka_hand",
+      "classification": "invalid_evaluation",
+      "trials": 5
+    },
+    {
+      "source": "ros2",
+      "split": "development",
+      "gripper": "franka_hand",
+      "classification": "lost_during_load",
+      "trials": 11
+    },
+    {
+      "source": "ros2",
+      "split": "development",
+      "gripper": "franka_hand",
+      "classification": "retained",
+      "trials": 164
+    },
+    {
+      "source": "ros2",
+      "split": "development",
+      "gripper": "robotiq_2f85",
+      "classification": "excessive_displacement",
+      "trials": 18
+    },
+    {
+      "source": "ros2",
+      "split": "development",
+      "gripper": "robotiq_2f85",
+      "classification": "invalid_evaluation",
+      "trials": 4
+    },
+    {
+      "source": "ros2",
+      "split": "development",
+      "gripper": "robotiq_2f85",
+      "classification": "lost_during_grasp",
+      "trials": 1
+    },
+    {
+      "source": "ros2",
+      "split": "development",
+      "gripper": "robotiq_2f85",
+      "classification": "retained",
+      "trials": 157
+    },
+    {
+      "source": "ros2",
+      "split": "validation",
+      "gripper": "franka_hand",
+      "classification": "invalid_evaluation",
+      "trials": 1
+    },
+    {
+      "source": "ros2",
+      "split": "validation",
+      "gripper": "franka_hand",
+      "classification": "lost_during_load",
+      "trials": 6
+    },
+    {
+      "source": "ros2",
+      "split": "validation",
+      "gripper": "franka_hand",
+      "classification": "retained",
+      "trials": 89
+    },
+    {
+      "source": "ros2",
+      "split": "validation",
+      "gripper": "robotiq_2f85",
+      "classification": "excessive_displacement",
+      "trials": 13
+    },
+    {
+      "source": "ros2",
+      "split": "validation",
+      "gripper": "robotiq_2f85",
+      "classification": "invalid_evaluation",
+      "trials": 3
+    },
+    {
+      "source": "ros2",
+      "split": "validation",
+      "gripper": "robotiq_2f85",
+      "classification": "lost_during_grasp",
+      "trials": 1
+    },
+    {
+      "source": "ros2",
+      "split": "validation",
+      "gripper": "robotiq_2f85",
+      "classification": "lost_during_load",
+      "trials": 4
+    },
+    {
+      "source": "ros2",
+      "split": "validation",
+      "gripper": "robotiq_2f85",
+      "classification": "retained",
+      "trials": 75
+    }
+  ],
+  "ros2_v1_label_vs_v2_classification": [
+    {
+      "v1_label": "not_retained",
+      "v2_classification": "excessive_displacement",
+      "trials": 14
+    },
+    {
+      "v1_label": "not_retained",
+      "v2_classification": "invalid_evaluation",
+      "trials": 11
+    },
+    {
+      "v1_label": "not_retained",
+      "v2_classification": "lost_during_grasp",
+      "trials": 2
+    },
+    {
+      "v1_label": "not_retained",
+      "v2_classification": "lost_during_load",
+      "trials": 21
+    },
+    {
+      "v1_label": "retained",
+      "v2_classification": "excessive_displacement",
+      "trials": 17
+    },
+    {
+      "v1_label": "retained",
+      "v2_classification": "invalid_evaluation",
+      "trials": 2
+    },
+    {
+      "v1_label": "retained",
+      "v2_classification": "retained",
+      "trials": 485
+    }
+  ],
+  "headless_vs_ros2": {
+    "retained_agreement": 541,
+    "same_classification": 522,
+    "by_gripper_and_load": [
+      {
+        "gripper": "franka_hand",
+        "load": "down_10n",
+        "agree": false,
+        "trials": 2
+      },
+      {
+        "gripper": "franka_hand",
+        "load": "down_10n",
+        "agree": true,
+        "trials": 67
+      },
+      {
+        "gripper": "franka_hand",
+        "load": "down_2n5",
+        "agree": false,
+        "trials": 1
+      },
+      {
+        "gripper": "franka_hand",
+        "load": "down_2n5",
+        "agree": true,
+        "trials": 68
+      },
+      {
+        "gripper": "franka_hand",
+        "load": "down_5n",
+        "agree": true,
+        "trials": 69
+      },
+      {
+        "gripper": "franka_hand",
+        "load": "lateral_2n5",
+        "agree": false,
+        "trials": 2
+      },
+      {
+        "gripper": "franka_hand",
+        "load": "lateral_2n5",
+        "agree": true,
+        "trials": 67
+      },
+      {
+        "gripper": "robotiq_2f85",
+        "load": "down_10n",
+        "agree": false,
+        "trials": 2
+      },
+      {
+        "gripper": "robotiq_2f85",
+        "load": "down_10n",
+        "agree": true,
+        "trials": 67
+      },
+      {
+        "gripper": "robotiq_2f85",
+        "load": "down_2n5",
+        "agree": false,
+        "trials": 1
+      },
+      {
+        "gripper": "robotiq_2f85",
+        "load": "down_2n5",
+        "agree": true,
+        "trials": 68
+      },
+      {
+        "gripper": "robotiq_2f85",
+        "load": "down_5n",
+        "agree": false,
+        "trials": 2
+      },
+      {
+        "gripper": "robotiq_2f85",
+        "load": "down_5n",
+        "agree": true,
+        "trials": 67
+      },
+      {
+        "gripper": "robotiq_2f85",
+        "load": "lateral_2n5",
+        "agree": false,
+        "trials": 1
+      },
+      {
+        "gripper": "robotiq_2f85",
+        "load": "lateral_2n5",
+        "agree": true,
+        "trials": 68
+      }
+    ],
+    "disagreements": [
+      {
+        "trial_id": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-lateral_2n5",
+        "ros2": "invalid_evaluation",
+        "ros2_reason": "non-physical simulation: grasp_peak_speed_m_s 5.67246 > 2.5",
+        "headless": "retained",
+        "headless_reason": "within every tolerance"
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_2n5",
+        "ros2": "invalid_evaluation",
+        "ros2_reason": "non-physical simulation: grasp_joint_excursion 1.12918 > 0.1",
+        "headless": "retained",
+        "headless_reason": "within every tolerance"
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-lateral_2n5",
+        "ros2": "invalid_evaluation",
+        "ros2_reason": "non-physical simulation: grasp_peak_speed_m_s 3.82061 > 2.5",
+        "headless": "retained",
+        "headless_reason": "within every tolerance"
+      },
+      {
+        "trial_id": "v2-franka_hand-diag_s030_h050_m0100_f080-r2-down_10n",
+        "ros2": "invalid_evaluation",
+        "ros2_reason": "non-physical simulation: grasp_peak_speed_m_s 4.64323 > 2.5",
+        "headless": "retained",
+        "headless_reason": "within every tolerance"
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_5n",
+        "ros2": "retained",
+        "ros2_reason": "within every tolerance",
+        "headless": "lost_during_load",
+        "headless_reason": "load_displacement_m 0.178361 > 0.05"
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r2-down_2n5",
+        "ros2": "retained",
+        "ros2_reason": "within every tolerance",
+        "headless": "invalid_evaluation",
+        "headless_reason": "non-physical simulation: grasp_peak_speed_m_s 14.2813 > 2.5"
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r2-down_10n",
+        "ros2": "excessive_displacement",
+        "ros2_reason": "grasp_displacement_m 0.00512996 > 0.005",
+        "headless": "retained",
+        "headless_reason": "within every tolerance"
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r2-lateral_2n5",
+        "ros2": "excessive_displacement",
+        "ros2_reason": "grasp_displacement_m 0.00515498 > 0.005",
+        "headless": "retained",
+        "headless_reason": "within every tolerance"
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s040_h060_m0250_f100-r0-down_10n",
+        "ros2": "invalid_evaluation",
+        "ros2_reason": "non-physical simulation: grasp_peak_speed_m_s 5.01215 > 2.5",
+        "headless": "retained",
+        "headless_reason": "within every tolerance"
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s025_h060_m0050_f050-r1-down_5n",
+        "ros2": "excessive_displacement",
+        "ros2_reason": "load_displacement_m 0.0335705 > 0.005",
+        "headless": "retained",
+        "headless_reason": "within every tolerance"
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s025_h060_m0050_f050-r1-down_10n",
+        "ros2": "excessive_displacement",
+        "ros2_reason": "load_displacement_m 0.0318948 > 0.005",
+        "headless": "retained",
+        "headless_reason": "within every tolerance"
+      }
+    ]
+  }
+}

@@ -3,3 +3,26 @@
 Architecture specifications for the framework. These are supplied by the
 research and architecture workstream and are authoritative for implementation.
 None have been added yet.
+
+Results records of engineering work on the architecture (not
+specifications):
+
+- [adapter-foundation-results.md](adapter-foundation-results.md): gripper
+  capability profiles and adapters, assignment 03A (internal and
+  replaceable; not the common gripper interface).
+- [conventional-controller-results.md](conventional-controller-results.md):
+  common gripper interface, gripper session, outcome classification and the
+  conventional baseline controller with its tuning, assignment 03B
+  (simulation only; preliminary tuning).
+- [experimental-infrastructure-results.md](experimental-infrastructure-results.md):
+  timing fixes, hold and stop blockers, sensing audit, object library and
+  splits, and retention through ROS 2, assignment 03C.
+- [experimental-methodology-hardening-results.md](experimental-methodology-hardening-results.md):
+  retention criterion v2, anchored support and scenario v2, headless
+  against ROS 2, an unsupported experimental stop prototype and
+  observation reliability, assignment 03D.
+
+Proposals awaiting a decision (not specifications):
+
+- [gripper-sensing-feasibility.md](gripper-sensing-feasibility.md): which
+  gripper sensing could be simulated realistically, assignment 03C.

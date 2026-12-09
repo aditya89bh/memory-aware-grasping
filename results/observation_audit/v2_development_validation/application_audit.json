@@ -1,0 +1,33 @@
+{
+  "franka_hand": {
+    "age_max_s": 0.028000000000002245,
+    "age_median_s": 0.0040000000000048885,
+    "age_p99_s": 0.010000000000001563,
+    "aperture_max_m": 0.0692492131336573,
+    "aperture_min_m": -0.02690455498731834,
+    "final_out_of_range": 4,
+    "observations": 5796,
+    "out_of_range": 88,
+    "real_time_factor_median": 0.9957110939403214,
+    "real_time_factor_p01": 0.8787164609762563,
+    "trials_out_of_range": [
+      "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-lateral_2n5",
+      "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-lateral_2n5",
+      "v2-franka_hand-cyl_s040_h060_m0250_f100-r0-down_10n",
+      "v2-franka_hand-diag_s030_h050_m0100_f080-r2-down_10n"
+    ]
+  },
+  "robotiq_2f85": {
+    "age_max_s": 0.027999999999998693,
+    "age_median_s": 0.006000000000000227,
+    "age_p99_s": 0.010000000000001563,
+    "aperture_max_m": 0.07167492748470118,
+    "aperture_min_m": 0.0,
+    "observations": 5796,
+    "real_time_factor_median": 0.9953571268384843,
+    "real_time_factor_p01": 0.9163561646867745,
+    "stamp_repeated": 2,
+    "trials_out_of_range": []
+  }
+}

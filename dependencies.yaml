@@ -35,6 +35,9 @@ apt:
   ros-jazzy-control-toolbox: "4.11.1"
   ros-jazzy-control-msgs: "5.11.0"
   ros-jazzy-robot-state-publisher: "3.3.4"
+  # Added in assignment 03A (commit 03): forwards the policy-visible topics
+  # to an application domain (optional launch argument application_domain).
+  ros-jazzy-domain-bridge: "0.5.0"
 
 upstream_sources:
   # Source revisions matching the installed binaries, used when reading or
