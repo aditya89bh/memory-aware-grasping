@@ -59,6 +59,7 @@ if(BUILD_TESTING)
   ament_add_pytest_test(test_gateway_status test/test_gateway_status.py)
   ament_add_pytest_test(test_observation_validity test/test_observation_validity.py)
   ament_add_pytest_test(test_experimental_sensing test/test_experimental_sensing.py)
+  ament_add_pytest_test(test_sensing_observations test/test_sensing_observations.py)
 
   # ROS 2 launch tests, each in an isolated ROS domain (as in grasping_simulation).
   find_package(ament_cmake_ros REQUIRED)

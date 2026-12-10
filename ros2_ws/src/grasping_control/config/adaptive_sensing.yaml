@@ -1,0 +1,51 @@
+# Adaptive sensing calibration (grasping_control.sensing.calibration).
+#
+# The approved minimum sensing configuration of assignment 04A
+# (docs/architecture/adaptive-sensing-foundation-results.md, "Recommended
+# minimum viable sensing configuration"): stock joint position, finite-
+# difference velocity, contact from a gated 50 ms stall or a velocity drop,
+# and post-load retention evidence. Nothing here is read from the simulator
+# at run time: the values are calibration constants measured once by
+# benchmarks/observation_validity/stops.py and benchmarks/adaptive_sensing.
+#
+# Per gripper, in the native unit of its observed `position` quantity:
+#   joint               the joint whose position is observed (/joint_states)
+#   unit                native unit of that position
+#   closing_sign        +1 if closing increases the position, -1 otherwise
+#   closed_stop         calibrated position where the empty gripper stops
+#                       closing (Franka: 0 m per finger; Robotiq: 0.776 rad,
+#                       the calibrated pad-contact angle)
+#   closed_stop_tolerance  a position within this of the closed stop (or past
+#                       it) is "at the closed stop": no object evidence
+#   mechanical_stop     where the joint physically stops when driven closed
+#                       (the Robotiq linkage at 5 N*m; the Franka limit is
+#                       soft in the model and is not stated)
+#   open_stop           the joint's open end
+#   provenance          where the numbers come from
+#
+# Hardware rates, resolution and noise are not verified (04A blocker 1).
+version: sensing-calibration-v1
+grippers:
+  franka_hand:
+    joint: finger_joint1
+    unit: m
+    closing_sign: -1.0
+    closed_stop: 0.0
+    closed_stop_tolerance: 0.0005
+    mechanical_stop: null
+    open_stop: 0.04
+    provenance: >-
+      results/observation_validity/stops.json and
+      results/adaptive_sensing/contact_detection.json (04A): empty closures end
+      at most 0.65 mm per finger below 0 under position control; 0.5 mm gate
+  robotiq_2f85:
+    joint: left_driver_joint
+    unit: rad
+    closing_sign: 1.0
+    closed_stop: 0.776
+    closed_stop_tolerance: 0.02
+    mechanical_stop: 0.789
+    open_stop: 0.0
+    provenance: >-
+      config/robotiq_2f85_aperture.yaml (pad-contact angle 0.776 rad) and
+      results/observation_validity/stops.json (linkage stop 0.789 rad at 5 N*m)

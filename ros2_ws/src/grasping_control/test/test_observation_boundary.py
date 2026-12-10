@@ -105,3 +105,23 @@ def test_no_ground_truth_tooling_is_imported() -> None:
         if path in TEST_HELPERS:
             continue
         assert not _imports(path) & GROUND_TRUTH_MODULES, path
+
+
+SENSING_PACKAGE = PACKAGE_ROOT / 'grasping_control' / 'sensing'
+SENSING_IMPORTS = (
+    'grasping_control.adapters.common',
+    'grasping_control.application.records',
+    'grasping_control.sensing',
+)
+
+
+def test_production_sensing_uses_application_observations_only() -> None:
+    # The production sensing package (04B) is promoted from the prototypes,
+    # not built on them: it reads the adapter's readings and the issued
+    # command only.
+    files = sorted(SENSING_PACKAGE.glob('*.py'))
+    assert files
+    for path in files:
+        for name in _imports(path):
+            if name.startswith(('grasping_control', 'grasping_simulation')):
+                assert name.startswith(SENSING_IMPORTS), (path, name)
