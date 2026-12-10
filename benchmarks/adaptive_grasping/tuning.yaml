@@ -30,7 +30,7 @@
 schema: adaptive-grasp-tuning/1
 split: development
 repetitions: 1  # repetition 0 only
-base_config: ros2_ws/src/grasping_control/config/adaptive_controllers.yaml
+base_config: ros2_ws/src/grasping_control/config/adaptive_controllers_seed.yaml  # the seed 0.1.0
 approach_margin_m: 0.01
 grippers:
   franka_hand:

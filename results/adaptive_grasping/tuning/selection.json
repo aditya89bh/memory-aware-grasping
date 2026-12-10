@@ -1,0 +1,44 @@
+{
+  "franka_hand": {
+    "seed": "hold20-frozen",
+    "excluded": [
+      "hold40-frozen"
+    ],
+    "ranking": [
+      "hold30-slow",
+      "hold30-frozen",
+      "hold40-slow",
+      "hold20-frozen",
+      "hold20-slow"
+    ],
+    "best": "hold30-slow",
+    "improves_on_seed": true,
+    "selected": {
+      "gripper": "franka_hand",
+      "hold_effort": 30.0,
+      "contact": "slow",
+      "name": "hold30-slow"
+    }
+  },
+  "robotiq_2f85": {
+    "seed": "hold2.5-frozen",
+    "excluded": [
+      "hold4.5-frozen"
+    ],
+    "ranking": [
+      "hold3.5-frozen",
+      "hold4.5-slow",
+      "hold2.5-frozen",
+      "hold2.5-slow",
+      "hold3.5-slow"
+    ],
+    "best": "hold3.5-frozen",
+    "improves_on_seed": true,
+    "selected": {
+      "gripper": "robotiq_2f85",
+      "hold_effort": 3.5,
+      "contact": "frozen",
+      "name": "hold3.5-frozen"
+    }
+  }
+}

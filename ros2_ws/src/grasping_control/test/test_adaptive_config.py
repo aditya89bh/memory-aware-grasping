@@ -35,7 +35,8 @@ import yaml
 
 CONFIG = Path(__file__).resolve().parents[1] / 'config'
 CATALOG = load_capabilities(CONFIG / 'capabilities.yaml', load_limits(CONFIG / 'grippers.yaml'))
-FILE = CONFIG / 'adaptive_controllers.yaml'
+FILE = CONFIG / 'adaptive_controllers_seed.yaml'
+FROZEN = CONFIG / 'adaptive_controllers.yaml'
 DATA = yaml.safe_load(FILE.read_text())
 GRIPPERS = ['franka_hand', 'robotiq_2f85']
 
@@ -60,6 +61,27 @@ def test_the_file_loads_with_its_provenance() -> None:
     )
     assert len(config.sha256) == 64 and config.source == str(FILE)
     assert set(config.controllers) == {(g, 'trajectory') for g in GRIPPERS}
+
+
+@pytest.mark.parametrize(
+    ('gripper', 'hold', 'contact_speed', 'margin'),
+    [('franka_hand', 30.0, 0.05, 0.01), ('robotiq_2f85', 3.5, 1.5, None)],
+)
+def test_the_frozen_file_holds_the_tuning_selection(
+    gripper: str, hold: float, contact_speed: float, margin: float | None
+) -> None:
+    config = load_adaptive_config(CATALOG, FROZEN, CONFIG)
+    assert (config.version, config.status) == ('1.0.0', 'frozen')
+    seed = load_adaptive_config(CATALOG, FILE, CONFIG).parameters(gripper, 'trajectory')
+    parameters = config.parameters(gripper, 'trajectory')
+    assert parameters.hold_effort.value == hold
+    assert parameters.contact_speed.value == contact_speed
+    assert parameters.approach_until_margin_m == margin
+    # Initial parameters stay the frozen conventional profile's.
+    assert parameters.contact_effort == seed.contact_effort
+    assert parameters.approach_speed == seed.approach_speed
+    for category in ('default', 'small', 'medium', 'large'):
+        assert parameters.open_aperture(category) == seed.open_aperture(category)
 
 
 @pytest.mark.parametrize('gripper', GRIPPERS)

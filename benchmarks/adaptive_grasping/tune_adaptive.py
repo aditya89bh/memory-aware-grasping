@@ -43,6 +43,7 @@ from collections import Counter
 from collections.abc import Iterator, Mapping, Sequence
 import copy
 from dataclasses import asdict, dataclass
+import gzip
 import json
 import os
 from pathlib import Path
@@ -103,11 +104,16 @@ def candidate_config(
 
 
 def _lines(path: Path) -> Iterator[dict[str, object]]:
-    if path.exists():
-        with path.open(encoding='utf-8') as stream:
-            for line in stream:
-                if line.strip():
-                    yield json.loads(line)
+    """Yield the JSON lines of ``path`` or, if only that exists, ``path``.gz."""
+    packed = path.with_name(path.name + '.gz')
+    if not path.exists() and not packed.exists():
+        return
+    with (
+        path.open(encoding='utf-8') if path.exists() else gzip.open(packed, 'rt', encoding='utf-8')
+    ) as stream:
+        for line in stream:
+            if line.strip():
+                yield json.loads(line)
 
 
 def summarise(directory: Path) -> dict[str, object]:

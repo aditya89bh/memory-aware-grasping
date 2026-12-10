@@ -1,0 +1,22 @@
+{
+  "benchmark": "adaptive-grasping-benchmark/1",
+  "policy": "adaptive",
+  "comparator": "",
+  "description": {
+    "kind": "adaptive",
+    "config_schema": "adaptive-grasp-config/1",
+    "config_version": "0.1.0+tuning.robotiq_2f85.hold2.5-slow",
+    "config_status": "seed",
+    "config_sha256": "b818eb9958089217b14f435f24429a474f5b4d17f802fbc4e93a7da25a8d4641",
+    "adapts_within_trial": true,
+    "uses_memory": false
+  },
+  "scenario_set": "v2",
+  "support": "anchored",
+  "retention_rule": "evaluator-retention/2",
+  "load_delay_s": 0.2,
+  "load_segment_s": 0.05,
+  "trials": 60,
+  "problems": [],
+  "relaunches": 0
+}

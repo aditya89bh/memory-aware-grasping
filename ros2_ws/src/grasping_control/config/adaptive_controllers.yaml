@@ -50,9 +50,21 @@
 #   recovery                     report_unresolved: stop, keep the grip, report;
 #                                never release or re-grasp on its own
 
+# Frozen 1.0.0 (04B C20/C22): tuned on development scenarios only
+# (repetition 0) by benchmarks/adaptive_grasping/tune_adaptive.py with the
+# search space and selection rule declared in tuning.yaml before any run;
+# results in results/adaptive_grasping/tuning (selection.json). Selected:
+#   franka_hand   hold 30 N, slow contact (approach at 0.1 m/s to the
+#                 declared category width + 0.01 m, then 0.05 m/s)
+#   robotiq_2f85  hold 3.5 N*m, frozen contact speed
+# The initial parameters stay the frozen conventional profile's (contact
+# effort, open apertures); only the bounded rules above differ. Frozen
+# before any validation trial; not changed by validation results. The seed
+# is adaptive_controllers_seed.yaml.
+#
 schema: adaptive-grasp-config/1
-version: 0.1.0
-status: seed
+version: 1.0.0
+status: frozen
 sensing_calibration: sensing-calibration-v1
 base_profiles: conventional-grasp-profiles/1 0.3.0
 category_widths_m: {small: 0.040, medium: 0.060, large: 0.075}
@@ -64,12 +76,12 @@ controllers:
     close_target_aperture_m: 0.0
     approach:
       speed: {value: 0.1, unit: m/s, quantity: finger_reference_speed}
-      until_margin_m: null
+      until_margin_m: 0.01
     contact:
-      speed: {value: 0.1, unit: m/s, quantity: finger_reference_speed}
+      speed: {value: 0.05, unit: m/s, quantity: finger_reference_speed}
       effort: {value: 20.0, unit: N, quantity: actuator_tendon_force_limit}
     hold:
-      effort: {value: 20.0, unit: N, quantity: actuator_tendon_force_limit}
+      effort: {value: 30.0, unit: N, quantity: actuator_tendon_force_limit}
     effort_range: {min: 10.0, max: 40.0}
     max_step: 10.0
     min_interval_s: 0.1
@@ -94,7 +106,7 @@ controllers:
       speed: {value: 1.5, unit: rad/s, quantity: driver_reference_speed}
       effort: {value: 2.5, unit: N*m, quantity: driver_torque_limit}
     hold:
-      effort: {value: 2.5, unit: N*m, quantity: driver_torque_limit}
+      effort: {value: 3.5, unit: N*m, quantity: driver_torque_limit}
     effort_range: {min: 1.0, max: 5.0}
     max_step: 1.0
     min_interval_s: 0.1

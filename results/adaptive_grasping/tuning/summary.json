@@ -1,0 +1,288 @@
+{
+  "franka_hand/hold20-frozen": {
+    "trials": 60,
+    "classifications": {
+      "invalid_evaluation": 2,
+      "lost_during_load": 3,
+      "retained": 55
+    },
+    "retained": 55,
+    "invalid_evaluation": 2,
+    "terminations": {
+      "invalid_observations": 1,
+      "potential_loss": 4,
+      "window_elapsed": 55
+    },
+    "final_states": {
+      "completed": 55,
+      "recovery_required": 5
+    },
+    "release_problems": 5,
+    "execution_problems": 10,
+    "adjustments": 0,
+    "trials_adjusted": 0,
+    "mean_duration_s": 2.5954136289833816
+  },
+  "franka_hand/hold30-frozen": {
+    "trials": 60,
+    "classifications": {
+      "invalid_evaluation": 2,
+      "lost_during_load": 1,
+      "retained": 57
+    },
+    "retained": 57,
+    "invalid_evaluation": 2,
+    "terminations": {
+      "invalid_observations": 3,
+      "window_elapsed": 57
+    },
+    "final_states": {
+      "completed": 57,
+      "recovery_required": 3
+    },
+    "release_problems": 2,
+    "execution_problems": 5,
+    "adjustments": 57,
+    "trials_adjusted": 57,
+    "mean_duration_s": 2.5843066262999854
+  },
+  "franka_hand/hold40-frozen": {
+    "trials": 60,
+    "classifications": {
+      "invalid_evaluation": 3,
+      "retained": 57
+    },
+    "retained": 57,
+    "invalid_evaluation": 3,
+    "terminations": {
+      "invalid_observations": 3,
+      "window_elapsed": 57
+    },
+    "final_states": {
+      "completed": 57,
+      "recovery_required": 3
+    },
+    "release_problems": 3,
+    "execution_problems": 6,
+    "adjustments": 114,
+    "trials_adjusted": 57,
+    "mean_duration_s": 2.57161090615006
+  },
+  "franka_hand/hold20-slow": {
+    "trials": 60,
+    "classifications": {
+      "invalid_evaluation": 1,
+      "lost_during_load": 4,
+      "retained": 55
+    },
+    "retained": 55,
+    "invalid_evaluation": 1,
+    "terminations": {
+      "invalid_observations": 1,
+      "potential_loss": 4,
+      "window_elapsed": 55
+    },
+    "final_states": {
+      "completed": 55,
+      "recovery_required": 5
+    },
+    "release_problems": 5,
+    "execution_problems": 10,
+    "adjustments": 0,
+    "trials_adjusted": 0,
+    "mean_duration_s": 3.0091872535833164
+  },
+  "franka_hand/hold30-slow": {
+    "trials": 60,
+    "classifications": {
+      "invalid_evaluation": 1,
+      "retained": 59
+    },
+    "retained": 59,
+    "invalid_evaluation": 1,
+    "terminations": {
+      "invalid_observations": 1,
+      "window_elapsed": 59
+    },
+    "final_states": {
+      "completed": 59,
+      "recovery_required": 1
+    },
+    "release_problems": 1,
+    "execution_problems": 2,
+    "adjustments": 59,
+    "trials_adjusted": 59,
+    "mean_duration_s": 3.053937862400047
+  },
+  "franka_hand/hold40-slow": {
+    "trials": 60,
+    "classifications": {
+      "invalid_evaluation": 2,
+      "lost_during_load": 1,
+      "retained": 57
+    },
+    "retained": 57,
+    "invalid_evaluation": 2,
+    "terminations": {
+      "contact_during_approach": 1,
+      "invalid_observations": 1,
+      "window_elapsed": 58
+    },
+    "final_states": {
+      "completed": 59,
+      "recovery_required": 1
+    },
+    "release_problems": 1,
+    "execution_problems": 2,
+    "adjustments": 116,
+    "trials_adjusted": 58,
+    "mean_duration_s": 3.0087184233499706
+  },
+  "robotiq_2f85/hold2.5-frozen": {
+    "trials": 60,
+    "classifications": {
+      "excessive_displacement": 6,
+      "invalid_evaluation": 2,
+      "lost_during_grasp": 1,
+      "retained": 51
+    },
+    "retained": 51,
+    "invalid_evaluation": 2,
+    "terminations": {
+      "potential_loss": 5,
+      "window_elapsed": 55
+    },
+    "final_states": {
+      "completed": 55,
+      "recovery_required": 5
+    },
+    "release_problems": 0,
+    "execution_problems": 5,
+    "adjustments": 0,
+    "trials_adjusted": 0,
+    "mean_duration_s": 2.822774157950062
+  },
+  "robotiq_2f85/hold3.5-frozen": {
+    "trials": 60,
+    "classifications": {
+      "excessive_displacement": 4,
+      "invalid_evaluation": 1,
+      "lost_during_grasp": 3,
+      "retained": 52
+    },
+    "retained": 52,
+    "invalid_evaluation": 1,
+    "terminations": {
+      "potential_loss": 4,
+      "window_elapsed": 56
+    },
+    "final_states": {
+      "completed": 56,
+      "recovery_required": 4
+    },
+    "release_problems": 0,
+    "execution_problems": 4,
+    "adjustments": 60,
+    "trials_adjusted": 60,
+    "mean_duration_s": 2.817956259166673
+  },
+  "robotiq_2f85/hold4.5-frozen": {
+    "trials": 60,
+    "classifications": {
+      "excessive_displacement": 4,
+      "invalid_evaluation": 4,
+      "retained": 52
+    },
+    "retained": 52,
+    "invalid_evaluation": 4,
+    "terminations": {
+      "potential_loss": 5,
+      "window_elapsed": 55
+    },
+    "final_states": {
+      "completed": 55,
+      "recovery_required": 5
+    },
+    "release_problems": 0,
+    "execution_problems": 5,
+    "adjustments": 118,
+    "trials_adjusted": 60,
+    "mean_duration_s": 2.821914222166591
+  },
+  "robotiq_2f85/hold2.5-slow": {
+    "trials": 60,
+    "classifications": {
+      "excessive_displacement": 4,
+      "invalid_evaluation": 2,
+      "lost_during_grasp": 2,
+      "lost_during_load": 1,
+      "retained": 51
+    },
+    "retained": 51,
+    "invalid_evaluation": 2,
+    "terminations": {
+      "contact_during_approach": 1,
+      "potential_loss": 2,
+      "window_elapsed": 57
+    },
+    "final_states": {
+      "completed": 58,
+      "recovery_required": 2
+    },
+    "release_problems": 0,
+    "execution_problems": 2,
+    "adjustments": 0,
+    "trials_adjusted": 0,
+    "mean_duration_s": 3.3040372781834626
+  },
+  "robotiq_2f85/hold3.5-slow": {
+    "trials": 60,
+    "classifications": {
+      "excessive_displacement": 4,
+      "invalid_evaluation": 2,
+      "lost_during_grasp": 1,
+      "lost_during_load": 2,
+      "retained": 51
+    },
+    "retained": 51,
+    "invalid_evaluation": 2,
+    "terminations": {
+      "contact_during_approach": 1,
+      "potential_loss": 3,
+      "window_elapsed": 56
+    },
+    "final_states": {
+      "completed": 57,
+      "recovery_required": 3
+    },
+    "release_problems": 0,
+    "execution_problems": 3,
+    "adjustments": 59,
+    "trials_adjusted": 59,
+    "mean_duration_s": 3.307269505649886
+  },
+  "robotiq_2f85/hold4.5-slow": {
+    "trials": 60,
+    "classifications": {
+      "excessive_displacement": 4,
+      "invalid_evaluation": 1,
+      "lost_during_grasp": 3,
+      "retained": 52
+    },
+    "retained": 52,
+    "invalid_evaluation": 1,
+    "terminations": {
+      "potential_loss": 3,
+      "window_elapsed": 57
+    },
+    "final_states": {
+      "completed": 57,
+      "recovery_required": 3
+    },
+    "release_problems": 0,
+    "execution_problems": 3,
+    "adjustments": 120,
+    "trials_adjusted": 60,
+    "mean_duration_s": 3.357079863983563
+  }
+}

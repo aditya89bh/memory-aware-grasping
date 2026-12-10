@@ -44,7 +44,7 @@ import pytest
 
 CONFIG = Path(__file__).resolve().parents[1] / 'config'
 CATALOG = load_capabilities(CONFIG / 'capabilities.yaml', load_limits(CONFIG / 'grippers.yaml'))
-ADAPTIVE_CONFIG = load_adaptive_config(CATALOG, CONFIG / 'adaptive_controllers.yaml', CONFIG)
+ADAPTIVE_CONFIG = load_adaptive_config(CATALOG, CONFIG / 'adaptive_controllers_seed.yaml', CONFIG)
 CALIBRATIONS = load_calibrations(CONFIG / 'adaptive_sensing.yaml')
 GRIPPERS = pytest.mark.parametrize('name', ['franka_hand', 'robotiq_2f85'])
 S = AdaptiveState
