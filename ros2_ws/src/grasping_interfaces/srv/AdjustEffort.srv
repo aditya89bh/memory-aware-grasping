@@ -1,0 +1,30 @@
+# Adjust the effort limit of the gateway's grasp without restarting its
+# position trajectory (grasping_control.gateway). Native units only: the
+# Franka hand's actuator tendon force limit in N, the Robotiq 2F-85's driver
+# torque limit in N*m. An acknowledgment says the limit was set; it does
+# not establish the actual force or that the object is retained.
+
+# Request
+string adjustment_id        # unique per request, chosen by the client
+string owner_goal_id        # hex id of the gateway goal the client owns
+string command_id           # the application's command id of that goal (provenance)
+string joint                # must be the gateway's joint
+string unit                 # must be the gateway's effort unit
+float64 requested_effort    # native units
+float64 expected_effort     # the limit the client believes is applied now
+float64 deadline            # s (monotonic): how long the client waits for the answer
+---
+# Response
+bool applied                # the clamp parameters were set
+string code                 # applied, or why not (grasping_control.adjustment.Code)
+string message
+string goal_id              # the gateway goal the adjustment was bound to
+string phase                # active or retained
+float64 previous_effort     # the limit before the request (native units)
+float64 applied_effort      # the limit now
+float64 effort_min
+float64 effort_max
+float64 max_step
+float64 min_interval        # s between adjustments
+float64 sim_stamp           # s, simulation time of the last joint state when applied
+float64 latency             # s (monotonic) from receipt to the parameter acknowledgment

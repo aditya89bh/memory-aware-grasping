@@ -8,6 +8,7 @@ controllers and hardware interfaces, `ament_python` for Python nodes).
 |---|---|
 | `grasping_simulation` | MuJoCo models, ros2_control configuration, launch files and simulation tests |
 | `grasping_control` | internal gripper command layer: validation, limits and the command gateway |
+| `grasping_interfaces` | service definitions the gateway needs that no standard package has (effort adjustment) |
 
 ```bash
 source /opt/ros/jazzy/setup.bash

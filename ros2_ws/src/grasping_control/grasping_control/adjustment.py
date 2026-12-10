@@ -1,0 +1,256 @@
+# Copyright 2026 Aditya Bhatia
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in
+# all copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+# THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+# THE SOFTWARE.
+"""
+Effort adjustment: the typed request, its answer and its bounds (04B, WP B).
+
+An effort adjustment changes the effort limit of the grasp the gateway is
+executing (or retaining, see below) **without** a new trajectory: the
+gateway sets the same PID output clamp it sets for every goal
+(``gateway.effort_parameters``), and nothing else. A new goal would restart
+the position reference at the measured position, which first lowers the
+force (04A, section E); the clamp adjustment does not.
+
+The gateway is the only authority: a policy asks it with an
+``EffortAdjustmentRequest`` (``grasping_interfaces/srv/AdjustEffort`` on
+``/gripper/adjust_effort``) and never touches the PID or its parameters.
+The request carries:
+
+- ownership: the gateway goal it applies to (``owner_goal_id``) and the
+  application's command id of that goal;
+- native units: the joint and effort unit must be the gateway's own (N for
+  the Franka hand's actuator tendon force limit, N*m for the Robotiq
+  driver torque limit; never converted);
+- the requested effort and the effort the client believes is applied now;
+- execution identifiers: a unique ``adjustment_id`` and a deadline.
+
+The answer (``EffortAdjustmentResult``) says whether the clamp was set and,
+if not, why (``Code``), with the limits that apply. **An acknowledgment
+establishes that the limit was set, not the actual force, a grip, or that
+the object is retained.**
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import Enum
+import math
+
+ADJUST_SERVICE = '/gripper/adjust_effort'
+EFFORT_UNITS = {'franka_hand': 'N', 'robotiq_2f85': 'N*m'}
+
+
+class Code(Enum):
+    """The answer to an adjustment request."""
+
+    APPLIED = 'applied'
+    INVALID_REQUEST = 'invalid_request'  # malformed: non-finite, wrong joint or unit, no id
+    UNSUPPORTED = 'unsupported'  # the backend has no effort input
+    NO_GRASP = 'no_grasp'  # no active or retained goal to adjust
+    NOT_OWNER = 'not_owner'  # the request names another goal than the one executing
+    CANCELLATION_PENDING = 'cancellation_pending'  # the goal is being cancelled
+    RECOVERY_REQUIRED = 'recovery_required'  # the goal ended without a confirmed state
+    CONFLICT = 'conflict'  # another adjustment or a goal is setting the limit
+    DUPLICATE = 'duplicate'  # the adjustment id was used before
+    OUT_OF_RANGE = 'out_of_range'  # outside the gripper's effort range
+    STEP_TOO_LARGE = 'step_too_large'  # changes the limit by more than max_step
+    TOO_SOON = 'too_soon'  # less than min_interval after the previous adjustment
+    STALE_EXPECTATION = 'stale_expectation'  # expected_effort is not the applied limit
+    DEADLINE_TOO_SHORT = 'deadline_too_short'  # the gateway cannot answer within it
+    NOT_APPLIED = 'not_applied'  # the parameter service refused, failed or timed out
+
+
+class Phase(Enum):
+    """Which goal an adjustment was bound to."""
+
+    ACTIVE = 'active'  # the goal is executing
+    RETAINED = 'retained'  # the goal succeeded and its target is still commanded
+
+
+@dataclass(frozen=True)
+class AdjustmentBounds:
+    """How far and how often the effort limit may be adjusted, in native units."""
+
+    low: float
+    high: float
+    unit: str
+    max_step: float  # largest change of one adjustment
+    min_interval_s: float  # between two applied adjustments (monotonic)
+    min_deadline_s: float = 0.05  # a shorter client deadline cannot be met
+
+    def __post_init__(self) -> None:
+        """Reject unusable bounds."""
+        values = (self.low, self.high, self.max_step, self.min_interval_s, self.min_deadline_s)
+        if not all(math.isfinite(v) for v in values):
+            raise ValueError('adjustment bounds must be finite')
+        if not 0.0 < self.low <= self.high:
+            raise ValueError(f'effort range [{self.low}, {self.high}] is not usable')
+        if self.max_step <= 0.0 or self.min_interval_s < 0.0 or self.min_deadline_s <= 0.0:
+            raise ValueError('max_step and min_deadline_s must be positive, min_interval_s >= 0')
+
+
+@dataclass(frozen=True)
+class EffortAdjustmentRequest:
+    """A request to change the effort limit of the owned grasp."""
+
+    adjustment_id: str
+    owner_goal_id: str  # hex id of the gateway goal
+    command_id: str  # the application's command id (provenance)
+    joint: str
+    unit: str
+    requested_effort: float
+    expected_effort: float  # the limit the client believes is applied
+    deadline_s: float  # how long the client waits for the answer
+
+    def problems(self) -> list[str]:
+        """Return what makes the request malformed (empty if nothing)."""
+        found = [
+            f'{name} is empty'
+            for name in ('adjustment_id', 'owner_goal_id', 'command_id', 'joint', 'unit')
+            if not getattr(self, name).strip()
+        ]
+        for name in ('requested_effort', 'expected_effort', 'deadline_s'):
+            value = getattr(self, name)
+            if not math.isfinite(value):
+                found.append(f'{name} is not finite')
+            elif value <= 0.0:
+                found.append(f'{name} must be positive')
+        return found
+
+    def to_message(self, message: object) -> object:
+        """Fill an AdjustEffort.Request ``message`` and return it."""
+        for name, value in (
+            ('adjustment_id', self.adjustment_id),
+            ('owner_goal_id', self.owner_goal_id),
+            ('command_id', self.command_id),
+            ('joint', self.joint),
+            ('unit', self.unit),
+            ('requested_effort', float(self.requested_effort)),
+            ('expected_effort', float(self.expected_effort)),
+            ('deadline', float(self.deadline_s)),
+        ):
+            setattr(message, name, value)
+        return message
+
+    @classmethod
+    def from_message(cls, message: object) -> EffortAdjustmentRequest:
+        """Return the request of an AdjustEffort.Request."""
+        get = message.__getattribute__
+        return cls(
+            str(get('adjustment_id')),
+            str(get('owner_goal_id')),
+            str(get('command_id')),
+            str(get('joint')),
+            str(get('unit')),
+            float(get('requested_effort')),
+            float(get('expected_effort')),
+            float(get('deadline')),
+        )
+
+
+@dataclass(frozen=True)
+class EffortAdjustmentResult:
+    """The gateway's answer: whether the limit was set, never the actual force."""
+
+    adjustment_id: str
+    code: Code
+    message: str
+    goal_id: str = ''
+    phase: Phase | None = None
+    previous_effort: float | None = None
+    applied_effort: float | None = None  # the limit now (the previous one if not applied)
+    bounds: AdjustmentBounds | None = None
+    sim_stamp: float | None = None  # simulation time of the last joint state when answered
+    latency_s: float | None = None  # monotonic, from receipt to the answer
+
+    def __post_init__(self) -> None:
+        """Require a message for a refusal and a bound goal for an applied limit."""
+        if self.code is not Code.APPLIED and not self.message:
+            raise ValueError(f'a {self.code.value} answer needs a message')
+        if self.code is Code.APPLIED and (
+            not self.goal_id or self.phase is None or self.applied_effort is None
+        ):
+            raise ValueError('an applied adjustment needs its goal, phase and effort')
+
+    @property
+    def applied(self) -> bool:
+        """Return whether the limit was set (not that any force was reached)."""
+        return self.code is Code.APPLIED
+
+    def to_message(self, response: object) -> object:
+        """Fill an AdjustEffort.Response and return it (NaN where there is no value)."""
+        bounds = self.bounds
+        for name, value in (
+            ('applied', self.applied),
+            ('code', self.code.value),
+            ('message', self.message),
+            ('goal_id', self.goal_id),
+            ('phase', '' if self.phase is None else self.phase.value),
+            ('previous_effort', _nan(self.previous_effort)),
+            ('applied_effort', _nan(self.applied_effort)),
+            ('effort_min', _nan(None if bounds is None else bounds.low)),
+            ('effort_max', _nan(None if bounds is None else bounds.high)),
+            ('max_step', _nan(None if bounds is None else bounds.max_step)),
+            ('min_interval', _nan(None if bounds is None else bounds.min_interval_s)),
+            ('sim_stamp', _nan(self.sim_stamp)),
+            ('latency', _nan(self.latency_s)),
+        ):
+            setattr(response, name, value)
+        return response
+
+    @classmethod
+    def from_message(
+        cls, adjustment_id: str, response: object, unit: str
+    ) -> EffortAdjustmentResult:
+        """Return the result of an AdjustEffort.Response (``unit``: the request's)."""
+        get = response.__getattribute__
+        try:
+            code = Code(str(get('code')))
+        except ValueError:
+            code = Code.NOT_APPLIED
+        phase_name = str(get('phase'))
+        low, high = _value(get('effort_min')), _value(get('effort_max'))
+        step, interval = _value(get('max_step')), _value(get('min_interval'))
+        bounds = None
+        if low is not None and high is not None and step is not None and interval is not None:
+            try:
+                bounds = AdjustmentBounds(low, high, unit, step, interval)
+            except ValueError:
+                bounds = None  # unset fields of a malformed answer
+        return cls(
+            adjustment_id,
+            code,
+            str(get('message')) or code.value,
+            str(get('goal_id')),
+            Phase(phase_name) if phase_name else None,
+            _value(get('previous_effort')),
+            _value(get('applied_effort')),
+            bounds,
+            _value(get('sim_stamp')),
+            _value(get('latency')),
+        )
+
+
+def _nan(value: float | None) -> float:
+    return math.nan if value is None else float(value)
+
+
+def _value(value: object) -> float | None:
+    number = float(value)  # type: ignore[arg-type]
+    return number if math.isfinite(number) else None

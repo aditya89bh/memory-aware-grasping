@@ -69,6 +69,7 @@ module = [
     "controller_manager_msgs.*", "rosgraph_msgs.*", "std_msgs.*", "builtin_interfaces.*",
     "geometry_msgs.*", "trajectory_msgs.*", "action_msgs.*", "tf2_ros.*", "nav_msgs.*",
     "std_srvs.*", "rcl_interfaces.*", "tf2_msgs.*", "domain_coordinator",
+    "grasping_interfaces.*",
 ]
 ignore_missing_imports = true
 
