@@ -41,6 +41,13 @@ bound to the session's authorised grasp:
 Refusals raise the protocol's errors before anything is sent. Every request
 and its answer are kept in ``records``. An acknowledgment says the limit
 was set: not the force, the grip or retention.
+
+Deadlines (04B C09): ``poll`` ends a request that has no answer within its
+deadline as ``not_applied``. The gateway may still set that limit, so the
+command's limit is then unknown, and further adjustments of it are refused
+(NotReadyError), until a late answer arrives: an applied late answer makes
+its limit known again; others leave it unknown. Late answers are kept in
+``late``.
 """
 
 from __future__ import annotations
@@ -49,6 +56,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 import itertools
 import threading
+import time
 from typing import Protocol
 
 from grasping_control.adjustment import (
@@ -141,6 +149,9 @@ class EffortAdjuster:
         self.transport = transport
         self._lock = threading.Lock()
         self.records: list[AdjustmentRecord] = []
+        self.late: list[tuple[AdjustmentRecord, EffortAdjustmentResult]] = []
+        self._unknown: dict[str, str] = {}  # command id -> adjustment id that left it unknown
+        self._callbacks: dict[str, Callable[[AdjustmentRecord], None] | None] = {}
         support = session.get_capabilities().parameters.get('effort')
         self.semantic = None if support is None else support.semantic
         self.unit = None if support is None else support.unit
@@ -151,7 +162,14 @@ class EffortAdjuster:
         return next((r for r in self.records if r.pending), None)
 
     def current_effort(self, command_id: str) -> float | None:
-        """Return the limit last acknowledged for ``command_id`` (else the command's own)."""
+        """
+        Return the limit last acknowledged for ``command_id`` (else the command's own).
+
+        None if it is not known: no such command, or an adjustment whose
+        deadline passed without an answer.
+        """
+        if command_id in self._unknown:
+            return None
         for record in reversed(self.records):
             result = record.result
             if record.request.command_id == command_id and result is not None and result.applied:
@@ -215,7 +233,8 @@ class EffortAdjuster:
                 raise InvalidCommandError('; '.join(problems))
             record = AdjustmentRecord(request, phase, Stamp.now())
             self.records.append(record)
-        done = _Done(self, record, on_result)
+            self._callbacks[request.adjustment_id] = on_result
+        done = _Done(self, record)
         self.transport.adjust(request, done)
         return record
 
@@ -259,16 +278,64 @@ class EffortAdjuster:
         return None
 
     def answer(self, record: AdjustmentRecord, result: EffortAdjustmentResult) -> AdjustmentRecord:
-        """Record ``result`` for ``record`` once; return the answered record."""
+        """
+        Record ``result`` for ``record`` once; return the answered record.
+
+        The request's ``on_result`` is called with the first answer only. An
+        answer after the deadline (``poll``) is kept in ``late``; if it says
+        the limit was set, the command's limit is known again.
+        """
+        callback = None
         with self._lock:
             index = next(
                 (i for i, r in enumerate(self.records) if r.request == record.request), None
             )
-            if index is None or not self.records[index].pending:
-                return self.records[index] if index is not None else record
-            answered = replace(self.records[index], result=result, answered=Stamp.now())
-            self.records[index] = answered
-        return answered
+            if index is None:
+                return record
+            existing = self.records[index]
+            if existing.pending:
+                existing = replace(existing, result=result, answered=Stamp.now())
+                self.records[index] = existing
+                callback = self._callbacks.pop(record.request.adjustment_id, None)
+            elif existing.result is not None and existing.result.code is Code.DEADLINE_EXPIRED:
+                self.late.append((existing, result))
+                command = existing.request.command_id
+                if result.applied and self._unknown.get(command) == result.adjustment_id:
+                    del self._unknown[command]
+                    existing = replace(existing, result=result)
+                    self.records[index] = existing
+        if callback is not None:
+            callback(existing)
+        return existing
+
+    def poll(self, now: float | None = None) -> AdjustmentRecord | None:
+        """
+        End the in-flight request if its deadline has passed (monotonic ``now``).
+
+        Returns the record ended as ``deadline_expired`` (its callback is
+        called with it), else None. The command's limit is unknown afterwards.
+        """
+        moment = time.monotonic() if now is None else now
+        with self._lock:
+            index = next((i for i, r in enumerate(self.records) if r.pending), None)
+            if index is None:
+                return None
+            record = self.records[index]
+            request = record.request
+            if moment - record.sent.monotonic < request.deadline_s:
+                return None
+            result = EffortAdjustmentResult(
+                request.adjustment_id,
+                Code.DEADLINE_EXPIRED,
+                f'no answer within {request.deadline_s} s; the limit may still be set',
+            )
+            expired = replace(record, result=result, answered=Stamp.now())
+            self.records[index] = expired
+            self._unknown[request.command_id] = request.adjustment_id
+            callback = self._callbacks.pop(request.adjustment_id, None)
+        if callback is not None:
+            callback(expired)
+        return expired
 
 
 @dataclass
@@ -277,12 +344,9 @@ class _Done:
 
     adjuster: EffortAdjuster
     record: AdjustmentRecord
-    on_result: Callable[[AdjustmentRecord], None] | None
 
     def __call__(self, result: EffortAdjustmentResult) -> None:
-        answered = self.adjuster.answer(self.record, result)
-        if self.on_result is not None and answered.result is result:
-            self.on_result(answered)
+        self.adjuster.answer(self.record, result)
 
 
 def failure(request: EffortAdjustmentRequest, reason: str) -> EffortAdjustmentResult:

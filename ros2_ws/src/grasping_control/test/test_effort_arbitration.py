@@ -17,10 +17,15 @@
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
-"""Effort adjustment arbitration and lifecycle, gateway and application side (04B C08)."""
+"""
+Effort adjustment arbitration and lifecycle (04B C08), and its limits (C09).
+
+Gateway and application side.
+"""
 
 from collections.abc import Callable
 from pathlib import Path
+import uuid
 
 from grasping_control.adapters.robotiq import RobotiqAdapter
 from grasping_control.adjustment import (
@@ -62,9 +67,12 @@ EFFORT = {
 GRIPPERS = pytest.mark.parametrize('name', ['franka_hand', 'robotiq_2f85'])
 
 
-def _request(goal: str, effort: float = 30.0, adjustment: str = 'adj') -> EffortAdjustmentRequest:
+def _request(
+    goal: str, effort: float = 30.0, adjustment: str = '', expected: float = 20.0
+) -> EffortAdjustmentRequest:
+    # Adjustment ids are used once (C09): a fresh one unless given.
     return EffortAdjustmentRequest(
-        adjustment, goal, 'cmd', 'finger_joint1', 'N', effort, 20.0, 1.0
+        adjustment or uuid.uuid4().hex, goal, 'cmd', 'finger_joint1', 'N', effort, expected, 1.0
     )
 
 
@@ -128,9 +136,9 @@ def test_one_adjustment_at_a_time_and_none_while_a_goal_sets_its_limit() -> None
     arbiter = _arbiter()
     first = arbiter.check(_request('g1'))
     arbiter.begin('adj-1')
-    assert arbiter.check(_request('g1', adjustment='adj-2')).code is Code.CONFLICT
+    assert arbiter.check(_request('g1')).code is Code.CONFLICT
     arbiter.applied(first, 30.0)
-    assert arbiter.check(_request('g1', adjustment='adj-2')).allowed
+    assert arbiter.check(_request('g1', expected=30.0)).allowed
     arbiter.goal_started('g2')  # the new goal has not set its own limit yet
     assert arbiter.check(_request('g2')).code is Code.CONFLICT
 
@@ -313,3 +321,125 @@ def test_the_servo_backend_has_no_effort_input() -> None:
     )
     with pytest.raises(UnsupportedOperationError, match='no effort input'):
         EffortAdjuster(session, FakeEffortTransport()).request('x', EFFORT['franka_hand'], 1.0)
+
+
+# -- limits: step, rate, expectation, duplicates, deadlines (C09) ---------------
+
+LIMITED = AdjustmentBounds(2.0, 100.0, 'N', 15.0, 0.1)
+
+
+def _limited(goal: str = 'g1') -> EffortArbiter:
+    arbiter = EffortArbiter('finger_joint1', LIMITED)
+    arbiter.goal_started(goal)
+    arbiter.goal_effort(goal, 20.0)
+    return arbiter
+
+
+def _limited_request(
+    adjustment: str, effort: float, expected: float = 20.0, deadline: float = 1.0
+) -> EffortAdjustmentRequest:
+    return EffortAdjustmentRequest(
+        adjustment, 'g1', 'cmd', 'finger_joint1', 'N', effort, expected, deadline
+    )
+
+
+def test_the_default_bounds_scale_with_the_range() -> None:
+    franka = AdjustmentBounds.default(2.0, 100.0, 'N')
+    robotiq = AdjustmentBounds.default(0.5, 5.0, 'N*m')
+    assert franka.max_step == pytest.approx(58.8)
+    assert robotiq.max_step == pytest.approx(2.7)
+    assert franka.min_interval_s == robotiq.min_interval_s == 0.1
+    assert AdjustmentBounds.default(2.0, 100.0, 'N', max_step=5.0).max_step == 5.0
+
+
+def test_a_step_larger_than_the_limit_is_refused() -> None:
+    arbiter = _limited()
+    refused = arbiter.check(_limited_request('a', 40.0), now=1.0)
+    assert refused.code is Code.STEP_TOO_LARGE and '15.0' in refused.message
+    assert arbiter.check(_limited_request('b', 35.0), now=1.0).allowed  # exactly one step
+    assert arbiter.check(_limited_request('c', 5.0), now=1.0).allowed  # lowering too
+
+
+def test_adjustments_are_rate_limited() -> None:
+    arbiter = _limited()
+    first = arbiter.check(_limited_request('a', 30.0), now=1.0)
+    arbiter.begin('a')
+    arbiter.applied(first, 30.0, now=1.0)
+    early = arbiter.check(_limited_request('b', 35.0, expected=30.0), now=1.05)
+    assert early.code is Code.TOO_SOON
+    assert arbiter.check(_limited_request('c', 35.0, expected=30.0), now=1.1).allowed
+
+
+def test_the_client_must_know_the_applied_limit() -> None:
+    arbiter = _limited()
+    stale = arbiter.check(_limited_request('a', 30.0, expected=25.0), now=1.0)
+    assert stale.code is Code.STALE_EXPECTATION and stale.previous_effort == 20.0
+    assert 'not 25.0' in stale.message
+
+
+def test_an_adjustment_id_is_used_once() -> None:
+    arbiter = _limited()
+    assert arbiter.check(_limited_request('a', 30.0, expected=25.0), now=1.0).code is (
+        Code.STALE_EXPECTATION
+    )
+    # Even a refused request's id cannot be reused: the client must send a new one.
+    assert arbiter.check(_limited_request('a', 30.0), now=1.0).code is Code.DUPLICATE
+
+
+def test_a_deadline_the_gateway_cannot_meet_is_refused() -> None:
+    arbiter = _limited()
+    short = arbiter.check(_limited_request('a', 30.0, deadline=0.01), now=1.0)
+    assert short.code is Code.DEADLINE_TOO_SHORT
+
+
+def test_limits_do_not_apply_before_ownership_is_settled() -> None:
+    arbiter = _limited()
+    other = EffortAdjustmentRequest('a', 'g2', 'cmd', 'finger_joint1', 'N', 90.0, 1.0, 0.0)
+    assert arbiter.check(other, now=1.0).code is Code.INVALID_REQUEST  # deadline 0 is invalid
+
+
+def test_an_unanswered_adjustment_leaves_the_limit_unknown() -> None:
+    session, _, _ = _session('franka_hand', [_accept_only])
+    command_id = _grasp(session, 'franka_hand')
+    transport = FakeEffortTransport(auto=False)
+    adjuster = EffortAdjuster(session, transport)
+    answers: list[AdjustmentRecord] = []
+    record = adjuster.request(command_id, EFFORT['franka_hand'], 0.2, answers.append)
+    assert adjuster.poll(record.sent.monotonic + 0.1) is None  # within the deadline
+    expired = adjuster.poll(record.sent.monotonic + 0.21)
+    assert expired is not None and expired.result is not None
+    assert expired.result.code is Code.DEADLINE_EXPIRED and not expired.result.applied
+    assert answers == [expired]
+    assert adjuster.current_effort(command_id) is None
+    with pytest.raises(NotReadyError, match='not known'):
+        adjuster.request(command_id, EFFORT['franka_hand'], 0.2)
+    # The late answer: the limit was set after all, and is known again.
+    transport.answer(Code.APPLIED)
+    assert answers == [expired]  # the callback had its one answer
+    assert len(adjuster.late) == 1
+    assert adjuster.current_effort(command_id) == 40.0
+    assert adjuster.request(command_id, EFFORT['franka_hand'], 0.2).request.expected_effort == 40.0
+
+
+def test_a_late_refusal_keeps_the_limit_unknown() -> None:
+    session, _, _ = _session('franka_hand', [_accept_only])
+    command_id = _grasp(session, 'franka_hand')
+    transport = FakeEffortTransport(auto=False)
+    adjuster = EffortAdjuster(session, transport)
+    record = adjuster.request(command_id, EFFORT['franka_hand'], 0.2)
+    adjuster.poll(record.sent.monotonic + 1.0)
+    transport.answer(Code.NOT_APPLIED, 'parameter service did not answer')
+    assert adjuster.current_effort(command_id) is None
+    assert adjuster.records[0].result is not None
+    assert adjuster.records[0].result.code is Code.DEADLINE_EXPIRED
+
+
+def test_an_acknowledgment_states_no_force() -> None:
+    session, _, _ = _session('franka_hand', [_accept_only])
+    command_id = _grasp(session, 'franka_hand')
+    adjuster = EffortAdjuster(session, FakeEffortTransport())
+    record = adjuster.request(command_id, EFFORT['franka_hand'], 1.0)
+    result = adjuster.records[0].result
+    assert record.pending is False or result is not None
+    assert result is not None and 'not measured' in result.message
+    assert 'force' not in {key for key in adjuster.records[0].to_dict() if key.endswith('_n')}

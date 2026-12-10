@@ -19,7 +19,9 @@
 # THE SOFTWARE.
 """The typed effort-adjustment request and answer (04B C06)."""
 
+from dataclasses import replace
 import math
+import uuid
 
 from grasping_control.adjustment import (
     AdjustmentBounds,
@@ -37,6 +39,11 @@ REQUEST = EffortAdjustmentRequest(
     'adj-1', 'ab12', 'trial-grasp', 'finger_joint1', 'N', 30.0, 20.0, 0.5
 )
 BOUNDS = AdjustmentBounds(2.0, 100.0, 'N', 10.0, 0.1)
+
+
+def _fresh() -> EffortAdjustmentRequest:
+    """Return REQUEST with an adjustment id of its own (ids are used once)."""
+    return replace(REQUEST, adjustment_id=uuid.uuid4().hex)
 
 
 def test_the_units_are_the_native_effort_units() -> None:
@@ -125,7 +132,7 @@ def _arbiter() -> EffortArbiter:
 
 def test_the_arbiter_allows_the_executing_goal_within_range() -> None:
     arbiter = _arbiter()
-    decision = arbiter.check(REQUEST)
+    decision = arbiter.check(_fresh())
     assert decision.allowed and decision.goal_id == 'ab12' and decision.phase is Phase.ACTIVE
     assert decision.previous_effort == 20.0
     arbiter.applied(decision, 30.0)
@@ -150,19 +157,19 @@ def test_the_arbiter_refuses(change: dict[str, object], code: Code) -> None:
 
 
 def test_no_goal_unsupported_and_unset_limits_are_refused() -> None:
-    assert EffortArbiter('finger_joint1', None).check(REQUEST).code is Code.UNSUPPORTED
+    assert EffortArbiter('finger_joint1', None).check(_fresh()).code is Code.UNSUPPORTED
     idle = EffortArbiter('finger_joint1', BOUNDS)
-    assert idle.check(REQUEST).code is Code.NO_GRASP
+    assert idle.check(_fresh()).code is Code.NO_GRASP
     idle.goal_started('ab12')  # its own limit is not set yet
-    assert idle.check(REQUEST).code is Code.CONFLICT
+    assert idle.check(_fresh()).code is Code.CONFLICT
     arbiter = _arbiter()
     arbiter.goal_ended('ab12')
-    assert arbiter.check(REQUEST).code is Code.NO_GRASP
+    assert arbiter.check(_fresh()).code is Code.NO_GRASP
 
 
 def test_a_failed_parameter_set_leaves_the_limit_unknown() -> None:
     arbiter = _arbiter()
-    decision = arbiter.check(REQUEST)
+    decision = arbiter.check(_fresh())
     arbiter.failed(decision)
     assert arbiter.effort is None
-    assert arbiter.check(REQUEST).code is Code.CONFLICT
+    assert arbiter.check(_fresh()).code is Code.CONFLICT

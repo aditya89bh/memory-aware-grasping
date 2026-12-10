@@ -30,7 +30,8 @@ force (``/evaluator/mujoco_actuators_states``, the joint's half share):
 - the goal is not preempted or restarted: it ends ``succeeded`` (stalled)
   and its outcome lists the adjustment and the final limit;
 - requests for another goal, outside the range or with no goal executing
-  are refused, and change nothing.
+  are refused, and change nothing; so are a reused adjustment id and a
+  request that states a limit other than the applied one (C09).
 """
 
 import json
@@ -239,6 +240,12 @@ class TestEffortAdjustment(unittest.TestCase):
         final = outcome['final_effort']
         assert isinstance(final, float)
         self.assertTrue(math.isclose(final, raised))
+
+        # Limits (C09): an id is used once, and the client must state the
+        # applied limit; neither refusal changes anything.
+        self.assertIs(self._call(request).code, Code.DUPLICATE)
+        stale = self._call(self._request(system, goal_id, grasp, grasp))
+        self.assertIs(stale.code, Code.STALE_EXPECTATION, stale.message)
 
         # Retained: the succeeded goal's target is still commanded, so its
         # limit can still be set, until another goal (here the release) starts.

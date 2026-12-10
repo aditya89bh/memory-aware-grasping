@@ -59,7 +59,9 @@ last goal that succeeded while no other goal has started (its target is
 still commanded), **without** a new trajectory: the gateway sets the same
 PID output clamp and nothing else (grasping_control.adjustment). It
 applies only to the goal the request names, within the gripper's effort
-range, never while that goal is being cancelled, after it ended
+range, by at most ``effort_max_step`` per adjustment (0: a quarter of the
+range) and at most once per ``effort_min_interval`` s, from the limit the
+client states it expects, never while that goal is being cancelled, after it ended
 unconfirmed, while the gripper is not ready, or while another adjustment
 or a goal is setting the limit. The answer says the limit was set, not
 that any force was reached.
@@ -97,6 +99,7 @@ from grasping_control.adjustment import (
     ADJUST_SERVICE,
     AdjustmentBounds,
     Code,
+    DEFAULT_MIN_INTERVAL_S,
     EffortAdjustmentRequest,
     EffortAdjustmentResult,
     EffortArbiter,
@@ -285,12 +288,12 @@ class GripperCommandGateway(Node):
         bounds = (
             None
             if effort_range is None
-            else AdjustmentBounds(
+            else AdjustmentBounds.default(
                 effort_range.low,
                 effort_range.high,
                 effort_range.unit,
-                max_step=effort_range.high - effort_range.low,
-                min_interval_s=0.0,
+                float(self.declare_parameter('effort_max_step', 0.0).value),
+                float(self.declare_parameter('effort_min_interval', DEFAULT_MIN_INTERVAL_S).value),
             )
         )
         # The trajectory backend keeps commanding a succeeded goal's target
@@ -754,14 +757,20 @@ class GripperCommandGateway(Node):
             effort = self.limits.effort.default
         return speed, effort
 
-    async def _apply_effort(self, effort: float) -> str:
-        """Set the PID output clamp to ``effort``; return '' or why it failed."""
+    async def _apply_effort(self, effort: float, within: float | None = None) -> str:
+        """
+        Set the PID output clamp to ``effort``; return '' or why it failed.
+
+        Wait at most ``within`` seconds (default: the acceptance timeout). An
+        unanswered call may still be applied later: the limit is then unknown.
+        """
         if not self._set_effort.service_is_ready():
             return f'{self._set_effort.srv_name} is not available'
         request = SetParameters.Request(parameters=effort_parameters(self.limits.joint, effort))
         call = self._set_effort.call_async(request)
-        if not await self._bounded(call, time.monotonic() + self._timeout('acceptance_timeout')):
-            return f'{self._set_effort.srv_name} did not answer'
+        wait = self._timeout('acceptance_timeout') if within is None else within
+        if not await self._bounded(call, time.monotonic() + wait):
+            return f'{self._set_effort.srv_name} did not answer within {wait:.3f} s'
         refused = [result.reason for result in call.result().results if not result.successful]
         return '; '.join(refused) or ('' if call.result().results else 'no result')
 
@@ -771,7 +780,7 @@ class GripperCommandGateway(Node):
         """Set the executing goal's effort limit without a new trajectory, if allowed."""
         received = time.monotonic()
         request = EffortAdjustmentRequest.from_message(message)
-        decision = self._arbiter.check(request)
+        decision = self._arbiter.check(request, received)
         bounds = self._arbiter.bounds
         applied = decision.previous_effort
         issues = self.readiness_issues() if decision.allowed else []
@@ -785,8 +794,11 @@ class GripperCommandGateway(Node):
             self._arbiter.begin(request.adjustment_id)
             done = Future()
             self._adjusting = done
+            # Within the client's deadline (it stops waiting then) and the
+            # gateway's own acceptance timeout, whichever is shorter.
+            limit = min(request.deadline_s, self._timeout('acceptance_timeout'))
             try:
-                failure = await self._apply_effort(request.requested_effort)
+                failure = await self._apply_effort(request.requested_effort, limit)
             finally:
                 done.set_result(True)
             if failure:
@@ -796,7 +808,7 @@ class GripperCommandGateway(Node):
                 )
                 applied = None
             else:
-                self._arbiter.applied(decision, request.requested_effort)
+                self._arbiter.applied(decision, request.requested_effort, time.monotonic())
                 applied = request.requested_effort
                 # Reported with the goal's outcome while it executes; a retained
                 # goal's adjustments are reported by their answers only.

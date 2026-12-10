@@ -56,6 +56,18 @@ ADJUST_SERVICE = '/gripper/adjust_effort'
 EFFORT_UNITS = {'franka_hand': 'N', 'robotiq_2f85': 'N*m'}
 
 
+# Default bounds of an adjustment, per gateway: 60 % of the effort range per
+# step (Franka 58.8 N, Robotiq 2.7 N*m: a doubling of the frozen grasp
+# effort is one step), at most ten adjustments a second. Provisional
+# engineering limits, not derived from hardware; a controller's own
+# configuration may only be stricter.
+DEFAULT_STEP_FRACTION = 0.6
+DEFAULT_MIN_INTERVAL_S = 0.1
+DEFAULT_MIN_DEADLINE_S = 0.05
+# Two limits closer than this (relative) are the same limit.
+EFFORT_MATCH = 1e-6
+
+
 class Code(Enum):
     """The answer to an adjustment request."""
 
@@ -74,6 +86,9 @@ class Code(Enum):
     STALE_EXPECTATION = 'stale_expectation'  # expected_effort is not the applied limit
     DEADLINE_TOO_SHORT = 'deadline_too_short'  # the gateway cannot answer within it
     NOT_APPLIED = 'not_applied'  # the parameter service refused, failed or timed out
+    # Application side only: no answer within the request's deadline; the
+    # limit may still have been set (unknown until a late answer).
+    DEADLINE_EXPIRED = 'deadline_expired'
 
 
 class Phase(Enum):
@@ -92,7 +107,20 @@ class AdjustmentBounds:
     unit: str
     max_step: float  # largest change of one adjustment
     min_interval_s: float  # between two applied adjustments (monotonic)
-    min_deadline_s: float = 0.05  # a shorter client deadline cannot be met
+    min_deadline_s: float = DEFAULT_MIN_DEADLINE_S  # a shorter client deadline cannot be met
+
+    @classmethod
+    def default(
+        cls,
+        low: float,
+        high: float,
+        unit: str,
+        max_step: float = 0.0,
+        min_interval_s: float = DEFAULT_MIN_INTERVAL_S,
+    ) -> AdjustmentBounds:
+        """Return bounds over [low, high]; ``max_step`` 0: the default fraction of the range."""
+        step = max_step if max_step > 0.0 else DEFAULT_STEP_FRACTION * (high - low)
+        return cls(low, high, unit, step, min_interval_s)
 
     def __post_init__(self) -> None:
         """Reject unusable bounds."""
@@ -247,6 +275,10 @@ class EffortAdjustmentResult:
         )
 
 
+def _same(expected: float, current: float) -> bool:
+    return abs(expected - current) <= EFFORT_MATCH * max(abs(expected), abs(current), 1.0)
+
+
 def _nan(value: float | None) -> float:
     return math.nan if value is None else float(value)
 
@@ -307,6 +339,8 @@ class EffortArbiter:
         self.joint = joint
         self.bounds = bounds
         self.retain = retain
+        self.last_applied: float | None = None  # monotonic time of the last applied adjustment
+        self.seen: dict[str, None] = {}  # adjustment ids already received (ordered)
         self.active: str | None = None  # the executing goal (hex id)
         self.retained: str | None = None  # the succeeded goal whose target is still commanded
         self.effort: float | None = None  # the limit the gateway last set; None: unknown
@@ -365,11 +399,23 @@ class EffortArbiter:
             Code.NOT_OWNER, f'goal {goal_id} is not the executing or retained goal'
         )
 
-    def check(self, request: EffortAdjustmentRequest) -> Decision:
-        """Return whether ``request`` may be applied now."""
+    def check(self, request: EffortAdjustmentRequest, now: float = 0.0) -> Decision:
+        """Return whether ``request`` may be applied at ``now`` (monotonic s)."""
+        decision = self._check(request, now)
+        if request.adjustment_id.strip():
+            self.seen[request.adjustment_id] = None
+            while len(self.seen) > ENDED_KEPT * 16:
+                del self.seen[next(iter(self.seen))]
+        return decision
+
+    def _check(self, request: EffortAdjustmentRequest, now: float) -> Decision:
         bounds = self.bounds
         if bounds is None:
             return Decision(Code.UNSUPPORTED, 'this backend has no effort input')
+        if request.adjustment_id in self.seen:
+            return Decision(
+                Code.DUPLICATE, f'adjustment {request.adjustment_id} was received before'
+            )
         problems = request.problems()
         if request.joint.strip() and request.joint != self.joint:
             problems.append(f'joint {request.joint!r} is not the gateway joint {self.joint!r}')
@@ -397,15 +443,38 @@ class EffortArbiter:
                 phase,
             )
         current = self.effort
+        unit = bounds.unit
+        limit: tuple[Code, str] | None = None
         if not bounds.low <= request.requested_effort <= bounds.high:
-            return Decision(
+            limit = (
                 Code.OUT_OF_RANGE,
-                f'{request.requested_effort} {bounds.unit} is outside '
-                f'[{bounds.low}, {bounds.high}] {bounds.unit}',
-                goal_id,
-                phase,
-                current,
+                f'{request.requested_effort} {unit} is outside '
+                f'[{bounds.low}, {bounds.high}] {unit}',
             )
+        elif not _same(request.expected_effort, current):
+            limit = (
+                Code.STALE_EXPECTATION,
+                f'the applied limit is {current} {unit}, not {request.expected_effort} {unit}',
+            )
+        elif abs(request.requested_effort - current) > bounds.max_step * (1.0 + EFFORT_MATCH):
+            limit = (
+                Code.STEP_TOO_LARGE,
+                f'{current} -> {request.requested_effort} {unit} exceeds the step limit '
+                f'{bounds.max_step} {unit}',
+            )
+        elif self.last_applied is not None and now - self.last_applied < bounds.min_interval_s:
+            limit = (
+                Code.TOO_SOON,
+                f'{now - self.last_applied:.3f} s after the previous adjustment '
+                f'(minimum {bounds.min_interval_s} s)',
+            )
+        elif request.deadline_s < bounds.min_deadline_s:
+            limit = (
+                Code.DEADLINE_TOO_SHORT,
+                f'deadline {request.deadline_s} s is below {bounds.min_deadline_s} s',
+            )
+        if limit is not None:
+            return Decision(limit[0], limit[1], goal_id, phase, current)
         return Decision(Code.APPLIED, 'effort limit may be set', goal_id, phase, current)
 
     def begin(self, adjustment_id: str) -> None:
@@ -415,9 +484,10 @@ class EffortArbiter:
     def _owns(self, decision: Decision) -> bool:
         return decision.goal_id in (self.active, self.retained)
 
-    def applied(self, decision: Decision, effort: float) -> None:
-        """Record that the gateway set ``effort`` for ``decision``'s goal."""
+    def applied(self, decision: Decision, effort: float, now: float = 0.0) -> None:
+        """Record that the gateway set ``effort`` for ``decision``'s goal at ``now``."""
         self.busy = None
+        self.last_applied = now
         if self._owns(decision):
             self.effort = effort
 
