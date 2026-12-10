@@ -350,7 +350,11 @@ def _check_executable(
         parameters.command(Operation.GRASP, 'check', parameters.close_target_aperture_m)
     )
     if parameters.approach_until_margin_m is not None:
-        for width in widths.values():
+        # As the controller plans it: an approach only where it ends short of
+        # the category's opening (otherwise one closing at contact speed).
+        for category, width in widths.items():
+            if width + parameters.approach_until_margin_m >= parameters.open_aperture(category):
+                continue
             commands.append(
                 parameters.command(
                     Operation.MOVE,

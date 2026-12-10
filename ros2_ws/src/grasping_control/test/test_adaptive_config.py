@@ -90,7 +90,7 @@ def test_the_seed_starts_from_the_frozen_conventional_profile(gripper: str) -> N
         ({'observation.period_s': 0.005}, 'rate_hz must be within'),
         ({'contact_detection.velocity_drop_fraction': 1.5}, 'velocity_drop_fraction'),
         ({'max_adjustments': -1}, 'max_adjustments'),
-        ({'approach.until_margin_m': 0.2}, 'cannot be executed'),
+        ({'approach.until_margin_m': 0.01, 'approach.speed.value': 0.2}, 'cannot be executed'),
         ({'open_aperture_m': {'small': 0.06}}, "needs a 'default'"),
         ({'surprise': 1}, 'unknown'),
     ],
@@ -98,6 +98,14 @@ def test_the_seed_starts_from_the_frozen_conventional_profile(gripper: str) -> N
 def test_invalid_configurations_are_rejected(change: dict[str, object], message: str) -> None:
     with pytest.raises(AdaptiveConfigError, match=message):
         _parse(change)
+
+
+@pytest.mark.parametrize('index', [0, 1])
+@pytest.mark.parametrize('margin', [0.01, 0.2])
+def test_only_planned_approaches_are_checked(index: int, margin: float) -> None:
+    # Franka large: 0.075 + 0.01 m reaches the 0.08 m opening, so the
+    # controller closes once at contact speed and no approach is checked.
+    _parse({'approach.until_margin_m': margin}, index=index)
 
 
 def test_a_robotiq_effort_is_never_a_franka_effort() -> None:
