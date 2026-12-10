@@ -96,7 +96,7 @@ def closing_profile(
     """
     period = 1.0 / rate_hz
     samples = []
-    count = int(round(duration_s * rate_hz))
+    count = round(duration_s * rate_hz)
     travel = abs(stop_at - start)
     for k in range(count + 1):
         t = k * period
