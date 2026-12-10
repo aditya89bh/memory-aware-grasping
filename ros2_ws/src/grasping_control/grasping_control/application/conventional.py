@@ -80,6 +80,7 @@ from grasping_control.application.evidence import (
     RULE_VERSION,
     task_evidence,
 )
+from grasping_control.application.policy import CONVENTIONAL, PolicyDescription
 from grasping_control.application.profiles import GraspProfile, ProfileSet
 from grasping_control.application.protocol import (
     CommandHandle,
@@ -128,6 +129,10 @@ class ConventionalTrial:
     snapshots: tuple[ObservationSnapshot, ...] = ()
     evidence: tuple[Evidence, ...] = ()  # what the outcome was classified from
 
+    def policy_record(self) -> dict[str, object]:
+        """Return the policy's own record: the conventional policy changes nothing."""
+        return {'kind': CONVENTIONAL, 'adjustments': [], 'decisions': []}
+
 
 @dataclass
 class _Trial:
@@ -161,6 +166,17 @@ class ConventionalController:
         self.settings = settings or ControllerSettings()
         self._sleep = sleep
         self._clock = clock
+
+    def describe(self) -> PolicyDescription:
+        """Return the policy's kind and the profile file's provenance (C12)."""
+        return PolicyDescription(
+            CONVENTIONAL,
+            self.profiles.schema,
+            self.profiles.version,
+            self.profiles.status,
+            self.profiles.sha256,
+            adapts_within_trial=False,
+        )
 
     # -- the trial --------------------------------------------------------------
 
