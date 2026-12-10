@@ -254,3 +254,99 @@ def _nan(value: float | None) -> float:
 def _value(value: object) -> float | None:
     number = float(value)  # type: ignore[arg-type]
     return number if math.isfinite(number) else None
+
+
+@dataclass(frozen=True)
+class Decision:
+    """Whether the gateway may apply an adjustment, and to which goal."""
+
+    code: Code
+    message: str
+    goal_id: str = ''
+    phase: Phase | None = None
+    previous_effort: float | None = None
+
+    @property
+    def allowed(self) -> bool:
+        """Return whether the adjustment may be applied."""
+        return self.code is Code.APPLIED
+
+
+class EffortArbiter:
+    """
+    The gateway's record of which goal owns the effort limit (no ROS, no I/O).
+
+    The gateway reports each goal's start, the limit it set for it, and its
+    end; ``check`` decides an adjustment request against that record, and
+    ``applied`` / ``failed`` record what the parameter service answered.
+    """
+
+    def __init__(self, joint: str, bounds: AdjustmentBounds | None) -> None:
+        """Arbitrate ``joint``'s effort limit within ``bounds`` (None: no effort input)."""
+        self.joint = joint
+        self.bounds = bounds
+        self.active: str | None = None  # the executing goal (hex id)
+        self.effort: float | None = None  # the limit the gateway last set; None: unknown
+
+    def goal_started(self, goal_id: str) -> None:
+        """Record that ``goal_id`` executes now (it will set its own limit)."""
+        self.active = goal_id
+        self.effort = None
+
+    def goal_effort(self, goal_id: str, effort: float) -> None:
+        """Record the limit the gateway set for ``goal_id``."""
+        if goal_id == self.active:
+            self.effort = effort
+
+    def goal_ended(self, goal_id: str) -> None:
+        """Record that ``goal_id`` ended."""
+        if goal_id == self.active:
+            self.active = None
+
+    def check(self, request: EffortAdjustmentRequest) -> Decision:
+        """Return whether ``request`` may be applied now."""
+        bounds = self.bounds
+        if bounds is None:
+            return Decision(Code.UNSUPPORTED, 'this backend has no effort input')
+        problems = request.problems()
+        if request.joint.strip() and request.joint != self.joint:
+            problems.append(f'joint {request.joint!r} is not the gateway joint {self.joint!r}')
+        if request.unit.strip() and request.unit != bounds.unit:
+            problems.append(f'unit {request.unit!r} is not the effort unit {bounds.unit!r}')
+        if problems:
+            return Decision(Code.INVALID_REQUEST, '; '.join(problems))
+        if self.active is None:
+            return Decision(Code.NO_GRASP, 'no goal is executing')
+        if request.owner_goal_id != self.active:
+            return Decision(
+                Code.NOT_OWNER, f'goal {request.owner_goal_id} is not the executing goal'
+            )
+        if self.effort is None:
+            return Decision(
+                Code.CONFLICT,
+                'the goal has not set its effort limit yet',
+                self.active,
+                Phase.ACTIVE,
+            )
+        if not bounds.low <= request.requested_effort <= bounds.high:
+            return Decision(
+                Code.OUT_OF_RANGE,
+                f'{request.requested_effort} {bounds.unit} is outside '
+                f'[{bounds.low}, {bounds.high}] {bounds.unit}',
+                self.active,
+                Phase.ACTIVE,
+                self.effort,
+            )
+        return Decision(
+            Code.APPLIED, 'effort limit may be set', self.active, Phase.ACTIVE, self.effort
+        )
+
+    def applied(self, decision: Decision, effort: float) -> None:
+        """Record that the gateway set ``effort`` for ``decision``'s goal."""
+        if decision.goal_id == self.active:
+            self.effort = effort
+
+    def failed(self, decision: Decision) -> None:
+        """Record that setting the limit failed: it is unknown now (partly set or not)."""
+        if decision.goal_id == self.active:
+            self.effort = None

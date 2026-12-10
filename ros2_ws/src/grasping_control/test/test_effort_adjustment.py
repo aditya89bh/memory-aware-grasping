@@ -27,6 +27,7 @@ from grasping_control.adjustment import (
     EFFORT_UNITS,
     EffortAdjustmentRequest,
     EffortAdjustmentResult,
+    EffortArbiter,
     Phase,
 )
 from grasping_interfaces.srv import AdjustEffort
@@ -113,3 +114,55 @@ def test_unusable_bounds_are_rejected(values: tuple[float, float, float, float])
     low, high, step, interval = values
     with pytest.raises(ValueError):
         AdjustmentBounds(low, high, 'N', step, interval)
+
+
+def _arbiter() -> EffortArbiter:
+    arbiter = EffortArbiter('finger_joint1', BOUNDS)
+    arbiter.goal_started('ab12')
+    arbiter.goal_effort('ab12', 20.0)
+    return arbiter
+
+
+def test_the_arbiter_allows_the_executing_goal_within_range() -> None:
+    arbiter = _arbiter()
+    decision = arbiter.check(REQUEST)
+    assert decision.allowed and decision.goal_id == 'ab12' and decision.phase is Phase.ACTIVE
+    assert decision.previous_effort == 20.0
+    arbiter.applied(decision, 30.0)
+    assert arbiter.effort == 30.0
+
+
+@pytest.mark.parametrize(
+    ('change', 'code'),
+    [
+        ({'joint': 'finger_joint2'}, Code.INVALID_REQUEST),
+        ({'unit': 'N*m'}, Code.INVALID_REQUEST),
+        ({'requested_effort': math.nan}, Code.INVALID_REQUEST),
+        ({'owner_goal_id': 'cd34'}, Code.NOT_OWNER),
+        ({'requested_effort': 101.0}, Code.OUT_OF_RANGE),
+        ({'requested_effort': 1.0}, Code.OUT_OF_RANGE),
+    ],
+)
+def test_the_arbiter_refuses(change: dict[str, object], code: Code) -> None:
+    request = EffortAdjustmentRequest(**{**REQUEST.__dict__, **change})
+    decision = _arbiter().check(request)
+    assert decision.code is code and decision.message
+
+
+def test_no_goal_unsupported_and_unset_limits_are_refused() -> None:
+    assert EffortArbiter('finger_joint1', None).check(REQUEST).code is Code.UNSUPPORTED
+    idle = EffortArbiter('finger_joint1', BOUNDS)
+    assert idle.check(REQUEST).code is Code.NO_GRASP
+    idle.goal_started('ab12')  # its own limit is not set yet
+    assert idle.check(REQUEST).code is Code.CONFLICT
+    arbiter = _arbiter()
+    arbiter.goal_ended('ab12')
+    assert arbiter.check(REQUEST).code is Code.NO_GRASP
+
+
+def test_a_failed_parameter_set_leaves_the_limit_unknown() -> None:
+    arbiter = _arbiter()
+    decision = arbiter.check(REQUEST)
+    arbiter.failed(decision)
+    assert arbiter.effort is None
+    assert arbiter.check(REQUEST).code is Code.CONFLICT

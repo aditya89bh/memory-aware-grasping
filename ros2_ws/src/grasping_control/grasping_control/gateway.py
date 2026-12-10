@@ -53,6 +53,13 @@ Accepted goals are executed through one of two backends (parameter
   ``execution_failed`` without moving. See
   docs/simulation/effort-control-design.md.
 
+``/gripper/adjust_effort`` (grasping_interfaces/AdjustEffort, trajectory
+backend only) changes the effort limit of the executing goal **without** a
+new trajectory: the gateway sets the same PID output clamp and nothing
+else (grasping_control.adjustment). It applies only to the goal the request
+names, within the gripper's effort range. The answer says the limit was
+set, not that any force was reached.
+
 Every wait is bounded on a monotonic clock: the controller must accept the
 forwarded goal within ``acceptance_timeout`` and finish it within
 ``execution_timeout``, both counted from the forwarded request. Otherwise
@@ -82,12 +89,21 @@ from typing import Any
 from builtin_interfaces.msg import Duration
 from control_msgs.action import FollowJointTrajectory, ParallelGripperCommand
 from controller_manager_msgs.srv import ListControllers
+from grasping_control.adjustment import (
+    ADJUST_SERVICE,
+    AdjustmentBounds,
+    Code,
+    EffortAdjustmentRequest,
+    EffortAdjustmentResult,
+    EffortArbiter,
+)
 from grasping_control.boundary import STARTUP_PARAMETERS
 from grasping_control.execution import check_timeout, classify, Outcome, STATUS_SUCCEEDED
 from grasping_control.limits import GripperLimits, load_limits, validate
 from grasping_control.readiness import assess, Observations, ReadinessIssue, ReadinessLimits
 from grasping_control.trajectory import ramp_duration, Settled, settled
 from grasping_control.validation import ValidationResult
+from grasping_interfaces.srv import AdjustEffort
 from rcl_interfaces.msg import Parameter as ParameterMessage
 from rcl_interfaces.msg import (
     ParameterDescriptor,
@@ -261,6 +277,22 @@ class GripperCommandGateway(Node):
         # The wait for each forwarded goal's result, so that a client
         # cancellation can bound it by cancel_timeout (_on_cancel).
         self._result_waits: dict[bytes, Future] = {}
+        effort_range = self.limits.effort
+        bounds = (
+            None
+            if effort_range is None
+            else AdjustmentBounds(
+                effort_range.low,
+                effort_range.high,
+                effort_range.unit,
+                max_step=effort_range.high - effort_range.low,
+                min_interval_s=0.0,
+            )
+        )
+        self._arbiter = EffortArbiter(self.limits.joint, bounds)
+        # Applied adjustment ids per goal (reported with the goal's outcome).
+        self._adjustments: dict[str, list[str]] = {}
+        self.create_service(AdjustEffort, ADJUST_SERVICE, self._on_adjust, callback_group=group)
         self._server = ActionServer(
             self,
             ParallelGripperCommand,
@@ -513,12 +545,17 @@ class GripperCommandGateway(Node):
         if self._active is not None:
             self._preempted.add(self._active)
         self._active = key
+        self._arbiter.goal_started(key.hex())
+        self._adjustments[key.hex()] = []
         try:
             if self._backend == 'parallel_gripper':
                 outcome, detail, result = await self._forward(goal_handle)
             else:
                 outcome, detail, result = await self._ramp(goal_handle)
         finally:
+            # The limit last set for this goal (None: unknown), before it ends.
+            final_effort = self._arbiter.effort if self._arbiter.active == key.hex() else None
+            self._arbiter.goal_ended(key.hex())
             if self._active == key:
                 self._active = None
             self._preempted.discard(key)
@@ -547,6 +584,10 @@ class GripperCommandGateway(Node):
                 # The speed and effort limits applied (None: not supported).
                 'speed': speed,
                 'effort': effort,
+                # Effort adjustments applied during the goal (ids), and the
+                # limit last set (None: unknown or unsupported).
+                'adjustments': self._adjustments.pop(key.hex(), []),
+                'final_effort': final_effort,
             }
         )
         self._outcomes.publish(message)
@@ -631,6 +672,7 @@ class GripperCommandGateway(Node):
             failure = await self._apply_effort(effort)
             if failure:
                 return Outcome.EXECUTION_FAILED, f'effort limit not applied: {failure}', empty
+            self._arbiter.goal_effort(key.hex(), effort)
             if key in self._preempted:
                 return Outcome.PREEMPTED, 'replaced by a newer goal', empty
         start_position = self._history[-1][1]
@@ -704,6 +746,54 @@ class GripperCommandGateway(Node):
             return f'{self._set_effort.srv_name} did not answer'
         refused = [result.reason for result in call.result().results if not result.successful]
         return '; '.join(refused) or ('' if call.result().results else 'no result')
+
+    async def _on_adjust(
+        self, message: AdjustEffort.Request, response: AdjustEffort.Response
+    ) -> AdjustEffort.Response:
+        """Set the executing goal's effort limit without a new trajectory, if allowed."""
+        received = time.monotonic()
+        request = EffortAdjustmentRequest.from_message(message)
+        decision = self._arbiter.check(request)
+        bounds = self._arbiter.bounds
+        applied = decision.previous_effort
+        if decision.allowed:
+            failure = await self._apply_effort(request.requested_effort)
+            if failure:
+                self._arbiter.failed(decision)
+                decision = replace(
+                    decision, code=Code.NOT_APPLIED, message=f'effort limit not set: {failure}'
+                )
+                applied = None
+            else:
+                self._arbiter.applied(decision, request.requested_effort)
+                applied = request.requested_effort
+                self._adjustments.setdefault(decision.goal_id, []).append(request.adjustment_id)
+                decision = replace(
+                    decision, message='effort limit set; the actual force is not measured'
+                )
+        result = EffortAdjustmentResult(
+            request.adjustment_id,
+            decision.code,
+            decision.message,
+            decision.goal_id,
+            decision.phase,
+            decision.previous_effort,
+            applied,
+            bounds,
+            self._history[-1][0] if self._history else None,
+            time.monotonic() - received,
+        )
+        report = (
+            f'effort adjustment {request.adjustment_id} for goal {request.owner_goal_id}: '
+            f'{result.code.value} ({result.message}); {result.previous_effort} -> '
+            f'{result.applied_effort} {"" if bounds is None else bounds.unit}'
+        )
+        if result.applied:
+            self._log.info(report)
+        else:
+            self._log.warning(report)
+        result.to_message(response)
+        return response
 
     async def _settle(
         self, goal_handle: ServerGoalHandle, target: float, deadline: float
