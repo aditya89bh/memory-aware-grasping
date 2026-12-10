@@ -33,7 +33,14 @@ ExternalWrenchPlugin. This module then:
   only by the fingers);
 - places the object (pose, zero velocity) with the same service;
 - applies a load to the object with ``/evaluator/apply_wrench`` and
-  measures its displacement over the retention window.
+  measures its displacement over the retention window;
+- applies a load without blocking the simulator node (``SegmentedLoad``,
+  04B C10): the ExternalWrenchPlugin answers only when a wrench expires and
+  sleeps in its service callback until then, which stalls every other
+  service of the simulator node, the gripper PID's parameter services
+  included (04A, section E). A segmented load is a sequence of short
+  wrenches, each requested when the previous one is answered, from a
+  thread of its own; other requests wait at most one segment.
 
 No application component may import this module or call these services
 (grasping_control's test_observation_boundary); its measurements go only to
@@ -48,6 +55,7 @@ from dataclasses import dataclass
 import math
 import threading
 import time
+import uuid
 
 from builtin_interfaces.msg import Duration
 from geometry_msgs.msg import Point, Quaternion
@@ -60,7 +68,9 @@ from numpy.typing import NDArray
 import rclpy
 from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.client import Client
+from rclpy.executors import SingleThreadedExecutor
 from rclpy.node import Node
+from rclpy.parameter import Parameter
 from rclpy.qos import qos_profile_sensor_data
 
 OBJECT_BODY = 'object'
@@ -73,6 +83,11 @@ RESET_WORLD = f'/{observations.SIMULATOR_NODE}/reset_world'
 SUPPORT_PARKING_X = 0.3  # m
 # The wrench outlasts the retention window by this much (see apply_load).
 LOAD_MARGIN_S = 0.2
+# A segmented load's wrench lengths (s): the longest wait it imposes on the
+# simulator node's other services.
+LOAD_SEGMENT_S = 0.05
+MIN_LOAD_SEGMENT_S = 0.01
+SIM_TIME = Parameter('use_sim_time', value=True)  # type: ignore[no-untyped-call]
 
 
 @dataclass(frozen=True)
@@ -92,6 +107,71 @@ class LoadMeasurement:
     start: ObjectSample
     end: ObjectSample
     applied: bool  # the wrench service accepted the load
+
+
+@dataclass(frozen=True)
+class LoadSegment:
+    """One wrench of a segmented load, in simulation time (s)."""
+
+    requested: float  # the request was sent
+    answered: float  # the plugin answered (the wrench has expired)
+    duration_s: float  # the wrench's requested length
+    applied: bool  # the plugin accepted it
+
+
+@dataclass(frozen=True)
+class SegmentedLoadRecord:
+    """How a segmented load was applied: magnitude, direction, timing."""
+
+    force_n: tuple[float, float, float]  # world frame, at the load's start
+    window_s: float  # requested load duration, simulation time
+    segment_s: float
+    start: float  # simulation time of the first request
+    segments: tuple[LoadSegment, ...]
+    error: str  # empty when every segment was accepted and answered
+
+    @property
+    def covered_s(self) -> float:
+        """Return the summed requested wrench time."""
+        return sum(segment.duration_s for segment in self.segments if segment.applied)
+
+    @property
+    def gaps_s(self) -> tuple[float, ...]:
+        """
+        Return the time between each answer and the next request.
+
+        An upper bound of the time with no wrench between two segments: the
+        wrench ends when the plugin's sleep does (wall time) or earlier.
+        """
+        pairs = zip(self.segments, self.segments[1:], strict=False)
+        return tuple(max(0.0, nxt.requested - prev.answered) for prev, nxt in pairs)
+
+    @property
+    def end(self) -> float:
+        """Return the simulation time of the last answer."""
+        return self.segments[-1].answered if self.segments else self.start
+
+    @property
+    def complete(self) -> bool:
+        """Return whether the requested window was applied without error."""
+        return not self.error and self.covered_s >= self.window_s - 1e-9
+
+    def to_dict(self) -> dict[str, object]:
+        """Return a JSON-serialisable summary."""
+        gaps = self.gaps_s
+        return {
+            'force_n': list(self.force_n),
+            'window_s': self.window_s,
+            'segment_s': self.segment_s,
+            'start': self.start,
+            'end': self.end,
+            'segments': len(self.segments),
+            'covered_s': self.covered_s,
+            'max_gap_s': max(gaps, default=0.0),
+            'total_gap_s': sum(gaps),
+            'complete': self.complete,
+            'error': self.error,
+        }
 
 
 def _rotate_into_body(
@@ -329,3 +409,171 @@ class RosEvaluator:
             end=end,
             applied=bool(response.success),
         )
+
+    def start_load(
+        self,
+        force_n: tuple[float, float, float],
+        window_s: float,
+        segment_s: float = LOAD_SEGMENT_S,
+    ) -> tuple[SegmentedLoad, ObjectSample]:
+        """
+        Start a segmented load (``SegmentedLoad``) and return at once.
+
+        Returns the load and the object pose before it, from which
+        ``displacement`` measures the object's motion.
+        """
+        start = self.latest()
+        if start is None:
+            raise RuntimeError('no object odometry yet')
+        load = SegmentedLoad(force_n, start.orientation, window_s, segment_s)
+        return load.start(), start
+
+    def wait_load(self, load: SegmentedLoad, timeout: float = 30.0) -> SegmentedLoadRecord:
+        """Wait for ``load`` to end, receiving the object poses meanwhile."""
+        if not self._wait(load.done, timeout):
+            raise TimeoutError('the segmented load did not end')
+        return load.record()
+
+    def displacement(self, start: ObjectSample, stamp: float, timeout: float = 30.0) -> float:
+        """Return the object's displacement from ``start`` to simulation time ``stamp``."""
+        self.wait_until(stamp, timeout)
+        end = self.sample_at(stamp)
+        assert end is not None
+        return float(np.linalg.norm(end.position - start.position))
+
+
+def wrench_request(
+    force_n: tuple[float, float, float], orientation: NDArray[np.float64], duration_s: float
+) -> ApplyExternalWrench.Request:
+    """Return the plugin request for a world-frame force on the object (w, x, y, z)."""
+    body_force = _rotate_into_body(np.array(force_n, dtype=np.float64), orientation)
+    return ApplyExternalWrench.Request(
+        wrenches=ExternalWrenchArray(external_wrenches=[_wrench(body_force, duration_s)])
+    )
+
+
+def _wrench(body_force: NDArray[np.float64], duration_s: float) -> ExternalWrench:
+    wrench = ExternalWrench()
+    wrench.wrench.header.frame_id = OBJECT_BODY
+    wrench.wrench.wrench.force.x = float(body_force[0])
+    wrench.wrench.wrench.force.y = float(body_force[1])
+    wrench.wrench.wrench.force.z = float(body_force[2])
+    seconds = math.floor(duration_s)
+    wrench.duration = Duration(sec=seconds, nanosec=round((duration_s - seconds) * 1e9))
+    return wrench
+
+
+class SegmentedLoad:
+    """
+    A load on the object that does not block the simulator node (04B C10).
+
+    ``start`` returns at once; a thread with its own node (simulation time)
+    and executor requests consecutive wrenches of ``segment_s`` until
+    ``window_s`` of wrench time has been requested, each when the previous
+    one is answered. Magnitude and direction are those of ``apply_load``:
+    the world-frame force is turned into the object's frame at the start of
+    the load, once, so every segment pushes the same way. Between two
+    segments there is no wrench for at most the round trip of a request
+    (``SegmentedLoadRecord.gaps_s``); the load therefore lasts slightly
+    longer in simulation time than ``window_s``. ``cancel`` stops after the
+    current segment.
+    """
+
+    def __init__(
+        self,
+        force_n: tuple[float, float, float],
+        orientation: NDArray[np.float64],
+        window_s: float,
+        segment_s: float = LOAD_SEGMENT_S,
+    ) -> None:
+        """Prepare the load; ``orientation`` is the object's (w, x, y, z)."""
+        if window_s <= 0.0:
+            raise ValueError('the load window must be positive')
+        if segment_s < MIN_LOAD_SEGMENT_S:
+            raise ValueError(f'segments shorter than {MIN_LOAD_SEGMENT_S} s are not supported')
+        self._force = tuple(float(value) for value in force_n)
+        self._body_force = _rotate_into_body(np.array(force_n, dtype=np.float64), orientation)
+        self._window = window_s
+        self._segment = segment_s
+        self._segments: list[LoadSegment] = []
+        self._error = ''
+        self._start = math.nan
+        self._cancelled = threading.Event()
+        self._finished = threading.Event()
+        self._thread = threading.Thread(target=self._run, daemon=True)
+
+    def start(self) -> SegmentedLoad:
+        """Start the load in the background and return at once."""
+        self._thread.start()
+        return self
+
+    def cancel(self) -> None:
+        """Stop requesting wrenches; the current segment still runs out."""
+        self._cancelled.set()
+
+    def done(self) -> bool:
+        """Return whether the load has ended."""
+        return self._finished.is_set()
+
+    def wait(self, timeout: float) -> SegmentedLoadRecord:
+        """Wait for the load to end and return its record."""
+        if not self._finished.wait(timeout):
+            raise TimeoutError('the segmented load did not end')
+        return self.record()
+
+    def record(self) -> SegmentedLoadRecord:
+        """Return the load's record so far."""
+        return SegmentedLoadRecord(
+            (self._force[0], self._force[1], self._force[2]),
+            self._window,
+            self._segment,
+            self._start,
+            tuple(self._segments),
+            self._error,
+        )
+
+    def _run(self) -> None:
+        node = rclpy.create_node(
+            f'evaluator_load_{uuid.uuid4().hex[:8]}',
+            parameter_overrides=[SIM_TIME],
+        )
+        executor = SingleThreadedExecutor()
+        executor.add_node(node)
+        client = node.create_client(ApplyExternalWrench, APPLY_WRENCH)
+        try:
+            if not client.wait_for_service(timeout_sec=10.0):
+                self._error = f'{APPLY_WRENCH} not available'
+                return
+            clock = node.get_clock()
+            deadline = time.monotonic() + 5.0
+            while clock.now().nanoseconds == 0 and time.monotonic() < deadline:
+                executor.spin_once(timeout_sec=0.01)
+            requested = 0.0
+            while requested < self._window - 1e-9 and not self._cancelled.is_set():
+                duration = min(self._segment, self._window - requested)
+                sent = clock.now().nanoseconds * 1e-9
+                if math.isnan(self._start):
+                    self._start = sent
+                future = client.call_async(
+                    ApplyExternalWrench.Request(
+                        wrenches=ExternalWrenchArray(
+                            external_wrenches=[_wrench(self._body_force, duration)]
+                        )
+                    )
+                )
+                executor.spin_until_future_complete(future, timeout_sec=duration + 10.0)
+                if not future.done():  # type: ignore[no-untyped-call]
+                    self._error = 'no answer to a load segment'
+                    return
+                response = future.result()  # type: ignore[no-untyped-call]
+                answered = clock.now().nanoseconds * 1e-9
+                applied = bool(response.success)
+                self._segments.append(LoadSegment(sent, answered, duration, applied))
+                if not applied:
+                    self._error = f'load segment refused: {response.message}'
+                    return
+                requested += duration
+        finally:
+            self._finished.set()
+            executor.remove_node(node)
+            node.destroy_node()  # type: ignore[no-untyped-call]

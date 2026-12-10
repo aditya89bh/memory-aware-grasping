@@ -76,6 +76,7 @@ if(BUILD_TESTING)
   add_isolated_launch_test(test/test_robotiq_object_contact_ros.py TIMEOUT 240)
   add_isolated_launch_test(test/test_evaluator_ground_truth.py TIMEOUT 300)
   add_isolated_launch_test(test/test_evaluator_tools.py TIMEOUT 300)
+  add_isolated_launch_test(test/test_segmented_load.py TIMEOUT 300)
   add_isolated_launch_test(test/test_multi_gripper_integration.py TIMEOUT 400)
   ament_add_pytest_test(test_launch_failures test/test_launch_failures.py
     TIMEOUT 180 RUNNER "${isolated_runner}")
