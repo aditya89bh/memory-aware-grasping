@@ -201,22 +201,38 @@ class AdaptiveTrial:
     evidence: tuple[Evidence, ...] = ()
 
     def policy_record(self) -> dict[str, object]:
-        """Return the adaptive execution record (C18)."""
+        """
+        Return the structured adaptive execution record (C18).
+
+        Observations (every new sample the controller used, in order), its
+        decisions with the current sample each was made from and its rule
+        and reason, the state transitions, the adjustments as requested and
+        answered (an acknowledgment is a limit set, not a force), the
+        initial and final parameters in native units, the termination and
+        the outcome label. Application data only: no simulator ground truth
+        or evaluator measurement is ever in it.
+        """
         parameters = self.parameters
+        outcome = self.record.outcome
         return {
             'kind': ADAPTIVE,
             'schema': RECORD_SCHEMA,
             'description': self.description.to_record(),
             'controller_id': None if parameters is None else parameters.controller_id,
+            'initial_parameters': _parameters_record(parameters, self.initial_effort),
+            'final_parameters': _parameters_record(parameters, self.final_effort),
             'final_state': self.final_state.value,
             'termination': None if self.termination is None else self.termination.value,
             'transitions': [t.to_dict() for t in self.transitions],
             'decisions': [d.to_dict() for d in self.decisions],
             'adjustments': [a.to_dict() for a in self.adjustments],
+            'adjustment_count': len(self.adjustments),
             'initial_effort': self.initial_effort,
             'final_effort': self.final_effort,
             'effort_unit': None if parameters is None else parameters.contact_effort.unit,
             'observations': list(self.series),
+            'outcome_label': None if outcome is None else outcome.label.value,
+            'hold': HOLD_NOTE,
         }
 
 
@@ -815,6 +831,48 @@ class AdaptiveController:
             tuple(run.snapshots),
             tuple(run.evidence),
         )
+
+
+def _parameters_record(
+    parameters: AdaptiveParameters | None, effort: float | None
+) -> dict[str, object] | None:
+    """Return the trial's parameters in native units (``effort`` None: unknown)."""
+    if parameters is None:
+        return None
+    return {
+        'approach_speed': parameters.approach_speed.value,
+        'approach_until_margin_m': parameters.approach_until_margin_m,
+        'contact_speed': parameters.contact_speed.value,
+        'speed_unit': parameters.contact_speed.unit,
+        'effort': effort,
+        'effort_unit': parameters.contact_effort.unit,
+        'effort_quantity': parameters.contact_effort.quantity,
+    }
+
+
+def decisions_use_current_observations(record: dict[str, object]) -> list[str]:
+    """
+    Return the decisions of an execution record not made from a current sample.
+
+    Every decision the controller makes carries the sample it was made
+    from, taken in that same period; here it must be one of the trial's own
+    samples (by stamp), never another trial's or a remembered one.
+    """
+    series = record.get('observations')
+    decisions = record.get('decisions')
+    assert isinstance(series, list) and isinstance(decisions, list)
+    stamps = [o['stamp'] for o in series]
+    problems = []
+    for index, decision in enumerate(decisions):
+        observation = decision['observation']
+        if observation is None:
+            continue  # a configuration-only decision (retain)
+        stamp = observation['stamp']
+        if stamp is None:
+            problems.append(f'decision {index} ({decision["kind"]}) has no stamp')
+        elif stamp not in stamps:
+            problems.append(f'decision {index} ({decision["kind"]}) uses a foreign sample')
+    return problems
 
 
 def _completed(result: CommandResult) -> bool:
