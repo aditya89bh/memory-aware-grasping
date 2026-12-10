@@ -1,0 +1,108 @@
+# Adaptive grasp controller configuration (grasping_control.application.adaptive_config).
+#
+# The bounded, rule-based adaptive controller (04B C13-C18). Its initial
+# parameters are the frozen conventional profile's (conventional_profiles.yaml
+# 0.3.0); everything it may change during a trial is bounded here. It reads
+# only the trial's own observations (finger joint positions through the
+# production sensing interface) and the gateway's answers; never simulator
+# ground truth, evaluator data or earlier trials.
+#
+# status: seed    the initial values: until tuned, the controller behaves as
+#                 the conventional baseline (no free-motion speed change,
+#                 hold effort = contact effort, so no effort rule fires)
+#         frozen  tuned on development scenarios only, then frozen before
+#                 validation trials (benchmarks/adaptive_grasping)
+#
+# Per controller (gripper, backend):
+#   open_aperture_m              opening before closing, per declared category
+#                                (as the conventional profiles)
+#   close_target_aperture_m      grasp target, below any object
+#   approach.speed               reference speed in free motion
+#   approach.until_margin_m      with a declared category: close at approach
+#                                speed only to the category's largest declared
+#                                width plus this margin (free motion), then at
+#                                contact speed; null: one closing at contact
+#                                speed (no speed change). A potential contact
+#                                during the approach ends the closing there:
+#                                no new trajectory under load.
+#   contact.speed, contact.effort  closing speed and effort limit up to contact
+#   hold.effort                  effort limit once a potential contact is
+#                                confirmed and the fingers have settled (the
+#                                contact effort rule, C16); within effort_range
+#   effort_range                 every adjustment stays within [min, max]; a
+#                                subset of the gateway's range
+#   max_step                     largest change of one adjustment (native units)
+#   min_interval_s               between two adjustments
+#   max_adjustments              per trial
+#   adjustment_deadline_s        an unanswered adjustment ends the trial
+#                                (communication failure: limit unknown)
+#   contact_detection            sensing thresholds (sensing.contact): stall
+#                                window and tolerance, velocity drop
+#   loss                         potential-loss thresholds (sensing.retention)
+#   observation.period_s         sampling and velocity period (50-100 Hz)
+#   observation.settle_s         fingers at rest this long before the hold rule
+#   observation.window_s         observation after the grasp (as conventional)
+#   max_invalid_observations     consecutive invalid or stale samples that end
+#                                the trial (observations unusable)
+#   execution_deadline_s         each command's execution budget
+#   max_duration_s               the whole trial, opening included
+#   recovery                     report_unresolved: stop, keep the grip, report;
+#                                never release or re-grasp on its own
+
+schema: adaptive-grasp-config/1
+version: 0.1.0
+status: seed
+sensing_calibration: sensing-calibration-v1
+base_profiles: conventional-grasp-profiles/1 0.3.0
+category_widths_m: {small: 0.040, medium: 0.060, large: 0.075}
+
+controllers:
+  - gripper: franka_hand
+    backend: trajectory
+    open_aperture_m: {default: 0.08, small: 0.06, medium: 0.08, large: 0.08}
+    close_target_aperture_m: 0.0
+    approach:
+      speed: {value: 0.1, unit: m/s, quantity: finger_reference_speed}
+      until_margin_m: null
+    contact:
+      speed: {value: 0.1, unit: m/s, quantity: finger_reference_speed}
+      effort: {value: 20.0, unit: N, quantity: actuator_tendon_force_limit}
+    hold:
+      effort: {value: 20.0, unit: N, quantity: actuator_tendon_force_limit}
+    effort_range: {min: 10.0, max: 40.0}
+    max_step: 10.0
+    min_interval_s: 0.1
+    max_adjustments: 4
+    adjustment_deadline_s: 0.5
+    contact_detection: {stall_window_s: 0.05, stall_motion_tolerance: 5.0e-5, target_tolerance: 0.002, velocity_drop_fraction: 0.5, velocity_confirm_samples: 2}
+    loss: {loss_motion: 0.005, loss_velocity: 0.2, velocity_confirm_samples: 2}
+    observation: {period_s: 0.01, settle_s: 0.1, window_s: 1.0}
+    max_invalid_observations: 10
+    execution_deadline_s: 5.0
+    max_duration_s: 15.0
+    recovery: report_unresolved
+
+  - gripper: robotiq_2f85
+    backend: trajectory
+    open_aperture_m: {default: 0.085, small: 0.06, medium: 0.08, large: 0.085}
+    close_target_aperture_m: 0.0
+    approach:
+      speed: {value: 1.5, unit: rad/s, quantity: driver_reference_speed}
+      until_margin_m: null
+    contact:
+      speed: {value: 1.5, unit: rad/s, quantity: driver_reference_speed}
+      effort: {value: 2.5, unit: N*m, quantity: driver_torque_limit}
+    hold:
+      effort: {value: 2.5, unit: N*m, quantity: driver_torque_limit}
+    effort_range: {min: 1.0, max: 5.0}
+    max_step: 1.0
+    min_interval_s: 0.1
+    max_adjustments: 4
+    adjustment_deadline_s: 0.5
+    contact_detection: {stall_window_s: 0.05, stall_motion_tolerance: 0.0025, target_tolerance: 0.01, velocity_drop_fraction: 0.5, velocity_confirm_samples: 2}
+    loss: {loss_motion: 0.1, loss_velocity: 0.5, velocity_confirm_samples: 2}
+    observation: {period_s: 0.01, settle_s: 0.1, window_s: 1.0}
+    max_invalid_observations: 10
+    execution_deadline_s: 5.0
+    max_duration_s: 15.0
+    recovery: report_unresolved
