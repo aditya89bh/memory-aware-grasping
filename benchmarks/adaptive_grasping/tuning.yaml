@@ -1,0 +1,42 @@
+# Adaptive controller tuning (benchmarks/adaptive_grasping/tune_adaptive.py), C20.
+#
+# Declared before any tuning run. Tuned on the development split only, on
+# its first repetition (repetition 0: 15 objects x 4 loads = 60 scenarios
+# per gripper); repetitions 1 and 2 are kept out of tuning so that the
+# paired comparison (C21) can also be reported on development scenarios
+# the selection never saw. Validation scenarios are never used here; the
+# reserved split is never run.
+#
+# Search space (bounded, per gripper, native units, within the adaptive
+# configuration's effort_range and the gripper's speed limits):
+#   hold_effort   the contact-confirmed hold effort (C16); the seed value
+#                 equals the frozen contact effort (no adjustment)
+#   contact       'frozen': one closing at the frozen speed (seed);
+#                 'slow': approach at the frozen speed (the gripper's
+#                 maximum) to the declared category's width plus
+#                 approach_margin_m, then close at contact_speed
+# The frozen speeds already equal each gripper's maximum reference speed,
+# so no candidate can approach faster than the conventional controller.
+#
+# Selection rule (per gripper, fixed here before any run):
+#   1. Exclude a candidate with more invalid_evaluation trials, more
+#      execution problems (release problems, recovery_required or
+#      communication_failure terminations) than the seed.
+#   2. Rank by retained trials (criterion v2), descending.
+#   3. Ties: lower hold effort, then 'frozen' contact (fewer changes).
+#   4. The best candidate is selected only if it retains strictly more
+#      trials than the seed; otherwise the seed is kept (and reported).
+
+schema: adaptive-grasp-tuning/1
+split: development
+repetitions: 1  # repetition 0 only
+base_config: ros2_ws/src/grasping_control/config/adaptive_controllers.yaml
+approach_margin_m: 0.01
+grippers:
+  franka_hand:
+    hold_effort: [20.0, 30.0, 40.0]  # N; seed 20 (= frozen contact effort)
+    contact_speed: 0.05  # m/s, the 'slow' variant (frozen and maximum 0.1)
+  robotiq_2f85:
+    hold_effort: [2.5, 3.5, 4.5]  # N*m; seed 2.5 (= frozen contact effort)
+    contact_speed: 0.75  # rad/s, the 'slow' variant (frozen and maximum 1.5)
+contact: [frozen, slow]
