@@ -165,6 +165,9 @@ class SimulatedGripper(FakeTransport):
         )
 
 
+OVERSHOOT_SETTLE_S = 0.05  # s for an overshoot to settle back (KinematicGripper)
+
+
 @dataclass
 class KinematicGripper(SimulatedGripper):
     """
@@ -176,14 +179,22 @@ class KinematicGripper(SimulatedGripper):
     Reaching the target answers it as reached. After the goal ended the
     target stays commanded: ``lose_object`` removes the object, and the
     fingers then close on toward the retained target.
+
+    ``start_delay_s``: a new goal's motion starts this long after it is
+    accepted (a trajectory's start latency). ``overshoot``: reaching a
+    target, the fingers pass it by this much (native units) when the goal
+    is answered, and come back to it over ``OVERSHOOT_SETTLE_S``.
     """
 
     stall_settle_s: float = 0.1
+    start_delay_s: float = 0.0
+    overshoot: float = 0.0
     native: float | None = None
     _goal: SentGoal | None = None
     _target: float | None = None
     _speed: float = 0.0
     _stalled_at: float | None = None
+    _accepted_at: float = 0.0
 
     def move(self, goal: SentGoal) -> None:
         """Accept ``goal``; it is answered as time advances."""
@@ -193,6 +204,7 @@ class KinematicGripper(SimulatedGripper):
         self._goal, self._target = goal, goal.command.position
         self._speed = abs(goal.command.speed or 0.0) or 1.0
         self._stalled_at = None
+        self._accepted_at = self.observations.time
 
     def lose_object(self) -> None:
         """Remove the object: the fingers close on toward the retained target."""
@@ -207,6 +219,8 @@ class KinematicGripper(SimulatedGripper):
 
     def _move(self, dt: float) -> None:
         assert self.native is not None and self._target is not None
+        if self.observations.time - self._accepted_at < self.start_delay_s - 1e-9:
+            return  # the trajectory has not started yet
         step = self._speed * dt
         remaining = self._target - self.native
         proposed = (
@@ -235,6 +249,11 @@ class KinematicGripper(SimulatedGripper):
         self.aperture_m = self.aperture_of(proposed)
         if proposed == self._target and self._goal is not None:
             goal, self._goal = self._goal, None
+            if self.overshoot and remaining:
+                # Pass the target, then come back to it slowly (settling).
+                self.native = proposed + self.overshoot * (1.0 if remaining > 0 else -1.0)
+                self.aperture_m = self.aperture_of(self.native)
+                self._speed = self.overshoot / OVERSHOOT_SETTLE_S
             goal.callbacks.finished(GatewayResponse(4, True, False, proposed, 'succeeded'))
 
 

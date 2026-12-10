@@ -117,6 +117,7 @@ from grasping_control.sensing.velocity import VelocityEstimate, VelocityEstimato
 REQUIRED = (Operation.OPEN, Operation.GRASP, Operation.RELEASE)
 HOLD_NOTE = 'the last grasp target stays commanded while observed; not a verified hold'
 RECORD_SCHEMA = 'adaptive-execution-record/1'
+REST_TIMEOUT_S = 0.5  # longest wait for the fingers to rest before a closing command
 
 
 @dataclass(frozen=True)
@@ -397,9 +398,7 @@ class AdaptiveController:
                     'the approach reached its target in free motion: contact speed',
                     self._last_stamp(run),
                 )
-            start = self._sample(run)
-            while start.position.value is None:  # the start must be a valid position
-                start = self._step(run)
+            start = self._at_rest(run)
             handle = self._submit(run, command)
             assert isinstance(handle, SessionCommand)
             native = handle.resolved.native
@@ -462,6 +461,47 @@ class AdaptiveController:
                 self._decide(run, 'no_contact', last.reason, sample)
                 self._end(run, Termination.NO_CONTACT, last.reason, sample.stamp)
         return None  # not reached: the last closing ends the trial or finds contact
+
+    def _at_rest(self, run: _Run) -> Sample:
+        """
+        Return a valid sample once the fingers rest, the start of a closing command.
+
+        The previous command's result can arrive while the fingers still
+        settle (an overshoot of tens of micrometres). A start taken then
+        lets the stall detector count that settling as motion and a slow
+        trajectory start as a stall, a false contact. The fingers must stay
+        within the stall tolerance for the stall window; after
+        ``REST_TIMEOUT_S`` the closing starts anyway, recorded as a decision.
+        """
+        parameters = run.parameters
+        assert parameters is not None
+        tolerance = parameters.contact.stall_motion_tolerance
+        span = parameters.contact.stall_window_s
+        deadline = self._clock() + REST_TIMEOUT_S
+        window: list[tuple[float, float]] = []
+        sample = self._sample(run)
+        while True:
+            if sample.stamp is None or sample.position.value is None:
+                window.clear()
+            elif not window or sample.stamp > window[-1][0]:
+                window.append((sample.stamp, sample.position.value))
+                window = [(t, p) for t, p in window if t >= sample.stamp - span - 1e-9]
+                positions = [p for _, p in window]
+                if (
+                    sample.stamp - window[0][0] >= span - 1e-9
+                    and max(positions) - min(positions) <= tolerance
+                ):
+                    return sample
+            if self._clock() >= deadline and sample.position.value is not None:
+                self._decide(
+                    run,
+                    'start_not_at_rest',
+                    f'the fingers did not rest within {tolerance} {sample.position.unit} for '
+                    f'{span} s in {REST_TIMEOUT_S} s; closing from the current position',
+                    sample,
+                )
+                return sample
+            sample = self._step(run)
 
     def _settle(self, run: _Run, contact: ContactAssessment | None) -> None:
         """Wait until the fingers rest (``settle_s`` within the stall tolerance)."""

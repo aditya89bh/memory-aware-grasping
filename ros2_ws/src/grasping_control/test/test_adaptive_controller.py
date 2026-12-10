@@ -212,6 +212,28 @@ def test_the_speed_changes_only_in_free_motion(name: str) -> None:
     assert trial.termination is Termination.WINDOW_ELAPSED
 
 
+# Native overshoot after the opening: twice the stall tolerance.
+OVERSHOOT = {'franka_hand': 1.0e-4, 'robotiq_2f85': 5.0e-3}
+
+
+@GRIPPERS
+def test_a_settling_start_and_a_slow_trajectory_start_are_not_a_contact(name: str) -> None:
+    # Found on development scenarios: the opening's result arrived while the
+    # fingers still settled, and the approach's trajectory started later than
+    # the stall window: the stall detector saw a false contact in free motion.
+    frozen = ADAPTIVE_CONFIG.parameters(name, 'trajectory').approach_speed
+    slow = replace(frozen, value=frozen.value / 2.0)
+    the = rig(name, width=0.03, approach_until_margin_m=0.01, contact_speed=slow)
+    the.gripper.overshoot = OVERSHOOT[name]
+    the.gripper.start_delay_s = 0.08
+    trial = the.run(object_category='small')
+    assert trial.termination is Termination.WINDOW_ELAPSED
+    assert trial.record.command_ids == ('trial-1-open', 'trial-1-approach', 'trial-1-grasp')
+    kinds = [d.kind for d in trial.decisions]
+    assert kinds.count('potential_contact') == 1  # on the object, during the grasp
+    assert 'start_not_at_rest' not in kinds
+
+
 @GRIPPERS
 def test_contact_during_the_approach_starts_no_new_trajectory(name: str) -> None:
     the = rig(name, width=0.075, approach_until_margin_m=0.01)
