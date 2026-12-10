@@ -72,6 +72,9 @@ class Termination(Enum):
 
     WINDOW_ELAPSED = 'window_elapsed'  # observed over the whole window
     NO_CONTACT = 'no_contact'  # closed to the target or the closed stop: an empty closure
+    # Touched during the free-motion approach (wider than declared): no grasp
+    # is started under load; the fingers stay where the move stopped.
+    CONTACT_DURING_APPROACH = 'contact_during_approach'
     NOT_RUN = 'not_run'  # refused before any motion
     UNSUPPORTED = 'unsupported'  # the gripper or backend lacks an operation
     COMMAND_FAILED = 'command_failed'  # a command did not complete; nothing unresolved

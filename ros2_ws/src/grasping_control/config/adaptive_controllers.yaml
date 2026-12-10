@@ -22,9 +22,10 @@
 #                                speed only to the category's largest declared
 #                                width plus this margin (free motion), then at
 #                                contact speed; null: one closing at contact
-#                                speed (no speed change). A potential contact
-#                                during the approach ends the closing there:
-#                                no new trajectory under load.
+#                                speed (no speed change). The approach is a
+#                                move: a potential contact during it ends the
+#                                trial (contact_during_approach); no grasp is
+#                                started under load.
 #   contact.speed, contact.effort  closing speed and effort limit up to contact
 #   hold.effort                  effort limit once a potential contact is
 #                                confirmed and the fingers have settled (the

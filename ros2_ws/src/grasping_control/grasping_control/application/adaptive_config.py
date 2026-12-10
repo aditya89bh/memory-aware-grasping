@@ -353,7 +353,7 @@ def _check_executable(
         for width in widths.values():
             commands.append(
                 parameters.command(
-                    Operation.GRASP,
+                    Operation.MOVE,
                     'check',
                     width + parameters.approach_until_margin_m,
                     parameters.approach_speed,

@@ -69,6 +69,7 @@ if(BUILD_TESTING)
   ament_add_pytest_test(test_grasp_policy test/test_grasp_policy.py)
   ament_add_pytest_test(test_adaptive_config test/test_adaptive_config.py)
   ament_add_pytest_test(test_adaptive_state test/test_adaptive_state.py)
+  ament_add_pytest_test(test_adaptive_controller test/test_adaptive_controller.py)
 
   # ROS 2 launch tests, each in an isolated ROS domain (as in grasping_simulation).
   find_package(ament_cmake_ros REQUIRED)
