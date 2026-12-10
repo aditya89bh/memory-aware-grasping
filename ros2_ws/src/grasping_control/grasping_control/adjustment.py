@@ -272,25 +272,52 @@ class Decision:
         return self.code is Code.APPLIED
 
 
+RECOVERY_OUTCOMES = ('timeout', 'execution_failed')  # the goal ended without a confirmed state
+ENDED_KEPT = 64  # ended goals remembered, to answer late requests precisely
+
+
 class EffortArbiter:
     """
     The gateway's record of which goal owns the effort limit (no ROS, no I/O).
 
-    The gateway reports each goal's start, the limit it set for it, and its
-    end; ``check`` decides an adjustment request against that record, and
-    ``applied`` / ``failed`` record what the parameter service answered.
+    The gateway reports each goal's start, the limit it set for it,
+    cancellation requests and the goal's end; ``check`` decides an
+    adjustment request against that record, and ``begin`` / ``applied`` /
+    ``failed`` bracket the parameter call.
+
+    Lifecycle of the owner:
+
+    - **active**: from the goal's start; adjustable once the gateway has
+      set the goal's own limit;
+    - **retained**: after the goal *succeeded*, while no other goal has
+      started (its target is still commanded and the clamp persists), if
+      ``retain`` is set (the trajectory backend: joint_trajectory_controller
+      holds its last point). Not a verified hold;
+    - otherwise none. A cancellation the gateway accepted makes requests
+      ``CANCELLATION_PENDING`` until the goal ends; a goal that ended
+      ``timeout`` or ``execution_failed`` is ``RECOVERY_REQUIRED``; a new
+      goal (a release, an opening, a new grasp) ends the previous owner.
+
+    Only one adjustment is applied at a time (``CONFLICT`` otherwise), and
+    none while a goal is still setting its own limit.
     """
 
-    def __init__(self, joint: str, bounds: AdjustmentBounds | None) -> None:
+    def __init__(self, joint: str, bounds: AdjustmentBounds | None, retain: bool = True) -> None:
         """Arbitrate ``joint``'s effort limit within ``bounds`` (None: no effort input)."""
         self.joint = joint
         self.bounds = bounds
+        self.retain = retain
         self.active: str | None = None  # the executing goal (hex id)
+        self.retained: str | None = None  # the succeeded goal whose target is still commanded
         self.effort: float | None = None  # the limit the gateway last set; None: unknown
+        self.busy: str | None = None  # the adjustment being applied
+        self.cancelling: set[str] = set()
+        self.ended: dict[str, str] = {}  # goal id -> outcome
 
     def goal_started(self, goal_id: str) -> None:
         """Record that ``goal_id`` executes now (it will set its own limit)."""
         self.active = goal_id
+        self.retained = None
         self.effort = None
 
     def goal_effort(self, goal_id: str, effort: float) -> None:
@@ -298,10 +325,45 @@ class EffortArbiter:
         if goal_id == self.active:
             self.effort = effort
 
-    def goal_ended(self, goal_id: str) -> None:
-        """Record that ``goal_id`` ended."""
+    def cancel_requested(self, goal_id: str) -> None:
+        """Record that the gateway accepted a cancellation of ``goal_id``."""
+        self.cancelling.add(goal_id)
+
+    def goal_ended(self, goal_id: str, outcome: str = '') -> None:
+        """Record that ``goal_id`` ended with ``outcome`` (an execution Outcome value)."""
+        self.cancelling.discard(goal_id)
+        self.ended[goal_id] = outcome
+        while len(self.ended) > ENDED_KEPT:
+            del self.ended[next(iter(self.ended))]
+        if goal_id != self.active:
+            return
+        self.active = None
+        if self.retain and outcome == 'succeeded' and self.effort is not None:
+            self.retained = goal_id
+        else:
+            self.effort = None
+
+    def owner(self, goal_id: str) -> tuple[Phase | None, Decision | None]:
+        """Return the phase ``goal_id`` owns the limit in, or the refusal."""
         if goal_id == self.active:
-            self.active = None
+            return Phase.ACTIVE, None
+        if goal_id == self.retained:
+            return Phase.RETAINED, None
+        outcome = self.ended.get(goal_id)
+        if outcome in RECOVERY_OUTCOMES:
+            return None, Decision(
+                Code.RECOVERY_REQUIRED, f'goal {goal_id} ended {outcome}: its state is unconfirmed'
+            )
+        if outcome is not None:
+            replaced = '' if self.active is None else f'; goal {self.active} executes now'
+            return None, Decision(
+                Code.NO_GRASP, f'goal {goal_id} ended {outcome or "without an outcome"}{replaced}'
+            )
+        if self.active is None and self.retained is None:
+            return None, Decision(Code.NO_GRASP, 'no goal is executing or retained')
+        return None, Decision(
+            Code.NOT_OWNER, f'goal {goal_id} is not the executing or retained goal'
+        )
 
     def check(self, request: EffortAdjustmentRequest) -> Decision:
         """Return whether ``request`` may be applied now."""
@@ -315,38 +377,52 @@ class EffortArbiter:
             problems.append(f'unit {request.unit!r} is not the effort unit {bounds.unit!r}')
         if problems:
             return Decision(Code.INVALID_REQUEST, '; '.join(problems))
-        if self.active is None:
-            return Decision(Code.NO_GRASP, 'no goal is executing')
-        if request.owner_goal_id != self.active:
+        goal_id = request.owner_goal_id
+        phase, refusal = self.owner(goal_id)
+        if refusal is not None:
+            return refusal
+        if goal_id in self.cancelling:
             return Decision(
-                Code.NOT_OWNER, f'goal {request.owner_goal_id} is not the executing goal'
+                Code.CANCELLATION_PENDING, f'goal {goal_id} is being cancelled', goal_id, phase
+            )
+        if self.busy is not None:
+            return Decision(
+                Code.CONFLICT, f'adjustment {self.busy} is being applied', goal_id, phase
             )
         if self.effort is None:
             return Decision(
                 Code.CONFLICT,
-                'the goal has not set its effort limit yet',
-                self.active,
-                Phase.ACTIVE,
+                'the effort limit is not known (not set yet, or an adjustment failed)',
+                goal_id,
+                phase,
             )
+        current = self.effort
         if not bounds.low <= request.requested_effort <= bounds.high:
             return Decision(
                 Code.OUT_OF_RANGE,
                 f'{request.requested_effort} {bounds.unit} is outside '
                 f'[{bounds.low}, {bounds.high}] {bounds.unit}',
-                self.active,
-                Phase.ACTIVE,
-                self.effort,
+                goal_id,
+                phase,
+                current,
             )
-        return Decision(
-            Code.APPLIED, 'effort limit may be set', self.active, Phase.ACTIVE, self.effort
-        )
+        return Decision(Code.APPLIED, 'effort limit may be set', goal_id, phase, current)
+
+    def begin(self, adjustment_id: str) -> None:
+        """Record that an allowed adjustment is being applied."""
+        self.busy = adjustment_id
+
+    def _owns(self, decision: Decision) -> bool:
+        return decision.goal_id in (self.active, self.retained)
 
     def applied(self, decision: Decision, effort: float) -> None:
         """Record that the gateway set ``effort`` for ``decision``'s goal."""
-        if decision.goal_id == self.active:
+        self.busy = None
+        if self._owns(decision):
             self.effort = effort
 
     def failed(self, decision: Decision) -> None:
         """Record that setting the limit failed: it is unknown now (partly set or not)."""
-        if decision.goal_id == self.active:
+        self.busy = None
+        if self._owns(decision):
             self.effort = None

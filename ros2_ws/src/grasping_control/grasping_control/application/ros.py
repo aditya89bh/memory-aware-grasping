@@ -23,7 +23,9 @@ ROS 2 implementations of the session's transport and observation source.
 Reuses the gateway's interfaces only: the ``/gripper/command`` action
 (control_msgs/ParallelGripperCommand, asynchronous goals), ``/gripper/ready``
 (std_srvs/Trigger), ``/gripper/command_outcomes`` (the gateway's outcome per
-goal, joined by goal ID) and ``/joint_states``. No custom messages.
+goal, joined by goal ID), ``/gripper/adjust_effort``
+(grasping_interfaces/AdjustEffort, the only custom interface) and
+``/joint_states``.
 
 Nothing here blocks an executor callback: goals, results, cancellation and
 readiness are futures with done callbacks, and the session's deadlines are
@@ -41,11 +43,18 @@ import time
 
 from grasping_control.adapters.common import JointSample, NativeCommand
 from grasping_control.adapters.gateway_client import COMMAND_ACTION, GatewayClient
+from grasping_control.adjustment import (
+    ADJUST_SERVICE,
+    EffortAdjustmentRequest,
+    EffortAdjustmentResult,
+)
+from grasping_control.application.effort import failure
 from grasping_control.application.session import (
     GatewayResponse,
     GoalCallbacks,
     GripperSession,
 )
+from grasping_interfaces.srv import AdjustEffort
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from rclpy.task import Future
@@ -97,6 +106,7 @@ class GatewayTransport:
     command_action: str = COMMAND_ACTION
     ready_service: str = READY_SERVICE
     outcomes_topic: str = OUTCOMES_TOPIC
+    adjust_service: str = ADJUST_SERVICE
     _client: GatewayClient = field(init=False)
     _goals: dict[str, _Goal] = field(init=False, default_factory=dict)
     _pending: list[_Goal] = field(init=False, default_factory=list)
@@ -109,6 +119,7 @@ class GatewayTransport:
         """Create the action client, readiness client and outcome subscription."""
         self._client = GatewayClient(self.node, self.command_action)
         self._trigger = self.node.create_client(Trigger, self.ready_service)
+        self._adjust = self.node.create_client(AdjustEffort, self.adjust_service)
         self.node.create_subscription(String, self.outcomes_topic, self._on_outcome, 10)
         self._timers: list[Timer] = [
             self.node.create_timer(self.ready_period_s, self._poll_ready),
@@ -242,6 +253,34 @@ class GatewayTransport:
         self._goals.pop(goal.key, None)
         goal.callbacks.failed(reason)
 
+    # -- effort adjustment -------------------------------------------------------
+
+    def adjust(
+        self,
+        request: EffortAdjustmentRequest,
+        done: Callable[[EffortAdjustmentResult], None],
+    ) -> None:
+        """Send an effort adjustment (``EffortTransport``); answer through ``done``."""
+        if not self._adjust.service_is_ready():
+            done(failure(request, f'{self.adjust_service} is not available'))
+            return
+        future = self._adjust.call_async(request.to_message(AdjustEffort.Request()))
+
+        def answered(f: Future) -> None:
+            try:
+                response = f.result()  # type: ignore[no-untyped-call]
+            except Exception as error:
+                done(failure(request, f'adjustment request failed: {error}'))
+                return
+            if response is None:
+                done(failure(request, 'no answer to the adjustment'))
+                return
+            done(
+                EffortAdjustmentResult.from_message(request.adjustment_id, response, request.unit)
+            )
+
+        future.add_done_callback(answered)  # type: ignore[no-untyped-call]
+
     # -- cancellation -----------------------------------------------------------
 
     def cancel(self, goal: _Goal) -> None:
@@ -267,6 +306,11 @@ class GatewayTransport:
 @dataclass
 class GatewayTicket:
     """A dispatched goal (``GoalTicket``)."""
+
+    @property
+    def goal_id(self) -> str:
+        """Return the gateway goal id (hex) once accepted, '' before."""
+        return self.goal.key
 
     transport: GatewayTransport
     goal: _Goal

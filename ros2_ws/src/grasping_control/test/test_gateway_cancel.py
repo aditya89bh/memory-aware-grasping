@@ -34,6 +34,7 @@ under a lock.
 import threading
 from types import SimpleNamespace
 
+from grasping_control.adjustment import EffortArbiter
 from grasping_control.gateway import GripperCommandGateway
 from rclpy.action.server import CancelResponse
 
@@ -59,6 +60,8 @@ def _gateway() -> SimpleNamespace:
         _cancels=set(),
         _forwarded={},
         _result_waits={},
+        # Adjustments for a goal being cancelled are refused (04B C08).
+        _arbiter=EffortArbiter('finger_joint1', None),
     )
 
     def bound_by_cancel(key: bytes) -> None:
@@ -90,6 +93,8 @@ def test_a_cancellation_after_registration_cancels_the_forwarded_goal() -> None:
     assert not _register(state, handle, forwarded)
     assert _cancel(state, handle) is CancelResponse.ACCEPT
     assert forwarded.cancels == 1
+    # No effort adjustment for it until it ends.
+    assert bytes(handle.goal_id.uuid).hex() in state._arbiter.cancelling
 
 
 def test_no_cancellation_no_request() -> None:

@@ -49,6 +49,7 @@ from grasping_control.adjustment import (
     EFFORT_UNITS,
     EffortAdjustmentRequest,
     EffortAdjustmentResult,
+    Phase,
 )
 from grasping_control.limits import load_limits
 from grasping_control.ros_testing import send_command, wait_for_gateway_ready
@@ -186,9 +187,10 @@ class TestEffortAdjustment(unittest.TestCase):
             send_command(self.node, self.gateway, opened, GOAL_TIMEOUT).status,
             GoalStatus.STATUS_SUCCEEDED,
         )
-        # No goal is executing now.
-        idle = self._call(self._request(system, 'none', raised, grasp))
-        self.assertIs(idle.code, Code.NO_GRASP)
+        # The opening is retained now (the gateway does not know grasps from
+        # openings; the application binds adjustments to its grasp).
+        other = self._call(self._request(system, uuid.uuid4().hex, raised, grasp))
+        self.assertIs(other.code, Code.NOT_OWNER)
         goal = ParallelGripperCommand.Goal()
         goal.command.position = [closed]
         goal.command.effort = [grasp]
@@ -237,3 +239,19 @@ class TestEffortAdjustment(unittest.TestCase):
         final = outcome['final_effort']
         assert isinstance(final, float)
         self.assertTrue(math.isclose(final, raised))
+
+        # Retained: the succeeded goal's target is still commanded, so its
+        # limit can still be set, until another goal (here the release) starts.
+        mark = len(self.forces)
+        retained = self._call(self._request(system, goal_id, grasp, raised))
+        self.assertIs(retained.code, Code.APPLIED, retained.message)
+        self.assertEqual(retained.phase, Phase.RETAINED)
+        spin_until(self.node, lambda: False, HOLD)
+        lowered = [self._force(m, joint) for _, m in self.forces[mark:]]
+        self.assertAlmostEqual(lowered[-1], grasp, delta=0.05 * grasp)
+        self.assertEqual(
+            send_command(self.node, self.gateway, opened, GOAL_TIMEOUT).status,
+            GoalStatus.STATUS_SUCCEEDED,
+        )
+        released = self._call(self._request(system, goal_id, raised, grasp))
+        self.assertIs(released.code, Code.NO_GRASP, released.message)

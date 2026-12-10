@@ -31,6 +31,12 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from grasping_control.adapters.common import JointSample, NativeCommand
+from grasping_control.adjustment import (
+    Code,
+    EffortAdjustmentRequest,
+    EffortAdjustmentResult,
+    Phase,
+)
 from grasping_control.application.session import GatewayResponse, GoalCallbacks
 
 
@@ -39,6 +45,7 @@ class FakeTicket:
     """A dispatched goal; counts cancel requests."""
 
     cancels: int = 0
+    goal_id: str = ''
 
     def cancel(self) -> None:
         """Count the request."""
@@ -72,7 +79,7 @@ class FakeTransport:
 
     def dispatch(self, command: NativeCommand, callbacks: GoalCallbacks) -> FakeTicket:
         """Record the goal."""
-        ticket = FakeTicket()
+        ticket = FakeTicket(goal_id=f'goal{len(self.sent) + 1:04d}')
         self.sent.append(SentGoal(command, callbacks, ticket))
         return ticket
 
@@ -155,4 +162,54 @@ class SimulatedGripper(FakeTransport):
         self.advance(0.5)
         goal.callbacks.finished(
             GatewayResponse(4, True, False, goal.command.position, 'succeeded')
+        )
+
+
+@dataclass
+class FakeEffortTransport:
+    """
+    Records effort adjustments (``EffortTransport``); answers them if ``auto``.
+
+    The automatic answer applies the request to the goal it names, as the
+    gateway would when its arbiter allows it; ``answer`` answers a pending
+    request with any code.
+    """
+
+    auto: bool = True
+    pending: list[tuple[EffortAdjustmentRequest, Callable[[EffortAdjustmentResult], None]]] = (
+        field(default_factory=list)
+    )
+    requests: list[EffortAdjustmentRequest] = field(default_factory=list)
+
+    def adjust(
+        self,
+        request: EffortAdjustmentRequest,
+        done: Callable[[EffortAdjustmentResult], None],
+    ) -> None:
+        """Record ``request``; answer it at once if ``auto``."""
+        self.requests.append(request)
+        self.pending.append((request, done))
+        if self.auto:
+            self.answer(Code.APPLIED)
+
+    def answer(
+        self, code: Code, message: str = '', phase: Phase = Phase.ACTIVE, latency_s: float = 0.004
+    ) -> None:
+        """Answer the oldest pending request with ``code``."""
+        request, done = self.pending.pop(0)
+        applied = code is Code.APPLIED
+        done(
+            EffortAdjustmentResult(
+                request.adjustment_id,
+                code,
+                message
+                or (
+                    'effort limit set; the actual force is not measured' if applied else code.value
+                ),
+                request.owner_goal_id,
+                phase,
+                request.expected_effort,
+                request.requested_effort if applied else request.expected_effort,
+                latency_s=latency_s,
+            )
         )

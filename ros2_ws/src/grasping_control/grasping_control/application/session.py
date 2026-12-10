@@ -185,6 +185,11 @@ class SessionCommand:
         """Return whether the command has a terminal result."""
         return self._result is not None
 
+    @property
+    def goal_id(self) -> str:
+        """Return the gateway goal's id once the transport knows it ('' before)."""
+        return str(getattr(self._ticket, 'goal_id', '') or '')
+
     def result(self) -> CommandResult | None:
         """Return the terminal result, or None while active."""
         return self._result
@@ -264,6 +269,10 @@ class GripperSession:
         # A grasp may be holding an object: only an explicit release is
         # accepted until one succeeds. Not a verified hold (HOLDING).
         self.engaged = False
+        # The last grasp, if it succeeded and no command was submitted since:
+        # its target is still commanded (the retained phase of effort
+        # adjustment, grasping_control.application.effort). Not a hold.
+        self.retained: SessionCommand | None = None
 
     # -- GripperProtocol ----------------------------------------------------
 
@@ -386,6 +395,7 @@ class GripperSession:
                 reason = f'session is {state.value} (active command {active})'
                 raise BusyError(reason, _rejected(command, reason, 'BUSY'))
             self.state.fire(SessionEvent.SUBMIT, command.command_id)
+            self.retained = None
         try:
             resolved = self._validate(command)
         except OperationRefusedError as refused:
@@ -510,6 +520,8 @@ class GripperSession:
             operation = handle.operation
             if operation is Operation.GRASP and result.status is not ExecutionStatus.REJECTED:
                 self.engaged = True
+                if result.status is ExecutionStatus.SUCCEEDED:
+                    self.retained = handle
             elif operation is Operation.RELEASE and result.status is ExecutionStatus.SUCCEEDED:
                 self.engaged = False
             unresolved = _unresolved(result)
