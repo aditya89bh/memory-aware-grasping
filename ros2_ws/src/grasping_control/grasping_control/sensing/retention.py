@@ -137,6 +137,9 @@ class LossMonitor:
         self.calibration = calibration
         self.reference = reference
         self.config = config
+        # Fingers that stopped at the closed stop (a small object pinched
+        # there) cannot reach it again: the stop rule says nothing then.
+        self.reference_at_stop = calibration.at_closed_stop(reference)
         self._fast = 0
         self._first: tuple[float, LossIndicator] | None = None
 
@@ -175,7 +178,7 @@ class LossMonitor:
     def _indicator(
         self, position: float, motion: float, velocity: VelocityEstimate | None
     ) -> LossIndicator | None:
-        if self.calibration.at_closed_stop(position):
+        if not self.reference_at_stop and self.calibration.at_closed_stop(position):
             return LossIndicator.CLOSED_STOP
         if motion > self.config.loss_motion:
             return LossIndicator.CLOSING_MOTION

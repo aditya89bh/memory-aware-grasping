@@ -144,6 +144,20 @@ def test_a_robotiq_loss_ends_at_the_closed_stop() -> None:
     assert evidence.evidence is RetentionEvidence.CONSISTENT_WITH_LOSS
 
 
+def test_a_grasp_that_settled_at_the_stop_is_not_a_loss_by_the_stop_rule() -> None:
+    # 04A: the 40 mm sphere is pinched at the Robotiq closed stop.
+    monitor = LossMonitor(ROBOTIQ, 0.785, DEFAULT_LOSS['robotiq_2f85'])
+    assert monitor.reference_at_stop
+    assessments = [monitor.update(o) for o in _observations(ROBOTIQ, [0.785, 0.786, 0.787] * 5)]
+    assert all(a.state is LossState.NOT_INDICATED for a in assessments)
+    # The retention rule still reads the stop as consistent with loss: position
+    # cannot tell a pinched object from none (04A: correct for the wrong reason).
+    window = _observations(ROBOTIQ, [0.786] * 5)
+    assert post_load_retention(ROBOTIQ, window, True).evidence is (
+        RetentionEvidence.CONSISTENT_WITH_LOSS
+    )
+
+
 @BOTH
 def test_fingers_pushed_open_are_not_a_loss(calibration: SensingCalibration) -> None:
     amount = -0.002 if calibration is FRANKA else -0.2  # opening direction
