@@ -17,13 +17,14 @@
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
-"""The adaptive controller: contact-aware closing and its endings (04B C15, C17)."""
+"""The adaptive controller: contact-aware closing, the effort rule, endings (04B C15-C17)."""
 
 from collections.abc import Callable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from grasping_control.adapters.robotiq import RobotiqAdapter
+from grasping_control.adjustment import Code, EffortAdjustmentRequest, EffortAdjustmentResult
 from grasping_control.application.adaptive import AdaptiveController, AdaptiveTrial
 from grasping_control.application.adaptive_config import AdaptiveConfig, load_adaptive_config
 from grasping_control.application.adaptive_state import AdaptiveState, Termination, Transition
@@ -172,7 +173,7 @@ def test_a_grasp_on_an_object_runs_the_state_sequence(name: str) -> None:
     contact = next(d for d in trial.decisions if d.kind == 'potential_contact')
     assert contact.values['detector'] in ('stall', 'velocity_drop')
     assert contact.observation is not None and contact.observation['stamp'] is not None
-    assert [d.kind for d in trial.decisions] == ['potential_contact', 'settled']
+    assert [d.kind for d in trial.decisions] == ['potential_contact', 'settled', 'retain']
     assert trial.adjustments == () and the.effort.requests == []
     assert trial.record.outcome is not None
     # The seed changes nothing: the frozen conventional effort throughout.
@@ -263,3 +264,106 @@ def test_the_adaptive_controller_is_a_policy() -> None:
     assert description.kind == ADAPTIVE and description.adapts_within_trial
     assert not description.uses_memory
     assert description.config_sha256 == ADAPTIVE_CONFIG.sha256
+
+
+# -- the effort rule (C16) ------------------------------------------------------
+
+HOLD = {'franka_hand': (20.0, 40.0, 10.0), 'robotiq_2f85': (2.5, 4.5, 1.0)}  # contact, hold, step
+
+
+def _hold(name: str, **changes: object) -> dict[str, object]:
+    _, hold, step = HOLD[name]
+    base = ADAPTIVE_CONFIG.parameters(name, 'trajectory')
+    return {
+        'hold_effort': replace(base.hold_effort, value=hold),
+        'effort_range': None,
+        'max_step': step,
+        'effort_max': max(hold, base.effort_max),
+        **changes,
+    }
+
+
+def _adaptive(name: str, effort: FakeEffortTransport | None = None, **changes: object) -> Rig:
+    settings = {k: v for k, v in _hold(name, **changes).items() if k != 'effort_range'}
+    return rig(name, 0.05, 'trajectory', effort, **settings)
+
+
+@GRIPPERS
+def test_contact_confirmed_hold_effort_in_bounded_steps(name: str) -> None:
+    contact, hold, step = HOLD[name]
+    the = _adaptive(name)
+    trial = the.run(object_category='medium')
+    requested = [r.requested_effort for r in the.effort.requests]
+    assert requested == [contact + step, contact + 2 * step]  # one step at a time
+    assert [r.request.expected_effort for r in trial.adjustments] == [contact, contact + step]
+    assert trial.final_effort == hold and trial.initial_effort == contact
+    assert states(trial).count(S.ADJUSTING) == 2
+    assert trial.termination is Termination.WINDOW_ELAPSED
+    adjusts = [d for d in trial.decisions if d.kind == 'adjust']
+    assert all(d.values['rule'] == 'contact_hold_effort' for d in adjusts)
+    assert all(d.observation is not None for d in adjusts)  # the current sample
+    settled = next(d for d in trial.decisions if d.kind == 'settled')
+    assert settled.monotonic <= adjusts[0].monotonic  # only after contact and settling
+    gap = adjusts[1].monotonic - adjusts[0].monotonic
+    parameters = the.controller.config.parameters(name, 'trajectory')
+    assert gap >= parameters.min_interval_s - 1e-9
+    assert all(r.request.unit == parameters.contact_effort.unit for r in trial.adjustments)
+    assert the.effort.requests[0].command_id == 'trial-1-grasp'
+
+
+@GRIPPERS
+def test_the_adjustment_budget_is_bounded(name: str) -> None:
+    contact, _, step = HOLD[name]
+    trial = _adaptive(name, max_adjustments=1).run(object_category='medium')
+    assert len(trial.adjustments) == 1 and trial.final_effort == contact + step
+    assert any(d.kind == 'budget_exhausted' for d in trial.decisions)
+    assert trial.termination is Termination.WINDOW_ELAPSED  # an exhausted budget is not an error
+
+
+def test_no_adjustment_without_contact() -> None:
+    the = _adaptive('franka_hand')
+    trial = rig('franka_hand', width=None, effort=the.effort).run()
+    assert trial.termination is Termination.NO_CONTACT and the.effort.requests == []
+
+
+@dataclass
+class Refusing:
+    """Answers every adjustment with one code."""
+
+    code: Code
+    requests: list[EffortAdjustmentRequest] = field(default_factory=list)
+
+    def adjust(
+        self,
+        request: EffortAdjustmentRequest,
+        done: Callable[[EffortAdjustmentResult], None],
+    ) -> None:
+        self.requests.append(request)
+        done(EffortAdjustmentResult(request.adjustment_id, self.code, 'refused'))
+
+
+def test_a_refused_adjustment_stops_adjusting_but_not_the_trial() -> None:
+    transport = Refusing(Code.CONFLICT)
+    the = _adaptive('franka_hand', effort=transport)  # type: ignore[arg-type]
+    trial = the.run(object_category='medium')
+    assert len(transport.requests) == 1  # never retried
+    assert trial.termination is Termination.WINDOW_ELAPSED
+    assert trial.final_effort == HOLD['franka_hand'][0]  # unchanged
+    assert any(d.kind == 'adjustment_refused' for d in trial.decisions)
+
+
+def test_an_unanswered_adjustment_is_a_communication_failure() -> None:
+    silent = FakeEffortTransport(auto=False)
+    the = _adaptive('franka_hand', effort=silent, adjustment_deadline_s=0.2)
+    trial = the.run(object_category='medium', release_after=True)
+    assert trial.termination is Termination.COMMUNICATION_FAILURE
+    assert trial.final_state is S.RECOVERY_REQUIRED
+    assert trial.final_effort is None  # the limit is unknown
+    assert operations(trial) == ['open', 'grasp']  # no release
+
+
+def test_finger_motion_alone_changes_nothing() -> None:
+    # The seed (hold = contact) under small finger motion: still no request.
+    the = rig('franka_hand')
+    trial = the.run(object_category='medium')
+    assert the.effort.requests == [] and trial.final_effort == trial.initial_effort

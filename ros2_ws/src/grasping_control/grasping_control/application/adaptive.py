@@ -43,7 +43,10 @@ One trial (states of grasping_control.application.adaptive_state):
    trial ends (no_contact), nothing is re-grasped.
 5. OBSERVING: the last target stays commanded (not a verified hold); the
    potential-loss monitor (sensing.retention) watches the fingers from
-   where they settled. The effort rule (C16) may adjust the limit.
+   where they settled. The effort rule (C16, ``_effort_rule``) moves the
+   limit toward the configured hold effort in bounded steps (ADJUSTING
+   while the gateway answers); with hold effort = contact effort no rule
+   applies and the parameters are retained.
 6. The outcome is classified exactly as the conventional controller's
    (command, aperture and task evidence; mostly UNKNOWN).
 
@@ -67,6 +70,7 @@ import contextlib
 from dataclasses import dataclass, field
 import time
 
+from grasping_control.adjustment import Code
 from grasping_control.application.adaptive_config import AdaptiveConfig, AdaptiveParameters
 from grasping_control.application.adaptive_state import (
     AdaptiveState,
@@ -269,7 +273,7 @@ class AdaptiveController:
         self.session = session
         self.config = config
         self.calibrations = calibrations
-        self.adjuster = EffortAdjuster(session, effort_transport)
+        self.adjuster = EffortAdjuster(session, effort_transport, clock)
         self.classifier = classifier or ClassifierSettings()
         self._sleep = sleep
         self._clock = clock
@@ -486,17 +490,124 @@ class AdaptiveController:
         assert run.loss_reference is not None
         loss = LossMonitor(calibration, run.loss_reference, parameters.loss)
         end = self._clock() + parameters.window_s
-        while self._clock() < end:
+        if abs(parameters.hold_effort.value - parameters.contact_effort.value) < 1e-12:
+            self._decide(
+                run,
+                'retain',
+                'the hold effort is the contact effort: no effort rule applies; '
+                'parameters retained',
+                None,
+            )
+            run.adjusting_stopped = 'no rule'
+        # An adjustment in flight when the window ends is waited for (bounded
+        # by its deadline: poll ends it then).
+        while self._clock() < end or run.machine.state is AdaptiveState.ADJUSTING:
             sample = self._step(run)
             run.snapshots.append(sample.snapshot)
             assessment = loss.update(sample.position, sample.velocity)
             if assessment.state is LossState.POTENTIAL_LOSS:
                 self._decide(run, 'potential_loss', assessment.reason, sample)
                 self._end(run, Termination.POTENTIAL_LOSS, assessment.reason, sample.stamp)
-            self._effort_rule(run, sample)
+            if run.machine.state is AdaptiveState.ADJUSTING:
+                self._adjustment_answer(run, sample)
+            elif self._clock() < end:
+                self._effort_rule(run, sample)
 
     def _effort_rule(self, run: _Run, sample: Sample) -> None:
-        """Apply the effort rule (C16); none in this version."""
+        """
+        Apply the contact-confirmed hold rule (C16): move the limit toward the hold effort.
+
+        Applies only after a potential contact was confirmed and the fingers
+        settled (OBSERVING), and only from a usable current observation.
+        Each adjustment moves at most ``max_step`` toward ``hold.effort``,
+        within ``effort_range``, at least ``min_interval_s`` after the
+        previous one, at most ``max_adjustments`` times. Nothing else
+        changes the effort: not UNKNOWN retention, not finger motion (which
+        is not slip), not an earlier trial.
+        """
+        parameters = run.parameters
+        assert parameters is not None
+        if run.adjusting_stopped or not sample.usable:
+            return
+        current = self.adjuster.current_effort(run.grasp_id)
+        if current is None:
+            return  # unknown: an unanswered adjustment ends the trial (poll)
+        target = parameters.hold_effort.value
+        if abs(target - current) < 1e-12:
+            return
+        if run.adjustments >= parameters.max_adjustments:
+            run.adjusting_stopped = 'budget exhausted'
+            self._decide(
+                run,
+                'budget_exhausted',
+                f'{run.adjustments} adjustments made (maximum {parameters.max_adjustments}); '
+                f'the limit stays {current}',
+                sample,
+            )
+            return
+        now = self._clock()
+        if run.last_adjustment is not None and now - run.last_adjustment < (
+            parameters.min_interval_s
+        ):
+            return
+        step = max(-parameters.max_step, min(parameters.max_step, target - current))
+        requested = max(parameters.effort_min, min(parameters.effort_max, current + step))
+        reason = (
+            f'contact confirmed and fingers settled: {current} -> {requested} '
+            f'{parameters.contact_effort.unit} toward the hold effort {target}'
+        )
+        self._decide(
+            run,
+            'adjust',
+            reason,
+            sample,
+            rule='contact_hold_effort',
+            current=current,
+            requested=requested,
+            target=target,
+        )
+        self._to(run, AdaptiveState.ADJUSTING, reason, sample.stamp)
+        run.adjustments += 1
+        run.last_adjustment = now
+        try:
+            self.adjuster.request(
+                run.grasp_id, parameters.effort(requested), parameters.adjustment_deadline_s
+            )
+        except OperationRefusedError as refused:
+            run.adjusting_stopped = f'not sent: {refused}'
+            self._decide(run, 'adjustment_not_sent', str(refused), sample)
+            self._to(run, AdaptiveState.OBSERVING, 'adjustment not sent', sample.stamp)
+            return
+        self._adjustment_answer(run, sample)
+
+    def _adjustment_answer(self, run: _Run, sample: Sample) -> None:
+        """Handle the answer to the adjustment in flight, if it arrived."""
+        record = self.adjuster.records[-1]
+        result = record.result
+        if result is None:
+            return
+        if result.code is Code.DEADLINE_EXPIRED:
+            self._decide(run, 'communication_failure', result.message, sample)
+            self._end(
+                run,
+                Termination.COMMUNICATION_FAILURE,
+                f'adjustment {record.request.adjustment_id}: {result.message}',
+                sample.stamp,
+            )
+        if result.applied:
+            # Set, not measured: the force, grip and retention stay unknown.
+            self._decide(
+                run,
+                'adjustment_applied',
+                f'limit set to {result.applied_effort} (an acknowledgment, not a force)',
+                sample,
+                latency_s=result.latency_s,
+            )
+            self._to(run, AdaptiveState.OBSERVING, 'adjustment applied', sample.stamp)
+            return
+        run.adjusting_stopped = f'refused: {result.code.value}'
+        self._decide(run, 'adjustment_refused', f'{result.code.value}: {result.message}', sample)
+        self._to(run, AdaptiveState.OBSERVING, 'adjustment refused', sample.stamp)
 
     # -- classification and endings -----------------------------------------------
 

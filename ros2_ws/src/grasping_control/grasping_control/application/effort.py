@@ -143,10 +143,17 @@ class EffortAdjuster:
 
     _ids = itertools.count(1)
 
-    def __init__(self, session: GripperSession, transport: EffortTransport) -> None:
-        """Bind ``session`` (its grasp) and the gateway ``transport``."""
+    def __init__(
+        self,
+        session: GripperSession,
+        transport: EffortTransport,
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
+        """Bind ``session`` (its grasp) and the gateway ``transport``; deadlines on ``clock``."""
         self.session = session
         self.transport = transport
+        self._clock = clock
+        self._deadlines: dict[str, float] = {}
         self._lock = threading.Lock()
         self.records: list[AdjustmentRecord] = []
         self.late: list[tuple[AdjustmentRecord, EffortAdjustmentResult]] = []
@@ -234,6 +241,7 @@ class EffortAdjuster:
             record = AdjustmentRecord(request, phase, Stamp.now())
             self.records.append(record)
             self._callbacks[request.adjustment_id] = on_result
+            self._deadlines[request.adjustment_id] = self._clock() + deadline_s
         done = _Done(self, record)
         self.transport.adjust(request, done)
         return record
@@ -315,14 +323,14 @@ class EffortAdjuster:
         Returns the record ended as ``deadline_expired`` (its callback is
         called with it), else None. The command's limit is unknown afterwards.
         """
-        moment = time.monotonic() if now is None else now
+        moment = self._clock() if now is None else now
         with self._lock:
             index = next((i for i, r in enumerate(self.records) if r.pending), None)
             if index is None:
                 return None
             record = self.records[index]
             request = record.request
-            if moment - record.sent.monotonic < request.deadline_s:
+            if moment < self._deadlines[request.adjustment_id]:
                 return None
             result = EffortAdjustmentResult(
                 request.adjustment_id,
