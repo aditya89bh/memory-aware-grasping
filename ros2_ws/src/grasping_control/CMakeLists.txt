@@ -113,6 +113,7 @@ if(BUILD_TESTING)
   add_isolated_launch_test(test/test_conventional_grasping_ros.py TIMEOUT 400)
   add_isolated_launch_test(test/test_unconfirmed_cancel_ros.py TIMEOUT 120)
   add_isolated_launch_test(test/test_ros_retention_harness.py TIMEOUT 400)
+  add_isolated_launch_test(test/test_adaptive_grasping_ros.py TIMEOUT 400)
 endif()
 
 ament_package()
