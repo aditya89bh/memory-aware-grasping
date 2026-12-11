@@ -22,7 +22,8 @@ Launch the conventional grasping application on a simulated gripper.
 
     ros2 launch grasping_control conventional_grasp.launch.py system:=<gripper>
         [object:=<name>] [object_category:=<category>] [trials:=<n>]
-        [release_after:=true|false] [record_file:=<path>] [namespace:=<ns>]
+        [release_after:=true|false] [record_file:=<path>] [experience_db:=<path>]
+        [namespace:=<ns>]
         [simulation:=true|false]
 
 With ``simulation:=true`` (default) it includes gripper_control.launch.py
@@ -99,6 +100,7 @@ def _launch_setup(context: LaunchContext) -> list[LaunchDescriptionEntity]:
         'trial_prefix': LaunchConfiguration('trial_prefix').perform(context),
         'release_after': _flag(context, 'release_after'),
         'record_file': LaunchConfiguration('record_file').perform(context),
+        'experience_db': LaunchConfiguration('experience_db').perform(context),
         'profiles_file': LaunchConfiguration('profiles_file').perform(context),
         'repository': LaunchConfiguration('repository').perform(context),
         'startup_timeout_s': float(LaunchConfiguration('startup_timeout_s').perform(context)),
@@ -141,6 +143,11 @@ def generate_launch_description() -> LaunchDescription:
         ),
         DeclareLaunchArgument(
             'record_file', default_value='', description='JSON Lines trial records (optional)'
+        ),
+        DeclareLaunchArgument(
+            'experience_db',
+            default_value='',
+            description='SQLite experience store (optional; empty: not recorded)',
         ),
         DeclareLaunchArgument(
             'profiles_file', default_value='', description='Profile file (empty: installed)'

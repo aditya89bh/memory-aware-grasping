@@ -48,6 +48,7 @@ def test_settings_default_to_one_trial_on_the_trajectory_backend() -> None:
     assert not context.release_after
     assert settings.command_action == '/gripper/command'
     assert settings.joint_states_topic == '/joint_states'
+    assert settings.experience_db == ''  # experiences are not recorded by default
 
 
 def test_declared_category_and_prefix_reach_every_context() -> None:

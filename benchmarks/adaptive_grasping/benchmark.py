@@ -55,13 +55,16 @@ policy: same observations, limits, scenario context, budgets and load.
         --policy adaptive --split development --output results/adaptive_grasping/x
 
 Results: application.jsonl (the policy's trial records), evaluation_v2.jsonl,
-load.jsonl (segmented load and trigger timing), run.json.
+load.jsonl (segmented load and trigger timing), run.json. With
+``--experience-db``, each finished application record is also stored as an
+experience (grasping_control.memory; off by default): after the trial, from
+the application record only, never from the evaluation.
 """
 
 from __future__ import annotations
 
 import argparse
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 import importlib.util
 import json
@@ -83,6 +86,9 @@ from grasping_control.application.ros import bind_session, GatewayTransport, Joi
 from grasping_control.application.selection import TaskContext
 from grasping_control.application.session import GripperSession
 from grasping_control.capabilities import load_capabilities
+from grasping_control.memory.context import ContextSource, ContextValue
+from grasping_control.memory.recording import ExperienceRecorder
+from grasping_control.memory.sqlite_store import SqliteExperienceStore
 from grasping_control.sensing.calibration import load_calibrations
 from grasping_simulation import evaluation as ev
 from grasping_simulation import scenes
@@ -305,12 +311,17 @@ def run_one(
     recorder: TrialRecorder,
     output: Path,
     log: Callable[[str], object],
+    experiences: ExperienceRecorder | None = None,
 ) -> str:
     """Run and record one scenario; return a problem ('' if none)."""
     criteria = retention.criteria_v2_of(scenarios, scenario)
     assert criteria is not None
     trial, evaluation, load_row, problem = run_scenario(roles, scenario, criteria)
-    recorder.write(trial)
+    line = recorder.write(trial)
+    if experiences is not None:
+        # After the trial, from the application's finished record only: the
+        # evaluation below is never given to the recorder.
+        experiences.record(line)
     with (output / 'evaluation_v2.jsonl').open('a', encoding='utf-8') as stream:
         stream.write(evaluation.to_json() + '\n')
     with (output / 'load.jsonl').open('a', encoding='utf-8') as stream:
@@ -333,8 +344,14 @@ def run(
     output: Path,
     config_path: Path,
     log: Callable[[str], object] = print,
+    experience_db: Path | None = None,
 ) -> dict[str, object]:
-    """Run ``chosen`` with ``policy`` (one launch per gripper and object)."""
+    """
+    Run ``chosen`` with ``policy`` (one launch per gripper and object).
+
+    With ``experience_db``, each finished application record is also stored
+    as an experience (optional, C37); nothing about it reaches the policy.
+    """
     output.mkdir(parents=True, exist_ok=True)
     scenarios = load_scenarios(V2_FILE)
     catalog = load_capabilities()
@@ -356,6 +373,13 @@ def run(
         },
     )
     recorder = TrialRecorder(output / 'application.jsonl', metadata)
+    experiences = None
+    if experience_db is not None:
+        experiences = ExperienceRecorder(
+            SqliteExperienceStore(experience_db),
+            {'execution': ContextValue(ContextSource.DECLARED, 'simulation')},
+            log,
+        )
     groups: dict[tuple[str, str], list[Scenario]] = {}
     for scenario in chosen:
         groups.setdefault((scenario.gripper, scenario.object_name), []).append(scenario)
@@ -376,7 +400,14 @@ def run(
                         while pending:
                             scenario = pending.pop(0)
                             problem = run_one(
-                                roles, policy, scenario, scenarios, recorder, output, log
+                                roles,
+                                policy,
+                                scenario,
+                                scenarios,
+                                recorder,
+                                output,
+                                log,
+                                experiences,
                             )
                             if problem:
                                 problems.append(problem)
@@ -386,6 +417,8 @@ def run(
                         roles.close()
     finally:
         try_shutdown()
+        if experiences is not None:
+            experiences.store.close()
     summary: dict[str, object] = {
         'benchmark': BENCHMARK,
         'policy': policy,
@@ -399,9 +432,22 @@ def run(
         'trials': len(chosen),
         'problems': problems,
         'relaunches': relaunches,
+        'experiences': None
+        if experiences is None
+        else {
+            'database': str(experience_db),
+            'statuses': _count(r.status for r in experiences.reports),
+        },
     }
     (output / 'run.json').write_text(json.dumps(summary, indent=2) + '\n', encoding='utf-8')
     return summary
+
+
+def _count(values: Iterable[str]) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for value in values:
+        counts[value] = counts.get(value, 0) + 1
+    return counts
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -415,6 +461,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument('--repetitions', type=int, default=None)
     parser.add_argument('--config', type=Path, default=DEFAULT_ADAPTIVE_CONFIG)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument(
+        '--experience-db',
+        type=Path,
+        default=None,
+        help='also store each finished trial as an experience (off by default)',
+    )
     arguments = parser.parse_args(argv)
     if os.environ.get('ROS_DOMAIN_ID', '0') in ('', '0'):
         print('set ROS_DOMAIN_ID to a domain of its own', file=sys.stderr)
@@ -428,7 +480,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         arguments.load,
         arguments.repetitions,
     )
-    summary = run(arguments.policy, chosen, arguments.output, arguments.config)
+    summary = run(
+        arguments.policy,
+        chosen,
+        arguments.output,
+        arguments.config,
+        experience_db=arguments.experience_db,
+    )
     print(json.dumps({k: v for k, v in summary.items() if k != 'description'}))
     return 0  # release problems are recorded in run.json and load.jsonl
 
