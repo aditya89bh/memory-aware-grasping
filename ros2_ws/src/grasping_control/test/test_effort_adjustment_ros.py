@@ -78,6 +78,13 @@ EFFORTS = {'franka_hand': (20.0, 40.0), 'robotiq_2f85': (2.5, 5.0)}
 REST = {'franka_hand': 2e-5, 'robotiq_2f85': 1e-3}  # motion per 50 ms that is rest
 JOINT_SHARE = 0.5  # the published actuator effort is half the actuator force
 HOLD = 0.8  # s after the adjustment
+FORCE_TIMEOUT = 3.0  # s for the grasp force to build up after the fingers rest
+# Closing speed of the grasp (native units): slow enough that the trajectory
+# is still executing (it ends about 1 s after its ramp) when the adjustment
+# is sent; at the default speed the margin was about 0.5 s locally, which a
+# busy CI runner exceeded. The adjustment is sent as soon as the grasp force
+# has built up (at most FORCE_TIMEOUT after the fingers rested).
+GRASP_SPEED = {'franka_hand': 0.02, 'robotiq_2f85': 0.2}
 
 
 @pytest.mark.launch_test
@@ -195,13 +202,19 @@ class TestEffortAdjustment(unittest.TestCase):
         goal = ParallelGripperCommand.Goal()
         goal.command.position = [closed]
         goal.command.effort = [grasp]
+        goal.command.velocity = [GRASP_SPEED[system]]
         sent = self.gateway.send_goal_async(goal)  # type: ignore[no-untyped-call]
         rclpy.spin_until_future_complete(self.node, sent, timeout_sec=10.0)
         handle = sent.result()
         self.assertTrue(handle.accepted)
         goal_id = bytes(handle.goal_id.uuid).hex()
         self._wait_at_rest(joint, REST[system], 10.0)
-        spin_until(self.node, lambda: False, 0.3)  # the grasp force builds up
+        # The grasp force builds up as the reference moves on past the object.
+        spin_until(
+            self.node,
+            lambda: self._force(self.forces[-1][1], joint) > 0.95 * grasp,
+            FORCE_TIMEOUT,
+        )
         before = self._force(self.forces[-1][1], joint)
 
         refused = [
@@ -214,6 +227,7 @@ class TestEffortAdjustment(unittest.TestCase):
         request = self._request(system, goal_id, raised, grasp)
         result = self._call(request)
         self.assertIs(result.code, Code.APPLIED, result.message)
+        self.assertEqual(result.phase, Phase.ACTIVE)  # mid grasp, not after it
         self.assertEqual((result.previous_effort, result.applied_effort), (grasp, raised))
         self.assertEqual(result.goal_id, goal_id)
         self.assertIn('not measured', result.message)
