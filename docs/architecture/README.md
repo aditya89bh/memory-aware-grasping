@@ -30,6 +30,10 @@ specifications):
   production sensing, in-grasp effort-limit adjustment, the bounded
   rule-based adaptive controller, its tuning, development comparison,
   preliminary validation and demo, assignment 04B.
+- [experience-memory-foundation-results.md](experience-memory-foundation-results.md):
+  the versioned experience schema, conversion from application records,
+  the SQLite store, explainable structured retrieval and optional
+  recording, with no influence on grasp decisions, assignment 04C.
 
 Proposals awaiting a decision (not specifications):
 

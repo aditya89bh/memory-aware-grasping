@@ -17,3 +17,6 @@ experiment configuration, code revision and environment that produced it.
   `validation/` (both policies, once, after the freeze). Reproduced by
   `benchmarks/adaptive_grasping/`; see
   `docs/architecture/adaptive-controller-results.md`.
+- `experience_memory/recording_run/`: a benchmark run recorded into an
+  experience store (assignment 04C), its SQL dump and an inspection
+  summary; see `docs/architecture/experience-memory-foundation-results.md`.
