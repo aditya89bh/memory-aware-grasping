@@ -26,6 +26,10 @@ specifications):
   retention evidence benchmarks, mid-grasp effort and speed adjustment,
   CI reliability, and a recommended minimum sensing configuration,
   assignment 04A.
+- [adaptive-controller-results.md](adaptive-controller-results.md):
+  production sensing, in-grasp effort-limit adjustment, the bounded
+  rule-based adaptive controller, its tuning, development comparison,
+  preliminary validation and demo, assignment 04B.
 
 Proposals awaiting a decision (not specifications):
 
