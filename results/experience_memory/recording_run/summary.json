@@ -1,0 +1,1656 @@
+{
+  "database": "experiences.db (restored from experiences.sql)",
+  "experiences": 16,
+  "by_gripper": {
+    "franka_hand": 8,
+    "robotiq_2f85": 8
+  },
+  "by_policy": {
+    "conventional": 8,
+    "adaptive": 8
+  },
+  "outcome_labels": {
+    "unknown": 16
+  },
+  "reliability": {
+    "indirect": 16
+  },
+  "evidence_types": {
+    "aperture_series": 16,
+    "command_execution": 16,
+    "task_context": 16
+  },
+  "available_dimensions": {
+    "category": 16,
+    "contact_aperture_m": 16
+  },
+  "leaks_in_sql_dump": [],
+  "retrieval_examples": {
+    "franka_hand": {
+      "query_object": {
+        "category": {
+          "source": "declared",
+          "value": "small",
+          "unit": "",
+          "note": "declared by the task"
+        }
+      },
+      "retrieval": {
+        "weights": {
+          "version": "structured-similarity/0",
+          "status": "provisional",
+          "weights": {
+            "category": 1.0,
+            "width_m": 1.0,
+            "contact_aperture_m": 1.0,
+            "mass_kg": 0.5,
+            "friction": 0.5,
+            "shape": 0.5,
+            "support": 0.25,
+            "external_load": 0.25,
+            "execution": 0.5
+          },
+          "scales": {
+            "width_m": 0.02,
+            "contact_aperture_m": 0.02,
+            "mass_kg": 0.2,
+            "friction": 0.5
+          }
+        },
+        "k": 3,
+        "ranked": [
+          {
+            "rank": 1,
+            "experience_id": "exp-c15e594ebcca2ff3cf794c992510b79a",
+            "trial_ref": "trial-5baed06a74dcfb91ed5f8b9e",
+            "score": 0.18181818181818182,
+            "coverage": 0.18181818181818182,
+            "components": [
+              {
+                "attribute": "category",
+                "weight": 1.0,
+                "status": "compared",
+                "similarity": 1.0,
+                "contribution": 1.0,
+                "query": {
+                  "source": "declared",
+                  "value": "small",
+                  "unit": "",
+                  "note": "declared by the task"
+                },
+                "experience": {
+                  "source": "declared",
+                  "value": "small",
+                  "unit": "",
+                  "note": "declared by the task"
+                },
+                "explanation": "category equal ('small' / 'small')"
+              },
+              {
+                "attribute": "width_m",
+                "weight": 1.0,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": "not measured by the application"
+                },
+                "explanation": "width_m unavailable; counts as 0"
+              },
+              {
+                "attribute": "contact_aperture_m",
+                "weight": 1.0,
+                "status": "missing_in_query",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "estimated",
+                  "value": 0.03967472796647085,
+                  "unit": "m",
+                  "note": "median finger aperture over the observation window after closing (free-motion calibration; not exact while the fingers touch an object)"
+                },
+                "explanation": "contact_aperture_m unavailable; counts as 0"
+              },
+              {
+                "attribute": "mass_kg",
+                "weight": 0.5,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": "not measured by the application"
+                },
+                "explanation": "mass_kg unavailable; counts as 0"
+              },
+              {
+                "attribute": "friction",
+                "weight": 0.5,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": "not measured by the application"
+                },
+                "explanation": "friction unavailable; counts as 0"
+              },
+              {
+                "attribute": "shape",
+                "weight": 0.5,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": "not measured by the application"
+                },
+                "explanation": "shape unavailable; counts as 0"
+              },
+              {
+                "attribute": "support",
+                "weight": 0.25,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "explanation": "support unavailable; counts as 0"
+              },
+              {
+                "attribute": "external_load",
+                "weight": 0.25,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "explanation": "external_load unavailable; counts as 0"
+              },
+              {
+                "attribute": "execution",
+                "weight": 0.5,
+                "status": "missing_in_query",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "declared",
+                  "value": "simulation",
+                  "unit": "",
+                  "note": ""
+                },
+                "explanation": "execution unavailable; counts as 0"
+              }
+            ],
+            "missing": [
+              "width_m",
+              "contact_aperture_m",
+              "mass_kg",
+              "friction",
+              "shape",
+              "support",
+              "external_load",
+              "execution"
+            ],
+            "compatibility": {
+              "compatible": true,
+              "reasons": []
+            },
+            "reliability": {
+              "outcome_label": "unknown",
+              "reliability": "indirect",
+              "evidence_types": [
+                "aperture_series",
+                "command_execution",
+                "task_context"
+              ],
+              "indications": [],
+              "observations_valid": true
+            },
+            "reasons": [
+              "category equal ('small' / 'small')",
+              "width_m unavailable; counts as 0",
+              "contact_aperture_m unavailable; counts as 0",
+              "mass_kg unavailable; counts as 0",
+              "friction unavailable; counts as 0",
+              "shape unavailable; counts as 0",
+              "support unavailable; counts as 0",
+              "external_load unavailable; counts as 0",
+              "execution unavailable; counts as 0",
+              "outcome unknown (indirect evidence); not used in the score"
+            ]
+          },
+          {
+            "rank": 2,
+            "experience_id": "exp-a5d88396a9ca79915dd1d25736d2df5b",
+            "trial_ref": "trial-1b923d86215ea33584001b69",
+            "score": 0.18181818181818182,
+            "coverage": 0.18181818181818182,
+            "components": [
+              {
+                "attribute": "category",
+                "weight": 1.0,
+                "status": "compared",
+                "similarity": 1.0,
+                "contribution": 1.0,
+                "query": {
+                  "source": "declared",
+                  "value": "small",
+                  "unit": "",
+                  "note": "declared by the task"
+                },
+                "experience": {
+                  "source": "declared",
+                  "value": "small",
+                  "unit": "",
+                  "note": "declared by the task"
+                },
+                "explanation": "category equal ('small' / 'small')"
+              },
+              {
+                "attribute": "width_m",
+                "weight": 1.0,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": "not measured by the application"
+                },
+                "explanation": "width_m unavailable; counts as 0"
+              },
+              {
+                "attribute": "contact_aperture_m",
+                "weight": 1.0,
+                "status": "missing_in_query",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "estimated",
+                  "value": 0.039674936621890845,
+                  "unit": "m",
+                  "note": "median finger aperture over the observation window after closing (free-motion calibration; not exact while the fingers touch an object)"
+                },
+                "explanation": "contact_aperture_m unavailable; counts as 0"
+              },
+              {
+                "attribute": "mass_kg",
+                "weight": 0.5,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": "not measured by the application"
+                },
+                "explanation": "mass_kg unavailable; counts as 0"
+              },
+              {
+                "attribute": "friction",
+                "weight": 0.5,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": "not measured by the application"
+                },
+                "explanation": "friction unavailable; counts as 0"
+              },
+              {
+                "attribute": "shape",
+                "weight": 0.5,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": "not measured by the application"
+                },
+                "explanation": "shape unavailable; counts as 0"
+              },
+              {
+                "attribute": "support",
+                "weight": 0.25,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "explanation": "support unavailable; counts as 0"
+              },
+              {
+                "attribute": "external_load",
+                "weight": 0.25,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "explanation": "external_load unavailable; counts as 0"
+              },
+              {
+                "attribute": "execution",
+                "weight": 0.5,
+                "status": "missing_in_query",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "declared",
+                  "value": "simulation",
+                  "unit": "",
+                  "note": ""
+                },
+                "explanation": "execution unavailable; counts as 0"
+              }
+            ],
+            "missing": [
+              "width_m",
+              "contact_aperture_m",
+              "mass_kg",
+              "friction",
+              "shape",
+              "support",
+              "external_load",
+              "execution"
+            ],
+            "compatibility": {
+              "compatible": true,
+              "reasons": []
+            },
+            "reliability": {
+              "outcome_label": "unknown",
+              "reliability": "indirect",
+              "evidence_types": [
+                "aperture_series",
+                "command_execution",
+                "task_context"
+              ],
+              "indications": [],
+              "observations_valid": true
+            },
+            "reasons": [
+              "category equal ('small' / 'small')",
+              "width_m unavailable; counts as 0",
+              "contact_aperture_m unavailable; counts as 0",
+              "mass_kg unavailable; counts as 0",
+              "friction unavailable; counts as 0",
+              "shape unavailable; counts as 0",
+              "support unavailable; counts as 0",
+              "external_load unavailable; counts as 0",
+              "execution unavailable; counts as 0",
+              "outcome unknown (indirect evidence); not used in the score"
+            ]
+          },
+          {
+            "rank": 3,
+            "experience_id": "exp-f424aa424daa320687685df16d9b2e41",
+            "trial_ref": "trial-0a95031963a3076f02535c67",
+            "score": 0.18181818181818182,
+            "coverage": 0.18181818181818182,
+            "components": [
+              {
+                "attribute": "category",
+                "weight": 1.0,
+                "status": "compared",
+                "similarity": 1.0,
+                "contribution": 1.0,
+                "query": {
+                  "source": "declared",
+                  "value": "small",
+                  "unit": "",
+                  "note": "declared by the task"
+                },
+                "experience": {
+                  "source": "declared",
+                  "value": "small",
+                  "unit": "",
+                  "note": "declared by the task"
+                },
+                "explanation": "category equal ('small' / 'small')"
+              },
+              {
+                "attribute": "width_m",
+                "weight": 1.0,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": "not measured by the application"
+                },
+                "explanation": "width_m unavailable; counts as 0"
+              },
+              {
+                "attribute": "contact_aperture_m",
+                "weight": 1.0,
+                "status": "missing_in_query",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "estimated",
+                  "value": 0.029993232414583383,
+                  "unit": "m",
+                  "note": "median finger aperture over the observation window after closing (free-motion calibration; not exact while the fingers touch an object)"
+                },
+                "explanation": "contact_aperture_m unavailable; counts as 0"
+              },
+              {
+                "attribute": "mass_kg",
+                "weight": 0.5,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": "not measured by the application"
+                },
+                "explanation": "mass_kg unavailable; counts as 0"
+              },
+              {
+                "attribute": "friction",
+                "weight": 0.5,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": "not measured by the application"
+                },
+                "explanation": "friction unavailable; counts as 0"
+              },
+              {
+                "attribute": "shape",
+                "weight": 0.5,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": "not measured by the application"
+                },
+                "explanation": "shape unavailable; counts as 0"
+              },
+              {
+                "attribute": "support",
+                "weight": 0.25,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "explanation": "support unavailable; counts as 0"
+              },
+              {
+                "attribute": "external_load",
+                "weight": 0.25,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "explanation": "external_load unavailable; counts as 0"
+              },
+              {
+                "attribute": "execution",
+                "weight": 0.5,
+                "status": "missing_in_query",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "declared",
+                  "value": "simulation",
+                  "unit": "",
+                  "note": ""
+                },
+                "explanation": "execution unavailable; counts as 0"
+              }
+            ],
+            "missing": [
+              "width_m",
+              "contact_aperture_m",
+              "mass_kg",
+              "friction",
+              "shape",
+              "support",
+              "external_load",
+              "execution"
+            ],
+            "compatibility": {
+              "compatible": true,
+              "reasons": []
+            },
+            "reliability": {
+              "outcome_label": "unknown",
+              "reliability": "indirect",
+              "evidence_types": [
+                "aperture_series",
+                "command_execution",
+                "task_context"
+              ],
+              "indications": [],
+              "observations_valid": true
+            },
+            "reasons": [
+              "category equal ('small' / 'small')",
+              "width_m unavailable; counts as 0",
+              "contact_aperture_m unavailable; counts as 0",
+              "mass_kg unavailable; counts as 0",
+              "friction unavailable; counts as 0",
+              "shape unavailable; counts as 0",
+              "support unavailable; counts as 0",
+              "external_load unavailable; counts as 0",
+              "execution unavailable; counts as 0",
+              "outcome unknown (indirect evidence); not used in the score"
+            ]
+          }
+        ],
+        "rejected": [
+          {
+            "experience_id": "exp-5f3dc03b573d40e7064b79c17c0ba237",
+            "reasons": [
+              "gripper robotiq_2f85 is not franka_hand (no cross-gripper transfer)",
+              "effort semantics driver_torque_limit [N*m] are not actuator_tendon_force_limit [N]",
+              "speed semantics driver_reference_speed [rad/s] are not finger_reference_speed [m/s]",
+              "hardware configuration robotiq_2f85/trajectory/driver_torque_limit[N*m]/driver_reference_speed[rad/s]/none is not supported"
+            ]
+          },
+          {
+            "experience_id": "exp-f31e3c28e9b986eb3bf17601308cee00",
+            "reasons": [
+              "gripper robotiq_2f85 is not franka_hand (no cross-gripper transfer)",
+              "effort semantics driver_torque_limit [N*m] are not actuator_tendon_force_limit [N]",
+              "speed semantics driver_reference_speed [rad/s] are not finger_reference_speed [m/s]",
+              "hardware configuration robotiq_2f85/trajectory/driver_torque_limit[N*m]/driver_reference_speed[rad/s]/none is not supported"
+            ]
+          },
+          {
+            "experience_id": "exp-cf07719558c7893588deb762f486cd49",
+            "reasons": [
+              "gripper robotiq_2f85 is not franka_hand (no cross-gripper transfer)",
+              "effort semantics driver_torque_limit [N*m] are not actuator_tendon_force_limit [N]",
+              "speed semantics driver_reference_speed [rad/s] are not finger_reference_speed [m/s]",
+              "hardware configuration robotiq_2f85/trajectory/driver_torque_limit[N*m]/driver_reference_speed[rad/s]/none is not supported"
+            ]
+          },
+          {
+            "experience_id": "exp-946003253deefff9f468b4cbafc78ed6",
+            "reasons": [
+              "gripper robotiq_2f85 is not franka_hand (no cross-gripper transfer)",
+              "effort semantics driver_torque_limit [N*m] are not actuator_tendon_force_limit [N]",
+              "speed semantics driver_reference_speed [rad/s] are not finger_reference_speed [m/s]",
+              "hardware configuration robotiq_2f85/trajectory/driver_torque_limit[N*m]/driver_reference_speed[rad/s]/none is not supported"
+            ]
+          },
+          {
+            "experience_id": "exp-e88fa4108141f5a4943f8f3a302b1285",
+            "reasons": [
+              "hardware configuration franka_hand/trajectory/actuator_tendon_force_limit[N]/finger_reference_speed[m/s]/sensing-calibration-v1 is not supported"
+            ]
+          },
+          {
+            "experience_id": "exp-09ce3afe25081744b40ccd5c9b39d33d",
+            "reasons": [
+              "hardware configuration franka_hand/trajectory/actuator_tendon_force_limit[N]/finger_reference_speed[m/s]/sensing-calibration-v1 is not supported"
+            ]
+          },
+          {
+            "experience_id": "exp-a31f0aab6bd94d96a930512156810885",
+            "reasons": [
+              "hardware configuration franka_hand/trajectory/actuator_tendon_force_limit[N]/finger_reference_speed[m/s]/sensing-calibration-v1 is not supported"
+            ]
+          },
+          {
+            "experience_id": "exp-996bb774ffcb155f6210e868b5a29c1a",
+            "reasons": [
+              "hardware configuration franka_hand/trajectory/actuator_tendon_force_limit[N]/finger_reference_speed[m/s]/sensing-calibration-v1 is not supported"
+            ]
+          },
+          {
+            "experience_id": "exp-47f7618da4a46ccf8c6d02210eaffdd3",
+            "reasons": [
+              "gripper robotiq_2f85 is not franka_hand (no cross-gripper transfer)",
+              "effort semantics driver_torque_limit [N*m] are not actuator_tendon_force_limit [N]",
+              "speed semantics driver_reference_speed [rad/s] are not finger_reference_speed [m/s]",
+              "hardware configuration robotiq_2f85/trajectory/driver_torque_limit[N*m]/driver_reference_speed[rad/s]/sensing-calibration-v1 is not supported"
+            ]
+          },
+          {
+            "experience_id": "exp-a33a98733c3f46de7d5b5c26506dfb78",
+            "reasons": [
+              "gripper robotiq_2f85 is not franka_hand (no cross-gripper transfer)",
+              "effort semantics driver_torque_limit [N*m] are not actuator_tendon_force_limit [N]",
+              "speed semantics driver_reference_speed [rad/s] are not finger_reference_speed [m/s]",
+              "hardware configuration robotiq_2f85/trajectory/driver_torque_limit[N*m]/driver_reference_speed[rad/s]/sensing-calibration-v1 is not supported"
+            ]
+          },
+          {
+            "experience_id": "exp-28488a394d1aecfaa271442b306340ef",
+            "reasons": [
+              "gripper robotiq_2f85 is not franka_hand (no cross-gripper transfer)",
+              "effort semantics driver_torque_limit [N*m] are not actuator_tendon_force_limit [N]",
+              "speed semantics driver_reference_speed [rad/s] are not finger_reference_speed [m/s]",
+              "hardware configuration robotiq_2f85/trajectory/driver_torque_limit[N*m]/driver_reference_speed[rad/s]/sensing-calibration-v1 is not supported"
+            ]
+          },
+          {
+            "experience_id": "exp-a9c8676e6c9aa3ab0440e81763bd7093",
+            "reasons": [
+              "gripper robotiq_2f85 is not franka_hand (no cross-gripper transfer)",
+              "effort semantics driver_torque_limit [N*m] are not actuator_tendon_force_limit [N]",
+              "speed semantics driver_reference_speed [rad/s] are not finger_reference_speed [m/s]",
+              "hardware configuration robotiq_2f85/trajectory/driver_torque_limit[N*m]/driver_reference_speed[rad/s]/sensing-calibration-v1 is not supported"
+            ]
+          }
+        ],
+        "note": "past experiences and explanations only; no recommendation"
+      }
+    },
+    "robotiq_2f85": {
+      "query_object": {
+        "category": {
+          "source": "declared",
+          "value": "small",
+          "unit": "",
+          "note": "declared by the task"
+        }
+      },
+      "retrieval": {
+        "weights": {
+          "version": "structured-similarity/0",
+          "status": "provisional",
+          "weights": {
+            "category": 1.0,
+            "width_m": 1.0,
+            "contact_aperture_m": 1.0,
+            "mass_kg": 0.5,
+            "friction": 0.5,
+            "shape": 0.5,
+            "support": 0.25,
+            "external_load": 0.25,
+            "execution": 0.5
+          },
+          "scales": {
+            "width_m": 0.02,
+            "contact_aperture_m": 0.02,
+            "mass_kg": 0.2,
+            "friction": 0.5
+          }
+        },
+        "k": 3,
+        "ranked": [
+          {
+            "rank": 1,
+            "experience_id": "exp-946003253deefff9f468b4cbafc78ed6",
+            "trial_ref": "trial-840a4d0529b74ec61f607b5d",
+            "score": 0.18181818181818182,
+            "coverage": 0.18181818181818182,
+            "components": [
+              {
+                "attribute": "category",
+                "weight": 1.0,
+                "status": "compared",
+                "similarity": 1.0,
+                "contribution": 1.0,
+                "query": {
+                  "source": "declared",
+                  "value": "small",
+                  "unit": "",
+                  "note": "declared by the task"
+                },
+                "experience": {
+                  "source": "declared",
+                  "value": "small",
+                  "unit": "",
+                  "note": "declared by the task"
+                },
+                "explanation": "category equal ('small' / 'small')"
+              },
+              {
+                "attribute": "width_m",
+                "weight": 1.0,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": "not measured by the application"
+                },
+                "explanation": "width_m unavailable; counts as 0"
+              },
+              {
+                "attribute": "contact_aperture_m",
+                "weight": 1.0,
+                "status": "missing_in_query",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "estimated",
+                  "value": 0.04125731812575087,
+                  "unit": "m",
+                  "note": "median finger aperture over the observation window after closing (free-motion calibration; not exact while the fingers touch an object)"
+                },
+                "explanation": "contact_aperture_m unavailable; counts as 0"
+              },
+              {
+                "attribute": "mass_kg",
+                "weight": 0.5,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": "not measured by the application"
+                },
+                "explanation": "mass_kg unavailable; counts as 0"
+              },
+              {
+                "attribute": "friction",
+                "weight": 0.5,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": "not measured by the application"
+                },
+                "explanation": "friction unavailable; counts as 0"
+              },
+              {
+                "attribute": "shape",
+                "weight": 0.5,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": "not measured by the application"
+                },
+                "explanation": "shape unavailable; counts as 0"
+              },
+              {
+                "attribute": "support",
+                "weight": 0.25,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "explanation": "support unavailable; counts as 0"
+              },
+              {
+                "attribute": "external_load",
+                "weight": 0.25,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "explanation": "external_load unavailable; counts as 0"
+              },
+              {
+                "attribute": "execution",
+                "weight": 0.5,
+                "status": "missing_in_query",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "declared",
+                  "value": "simulation",
+                  "unit": "",
+                  "note": ""
+                },
+                "explanation": "execution unavailable; counts as 0"
+              }
+            ],
+            "missing": [
+              "width_m",
+              "contact_aperture_m",
+              "mass_kg",
+              "friction",
+              "shape",
+              "support",
+              "external_load",
+              "execution"
+            ],
+            "compatibility": {
+              "compatible": true,
+              "reasons": []
+            },
+            "reliability": {
+              "outcome_label": "unknown",
+              "reliability": "indirect",
+              "evidence_types": [
+                "aperture_series",
+                "command_execution",
+                "task_context"
+              ],
+              "indications": [],
+              "observations_valid": true
+            },
+            "reasons": [
+              "category equal ('small' / 'small')",
+              "width_m unavailable; counts as 0",
+              "contact_aperture_m unavailable; counts as 0",
+              "mass_kg unavailable; counts as 0",
+              "friction unavailable; counts as 0",
+              "shape unavailable; counts as 0",
+              "support unavailable; counts as 0",
+              "external_load unavailable; counts as 0",
+              "execution unavailable; counts as 0",
+              "outcome unknown (indirect evidence); not used in the score"
+            ]
+          },
+          {
+            "rank": 2,
+            "experience_id": "exp-cf07719558c7893588deb762f486cd49",
+            "trial_ref": "trial-30653262be3ca5d31289f92e",
+            "score": 0.18181818181818182,
+            "coverage": 0.18181818181818182,
+            "components": [
+              {
+                "attribute": "category",
+                "weight": 1.0,
+                "status": "compared",
+                "similarity": 1.0,
+                "contribution": 1.0,
+                "query": {
+                  "source": "declared",
+                  "value": "small",
+                  "unit": "",
+                  "note": "declared by the task"
+                },
+                "experience": {
+                  "source": "declared",
+                  "value": "small",
+                  "unit": "",
+                  "note": "declared by the task"
+                },
+                "explanation": "category equal ('small' / 'small')"
+              },
+              {
+                "attribute": "width_m",
+                "weight": 1.0,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": "not measured by the application"
+                },
+                "explanation": "width_m unavailable; counts as 0"
+              },
+              {
+                "attribute": "contact_aperture_m",
+                "weight": 1.0,
+                "status": "missing_in_query",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "estimated",
+                  "value": 0.04124645694085421,
+                  "unit": "m",
+                  "note": "median finger aperture over the observation window after closing (free-motion calibration; not exact while the fingers touch an object)"
+                },
+                "explanation": "contact_aperture_m unavailable; counts as 0"
+              },
+              {
+                "attribute": "mass_kg",
+                "weight": 0.5,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": "not measured by the application"
+                },
+                "explanation": "mass_kg unavailable; counts as 0"
+              },
+              {
+                "attribute": "friction",
+                "weight": 0.5,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": "not measured by the application"
+                },
+                "explanation": "friction unavailable; counts as 0"
+              },
+              {
+                "attribute": "shape",
+                "weight": 0.5,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": "not measured by the application"
+                },
+                "explanation": "shape unavailable; counts as 0"
+              },
+              {
+                "attribute": "support",
+                "weight": 0.25,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "explanation": "support unavailable; counts as 0"
+              },
+              {
+                "attribute": "external_load",
+                "weight": 0.25,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "explanation": "external_load unavailable; counts as 0"
+              },
+              {
+                "attribute": "execution",
+                "weight": 0.5,
+                "status": "missing_in_query",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "declared",
+                  "value": "simulation",
+                  "unit": "",
+                  "note": ""
+                },
+                "explanation": "execution unavailable; counts as 0"
+              }
+            ],
+            "missing": [
+              "width_m",
+              "contact_aperture_m",
+              "mass_kg",
+              "friction",
+              "shape",
+              "support",
+              "external_load",
+              "execution"
+            ],
+            "compatibility": {
+              "compatible": true,
+              "reasons": []
+            },
+            "reliability": {
+              "outcome_label": "unknown",
+              "reliability": "indirect",
+              "evidence_types": [
+                "aperture_series",
+                "command_execution",
+                "task_context"
+              ],
+              "indications": [],
+              "observations_valid": true
+            },
+            "reasons": [
+              "category equal ('small' / 'small')",
+              "width_m unavailable; counts as 0",
+              "contact_aperture_m unavailable; counts as 0",
+              "mass_kg unavailable; counts as 0",
+              "friction unavailable; counts as 0",
+              "shape unavailable; counts as 0",
+              "support unavailable; counts as 0",
+              "external_load unavailable; counts as 0",
+              "execution unavailable; counts as 0",
+              "outcome unknown (indirect evidence); not used in the score"
+            ]
+          },
+          {
+            "rank": 3,
+            "experience_id": "exp-f31e3c28e9b986eb3bf17601308cee00",
+            "trial_ref": "trial-944f43897e1f8e0826c216c0",
+            "score": 0.18181818181818182,
+            "coverage": 0.18181818181818182,
+            "components": [
+              {
+                "attribute": "category",
+                "weight": 1.0,
+                "status": "compared",
+                "similarity": 1.0,
+                "contribution": 1.0,
+                "query": {
+                  "source": "declared",
+                  "value": "small",
+                  "unit": "",
+                  "note": "declared by the task"
+                },
+                "experience": {
+                  "source": "declared",
+                  "value": "small",
+                  "unit": "",
+                  "note": "declared by the task"
+                },
+                "explanation": "category equal ('small' / 'small')"
+              },
+              {
+                "attribute": "width_m",
+                "weight": 1.0,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": "not measured by the application"
+                },
+                "explanation": "width_m unavailable; counts as 0"
+              },
+              {
+                "attribute": "contact_aperture_m",
+                "weight": 1.0,
+                "status": "missing_in_query",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "estimated",
+                  "value": 0.0290357781948645,
+                  "unit": "m",
+                  "note": "median finger aperture over the observation window after closing (free-motion calibration; not exact while the fingers touch an object)"
+                },
+                "explanation": "contact_aperture_m unavailable; counts as 0"
+              },
+              {
+                "attribute": "mass_kg",
+                "weight": 0.5,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": "not measured by the application"
+                },
+                "explanation": "mass_kg unavailable; counts as 0"
+              },
+              {
+                "attribute": "friction",
+                "weight": 0.5,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": "not measured by the application"
+                },
+                "explanation": "friction unavailable; counts as 0"
+              },
+              {
+                "attribute": "shape",
+                "weight": 0.5,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": "not measured by the application"
+                },
+                "explanation": "shape unavailable; counts as 0"
+              },
+              {
+                "attribute": "support",
+                "weight": 0.25,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "explanation": "support unavailable; counts as 0"
+              },
+              {
+                "attribute": "external_load",
+                "weight": 0.25,
+                "status": "missing_in_both",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "explanation": "external_load unavailable; counts as 0"
+              },
+              {
+                "attribute": "execution",
+                "weight": 0.5,
+                "status": "missing_in_query",
+                "similarity": 0.0,
+                "contribution": 0.0,
+                "query": {
+                  "source": "unavailable",
+                  "value": null,
+                  "unit": "",
+                  "note": ""
+                },
+                "experience": {
+                  "source": "declared",
+                  "value": "simulation",
+                  "unit": "",
+                  "note": ""
+                },
+                "explanation": "execution unavailable; counts as 0"
+              }
+            ],
+            "missing": [
+              "width_m",
+              "contact_aperture_m",
+              "mass_kg",
+              "friction",
+              "shape",
+              "support",
+              "external_load",
+              "execution"
+            ],
+            "compatibility": {
+              "compatible": true,
+              "reasons": []
+            },
+            "reliability": {
+              "outcome_label": "unknown",
+              "reliability": "indirect",
+              "evidence_types": [
+                "aperture_series",
+                "command_execution",
+                "task_context"
+              ],
+              "indications": [],
+              "observations_valid": true
+            },
+            "reasons": [
+              "category equal ('small' / 'small')",
+              "width_m unavailable; counts as 0",
+              "contact_aperture_m unavailable; counts as 0",
+              "mass_kg unavailable; counts as 0",
+              "friction unavailable; counts as 0",
+              "shape unavailable; counts as 0",
+              "support unavailable; counts as 0",
+              "external_load unavailable; counts as 0",
+              "execution unavailable; counts as 0",
+              "outcome unknown (indirect evidence); not used in the score"
+            ]
+          }
+        ],
+        "rejected": [
+          {
+            "experience_id": "exp-73119d4f6c2bb3dedd37c97fdfe9b303",
+            "reasons": [
+              "gripper franka_hand is not robotiq_2f85 (no cross-gripper transfer)",
+              "effort semantics actuator_tendon_force_limit [N] are not driver_torque_limit [N*m]",
+              "speed semantics finger_reference_speed [m/s] are not driver_reference_speed [rad/s]",
+              "hardware configuration franka_hand/trajectory/actuator_tendon_force_limit[N]/finger_reference_speed[m/s]/none is not supported"
+            ]
+          },
+          {
+            "experience_id": "exp-f424aa424daa320687685df16d9b2e41",
+            "reasons": [
+              "gripper franka_hand is not robotiq_2f85 (no cross-gripper transfer)",
+              "effort semantics actuator_tendon_force_limit [N] are not driver_torque_limit [N*m]",
+              "speed semantics finger_reference_speed [m/s] are not driver_reference_speed [rad/s]",
+              "hardware configuration franka_hand/trajectory/actuator_tendon_force_limit[N]/finger_reference_speed[m/s]/none is not supported"
+            ]
+          },
+          {
+            "experience_id": "exp-a5d88396a9ca79915dd1d25736d2df5b",
+            "reasons": [
+              "gripper franka_hand is not robotiq_2f85 (no cross-gripper transfer)",
+              "effort semantics actuator_tendon_force_limit [N] are not driver_torque_limit [N*m]",
+              "speed semantics finger_reference_speed [m/s] are not driver_reference_speed [rad/s]",
+              "hardware configuration franka_hand/trajectory/actuator_tendon_force_limit[N]/finger_reference_speed[m/s]/none is not supported"
+            ]
+          },
+          {
+            "experience_id": "exp-c15e594ebcca2ff3cf794c992510b79a",
+            "reasons": [
+              "gripper franka_hand is not robotiq_2f85 (no cross-gripper transfer)",
+              "effort semantics actuator_tendon_force_limit [N] are not driver_torque_limit [N*m]",
+              "speed semantics finger_reference_speed [m/s] are not driver_reference_speed [rad/s]",
+              "hardware configuration franka_hand/trajectory/actuator_tendon_force_limit[N]/finger_reference_speed[m/s]/none is not supported"
+            ]
+          },
+          {
+            "experience_id": "exp-e88fa4108141f5a4943f8f3a302b1285",
+            "reasons": [
+              "gripper franka_hand is not robotiq_2f85 (no cross-gripper transfer)",
+              "effort semantics actuator_tendon_force_limit [N] are not driver_torque_limit [N*m]",
+              "speed semantics finger_reference_speed [m/s] are not driver_reference_speed [rad/s]",
+              "hardware configuration franka_hand/trajectory/actuator_tendon_force_limit[N]/finger_reference_speed[m/s]/sensing-calibration-v1 is not supported"
+            ]
+          },
+          {
+            "experience_id": "exp-09ce3afe25081744b40ccd5c9b39d33d",
+            "reasons": [
+              "gripper franka_hand is not robotiq_2f85 (no cross-gripper transfer)",
+              "effort semantics actuator_tendon_force_limit [N] are not driver_torque_limit [N*m]",
+              "speed semantics finger_reference_speed [m/s] are not driver_reference_speed [rad/s]",
+              "hardware configuration franka_hand/trajectory/actuator_tendon_force_limit[N]/finger_reference_speed[m/s]/sensing-calibration-v1 is not supported"
+            ]
+          },
+          {
+            "experience_id": "exp-a31f0aab6bd94d96a930512156810885",
+            "reasons": [
+              "gripper franka_hand is not robotiq_2f85 (no cross-gripper transfer)",
+              "effort semantics actuator_tendon_force_limit [N] are not driver_torque_limit [N*m]",
+              "speed semantics finger_reference_speed [m/s] are not driver_reference_speed [rad/s]",
+              "hardware configuration franka_hand/trajectory/actuator_tendon_force_limit[N]/finger_reference_speed[m/s]/sensing-calibration-v1 is not supported"
+            ]
+          },
+          {
+            "experience_id": "exp-996bb774ffcb155f6210e868b5a29c1a",
+            "reasons": [
+              "gripper franka_hand is not robotiq_2f85 (no cross-gripper transfer)",
+              "effort semantics actuator_tendon_force_limit [N] are not driver_torque_limit [N*m]",
+              "speed semantics finger_reference_speed [m/s] are not driver_reference_speed [rad/s]",
+              "hardware configuration franka_hand/trajectory/actuator_tendon_force_limit[N]/finger_reference_speed[m/s]/sensing-calibration-v1 is not supported"
+            ]
+          },
+          {
+            "experience_id": "exp-47f7618da4a46ccf8c6d02210eaffdd3",
+            "reasons": [
+              "hardware configuration robotiq_2f85/trajectory/driver_torque_limit[N*m]/driver_reference_speed[rad/s]/sensing-calibration-v1 is not supported"
+            ]
+          },
+          {
+            "experience_id": "exp-a33a98733c3f46de7d5b5c26506dfb78",
+            "reasons": [
+              "hardware configuration robotiq_2f85/trajectory/driver_torque_limit[N*m]/driver_reference_speed[rad/s]/sensing-calibration-v1 is not supported"
+            ]
+          },
+          {
+            "experience_id": "exp-28488a394d1aecfaa271442b306340ef",
+            "reasons": [
+              "hardware configuration robotiq_2f85/trajectory/driver_torque_limit[N*m]/driver_reference_speed[rad/s]/sensing-calibration-v1 is not supported"
+            ]
+          },
+          {
+            "experience_id": "exp-a9c8676e6c9aa3ab0440e81763bd7093",
+            "reasons": [
+              "hardware configuration robotiq_2f85/trajectory/driver_torque_limit[N*m]/driver_reference_speed[rad/s]/sensing-calibration-v1 is not supported"
+            ]
+          }
+        ],
+        "note": "past experiences and explanations only; no recommendation"
+      }
+    }
+  }
+}

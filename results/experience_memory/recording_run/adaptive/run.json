@@ -1,0 +1,28 @@
+{
+  "benchmark": "adaptive-grasping-benchmark/1",
+  "policy": "adaptive",
+  "comparator": "",
+  "description": {
+    "kind": "adaptive",
+    "config_schema": "adaptive-grasp-config/1",
+    "config_version": "1.0.0",
+    "config_status": "frozen",
+    "config_sha256": "fb8678f0ab15beb6400334c7063a1e15862e1541b36378dba96caeebf8dee6f9",
+    "adapts_within_trial": true,
+    "uses_memory": false
+  },
+  "scenario_set": "v2",
+  "support": "anchored",
+  "retention_rule": "evaluator-retention/2",
+  "load_delay_s": 0.2,
+  "load_segment_s": 0.05,
+  "trials": 8,
+  "problems": [],
+  "relaunches": 0,
+  "experiences": {
+    "database": "/tmp/claude-0/s/338968362234/scratchpad/exp_run/experiences.db",
+    "statuses": {
+      "inserted": 8
+    }
+  }
+}
