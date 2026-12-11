@@ -156,6 +156,27 @@ def test_a_slow_start_is_not_a_stall() -> None:
     assert assessments[-1].state is ContactState.FREE_MOTION
 
 
+@pytest.mark.parametrize('calibration', [FRANKA, ROBOTIQ], ids=lambda c: c.gripper_id)
+def test_drift_away_from_the_target_then_a_pause_is_not_a_stall(
+    calibration: SensingCalibration,
+) -> None:
+    # Fingers still settling open after an earlier opening command creep
+    # away from the target by more than the stall tolerance, then rest
+    # before the closing trajectory starts: no closing motion, no contact.
+    start, _, _ = COMMANDS[calibration.gripper_id]
+    away = (
+        -calibration.closing_sign
+        * 5
+        * DEFAULT_CONTACT[calibration.gripper_id].stall_motion_tolerance
+    )
+    samples = [(k * 0.01, start + away * k / 10) for k in range(11)] + [
+        (0.1 + k * 0.01, start + away) for k in range(1, 21)
+    ]
+    assessments = _run(calibration, stream(calibration, samples))
+    assert all(not a.potential_contact for a in assessments)
+    assert assessments[-1].state is ContactState.NOT_MOVING_YET
+
+
 def test_an_opening_command_is_not_assessed() -> None:
     monitor = ContactMonitor(
         FRANKA, ClosingCommand(0.01, 0.04, 0.1), DEFAULT_CONTACT['franka_hand']

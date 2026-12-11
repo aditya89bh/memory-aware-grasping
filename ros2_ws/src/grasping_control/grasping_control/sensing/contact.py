@@ -25,7 +25,9 @@ are *potentially* in contact with an object when, short of the commanded
 target and short of the calibrated closed stop,
 
 - they have stalled: moved by at most ``stall_motion_tolerance`` over the
-  last ``stall_window_s`` (50 ms), after having moved since the command; or
+  last ``stall_window_s`` (50 ms), after having moved toward the target
+  since the command (drift away from the target, such as fingers still
+  settling open, does not count); or
 - their finite-difference closing velocity has dropped below
   ``velocity_drop_fraction`` of the command's reference speed for
   ``velocity_confirm_samples`` consecutive estimates, after having
@@ -211,7 +213,13 @@ class ContactMonitor:
         self._samples.append((stamp, position))
         while self._samples[0][0] < stamp - self.config.stall_window_s - EPSILON_S:
             self._samples.popleft()
-        if abs(position - self.command.start) > self.config.stall_motion_tolerance:
+        # Moved: toward the target by more than the stall tolerance. Drift the
+        # other way (fingers still settling open after an earlier command)
+        # is not closing motion, so its end is not a stall.
+        if (
+            self.calibration.closing(position - self.command.start)
+            > self.config.stall_motion_tolerance
+        ):
             self._moved = True
         remaining = self.calibration.closing(self.command.target - position)
         to_stop = self.calibration.to_closed_stop(position)
@@ -239,7 +247,7 @@ class ContactMonitor:
             )
         if not self._moved:
             return self._assess(
-                stamp, ContactState.NOT_MOVING_YET, 'no motion since the command', *values
+                stamp, ContactState.NOT_MOVING_YET, 'no closing motion since the command', *values
             )
         return self._assess(stamp, ContactState.FREE_MOTION, 'moving', *values)
 
