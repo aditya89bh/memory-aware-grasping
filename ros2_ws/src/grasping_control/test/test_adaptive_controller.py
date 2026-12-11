@@ -79,6 +79,9 @@ class Rig:
     freeze_after: float | None = None  # s after OBSERVING starts
     lose_after: float | None = None  # s after OBSERVING starts
     observing_since: float | None = None
+    pause_at: float | None = None  # simulation time at which the simulation pauses
+    pause_for: float = 0.0  # s of wall time the simulation stays paused
+    paused: float = 0.0  # s of wall time spent paused so far (the controller's clock runs on)
 
     def run(self, **context: object) -> AdaptiveTrial:
         return self.controller.run(TaskContext.from_mapping({'trial_id': 'trial-1', **context}))
@@ -115,11 +118,19 @@ def rig(
     )
     gripper.publish()
     session = create_session(CATALOG, name, backend, gripper, observations, config_dir=CONFIG)
-    session.clock = lambda: observations.time
+    session.clock = lambda: observations.time + the.paused
     transitions: list[Transition] = []
     transport = effort or FakeEffortTransport()
 
     def sleep(dt: float) -> None:
+        if (
+            the.pause_at is not None
+            and observations.time >= the.pause_at
+            and the.paused < the.pause_for - 1e-9
+        ):
+            the.paused += dt  # wall time passes; simulation time and the joint state do not
+            session.poll()
+            return
         elapsed = the.since_observing()
         if the.lose_after is not None and elapsed is not None and elapsed >= the.lose_after:
             gripper.lose_object()
@@ -142,7 +153,7 @@ def rig(
         CALIBRATIONS,
         transport,
         sleep=sleep,
-        clock=lambda: observations.time,
+        clock=lambda: observations.time + the.paused,
         on_transition=seen,
     )
     the = Rig(gripper, session, controller, transport, observations, transitions)
@@ -266,6 +277,35 @@ def test_unusable_observations_end_the_trial(name: str) -> None:
     assert trial.termination is Termination.INVALID_OBSERVATIONS
     assert 'consecutive unusable observations' in trial.decisions[-1].reason
     assert operations(trial) == ['open', 'grasp']
+
+
+@GRIPPERS
+@pytest.mark.parametrize('pause_at', [10.15, 10.6])  # during the approach; after contact
+def test_a_paused_simulation_is_not_a_loss_of_observations(name: str, pause_at: float) -> None:
+    # 04E: the CI failure. The simulation stops advancing (descheduled or
+    # paused) for longer than max_invalid_observations polls of wall time:
+    # the same joint state is read again and again, but simulation time has
+    # not moved on, so no observation is missing. Before the fix this ended
+    # the trial with invalid_observations (11 consecutive, measured, duplicate).
+    the = rig(name, max_invalid_observations=5)
+    the.pause_at, the.pause_for = pause_at, 0.3  # 30 polls of 0.01 s
+    trial = the.run(object_category='medium')
+    assert trial.termination is Termination.WINDOW_ELAPSED, trial.decisions[-1].reason
+    assert the.paused == pytest.approx(0.3)
+    assert trial.final_state is S.COMPLETED
+    assert not any(d.kind == 'invalid_observations' for d in trial.decisions)
+
+
+@GRIPPERS
+def test_a_stream_stopped_on_a_running_clock_still_ends_the_trial_early(name: str) -> None:
+    # The counterpart: the clock runs, the joint state does not arrive. Each
+    # repeated stamp is overdue and counts; the limit holds at the same number
+    # of polls as before the fix.
+    the = rig(name, max_invalid_observations=5)
+    the.freeze_after = 0.2
+    trial = the.run(release_after=True)
+    assert trial.termination is Termination.INVALID_OBSERVATIONS
+    assert trial.decisions[-1].reason.startswith('6 consecutive unusable observations')
 
 
 def test_the_trial_duration_is_bounded() -> None:

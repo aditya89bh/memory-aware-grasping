@@ -58,7 +58,8 @@ Termination and fallback (C17): the trial ends, the grip is kept and
 nothing is released or re-grasped, on a failed or unresolved command, an
 empty closure, a potential loss, an unanswered adjustment (the effort
 limit is then unknown), more than ``max_invalid_observations``
-consecutive invalid or stale samples, or ``max_duration_s``. An
+consecutive invalid, stale or missing samples (missing: no new joint state
+although simulation time has moved on by a period), or ``max_duration_s``. An
 exhausted adjustment budget or a refused adjustment only stops further
 adjustment.
 """
@@ -139,8 +140,9 @@ class Sample:
         Return whether this is a valid, new observation with an uninterrupted velocity.
 
         A repeated stamp (no new joint state since the last period) is not
-        usable: a few in a row are sampling jitter, many mean the
-        observations stopped (``max_invalid_observations``).
+        usable: it has no velocity. It counts toward
+        ``max_invalid_observations`` only once a new joint state was due
+        (``_overdue``): many in a row then mean the observations stopped.
         """
         return self.position.valid and self.velocity.status not in (
             VelocityStatus.GAP,
@@ -792,6 +794,8 @@ class AdaptiveController:
         sample = self._sample(run)
         if sample.usable:
             run.invalid = 0
+        elif not _overdue(sample, run.parameters.period_s):
+            pass  # no new joint state yet, and none due: the simulation has not moved on
         else:
             run.invalid += 1
             if run.invalid > run.parameters.max_invalid_observations:
@@ -913,6 +917,29 @@ def decisions_use_current_observations(record: dict[str, object]) -> list[str]:
         elif stamp not in stamps:
             problems.append(f'decision {index} ({decision["kind"]}) uses a foreign sample')
     return problems
+
+
+def _overdue(sample: Sample, period_s: float) -> bool:
+    """
+    Return whether an unusable ``sample`` shows a missing observation.
+
+    Invalid, stale, out-of-range and gap samples always do. A repeated
+    stamp does only once the node's clock has moved at least one sampling
+    period past it, i.e. a newer joint state was due. Observations are
+    stamped, checked for staleness and differentiated in simulation time;
+    a repeated stamp whose age has not reached a period means the
+    simulation itself has not advanced (it ran slower than wall time, was
+    descheduled or paused), not that its observations were lost. Counting
+    those against the limit turned a CI scheduling stall of about 0.1 s of
+    wall time into ``invalid_observations`` (04E). A stopped stream on a
+    running clock still ages every poll and is counted as before; a stopped
+    clock is bounded by the command deadlines and ``max_duration_s``
+    (monotonic time).
+    """
+    if sample.velocity.status is not VelocityStatus.DUPLICATE:
+        return True
+    age = sample.position.age
+    return age is None or age >= period_s - 1e-9
 
 
 def _completed(result: CommandResult) -> bool:
