@@ -71,6 +71,11 @@ if(BUILD_TESTING)
   ament_add_pytest_test(test_adaptive_state test/test_adaptive_state.py)
   ament_add_pytest_test(test_adaptive_controller test/test_adaptive_controller.py)
   ament_add_pytest_test(test_adaptive_records test/test_adaptive_records.py)
+  ament_add_pytest_test(test_experience_schema test/test_experience_schema.py)
+  ament_add_pytest_test(test_experience_conversion test/test_experience_conversion.py)
+  ament_add_pytest_test(test_experience_store test/test_experience_store.py)
+  ament_add_pytest_test(test_experience_similarity test/test_experience_similarity.py)
+  ament_add_pytest_test(test_experience_pipeline test/test_experience_pipeline.py)
 
   # ROS 2 launch tests, each in an isolated ROS domain (as in grasping_simulation).
   find_package(ament_cmake_ros REQUIRED)
