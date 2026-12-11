@@ -34,6 +34,9 @@ specifications):
   the versioned experience schema, conversion from application records,
   the SQLite store, explainable structured retrieval and optional
   recording, with no influence on grasp decisions, assignment 04C.
+- [integration-branch-stabilisation-results.md](integration-branch-stabilisation-results.md):
+  integrity of the integration branch, the root cause and fix of the
+  adaptive launch test failure, regression and CI results, assignment 04E.
 
 Proposals awaiting a decision (not specifications):
 
