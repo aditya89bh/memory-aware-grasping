@@ -136,6 +136,11 @@ class RobotiqAdapter(GripperAdapter):
     """Translation between application quantities and the Robotiq 2F-85."""
 
     GRIPPER_ID = 'robotiq_2f85'
+    # The open stop settles up to 1.6e-3 rad below 0; closing on nothing at
+    # the 5 N*m maximum the linkage stops the driver at 0.789 rad, inside
+    # the 0.8 rad range. Beyond 5e-3 rad outside the range the reading is
+    # not a resting joint.
+    POSITION_STOP_TOLERANCE = OPEN_STOP_TOLERANCE  # rad
 
     @classmethod
     def with_calibration(
@@ -231,21 +236,28 @@ class RobotiqAdapter(GripperAdapter):
     def _aperture(self, driver: Reading) -> Reading:
         if self.calibration is None:
             return Reading(ReadingStatus.UNAVAILABLE, 'm', reason='no aperture calibration loaded')
+        if driver.status is ReadingStatus.OUT_OF_RANGE:
+            reason = f'no opening for an out-of-range driver angle ({driver.reason})'
+            return Reading(ReadingStatus.INVALID, 'm', reason=reason)
         if driver.value is None:
             return Reading(driver.status, 'm', reason=driver.reason)
         # A stale angle gives a stale estimate; a current one an estimate.
         stale = driver.status is ReadingStatus.STALE
         status = ReadingStatus.STALE if stale else ReadingStatus.ESTIMATED
-        if driver.value < -OPEN_STOP_TOLERANCE:
-            reason = f'driver angle {driver.value} rad is below the calibrated range'
-            return Reading(ReadingStatus.INVALID, 'm', reason=reason)
         if driver.value < 0.0:
             # The open stop: the position controller settles a hair below 0 rad.
             reason = f'at the open stop (driver {driver.value:.2e} rad)'
             opening = self.calibration.max_opening
             return Reading(status, 'm', opening, _join(driver.reason, reason, ESTIMATE_NOTE))
         if driver.value > self.calibration.closed_angle:
-            reason = 'pads against each other (driver beyond the calibrated range)'
+            # Physically meaningful: the pads touch, the opening is 0. How far
+            # the driver went past that (the squeeze) is not an opening; it is
+            # kept in the driver reading and stated here, not hidden.
+            past = driver.value - self.calibration.closed_angle
+            reason = (
+                f'pads against each other: driver {past:.4f} rad past the calibrated '
+                f'contact angle {self.calibration.closed_angle} rad'
+            )
             return Reading(status, 'm', 0.0, _join(driver.reason, reason))
         opening = self.calibration.opening(driver.value)
         return Reading(status, 'm', opening, _join(driver.reason, ESTIMATE_NOTE))

@@ -1,0 +1,516 @@
+{
+ "definitions": {
+  "calibration": {
+   "franka_hand": {
+    "closed_stop": 0.0,
+    "closed_stop_tolerance": 0.0005,
+    "closing_sign": -1.0,
+    "gripper_id": "franka_hand",
+    "joint": "finger_joint1",
+    "mechanical_stop": null,
+    "open_stop": 0.04,
+    "provenance": "results/observation_validity/stops.json and results/adaptive_sensing/contact_detection.json (04A): empty closures end at most 0.65 mm per finger below 0 under position control; 0.5 mm gate",
+    "unit": "m",
+    "version": "sensing-calibration-v1"
+   },
+   "robotiq_2f85": {
+    "closed_stop": 0.776,
+    "closed_stop_tolerance": 0.02,
+    "closing_sign": 1.0,
+    "gripper_id": "robotiq_2f85",
+    "joint": "left_driver_joint",
+    "mechanical_stop": 0.789,
+    "open_stop": 0.0,
+    "provenance": "config/robotiq_2f85_aperture.yaml (pad-contact angle 0.776 rad) and results/observation_validity/stops.json (linkage stop 0.789 rad at 5 N*m)",
+    "unit": "rad",
+    "version": "sensing-calibration-v1"
+   }
+  },
+  "contact": {
+   "franka_hand": {
+    "stall_motion_tolerance": 5e-05,
+    "stall_window_s": 0.05,
+    "target_tolerance": 0.002,
+    "velocity_confirm_samples": 2,
+    "velocity_drop_fraction": 0.5
+   },
+   "robotiq_2f85": {
+    "stall_motion_tolerance": 0.0025000000000000005,
+    "stall_window_s": 0.05,
+    "target_tolerance": 0.01,
+    "velocity_confirm_samples": 2,
+    "velocity_drop_fraction": 0.5
+   }
+  },
+  "degraded": "10 % lost, 10 % duplicated, 0-50 ms receipt delay (seeded)",
+  "loss": {
+   "franka_hand": {
+    "loss_motion": 0.005,
+    "loss_velocity": 0.2,
+    "velocity_confirm_samples": 2
+   },
+   "robotiq_2f85": {
+    "loss_motion": 0.1,
+    "loss_velocity": 0.5,
+    "velocity_confirm_samples": 2
+   }
+  },
+  "onset_slack_s": 0.01,
+  "resolution": {
+   "franka_hand": 5e-05,
+   "robotiq_2f85": 0.0031372549019607846
+  },
+  "variants": [
+   "nominal",
+   "rate_50hz",
+   "quantised",
+   "degraded"
+  ]
+ },
+ "variants": {
+  "degraded": {
+   "franka_hand": {
+    "contact": {
+     "by_detector": {
+      "stall": 1,
+      "velocity_drop": 179
+     },
+     "detected": 180,
+     "early": [],
+     "latency_s": {
+      "max": 0.07000000000000006,
+      "median": 0.020000000000000018,
+      "min": 0.0,
+      "p95": 0.030000000000000027
+     },
+     "missed": [],
+     "trials": 180
+    },
+    "empty_closures": {
+     "false_alarms": [],
+     "final_states": {
+      "at_closed_stop": 550,
+      "at_target": 6,
+      "free_motion": 182,
+      "indeterminate": 96,
+      "not_moving_yet": 4
+     },
+     "trials": 6
+    },
+    "loss": {
+     "detected": 12,
+     "false_positives": [],
+     "latency_s": {
+      "max": 0.06999999999999873,
+      "median": 0.039999999999998814,
+      "min": 0.009999999999998899,
+      "p95": 0.05999999999999983
+     },
+     "loss_trials": 12,
+     "other_trials": 168
+    },
+    "retention": {
+     "agree": 180,
+     "disagree": [],
+     "scored": 180,
+     "unknown": []
+    }
+   },
+   "robotiq_2f85": {
+    "contact": {
+     "by_detector": {
+      "velocity_drop": 172
+     },
+     "detected": 172,
+     "early": [],
+     "latency_s": {
+      "max": 0.10000000000000009,
+      "median": 0.040000000000000036,
+      "min": 0.010000000000000009,
+      "p95": 0.08000000000000007
+     },
+     "missed": [],
+     "trials": 172
+    },
+    "empty_closures": {
+     "false_alarms": [],
+     "final_states": {
+      "at_closed_stop": 500,
+      "free_motion": 301,
+      "indeterminate": 103,
+      "not_moving_yet": 2
+     },
+     "trials": 6
+    },
+    "loss": {
+     "detected": 2,
+     "false_positives": [
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_5n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-lateral_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_5n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-lateral_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_5n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-lateral_2n5"
+     ],
+     "latency_s": {
+      "max": 0.019999999999997797,
+      "median": 0.019999999999997797,
+      "min": 0.019999999999997797,
+      "p95": 0.019999999999997797
+     },
+     "loss_trials": 2,
+     "other_trials": 170
+    },
+    "retention": {
+     "agree": 171,
+     "disagree": [
+      {
+       "criterion_v2": "excessive_displacement",
+       "evidence": "consistent_with_retention",
+       "trial_id": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_2n5"
+      }
+     ],
+     "scored": 172,
+     "unknown": []
+    }
+   }
+  },
+  "nominal": {
+   "franka_hand": {
+    "contact": {
+     "by_detector": {
+      "velocity_drop": 180
+     },
+     "detected": 180,
+     "early": [],
+     "latency_s": {
+      "max": 0.040000000000000036,
+      "median": 0.010000000000000009,
+      "min": 0.0,
+      "p95": 0.020000000000000018
+     },
+     "missed": [],
+     "trials": 180
+    },
+    "empty_closures": {
+     "false_alarms": [],
+     "final_states": {
+      "at_closed_stop": 608,
+      "at_target": 6,
+      "free_motion": 204,
+      "not_moving_yet": 4
+     },
+     "trials": 6
+    },
+    "loss": {
+     "detected": 12,
+     "false_positives": [],
+     "latency_s": {
+      "max": 0.05999999999999983,
+      "median": 0.039999999999998814,
+      "min": 0.009999999999998899,
+      "p95": 0.05999999999999983
+     },
+     "loss_trials": 12,
+     "other_trials": 168
+    },
+    "retention": {
+     "agree": 180,
+     "disagree": [],
+     "scored": 180,
+     "unknown": []
+    }
+   },
+   "robotiq_2f85": {
+    "contact": {
+     "by_detector": {
+      "velocity_drop": 172
+     },
+     "detected": 172,
+     "early": [],
+     "latency_s": {
+      "max": 0.10000000000000009,
+      "median": 0.040000000000000036,
+      "min": 0.010000000000000009,
+      "p95": 0.08000000000000007
+     },
+     "missed": [],
+     "trials": 172
+    },
+    "empty_closures": {
+     "false_alarms": [],
+     "final_states": {
+      "at_closed_stop": 558,
+      "free_motion": 328,
+      "not_moving_yet": 2
+     },
+     "trials": 6
+    },
+    "loss": {
+     "detected": 2,
+     "false_positives": [
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_5n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-lateral_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_5n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-lateral_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_5n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-lateral_2n5"
+     ],
+     "latency_s": {
+      "max": 0.019999999999997797,
+      "median": 0.019999999999997797,
+      "min": 0.019999999999997797,
+      "p95": 0.019999999999997797
+     },
+     "loss_trials": 2,
+     "other_trials": 170
+    },
+    "retention": {
+     "agree": 171,
+     "disagree": [
+      {
+       "criterion_v2": "excessive_displacement",
+       "evidence": "consistent_with_retention",
+       "trial_id": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_2n5"
+      }
+     ],
+     "scored": 172,
+     "unknown": []
+    }
+   }
+  },
+  "quantised": {
+   "franka_hand": {
+    "contact": {
+     "by_detector": {
+      "velocity_drop": 180
+     },
+     "detected": 180,
+     "early": [],
+     "latency_s": {
+      "max": 0.040000000000000036,
+      "median": 0.010000000000000009,
+      "min": 0.0,
+      "p95": 0.020000000000000018
+     },
+     "missed": [],
+     "trials": 180
+    },
+    "empty_closures": {
+     "false_alarms": [],
+     "final_states": {
+      "at_closed_stop": 608,
+      "at_target": 6,
+      "free_motion": 204,
+      "not_moving_yet": 4
+     },
+     "trials": 6
+    },
+    "loss": {
+     "detected": 12,
+     "false_positives": [],
+     "latency_s": {
+      "max": 0.05999999999999983,
+      "median": 0.039999999999998814,
+      "min": 0.009999999999998899,
+      "p95": 0.05999999999999983
+     },
+     "loss_trials": 12,
+     "other_trials": 168
+    },
+    "retention": {
+     "agree": 180,
+     "disagree": [],
+     "scored": 180,
+     "unknown": []
+    }
+   },
+   "robotiq_2f85": {
+    "contact": {
+     "by_detector": {
+      "velocity_drop": 172
+     },
+     "detected": 172,
+     "early": [],
+     "latency_s": {
+      "max": 0.08000000000000007,
+      "median": 0.040000000000000036,
+      "min": 0.010000000000000009,
+      "p95": 0.07000000000000006
+     },
+     "missed": [],
+     "trials": 172
+    },
+    "empty_closures": {
+     "false_alarms": [],
+     "final_states": {
+      "at_closed_stop": 558,
+      "free_motion": 328,
+      "not_moving_yet": 2
+     },
+     "trials": 6
+    },
+    "loss": {
+     "detected": 2,
+     "false_positives": [
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_5n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-lateral_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_5n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-lateral_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_5n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-lateral_2n5"
+     ],
+     "latency_s": {
+      "max": 0.019999999999997797,
+      "median": 0.019999999999997797,
+      "min": 0.019999999999997797,
+      "p95": 0.019999999999997797
+     },
+     "loss_trials": 2,
+     "other_trials": 170
+    },
+    "retention": {
+     "agree": 171,
+     "disagree": [
+      {
+       "criterion_v2": "excessive_displacement",
+       "evidence": "consistent_with_retention",
+       "trial_id": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_2n5"
+      }
+     ],
+     "scored": 172,
+     "unknown": []
+    }
+   }
+  },
+  "rate_50hz": {
+   "franka_hand": {
+    "contact": {
+     "by_detector": {
+      "stall": 4,
+      "velocity_drop": 176
+     },
+     "detected": 180,
+     "early": [],
+     "latency_s": {
+      "max": 0.050000000000000044,
+      "median": 0.030000000000000027,
+      "min": 0.020000000000000018,
+      "p95": 0.050000000000000044
+     },
+     "missed": [],
+     "trials": 180
+    },
+    "empty_closures": {
+     "false_alarms": [],
+     "final_states": {
+      "at_closed_stop": 608,
+      "at_target": 6,
+      "free_motion": 204,
+      "not_moving_yet": 4
+     },
+     "trials": 6
+    },
+    "loss": {
+     "detected": 12,
+     "false_positives": [],
+     "latency_s": {
+      "max": 0.05999999999999983,
+      "median": 0.039999999999998814,
+      "min": 0.009999999999998899,
+      "p95": 0.05999999999999983
+     },
+     "loss_trials": 12,
+     "other_trials": 168
+    },
+    "retention": {
+     "agree": 180,
+     "disagree": [],
+     "scored": 180,
+     "unknown": []
+    }
+   },
+   "robotiq_2f85": {
+    "contact": {
+     "by_detector": {
+      "velocity_drop": 172
+     },
+     "detected": 172,
+     "early": [],
+     "latency_s": {
+      "max": 0.10000000000000009,
+      "median": 0.06000000000000005,
+      "min": 0.040000000000000036,
+      "p95": 0.10000000000000009
+     },
+     "missed": [],
+     "trials": 172
+    },
+    "empty_closures": {
+     "false_alarms": [],
+     "final_states": {
+      "at_closed_stop": 558,
+      "free_motion": 328,
+      "not_moving_yet": 2
+     },
+     "trials": 6
+    },
+    "loss": {
+     "detected": 2,
+     "false_positives": [
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_5n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-lateral_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_5n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-lateral_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_5n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-lateral_2n5"
+     ],
+     "latency_s": {
+      "max": 0.039999999999995595,
+      "median": 0.034999999999996145,
+      "min": 0.029999999999996696,
+      "p95": 0.039999999999995595
+     },
+     "loss_trials": 2,
+     "other_trials": 170
+    },
+    "retention": {
+     "agree": 171,
+     "disagree": [
+      {
+       "criterion_v2": "excessive_displacement",
+       "evidence": "consistent_with_retention",
+       "trial_id": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_2n5"
+      }
+     ],
+     "scored": 172,
+     "unknown": []
+    }
+   }
+  }
+ }
+}

@@ -265,6 +265,7 @@ def headless_scene(
     actuation: str = 'servo',
     removable_support: bool = False,
     support: str = 'free',
+    instrumented: bool = False,
 ) -> HeadlessSimulation:
     """
     Load a gripper scene in the MuJoCo Python bindings, gripper open.
@@ -273,6 +274,8 @@ def headless_scene(
     ``directory``); with None, the gripper's own ROS 2 scene. The gripper
     starts in the configuration the ROS 2 simulation starts in. A servo
     actuator holds that position; a force actuator starts at zero force.
+    ``instrumented`` adds the experimental fingertip touch sensors
+    (grasping_simulation.instrumented; off by default, never in ROS 2).
     """
     # Imported here: the launch file uses this module and must not need the
     # MuJoCo Python bindings (they are installed in the dev virtualenv only).
@@ -285,7 +288,14 @@ def headless_scene(
         path = write_scene(
             gripper, object_name, directory, mjcf_dir, actuation, removable_support, support
         )
-    sim = HeadlessSimulation(path)
+    if instrumented:
+        from grasping_simulation.instrumented import add_touch_sensors
+
+        spec = mujoco.MjSpec.from_file(str(path))
+        add_touch_sensors(spec, gripper)
+        sim = HeadlessSimulation.from_model(spec.compile(), str(path))
+    else:
+        sim = HeadlessSimulation(path)
     open_positions = dict(GRIPPERS[gripper].open_positions)
     for joint, position in open_positions.items():
         sim.data.joint(joint).qpos[0] = position

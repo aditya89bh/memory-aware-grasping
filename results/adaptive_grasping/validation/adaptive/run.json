@@ -1,0 +1,24 @@
+{
+  "benchmark": "adaptive-grasping-benchmark/1",
+  "policy": "adaptive",
+  "comparator": "",
+  "description": {
+    "kind": "adaptive",
+    "config_schema": "adaptive-grasp-config/1",
+    "config_version": "1.0.0",
+    "config_status": "frozen",
+    "config_sha256": "fb8678f0ab15beb6400334c7063a1e15862e1541b36378dba96caeebf8dee6f9",
+    "adapts_within_trial": true,
+    "uses_memory": false
+  },
+  "scenario_set": "v2",
+  "support": "anchored",
+  "retention_rule": "evaluator-retention/2",
+  "load_delay_s": 0.2,
+  "load_segment_s": 0.05,
+  "trials": 192,
+  "problems": [
+    "v2-franka_hand-diag_s040_h050_m0100_f080-r2-down_5n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00993688 m is 0.00993688 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00993688 m is 0.00993688 m beyond the joint range (stop tolerance 0.001 m))"
+  ],
+  "relaunches": 1
+}

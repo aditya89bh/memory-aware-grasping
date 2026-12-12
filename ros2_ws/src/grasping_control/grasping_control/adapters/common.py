@@ -21,7 +21,8 @@
 Types and behaviour shared by the gripper adapters (not an interface).
 
 Observations are explicit about what is known. A ``Reading`` is measured,
-estimated, stale (the last value, too old to trust), missing, invalid or
+estimated, stale (the last value, too old to trust), out of range (a raw
+value outside what the joint can physically reach), missing, invalid or
 unavailable; only measured and estimated readings are current values.
 Placeholders are never values: a NaN velocity or effort in
 ``/joint_states`` means "not measured", and an unavailable quantity has no
@@ -78,12 +79,21 @@ class ReadingStatus(Enum):
     MEASURED = 'measured'
     ESTIMATED = 'estimated'  # computed with a model that can be wrong
     STALE = 'stale'  # the last value, older than the allowed age
+    # A finite value beyond the joint's range by more than the adapter's
+    # stop tolerance: kept unchanged (never clipped), but not physically
+    # meaningful, so not a current value.
+    OUT_OF_RANGE = 'out_of_range'
     MISSING = 'missing'  # expected, but not received
     INVALID = 'invalid'  # received, but not a usable value
     UNAVAILABLE = 'unavailable'  # this gripper or simulation does not provide it
 
 
-_WITH_VALUE = (ReadingStatus.MEASURED, ReadingStatus.ESTIMATED, ReadingStatus.STALE)
+_WITH_VALUE = (
+    ReadingStatus.MEASURED,
+    ReadingStatus.ESTIMATED,
+    ReadingStatus.STALE,
+    ReadingStatus.OUT_OF_RANGE,
+)
 
 
 @dataclass(frozen=True)
@@ -181,6 +191,11 @@ class GripperAdapter:
     """Shared part of an adapter: its profile and the freshness of observations."""
 
     GRIPPER_ID = ''
+    # How far, in the native position unit, a measured joint may lie beyond
+    # the profile's position range and still be a joint resting against its
+    # mechanical stop. Beyond it a reading is OUT_OF_RANGE. Set per gripper
+    # from measurements (docs/architecture/adaptive-sensing-foundation-results.md).
+    POSITION_STOP_TOLERANCE = 0.0
 
     def __init__(
         self, capabilities: GripperCapabilities, max_age: float = DEFAULT_MAX_AGE
@@ -317,8 +332,27 @@ class GripperAdapter:
             )
         if not math.isfinite(position):
             return Reading(ReadingStatus.INVALID, unit, reason=f'{joint} position is {position}')
+        beyond = self.beyond_range(position)
+        if beyond > self.POSITION_STOP_TOLERANCE:
+            reason = (
+                f'{joint} position {position:.6g} {unit} is {beyond:.6g} {unit} beyond the '
+                f'joint range (stop tolerance {self.POSITION_STOP_TOLERANCE} {unit})'
+            )
+            return Reading(ReadingStatus.OUT_OF_RANGE, unit, position, _join(state.reason, reason))
+        if beyond > 0.0:
+            note = f'{joint} at its mechanical stop, {beyond:.3g} {unit} beyond the joint range'
+            return Reading(state.status, unit, position, _join(state.reason, note))
         return Reading(state.status, unit, position, state.reason)
+
+    def beyond_range(self, position: float) -> float:
+        """Return how far ``position`` lies outside the profile's position range (0 inside)."""
+        limits = self.limits.position
+        return max(limits.low - position, position - limits.high, 0.0)
 
     def _observed(self, sample: JointSample | None, state: SampleState) -> dict[str, Reading]:
         """Return the readings of the observable and estimated quantities."""
         raise NotImplementedError
+
+
+def _join(*reasons: str) -> str:
+    return '; '.join(reason for reason in reasons if reason)

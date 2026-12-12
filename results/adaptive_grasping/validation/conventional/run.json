@@ -1,0 +1,29 @@
+{
+  "benchmark": "adaptive-grasping-benchmark/1",
+  "policy": "conventional",
+  "comparator": "conventional-concurrent-load-comparator/1",
+  "description": {
+    "kind": "conventional",
+    "config_schema": "conventional-grasp-profiles/1",
+    "config_version": "0.3.0",
+    "config_status": "frozen",
+    "config_sha256": "75ba576bc44ecbea871866dbff607eb32eb46f94dca1983e360f3d773d49680c",
+    "adapts_within_trial": false,
+    "uses_memory": false
+  },
+  "scenario_set": "v2",
+  "support": "anchored",
+  "retention_rule": "evaluator-retention/2",
+  "load_delay_s": 0.2,
+  "load_segment_s": 0.05,
+  "trials": 192,
+  "problems": [
+    "v2-franka_hand-box_s050_h050_m0300_f050-r0-down_10n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00841615 m is 0.00841615 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00841615 m is 0.00841615 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-box_s050_h050_m0300_f050-r1-down_10n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00993687 m is 0.00993687 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00993687 m is 0.00993687 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-box_s050_h050_m0300_f050-r2-down_10n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00993687 m is 0.00993687 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00993687 m is 0.00993687 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s025_h060_m0050_f050-r0-down_10n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00841618 m is 0.00841618 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00841618 m is 0.00841618 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s025_h060_m0050_f050-r1-down_10n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0084162 m is 0.0084162 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0084162 m is 0.0084162 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s025_h060_m0050_f050-r2-down_10n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0084162 m is 0.0084162 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0084162 m is 0.0084162 m beyond the joint range (stop tolerance 0.001 m))"
+  ],
+  "relaunches": 6
+}

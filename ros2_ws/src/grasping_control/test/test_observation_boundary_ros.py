@@ -65,7 +65,19 @@ GOAL_TIMEOUT = 20.0
 GATEWAY = 'gripper_command_gateway'
 INFRASTRUCTURE = {'/clock', '/parameter_events'}
 TARGET = {'franka_hand': 0.03, 'robotiq_2f85': 0.3}
-OUTCOME_KEYS = {'goal_id', 'outcome', 'detail', 'duration', 'speed', 'effort'}
+# The gateway's own bookkeeping: the commanded limits and (04B, C07) the
+# effort adjustments it applied and the last limit it set. Settings, never
+# measurements.
+OUTCOME_KEYS = {
+    'goal_id',
+    'outcome',
+    'detail',
+    'duration',
+    'speed',
+    'effort',
+    'adjustments',
+    'final_effort',
+}
 
 
 @pytest.mark.launch_test

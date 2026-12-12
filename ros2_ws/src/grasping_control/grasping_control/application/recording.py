@@ -47,10 +47,11 @@ import platform
 import subprocess
 from typing import IO
 
-from grasping_control.application.conventional import ConventionalTrial
+from grasping_control.application.policy import PolicyTrial
 from grasping_control.application.records import ObservationSnapshot
 
-RECORD_SCHEMA = 'conventional-grasp-record/1'
+# /2 (04B C12): adds 'policy', the policy's own execution record.
+RECORD_SCHEMA = 'conventional-grasp-record/2'
 
 
 def to_json_value(value: object) -> object:
@@ -89,7 +90,7 @@ def observation_series(snapshots: Iterable[ObservationSnapshot]) -> list[dict[st
 
 
 def trial_record(
-    trial: ConventionalTrial, metadata: Mapping[str, object] | None = None
+    trial: PolicyTrial, metadata: Mapping[str, object] | None = None
 ) -> dict[str, object]:
     """Return the JSON record of ``trial`` with the run ``metadata``."""
     record = trial.record
@@ -139,6 +140,7 @@ def trial_record(
         'outcome': to_json_value(record.outcome),
         'evidence': to_json_value(trial.evidence),
         'provenance': dict(record.provenance),
+        'policy': dict(trial.policy_record()),
         'run': dict(metadata or {}),
     }
 
@@ -191,7 +193,7 @@ class TrialRecorder:
         self.metadata = dict(metadata or {})
         path.parent.mkdir(parents=True, exist_ok=True)
 
-    def write(self, trial: ConventionalTrial) -> dict[str, object]:
+    def write(self, trial: PolicyTrial) -> dict[str, object]:
         """Append ``trial``'s record as one line; return it."""
         record = trial_record(trial, self.metadata)
         with self.path.open('a', encoding='utf-8') as stream:

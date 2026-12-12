@@ -31,6 +31,12 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from grasping_control.adapters.common import JointSample, NativeCommand
+from grasping_control.adjustment import (
+    Code,
+    EffortAdjustmentRequest,
+    EffortAdjustmentResult,
+    Phase,
+)
 from grasping_control.application.session import GatewayResponse, GoalCallbacks
 
 
@@ -39,6 +45,7 @@ class FakeTicket:
     """A dispatched goal; counts cancel requests."""
 
     cancels: int = 0
+    goal_id: str = ''
 
     def cancel(self) -> None:
         """Count the request."""
@@ -72,7 +79,7 @@ class FakeTransport:
 
     def dispatch(self, command: NativeCommand, callbacks: GoalCallbacks) -> FakeTicket:
         """Record the goal."""
-        ticket = FakeTicket()
+        ticket = FakeTicket(goal_id=f'goal{len(self.sent) + 1:04d}')
         self.sent.append(SentGoal(command, callbacks, ticket))
         return ticket
 
@@ -155,4 +162,146 @@ class SimulatedGripper(FakeTransport):
         self.advance(0.5)
         goal.callbacks.finished(
             GatewayResponse(4, True, False, goal.command.position, 'succeeded')
+        )
+
+
+OVERSHOOT_SETTLE_S = 0.05  # s for an overshoot to settle back (KinematicGripper)
+
+
+@dataclass
+class KinematicGripper(SimulatedGripper):
+    """
+    A ``SimulatedGripper`` whose fingers move at the commanded speed.
+
+    The native position moves toward the target at the native speed as
+    time advances. Closing onto ``object_width_m`` stops the fingers there;
+    the goal is answered as a settled stall ``stall_settle_s`` later.
+    Reaching the target answers it as reached. After the goal ended the
+    target stays commanded: ``lose_object`` removes the object, and the
+    fingers then close on toward the retained target.
+
+    ``start_delay_s``: a new goal's motion starts this long after it is
+    accepted (a trajectory's start latency). ``overshoot``: reaching a
+    target, the fingers pass it by this much (native units) when the goal
+    is answered, and come back to it over ``OVERSHOOT_SETTLE_S``.
+    """
+
+    stall_settle_s: float = 0.1
+    start_delay_s: float = 0.0
+    overshoot: float = 0.0
+    native: float | None = None
+    _goal: SentGoal | None = None
+    _target: float | None = None
+    _speed: float = 0.0
+    _stalled_at: float | None = None
+    _accepted_at: float = 0.0
+
+    def move(self, goal: SentGoal) -> None:
+        """Accept ``goal``; it is answered as time advances."""
+        goal.callbacks.accepted()
+        if self.native is None:
+            self.native = self.joint_state(self.aperture_m)[1][0]
+        self._goal, self._target = goal, goal.command.position
+        self._speed = abs(goal.command.speed or 0.0) or 1.0
+        self._stalled_at = None
+        self._accepted_at = self.observations.time
+
+    def lose_object(self) -> None:
+        """Remove the object: the fingers close on toward the retained target."""
+        self.object_width_m = None
+
+    def advance(self, dt: float) -> None:
+        """Move the fingers for ``dt`` seconds, then publish."""
+        self.observations.time += dt
+        if self.native is not None and self._target is not None:
+            self._move(dt)
+        self.publish()
+
+    def _move(self, dt: float) -> None:
+        assert self.native is not None and self._target is not None
+        if self.observations.time - self._accepted_at < self.start_delay_s - 1e-9:
+            return  # the trajectory has not started yet
+        step = self._speed * dt
+        remaining = self._target - self.native
+        proposed = (
+            self._target
+            if abs(remaining) <= step
+            else self.native + step * (1.0 if remaining > 0 else -1.0)
+        )
+        width = self.object_width_m
+        closing = self.aperture_of(proposed) < self.aperture_m
+        if (
+            width is not None
+            and closing
+            and self.aperture_of(proposed) <= width <= self.aperture_m
+        ):
+            self.aperture_m = width
+            self.native = self.joint_state(width)[1][0]
+            if self._stalled_at is None:
+                self._stalled_at = self.observations.time
+            if self._goal is not None and (
+                self.observations.time - self._stalled_at >= self.stall_settle_s
+            ):
+                goal, self._goal = self._goal, None
+                goal.callbacks.finished(GatewayResponse(4, False, True, self.native, 'succeeded'))
+            return
+        self.native = proposed
+        self.aperture_m = self.aperture_of(proposed)
+        if proposed == self._target and self._goal is not None:
+            goal, self._goal = self._goal, None
+            if self.overshoot and remaining:
+                # Pass the target, then come back to it slowly (settling).
+                self.native = proposed + self.overshoot * (1.0 if remaining > 0 else -1.0)
+                self.aperture_m = self.aperture_of(self.native)
+                self._speed = self.overshoot / OVERSHOOT_SETTLE_S
+            goal.callbacks.finished(GatewayResponse(4, True, False, proposed, 'succeeded'))
+
+
+@dataclass
+class FakeEffortTransport:
+    """
+    Records effort adjustments (``EffortTransport``); answers them if ``auto``.
+
+    The automatic answer applies the request to the goal it names, as the
+    gateway would when its arbiter allows it; ``answer`` answers a pending
+    request with any code.
+    """
+
+    auto: bool = True
+    pending: list[tuple[EffortAdjustmentRequest, Callable[[EffortAdjustmentResult], None]]] = (
+        field(default_factory=list)
+    )
+    requests: list[EffortAdjustmentRequest] = field(default_factory=list)
+
+    def adjust(
+        self,
+        request: EffortAdjustmentRequest,
+        done: Callable[[EffortAdjustmentResult], None],
+    ) -> None:
+        """Record ``request``; answer it at once if ``auto``."""
+        self.requests.append(request)
+        self.pending.append((request, done))
+        if self.auto:
+            self.answer(Code.APPLIED)
+
+    def answer(
+        self, code: Code, message: str = '', phase: Phase = Phase.ACTIVE, latency_s: float = 0.004
+    ) -> None:
+        """Answer the oldest pending request with ``code``."""
+        request, done = self.pending.pop(0)
+        applied = code is Code.APPLIED
+        done(
+            EffortAdjustmentResult(
+                request.adjustment_id,
+                code,
+                message
+                or (
+                    'effort limit set; the actual force is not measured' if applied else code.value
+                ),
+                request.owner_goal_id,
+                phase,
+                request.expected_effort,
+                request.requested_effort if applied else request.expected_effort,
+                latency_s=latency_s,
+            )
         )

@@ -36,6 +36,9 @@ Parameters (ROS 2):
   the profile file's fallback);
 - ``trials``, ``trial_prefix``, ``release_after``: more than one trial
   needs ``release_after``, since after a grasp only a release is accepted;
+- ``experience_db``: an SQLite experience store (grasping_control.memory);
+  empty (the default): no experience is recorded. Recording happens after
+  each trial from its finished record and never affects the trials;
 - ``record_file`` (empty: no record), ``profiles_file`` (empty: the
   installed one), ``seed`` (recorded only; the baseline is deterministic),
   ``repository`` (a checkout whose git commit is recorded);
@@ -66,7 +69,7 @@ from grasping_control.adapters.gateway_client import COMMAND_ACTION
 from grasping_control.application.conventional import ConventionalController, ConventionalTrial
 from grasping_control.application.grippers import create_session
 from grasping_control.application.profiles import load_profiles
-from grasping_control.application.recording import run_metadata, TrialRecorder
+from grasping_control.application.recording import run_metadata, trial_record, TrialRecorder
 from grasping_control.application.ros import (
     bind_session,
     GatewayTransport,
@@ -79,6 +82,9 @@ from grasping_control.application.selection import TaskContext
 from grasping_control.application.session import GripperSession
 from grasping_control.application.state import SessionState
 from grasping_control.capabilities import load_capabilities
+from grasping_control.memory.context import ContextSource, ContextValue
+from grasping_control.memory.recording import ExperienceRecorder
+from grasping_control.memory.sqlite_store import SqliteExperienceStore
 import rclpy
 from rclpy.executors import SingleThreadedExecutor
 from rclpy.node import Node
@@ -114,6 +120,7 @@ class NodeSettings:
     trial_prefix: str = 'trial'
     release_after: bool = False
     record_file: str = ''
+    experience_db: str = ''  # SQLite experience store; empty: experiences not recorded
     profiles_file: str = ''
     seed: int = 0
     repository: str = ''  # a git checkout whose commit is recorded (empty: 'unknown')
@@ -299,22 +306,40 @@ def _run(
     if why:
         logger.error(f'not ready after {settings.startup_timeout_s} s: {why}')
         return EXIT_NOT_READY
-    recorder = None
-    if settings.record_file:
-        metadata = run_metadata(
-            [Path(profiles.source)],
-            seed=settings.seed,
-            repository=Path(settings.repository) if settings.repository else None,
-            extra={'node': node.get_fully_qualified_name(), 'profiles_file': profiles.source},
-        )
-        recorder = TrialRecorder(Path(settings.record_file), metadata)
-    controller = ConventionalController(session, profiles)
-    summary = run_trials(
-        controller,
-        settings.contexts(),
-        None if recorder is None else recorder.write,
-        logger.info,
+    metadata = run_metadata(
+        [Path(profiles.source)],
+        seed=settings.seed,
+        repository=Path(settings.repository) if settings.repository else None,
+        extra={'node': node.get_fully_qualified_name(), 'profiles_file': profiles.source},
     )
+    recorder = (
+        TrialRecorder(Path(settings.record_file), metadata) if settings.record_file else None
+    )
+    experiences = None
+    if settings.experience_db:
+        # Optional (C37): after each trial, from its finished record only.
+        experiences = ExperienceRecorder(
+            SqliteExperienceStore(settings.experience_db),
+            {'execution': ContextValue(ContextSource.DECLARED, 'simulation')},
+            logger.warning,
+        )
+
+    def record(trial: ConventionalTrial) -> None:
+        line = recorder.write(trial) if recorder is not None else trial_record(trial, metadata)
+        if experiences is not None:
+            experiences.record(line)
+
+    controller = ConventionalController(session, profiles)
+    try:
+        summary = run_trials(
+            controller,
+            settings.contexts(),
+            record if recorder is not None or experiences is not None else None,
+            logger.info,
+        )
+    finally:
+        if experiences is not None:
+            experiences.store.close()
     logger.info(
         f'{len(summary.trials)} of {settings.trials} trial(s) run'
         + (f'; records in {settings.record_file}' if recorder else '')

@@ -1,0 +1,28 @@
+{
+  "benchmark": "adaptive-grasping-benchmark/1",
+  "policy": "adaptive",
+  "comparator": "",
+  "description": {
+    "kind": "adaptive",
+    "config_schema": "adaptive-grasp-config/1",
+    "config_version": "0.1.0+tuning.franka_hand.hold20-slow",
+    "config_status": "seed",
+    "config_sha256": "73c95e1abf584846833b2a3c2c3d62af4faead273fa7c41275068c07c934501f",
+    "adapts_within_trial": true,
+    "uses_memory": false
+  },
+  "scenario_set": "v2",
+  "support": "anchored",
+  "retention_rule": "evaluator-retention/2",
+  "load_delay_s": 0.2,
+  "load_segment_s": 0.05,
+  "trials": 60,
+  "problems": [
+    "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_10n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00841615 m is 0.00841615 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00841615 m is 0.00841615 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_10n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00993687 m is 0.00993687 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00993687 m is 0.00993687 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_2n5: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00993687 m is 0.00993687 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00993687 m is 0.00993687 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_10n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00841615 m is 0.00841615 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00841615 m is 0.00841615 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_10n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00841616 m is 0.00841616 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00841616 m is 0.00841616 m beyond the joint range (stop tolerance 0.001 m))"
+  ],
+  "relaunches": 5
+}

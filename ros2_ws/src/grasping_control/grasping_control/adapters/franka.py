@@ -32,6 +32,7 @@ from grasping_control.adapters.common import (
     JointSample,
     NativeCommand,
     Reading,
+    ReadingStatus,
     SampleState,
 )
 from grasping_control.limits import Range
@@ -51,6 +52,11 @@ class FrankaHandAdapter(GripperAdapter):
     """Translation between application quantities and the Franka hand."""
 
     GRIPPER_ID = 'franka_hand'
+    # The simulated finger joint limit is soft: closing on nothing, a finger
+    # was measured up to 0.65 mm below 0 in ROS 2 (assignment 03C), and
+    # non-physical ejections drive it 5.7 mm and more beyond the range
+    # (03D). 1 mm per finger lies in that gap.
+    POSITION_STOP_TOLERANCE = 1e-3  # m per finger
 
     def command(
         self,
@@ -121,11 +127,22 @@ class FrankaHandAdapter(GripperAdapter):
         return None if command.speed is None else aperture_speed_from_finger_speed(command.speed)
 
     def _observed(self, sample: JointSample | None, state: SampleState) -> dict[str, Reading]:
-        """Finger position (finger_joint1) and aperture (sum of both fingers), measured."""
+        """
+        Finger position (finger_joint1) and aperture (sum of both fingers), measured.
+
+        The aperture is the raw sum, never clipped: a finger at its closed
+        stop can make it slightly negative (within the stop tolerance, still
+        measured, with a reason). If either finger is out of range, so is the
+        aperture, with the raw sum as its value.
+        """
         first, second = (self.joint_reading(sample, state, joint, 'm') for joint in FINGER_JOINTS)
         if first.value is not None and second.value is not None:
-            # Both are measured or both stale: they come from one message.
-            aperture = Reading(first.status, 'm', first.value + second.value, first.reason)
+            # From one message: both are measured or stale unless one is out of range.
+            worst = next(
+                (r for r in (first, second) if r.status is ReadingStatus.OUT_OF_RANGE), first
+            )
+            reasons = [first.reason] + ([second.reason] if second.reason != first.reason else [])
+            aperture = Reading(worst.status, 'm', first.value + second.value, _join(*reasons))
         else:
             failed = first if first.value is None else second
             aperture = Reading(failed.status, 'm', reason=failed.reason)
@@ -141,3 +158,7 @@ def _doubled(finger: Range) -> Range:
         finger.unit,
         default,
     )
+
+
+def _join(*reasons: str) -> str:
+    return '; '.join(reason for reason in reasons if reason)

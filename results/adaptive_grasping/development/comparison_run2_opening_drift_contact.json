@@ -1,0 +1,364 @@
+{
+  "conventional": "results/adaptive_grasping/development/conventional",
+  "adaptive": "results/adaptive_grasping/development/adaptive",
+  "all": {
+    "repetitions": "all",
+    "unpaired": [],
+    "franka_hand": {
+      "paired_trials": 180,
+      "conventional": {
+        "trials": 180,
+        "retained": 167,
+        "retention_rate": 0.9277777777777778,
+        "invalid_evaluation": 2,
+        "classifications": {
+          "excessive_displacement": 1,
+          "invalid_evaluation": 2,
+          "lost_during_load": 10,
+          "retained": 167
+        },
+        "mean_duration_s": 2.8509529103666686,
+        "mean_grasp_effort": 20.0,
+        "max_grasp_effort": 20.0,
+        "adjustments": 0,
+        "trials_adjusted": 0,
+        "median_load_displacement_m": 0.00011358201771381299,
+        "mean_load_displacement_m": 0.0070837927461238495,
+        "execution_failures": 12,
+        "terminations": {
+          "-": 180
+        },
+        "command_statuses": {
+          "grasp:succeeded": 180,
+          "open:succeeded": 180
+        }
+      },
+      "adaptive": {
+        "trials": 180,
+        "retained": 148,
+        "retention_rate": 0.8222222222222222,
+        "invalid_evaluation": 4,
+        "classifications": {
+          "excessive_displacement": 4,
+          "invalid_evaluation": 4,
+          "lost_during_load": 24,
+          "retained": 148
+        },
+        "mean_duration_s": 3.2659679687555734,
+        "mean_grasp_effort": 28.5,
+        "max_grasp_effort": 30.0,
+        "adjustments": 153,
+        "trials_adjusted": 153,
+        "median_load_displacement_m": 0.00010049583273137152,
+        "mean_load_displacement_m": 0.022711125585172628,
+        "execution_failures": 5,
+        "terminations": {
+          "contact_during_approach": 23,
+          "invalid_observations": 5,
+          "window_elapsed": 152
+        },
+        "command_statuses": {
+          "grasp:succeeded": 155,
+          "move:succeeded": 168,
+          "open:succeeded": 180
+        }
+      },
+      "paired_classifications": {
+        "excessive_displacement -> lost_during_load": 1,
+        "invalid_evaluation -> excessive_displacement": 1,
+        "invalid_evaluation -> invalid_evaluation": 1,
+        "lost_during_load -> excessive_displacement": 3,
+        "lost_during_load -> lost_during_load": 1,
+        "lost_during_load -> retained": 6,
+        "retained -> invalid_evaluation": 3,
+        "retained -> lost_during_load": 22,
+        "retained -> retained": 142
+      },
+      "retained_only_conventional": 25,
+      "retained_only_adaptive": 6,
+      "changed": [
+        "v2-franka_hand-box_s030_h050_m0080_f100-r1-down_5n: retained -> lost_during_load",
+        "v2-franka_hand-box_s030_h050_m0080_f100-r2-down_5n: retained -> lost_during_load",
+        "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_10n: lost_during_load -> retained",
+        "v2-franka_hand-box_s030_h050_m0300_f050-r1-down_10n: lost_during_load -> excessive_displacement",
+        "v2-franka_hand-box_s030_h050_m0300_f100-r0-down_10n: retained -> lost_during_load",
+        "v2-franka_hand-box_s030_h050_m0300_f100-r0-down_5n: retained -> lost_during_load",
+        "v2-franka_hand-box_s030_h050_m0300_f100-r2-down_2n5: retained -> lost_during_load",
+        "v2-franka_hand-box_s030_h050_m0300_f100-r2-lateral_2n5: retained -> lost_during_load",
+        "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_10n: lost_during_load -> retained",
+        "v2-franka_hand-box_s050_h050_m0080_f050-r1-down_10n: lost_during_load -> retained",
+        "v2-franka_hand-box_s050_h050_m0080_f050-r2-down_10n: lost_during_load -> retained",
+        "v2-franka_hand-cyl_s025_h060_m0050_f100-r1-down_2n5: retained -> lost_during_load",
+        "v2-franka_hand-cyl_s025_h060_m0050_f100-r2-down_5n: retained -> lost_during_load",
+        "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_2n5: retained -> invalid_evaluation",
+        "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_5n: retained -> invalid_evaluation",
+        "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-down_10n: lost_during_load -> excessive_displacement",
+        "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-down_2n5: retained -> lost_during_load",
+        "v2-franka_hand-cyl_s040_h060_m0050_f050-r2-down_10n: lost_during_load -> excessive_displacement",
+        "v2-franka_hand-cyl_s040_h060_m0050_f050-r2-down_5n: retained -> lost_during_load",
+        "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-down_10n: retained -> lost_during_load",
+        "v2-franka_hand-cyl_s040_h060_m0050_f100-r1-down_10n: retained -> lost_during_load",
+        "v2-franka_hand-cyl_s040_h060_m0050_f100-r1-lateral_2n5: retained -> lost_during_load",
+        "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_10n: invalid_evaluation -> excessive_displacement",
+        "v2-franka_hand-cyl_s040_h060_m0250_f050-r1-down_10n: lost_during_load -> retained",
+        "v2-franka_hand-cyl_s040_h060_m0250_f050-r1-lateral_2n5: retained -> lost_during_load",
+        "v2-franka_hand-cyl_s040_h060_m0250_f050-r2-down_10n: lost_during_load -> retained",
+        "v2-franka_hand-cylinder_d30-r0-down_10n: retained -> lost_during_load",
+        "v2-franka_hand-cylinder_d30-r0-down_5n: retained -> lost_during_load",
+        "v2-franka_hand-cylinder_d30-r2-down_5n: retained -> lost_during_load",
+        "v2-franka_hand-diag_s030_h050_m0100_f080-r2-down_2n5: retained -> invalid_evaluation",
+        "v2-franka_hand-sph_s040_h040_m0100_f080-r0-down_5n: retained -> lost_during_load",
+        "v2-franka_hand-sph_s040_h040_m0100_f080-r1-down_10n: excessive_displacement -> lost_during_load",
+        "v2-franka_hand-sph_s040_h040_m0100_f080-r1-lateral_2n5: retained -> lost_during_load",
+        "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_2n5: retained -> lost_during_load",
+        "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_5n: retained -> lost_during_load",
+        "v2-franka_hand-tall_s035_h070_m0150_f070-r1-down_10n: retained -> lost_during_load"
+      ]
+    },
+    "robotiq_2f85": {
+      "paired_trials": 180,
+      "conventional": {
+        "trials": 180,
+        "retained": 161,
+        "retention_rate": 0.8944444444444445,
+        "invalid_evaluation": 2,
+        "classifications": {
+          "excessive_displacement": 15,
+          "invalid_evaluation": 2,
+          "lost_during_grasp": 2,
+          "retained": 161
+        },
+        "mean_duration_s": 3.054741196155568,
+        "mean_grasp_effort": 2.5,
+        "max_grasp_effort": 2.5,
+        "adjustments": 0,
+        "trials_adjusted": 0,
+        "median_load_displacement_m": 0.0001936428563196539,
+        "mean_load_displacement_m": 0.01589158912066148,
+        "execution_failures": 0,
+        "terminations": {
+          "-": 180
+        },
+        "command_statuses": {
+          "grasp:succeeded": 180,
+          "open:succeeded": 180
+        }
+      },
+      "adaptive": {
+        "trials": 180,
+        "retained": 157,
+        "retention_rate": 0.8722222222222222,
+        "invalid_evaluation": 3,
+        "classifications": {
+          "excessive_displacement": 20,
+          "invalid_evaluation": 3,
+          "retained": 157
+        },
+        "mean_duration_s": 3.1400186114666515,
+        "mean_grasp_effort": 3.4833333333333334,
+        "max_grasp_effort": 3.5,
+        "adjustments": 178,
+        "trials_adjusted": 178,
+        "median_load_displacement_m": 0.00022315584411057706,
+        "mean_load_displacement_m": 0.0015713496301044182,
+        "execution_failures": 7,
+        "terminations": {
+          "potential_loss": 7,
+          "window_elapsed": 173
+        },
+        "command_statuses": {
+          "grasp:succeeded": 180,
+          "open:succeeded": 180
+        }
+      },
+      "paired_classifications": {
+        "excessive_displacement -> excessive_displacement": 15,
+        "invalid_evaluation -> excessive_displacement": 1,
+        "invalid_evaluation -> invalid_evaluation": 1,
+        "lost_during_grasp -> invalid_evaluation": 2,
+        "retained -> excessive_displacement": 4,
+        "retained -> retained": 157
+      },
+      "retained_only_conventional": 4,
+      "retained_only_adaptive": 0,
+      "changed": [
+        "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_10n: lost_during_grasp -> invalid_evaluation",
+        "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_2n5: lost_during_grasp -> invalid_evaluation",
+        "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_5n: invalid_evaluation -> excessive_displacement",
+        "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_2n5: retained -> excessive_displacement",
+        "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_5n: retained -> excessive_displacement",
+        "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r2-down_10n: retained -> excessive_displacement",
+        "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r2-down_2n5: retained -> excessive_displacement"
+      ]
+    }
+  },
+  "untuned_repetitions": {
+    "repetitions": [
+      1,
+      2
+    ],
+    "unpaired": [],
+    "franka_hand": {
+      "paired_trials": 120,
+      "conventional": {
+        "trials": 120,
+        "retained": 111,
+        "retention_rate": 0.925,
+        "invalid_evaluation": 0,
+        "classifications": {
+          "excessive_displacement": 1,
+          "lost_during_load": 8,
+          "retained": 111
+        },
+        "mean_duration_s": 2.842513642766668,
+        "mean_grasp_effort": 20.0,
+        "max_grasp_effort": 20.0,
+        "adjustments": 0,
+        "trials_adjusted": 0,
+        "median_load_displacement_m": 0.00014004833461806073,
+        "mean_load_displacement_m": 0.008334827260022694,
+        "execution_failures": 8,
+        "terminations": {
+          "-": 120
+        },
+        "command_statuses": {
+          "grasp:succeeded": 120,
+          "open:succeeded": 120
+        }
+      },
+      "adaptive": {
+        "trials": 120,
+        "retained": 100,
+        "retention_rate": 0.8333333333333334,
+        "invalid_evaluation": 1,
+        "classifications": {
+          "excessive_displacement": 3,
+          "invalid_evaluation": 1,
+          "lost_during_load": 16,
+          "retained": 100
+        },
+        "mean_duration_s": 3.285508757875012,
+        "mean_grasp_effort": 28.666666666666668,
+        "max_grasp_effort": 30.0,
+        "adjustments": 104,
+        "trials_adjusted": 104,
+        "median_load_displacement_m": 0.00011182060958245696,
+        "mean_load_displacement_m": 0.025328778983588224,
+        "execution_failures": 2,
+        "terminations": {
+          "contact_during_approach": 15,
+          "invalid_observations": 2,
+          "window_elapsed": 103
+        },
+        "command_statuses": {
+          "grasp:succeeded": 104,
+          "move:succeeded": 112,
+          "open:succeeded": 120
+        }
+      },
+      "paired_classifications": {
+        "excessive_displacement -> lost_during_load": 1,
+        "lost_during_load -> excessive_displacement": 3,
+        "lost_during_load -> lost_during_load": 1,
+        "lost_during_load -> retained": 4,
+        "retained -> invalid_evaluation": 1,
+        "retained -> lost_during_load": 14,
+        "retained -> retained": 96
+      },
+      "retained_only_conventional": 15,
+      "retained_only_adaptive": 4,
+      "changed": [
+        "v2-franka_hand-box_s030_h050_m0080_f100-r1-down_5n: retained -> lost_during_load",
+        "v2-franka_hand-box_s030_h050_m0080_f100-r2-down_5n: retained -> lost_during_load",
+        "v2-franka_hand-box_s030_h050_m0300_f050-r1-down_10n: lost_during_load -> excessive_displacement",
+        "v2-franka_hand-box_s030_h050_m0300_f100-r2-down_2n5: retained -> lost_during_load",
+        "v2-franka_hand-box_s030_h050_m0300_f100-r2-lateral_2n5: retained -> lost_during_load",
+        "v2-franka_hand-box_s050_h050_m0080_f050-r1-down_10n: lost_during_load -> retained",
+        "v2-franka_hand-box_s050_h050_m0080_f050-r2-down_10n: lost_during_load -> retained",
+        "v2-franka_hand-cyl_s025_h060_m0050_f100-r1-down_2n5: retained -> lost_during_load",
+        "v2-franka_hand-cyl_s025_h060_m0050_f100-r2-down_5n: retained -> lost_during_load",
+        "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-down_10n: lost_during_load -> excessive_displacement",
+        "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-down_2n5: retained -> lost_during_load",
+        "v2-franka_hand-cyl_s040_h060_m0050_f050-r2-down_10n: lost_during_load -> excessive_displacement",
+        "v2-franka_hand-cyl_s040_h060_m0050_f050-r2-down_5n: retained -> lost_during_load",
+        "v2-franka_hand-cyl_s040_h060_m0050_f100-r1-down_10n: retained -> lost_during_load",
+        "v2-franka_hand-cyl_s040_h060_m0050_f100-r1-lateral_2n5: retained -> lost_during_load",
+        "v2-franka_hand-cyl_s040_h060_m0250_f050-r1-down_10n: lost_during_load -> retained",
+        "v2-franka_hand-cyl_s040_h060_m0250_f050-r1-lateral_2n5: retained -> lost_during_load",
+        "v2-franka_hand-cyl_s040_h060_m0250_f050-r2-down_10n: lost_during_load -> retained",
+        "v2-franka_hand-cylinder_d30-r2-down_5n: retained -> lost_during_load",
+        "v2-franka_hand-diag_s030_h050_m0100_f080-r2-down_2n5: retained -> invalid_evaluation",
+        "v2-franka_hand-sph_s040_h040_m0100_f080-r1-down_10n: excessive_displacement -> lost_during_load",
+        "v2-franka_hand-sph_s040_h040_m0100_f080-r1-lateral_2n5: retained -> lost_during_load",
+        "v2-franka_hand-tall_s035_h070_m0150_f070-r1-down_10n: retained -> lost_during_load"
+      ]
+    },
+    "robotiq_2f85": {
+      "paired_trials": 120,
+      "conventional": {
+        "trials": 120,
+        "retained": 109,
+        "retention_rate": 0.9083333333333333,
+        "invalid_evaluation": 0,
+        "classifications": {
+          "excessive_displacement": 11,
+          "retained": 109
+        },
+        "mean_duration_s": 3.045338653241684,
+        "mean_grasp_effort": 2.5,
+        "max_grasp_effort": 2.5,
+        "adjustments": 0,
+        "trials_adjusted": 0,
+        "median_load_displacement_m": 0.00020216618843513215,
+        "mean_load_displacement_m": 0.0007485232439195566,
+        "execution_failures": 0,
+        "terminations": {
+          "-": 120
+        },
+        "command_statuses": {
+          "grasp:succeeded": 120,
+          "open:succeeded": 120
+        }
+      },
+      "adaptive": {
+        "trials": 120,
+        "retained": 105,
+        "retention_rate": 0.875,
+        "invalid_evaluation": 0,
+        "classifications": {
+          "excessive_displacement": 15,
+          "retained": 105
+        },
+        "mean_duration_s": 3.140728776166649,
+        "mean_grasp_effort": 3.4916666666666667,
+        "max_grasp_effort": 3.5,
+        "adjustments": 119,
+        "trials_adjusted": 119,
+        "median_load_displacement_m": 0.00023687395852901817,
+        "mean_load_displacement_m": 0.001768983743183059,
+        "execution_failures": 2,
+        "terminations": {
+          "potential_loss": 2,
+          "window_elapsed": 118
+        },
+        "command_statuses": {
+          "grasp:succeeded": 120,
+          "open:succeeded": 120
+        }
+      },
+      "paired_classifications": {
+        "excessive_displacement -> excessive_displacement": 11,
+        "retained -> excessive_displacement": 4,
+        "retained -> retained": 105
+      },
+      "retained_only_conventional": 4,
+      "retained_only_adaptive": 0,
+      "changed": [
+        "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_2n5: retained -> excessive_displacement",
+        "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_5n: retained -> excessive_displacement",
+        "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r2-down_10n: retained -> excessive_displacement",
+        "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r2-down_2n5: retained -> excessive_displacement"
+      ]
+    }
+  }
+}

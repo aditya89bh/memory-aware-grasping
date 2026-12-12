@@ -21,6 +21,22 @@ specifications):
   retention criterion v2, anchored support and scenario v2, headless
   against ROS 2, an unsupported experimental stop prototype and
   observation reliability, assignment 03D.
+- [adaptive-sensing-foundation-results.md](adaptive-sensing-foundation-results.md):
+  observation validity, experimental sensing prototypes, contact, slip and
+  retention evidence benchmarks, mid-grasp effort and speed adjustment,
+  CI reliability, and a recommended minimum sensing configuration,
+  assignment 04A.
+- [adaptive-controller-results.md](adaptive-controller-results.md):
+  production sensing, in-grasp effort-limit adjustment, the bounded
+  rule-based adaptive controller, its tuning, development comparison,
+  preliminary validation and demo, assignment 04B.
+- [experience-memory-foundation-results.md](experience-memory-foundation-results.md):
+  the versioned experience schema, conversion from application records,
+  the SQLite store, explainable structured retrieval and optional
+  recording, with no influence on grasp decisions, assignment 04C.
+- [integration-branch-stabilisation-results.md](integration-branch-stabilisation-results.md):
+  integrity of the integration branch, the root cause and fix of the
+  adaptive launch test failure, regression and CI results, assignment 04E.
 
 Proposals awaiting a decision (not specifications):
 

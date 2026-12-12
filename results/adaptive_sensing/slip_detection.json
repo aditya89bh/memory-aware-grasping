@@ -1,0 +1,599 @@
+{
+ "definitions": {
+  "slip_m": 0.001,
+  "stable_m": 0.0005,
+  "touch_lost_n": 0.05,
+  "phases": [
+   "load",
+   "margin"
+  ],
+  "displacement_reference": "gripper base (fixed); includes finger yielding"
+ },
+ "grippers": {
+  "franka_hand": {
+   "groups": {
+    "ambiguous": 10,
+    "loss": 12,
+    "slip": 3,
+    "stable": 155
+   },
+   "criterion_v2_by_group": {
+    "ambiguous": {
+     "retained": 10
+    },
+    "loss": {
+     "lost_during_load": 12
+    },
+    "slip": {
+     "retained": 3
+    },
+    "stable": {
+     "retained": 155
+    }
+   },
+   "slip_trials": [
+    {
+     "trial_id": "v2-franka_hand-cylinder_d30-r1-down_10n",
+     "peak_displacement_m": 0.00107417993304496,
+     "classification": "retained"
+    },
+    {
+     "trial_id": "v2-franka_hand-cylinder_d30-r2-down_10n",
+     "peak_displacement_m": 0.0012548237586829211,
+     "classification": "retained"
+    },
+    {
+     "trial_id": "v2-franka_hand-sph_s040_h040_m0100_f080-r1-down_10n",
+     "peak_displacement_m": 0.001505969066675898,
+     "classification": "retained"
+    }
+   ],
+   "slip": {
+    "position_change": {
+     "by_group": {
+      "ambiguous": {
+       "min": 4.183629050458909e-06,
+       "median": 6.0871556196121814e-05,
+       "p95": 0.00030950070908073867,
+       "max": 0.00043490777042264235
+      },
+      "loss": {
+       "min": 0.023553720758180803,
+       "median": 0.029938966824857846,
+       "p95": 0.034542902374988915,
+       "max": 0.03494778291094292
+      },
+      "slip": {
+       "min": 0.00015854157506190597,
+       "median": 0.00022211642622737074,
+       "p95": 0.00046072974513665464,
+       "max": 0.00048724233612657507
+      },
+      "stable": {
+       "min": 4.937038625141277e-11,
+       "median": 1.7581997606239824e-06,
+       "p95": 4.4788096328861546e-05,
+       "max": 0.00047997907847107356
+      }
+     },
+     "auc": 0.9849462365591398,
+     "best_threshold": {
+      "threshold": 0.00015854157506190597,
+      "balanced_accuracy": 0.9870967741935484,
+      "true_positives": 3,
+      "false_negatives": 0,
+      "false_positives": 4,
+      "true_negatives": 151
+     },
+     "latency_s": {
+      "min": -0.8699999999999062,
+      "median": -0.33999999999996255,
+      "p95": -0.06999999999999632,
+      "max": -0.040000000000000036
+     }
+    },
+    "velocity_peak": {
+     "by_group": {
+      "ambiguous": {
+       "min": 0.00022841330659800744,
+       "median": 0.0012610056373218953,
+       "p95": 0.004981036099748381,
+       "max": 0.006048517107404625
+      },
+      "loss": {
+       "min": 0.9442925383855388,
+       "median": 1.0185577832499475,
+       "p95": 1.0534238323279086,
+       "max": 1.059053798542028
+      },
+      "slip": {
+       "min": 0.0037776367001792275,
+       "median": 0.007089591002450151,
+       "p95": 0.023403713621837192,
+       "max": 0.0252163939128802
+      },
+      "stable": {
+       "min": 8.686211472319619e-11,
+       "median": 5.502982313235811e-05,
+       "p95": 0.0008847489437769625,
+       "max": 0.018949265517365418
+      }
+     },
+     "auc": 0.989247311827957,
+     "best_threshold": {
+      "threshold": 0.0037776367001792275,
+      "balanced_accuracy": 0.9870967741935484,
+      "true_positives": 3,
+      "false_negatives": 0,
+      "false_positives": 4,
+      "true_negatives": 151
+     },
+     "latency_s": {
+      "min": -0.8899999999999062,
+      "median": -0.7399999999999185,
+      "p95": -0.10999999999999194,
+      "max": -0.040000000000000036
+     }
+    },
+    "touch_drop": {
+     "by_group": {
+      "ambiguous": {
+       "min": 0.003921413967408083,
+       "median": 0.01249697069872957,
+       "p95": 0.06590584316804521,
+       "max": 0.08217543158629803
+      },
+      "loss": {
+       "min": 1.0,
+       "median": 1.0,
+       "p95": 1.0,
+       "max": 1.0
+      },
+      "slip": {
+       "min": 0.012180797628133289,
+       "median": 0.03855247181930743,
+       "p95": 0.9038552471819307,
+       "max": 1.0
+      },
+      "stable": {
+       "min": 0.0,
+       "median": 0.001895185919526754,
+       "p95": 0.06999127744570842,
+       "max": 0.08501128360687527
+      }
+     },
+     "auc": 0.8774193548387097,
+     "best_threshold": {
+      "threshold": 0.012180797628133289,
+      "balanced_accuracy": 0.8612903225806452,
+      "true_positives": 3,
+      "false_negatives": 0,
+      "false_positives": 43,
+      "true_negatives": 112
+     },
+     "latency_s": {
+      "min": -0.9299999999999062,
+      "median": -0.7199999999999207,
+      "p95": -0.12599999999999217,
+      "max": -0.06000000000000005
+     }
+    }
+   },
+   "loss": {
+    "closed_stop": {
+     "threshold": 0.5,
+     "detected": 12,
+     "loss_trials": 12,
+     "false_positives": 0,
+     "other_trials": 168,
+     "false_positive_trials": [],
+     "latency_s": {
+      "min": 0.019999999999997797,
+      "median": 0.054999999999997606,
+      "p95": 0.06999999999999873,
+      "max": 0.06999999999999873
+     }
+    },
+    "touch_lost": {
+     "threshold": 0.5,
+     "detected": 12,
+     "loss_trials": 12,
+     "false_positives": 1,
+     "other_trials": 168,
+     "false_positive_trials": [
+      "v2-franka_hand-sph_s040_h040_m0100_f080-r1-down_10n"
+     ],
+     "latency_s": {
+      "min": -0.07999999999999874,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.0
+     }
+    },
+    "position_change": {
+     "threshold": 0.023553720758180803,
+     "detected": 12,
+     "loss_trials": 12,
+     "false_positives": 0,
+     "other_trials": 168,
+     "false_positive_trials": [],
+     "latency_s": {
+      "min": 0.029999999999996696,
+      "median": 0.059999999999997056,
+      "p95": 0.12999999999999212,
+      "max": 0.12999999999999212
+     }
+    },
+    "velocity_peak": {
+     "threshold": 0.9442925383855388,
+     "detected": 12,
+     "loss_trials": 12,
+     "false_positives": 0,
+     "other_trials": 168,
+     "false_positive_trials": [],
+     "latency_s": {
+      "min": 0.019999999999997797,
+      "median": 0.04999999999999816,
+      "p95": 0.06999999999999873,
+      "max": 0.06999999999999873
+     }
+    },
+    "touch_drop": {
+     "threshold": 1.0,
+     "detected": 12,
+     "loss_trials": 12,
+     "false_positives": 1,
+     "other_trials": 168,
+     "false_positive_trials": [
+      "v2-franka_hand-sph_s040_h040_m0100_f080-r1-down_10n"
+     ],
+     "latency_s": {
+      "min": -0.07999999999999874,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.0
+     }
+    }
+   }
+  },
+  "robotiq_2f85": {
+   "groups": {
+    "ambiguous": 23,
+    "loss": 2,
+    "slip": 8,
+    "stable": 139
+   },
+   "criterion_v2_by_group": {
+    "ambiguous": {
+     "retained": 23
+    },
+    "loss": {
+     "lost_during_load": 2
+    },
+    "slip": {
+     "excessive_displacement": 1,
+     "retained": 7
+    },
+    "stable": {
+     "excessive_displacement": 12,
+     "retained": 127
+    }
+   },
+   "slip_trials": [
+    {
+     "trial_id": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_2n5",
+     "peak_displacement_m": 0.05648992765821027,
+     "classification": "excessive_displacement"
+    },
+    {
+     "trial_id": "v2-robotiq_2f85-cylinder_d70-r0-down_5n",
+     "peak_displacement_m": 0.0010605669176182463,
+     "classification": "retained"
+    },
+    {
+     "trial_id": "v2-robotiq_2f85-cylinder_d70-r0-down_10n",
+     "peak_displacement_m": 0.0014010165185193097,
+     "classification": "retained"
+    },
+    {
+     "trial_id": "v2-robotiq_2f85-cylinder_d70-r1-down_5n",
+     "peak_displacement_m": 0.0011044333543269802,
+     "classification": "retained"
+    },
+    {
+     "trial_id": "v2-robotiq_2f85-cylinder_d70-r1-down_10n",
+     "peak_displacement_m": 0.0014459892095812343,
+     "classification": "retained"
+    },
+    {
+     "trial_id": "v2-robotiq_2f85-cylinder_d70-r2-down_5n",
+     "peak_displacement_m": 0.0011639880214390091,
+     "classification": "retained"
+    },
+    {
+     "trial_id": "v2-robotiq_2f85-cylinder_d70-r2-down_2n5",
+     "peak_displacement_m": 0.0010338814582042661,
+     "classification": "retained"
+    },
+    {
+     "trial_id": "v2-robotiq_2f85-cylinder_d70-r2-down_10n",
+     "peak_displacement_m": 0.0015191022297005253,
+     "classification": "retained"
+    }
+   ],
+   "slip": {
+    "position_change": {
+     "by_group": {
+      "ambiguous": {
+       "min": 0.0010215296332387602,
+       "median": 0.001979613767402938,
+       "p95": 0.005494461189771346,
+       "max": 0.0057584992848166705
+      },
+      "loss": {
+       "min": 0.203645284958753,
+       "median": 0.20367533108145136,
+       "p95": 0.20370237259187987,
+       "max": 0.20370537720414972
+      },
+      "slip": {
+       "min": 0.0025877486100094327,
+       "median": 0.006636442994529729,
+       "p95": 0.007947064393678947,
+       "max": 0.00809491462339293
+      },
+      "stable": {
+       "min": 1.1377920191568691e-05,
+       "median": 0.0004430637378983471,
+       "p95": 0.02073827193450759,
+       "max": 0.023100654466320703
+      }
+     },
+     "auc": 0.9136690647482014,
+     "best_threshold": {
+      "threshold": 0.0025877486100094327,
+      "balanced_accuracy": 0.9568345323741008,
+      "true_positives": 8,
+      "false_negatives": 0,
+      "false_positives": 12,
+      "true_negatives": 127
+     },
+     "latency_s": {
+      "min": -0.8299999999999086,
+      "median": -0.6199999999999317,
+      "p95": 0.06549999999999234,
+      "max": 0.36999999999995925
+     }
+    },
+    "velocity_peak": {
+     "by_group": {
+      "ambiguous": {
+       "min": 0.0011356617242720554,
+       "median": 0.0030590482491796894,
+       "p95": 0.011347585817545885,
+       "max": 0.017933449051739967
+      },
+      "loss": {
+       "min": 1.2779489237933115,
+       "median": 1.2881510944947914,
+       "p95": 1.2973330481261232,
+       "max": 1.2983532651962713
+      },
+      "slip": {
+       "min": 0.00955975013199156,
+       "median": 0.013647758963246496,
+       "p95": 0.21451025256015832,
+       "max": 0.32048209554207596
+      },
+      "stable": {
+       "min": 0.00020440853569783123,
+       "median": 0.0040321965375182955,
+       "p95": 0.027515034461228192,
+       "max": 0.02922980580391299
+      }
+     },
+     "auc": 0.8444244604316546,
+     "best_threshold": {
+      "threshold": 0.00955975013199156,
+      "balanced_accuracy": 0.8633093525179856,
+      "true_positives": 8,
+      "false_negatives": 0,
+      "false_positives": 38,
+      "true_negatives": 101
+     },
+     "latency_s": {
+      "min": -1.1099999999998778,
+      "median": -0.8649999999999047,
+      "p95": -0.23499999999997448,
+      "max": 0.009999999999998899
+     }
+    },
+    "effort_change": {
+     "by_group": {
+      "ambiguous": {
+       "min": 0.0016388455652567302,
+       "median": 0.006033629161521947,
+       "p95": 0.04804642714047186,
+       "max": 0.05027896772020668
+      },
+      "loss": {
+       "min": 2.573062885317489,
+       "median": 2.7057951423028657,
+       "p95": 2.8252541735897054,
+       "max": 2.838527399288243
+      },
+      "slip": {
+       "min": 0.01911783403506151,
+       "median": 0.028076776654015756,
+       "p95": 0.11334848237127923,
+       "max": 0.15530044734898318
+      },
+      "stable": {
+       "min": 3.871216710482628e-05,
+       "median": 0.01159034835298467,
+       "p95": 0.04687017947083616,
+       "max": 0.09026586697163941
+      }
+     },
+     "auc": 0.7769784172661871,
+     "best_threshold": {
+      "threshold": 0.01911783403506151,
+      "balanced_accuracy": 0.8273381294964028,
+      "true_positives": 8,
+      "false_negatives": 0,
+      "false_positives": 48,
+      "true_negatives": 91
+     },
+     "latency_s": {
+      "min": -1.1099999999998778,
+      "median": -0.8649999999999047,
+      "p95": -0.24149999999997376,
+      "max": 0.0
+     }
+    },
+    "touch_drop": {
+     "by_group": {
+      "ambiguous": {
+       "min": 0.04937507074277936,
+       "median": 0.08683673018275118,
+       "p95": 0.16735054360905371,
+       "max": 0.1815636633725063
+      },
+      "loss": {
+       "min": 1.0,
+       "median": 1.0,
+       "p95": 1.0,
+       "max": 1.0
+      },
+      "slip": {
+       "min": 0.08853425786217328,
+       "median": 0.156647862567104,
+       "p95": 0.16501002104590298,
+       "max": 0.16557226999699126
+      },
+      "stable": {
+       "min": 0.0,
+       "median": 0.033022812703757176,
+       "p95": 0.1472845323225221,
+       "max": 0.18062139279457246
+      }
+     },
+     "auc": 0.9532374100719424,
+     "best_threshold": {
+      "threshold": 0.08853425786217328,
+      "balanced_accuracy": 0.9172661870503597,
+      "true_positives": 8,
+      "false_negatives": 0,
+      "false_positives": 23,
+      "true_negatives": 116
+     },
+     "latency_s": {
+      "min": -0.9399999999998965,
+      "median": -0.7399999999999185,
+      "p95": -0.014999999999998848,
+      "max": 0.29999999999996696
+     }
+    }
+   },
+   "loss": {
+    "closed_stop": {
+     "threshold": 0.5,
+     "detected": 2,
+     "loss_trials": 2,
+     "false_positives": 12,
+     "other_trials": 170,
+     "false_positive_trials": [
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_5n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-lateral_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_5n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-lateral_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_5n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_2n5",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-down_10n",
+      "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r2-lateral_2n5"
+     ],
+     "latency_s": {
+      "min": 0.14999999999998348,
+      "median": 0.15499999999998293,
+      "p95": 0.15949999999998243,
+      "max": 0.15999999999998238
+     }
+    },
+    "touch_lost": {
+     "threshold": 0.5,
+     "detected": 2,
+     "loss_trials": 2,
+     "false_positives": 0,
+     "other_trials": 170,
+     "false_positive_trials": [],
+     "latency_s": {
+      "min": 0.0,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.0
+     }
+    },
+    "position_change": {
+     "threshold": 0.203645284958753,
+     "detected": 2,
+     "loss_trials": 2,
+     "false_positives": 0,
+     "other_trials": 170,
+     "false_positive_trials": [],
+     "latency_s": {
+      "min": 0.16999999999998128,
+      "median": 0.17499999999998073,
+      "p95": 0.17949999999998023,
+      "max": 0.17999999999998018
+     }
+    },
+    "velocity_peak": {
+     "threshold": 1.2779489237933115,
+     "detected": 2,
+     "loss_trials": 2,
+     "false_positives": 0,
+     "other_trials": 170,
+     "false_positive_trials": [],
+     "latency_s": {
+      "min": 0.10999999999998789,
+      "median": 0.10999999999998789,
+      "p95": 0.10999999999998789,
+      "max": 0.10999999999998789
+     }
+    },
+    "effort_change": {
+     "threshold": 2.573062885317489,
+     "detected": 2,
+     "loss_trials": 2,
+     "false_positives": 0,
+     "other_trials": 170,
+     "false_positive_trials": [],
+     "latency_s": {
+      "min": 0.10999999999998789,
+      "median": 0.13999999999998458,
+      "p95": 0.1669999999999816,
+      "max": 0.16999999999998128
+     }
+    },
+    "touch_drop": {
+     "threshold": 1.0,
+     "detected": 2,
+     "loss_trials": 2,
+     "false_positives": 0,
+     "other_trials": 170,
+     "false_positive_trials": [],
+     "latency_s": {
+      "min": 0.0,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.0
+     }
+    }
+   }
+  }
+ }
+}

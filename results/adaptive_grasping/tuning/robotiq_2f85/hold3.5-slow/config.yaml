@@ -1,0 +1,116 @@
+schema: adaptive-grasp-config/1
+version: 0.1.0+tuning.robotiq_2f85.hold3.5-slow
+status: seed
+sensing_calibration: sensing-calibration-v1
+base_profiles: conventional-grasp-profiles/1 0.3.0
+category_widths_m:
+  small: 0.04
+  medium: 0.06
+  large: 0.075
+controllers:
+- gripper: franka_hand
+  backend: trajectory
+  open_aperture_m:
+    default: 0.08
+    small: 0.06
+    medium: 0.08
+    large: 0.08
+  close_target_aperture_m: 0.0
+  approach:
+    speed:
+      value: 0.1
+      unit: m/s
+      quantity: finger_reference_speed
+    until_margin_m: null
+  contact:
+    speed:
+      value: 0.1
+      unit: m/s
+      quantity: finger_reference_speed
+    effort:
+      value: 20.0
+      unit: N
+      quantity: actuator_tendon_force_limit
+  hold:
+    effort:
+      value: 20.0
+      unit: N
+      quantity: actuator_tendon_force_limit
+  effort_range:
+    min: 10.0
+    max: 40.0
+  max_step: 10.0
+  min_interval_s: 0.1
+  max_adjustments: 4
+  adjustment_deadline_s: 0.5
+  contact_detection:
+    stall_window_s: 0.05
+    stall_motion_tolerance: 5.0e-05
+    target_tolerance: 0.002
+    velocity_drop_fraction: 0.5
+    velocity_confirm_samples: 2
+  loss:
+    loss_motion: 0.005
+    loss_velocity: 0.2
+    velocity_confirm_samples: 2
+  observation:
+    period_s: 0.01
+    settle_s: 0.1
+    window_s: 1.0
+  max_invalid_observations: 10
+  execution_deadline_s: 5.0
+  max_duration_s: 15.0
+  recovery: report_unresolved
+- gripper: robotiq_2f85
+  backend: trajectory
+  open_aperture_m:
+    default: 0.085
+    small: 0.06
+    medium: 0.08
+    large: 0.085
+  close_target_aperture_m: 0.0
+  approach:
+    speed:
+      value: 1.5
+      unit: rad/s
+      quantity: driver_reference_speed
+    until_margin_m: 0.01
+  contact:
+    speed:
+      value: 0.75
+      unit: rad/s
+      quantity: driver_reference_speed
+    effort:
+      value: 2.5
+      unit: N*m
+      quantity: driver_torque_limit
+  hold:
+    effort:
+      value: 3.5
+      unit: N*m
+      quantity: driver_torque_limit
+  effort_range:
+    min: 1.0
+    max: 5.0
+  max_step: 1.0
+  min_interval_s: 0.1
+  max_adjustments: 4
+  adjustment_deadline_s: 0.5
+  contact_detection:
+    stall_window_s: 0.05
+    stall_motion_tolerance: 0.0025
+    target_tolerance: 0.01
+    velocity_drop_fraction: 0.5
+    velocity_confirm_samples: 2
+  loss:
+    loss_motion: 0.1
+    loss_velocity: 0.5
+    velocity_confirm_samples: 2
+  observation:
+    period_s: 0.01
+    settle_s: 0.1
+    window_s: 1.0
+  max_invalid_observations: 10
+  execution_deadline_s: 5.0
+  max_duration_s: 15.0
+  recovery: report_unresolved
