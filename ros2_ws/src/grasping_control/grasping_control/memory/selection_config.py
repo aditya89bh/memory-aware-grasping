@@ -38,6 +38,7 @@ import math
 from pathlib import Path
 
 from grasping_control.memory.context import PRE_GRASP_ENVIRONMENT, PRE_GRASP_OBJECT
+from grasping_control.memory.parameters import RECOMMENDABLE
 import yaml
 
 SCHEMA = 'memory-selection-config/1'
@@ -61,6 +62,8 @@ APPROVED_GATES = {
     'min_confirmed_successes': 3,
     'initial_effort_band': 0.20,
 }
+
+SELECTION_METHODS = ('similarity_weighted_medoid',)
 
 
 class SelectionConfigError(ValueError):
@@ -99,6 +102,8 @@ class SelectionConfig:
     attributes: tuple[AttributeSpec, ...]
     k: int
     eligibility: Mapping[str, float]
+    method: str
+    distance_scales: Mapping[str, float]
     sha256: str = ''
     source: str = ''
     schema: str = SCHEMA
@@ -126,7 +131,7 @@ def parse_selection_config(data: object) -> SelectionConfig:
     data = _mapping(
         data,
         'the configuration',
-        {'schema', 'version', 'status', 'similarity', 'retrieval', 'eligibility'},
+        {'schema', 'version', 'status', 'similarity', 'retrieval', 'eligibility', 'selection'},
     )
     if data.get('schema') != SCHEMA:
         raise SelectionConfigError(f'schema must be {SCHEMA!r}, not {data.get("schema")!r}')
@@ -164,7 +169,30 @@ def parse_selection_config(data: object) -> SelectionConfig:
                 f'eligibility {name} is {gates[name]}; the approved value is {approved}'
             )
     eligibility = {name: float(str(gates[name])) for name in APPROVED_GATES}
-    return SelectionConfig(str(data['version']), str(data['status']), attributes, k, eligibility)
+    selection = _mapping(data.get('selection'), 'selection', {'method', 'distance_scales'})
+    if selection.get('method') not in SELECTION_METHODS:
+        raise SelectionConfigError(f'selection.method must be one of {SELECTION_METHODS}')
+    scales = _mapping(
+        selection.get('distance_scales'), 'selection.distance_scales', set(RECOMMENDABLE)
+    )
+    if set(scales) != set(RECOMMENDABLE):
+        raise SelectionConfigError(
+            f'selection.distance_scales states exactly {sorted(RECOMMENDABLE)}'
+        )
+    distance_scales = {}
+    for name in RECOMMENDABLE:
+        distance_scales[name] = _number(scales[name], f'distance scale {name}')
+        if distance_scales[name] <= 0:
+            raise SelectionConfigError(f'distance scale {name}: the scale is positive')
+    return SelectionConfig(
+        str(data['version']),
+        str(data['status']),
+        attributes,
+        k,
+        eligibility,
+        str(selection['method']),
+        distance_scales,
+    )
 
 
 def _attribute(name: str, spec: object, weight: float) -> AttributeSpec:

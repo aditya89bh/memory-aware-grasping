@@ -32,8 +32,23 @@
 #   min_confirmed_successes independent supporting trials among the top k.
 #   Gates, not safety guarantees.
 #
+# selection: how one observed successful parameter tuple is chosen (05A C15).
+#   method           similarity_weighted_medoid: among the supporting trials,
+#                    the tuple c minimising cost(c) = sum_j s_j * d(c, j),
+#                    s_j the similarity of trial j to the query (j = c
+#                    included, at distance 0). The result is always a tuple
+#                    some trial actually ran; values are never averaged.
+#   distance_scales  d(a, b) = mean over the recommendable parameters p of
+#                    |a_p - b_p| / (scale_p * |baseline_p|): each difference
+#                    in units of a share of the frozen baseline's own value,
+#                    so parameters in different native units are comparable.
+#                    PROVISIONAL engineering values (0.20 = the approved
+#                    initial effort band), not tuned.
+#   Ties (cost within 1e-9): higher own similarity, then the more recent
+#   trial (finished later), then the smaller experience id.
+#
 schema: memory-selection-config/1
-version: 0.2.0
+version: 0.3.0
 status: provisional
 
 similarity:
@@ -62,3 +77,12 @@ eligibility:
   min_coverage: 0.70
   min_confirmed_successes: 3
   initial_effort_band: 0.20
+
+selection:
+  method: similarity_weighted_medoid
+  distance_scales:
+    open_aperture_m: 0.20
+    approach_speed: 0.20
+    contact_speed: 0.20
+    initial_effort: 0.20
+    hold_effort: 0.20
