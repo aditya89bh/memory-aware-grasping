@@ -306,3 +306,35 @@ def _number(value: object, name: str) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ConfirmationError(f'{name} is a number')
     return float(value)
+
+
+@dataclass(frozen=True)
+class ConfirmationPolicy:
+    """
+    Which confirmation sources a deployment authorises (05A C06).
+
+    ``operators`` and ``tasks`` list the authorised source ids of each kind;
+    ``authentications`` the accepted ways a source is known. Synthetic
+    fixtures are refused unless ``accept_synthetic`` (tests only). The
+    default policy authorises no source: without explicit configuration,
+    every confirmation is refused as unauthorised.
+    """
+
+    operators: frozenset[str] = frozenset()
+    tasks: frozenset[str] = frozenset()
+    authentications: frozenset[Authentication] = frozenset(
+        {Authentication.AUTHENTICATED, Authentication.CONFIGURED}
+    )
+    accept_synthetic: bool = False
+    version: str = 'confirmation-policy/1'
+
+    def refusal(self, confirmation: Confirmation) -> str | None:
+        """Return why ``confirmation`` is not authorised, or None."""
+        sources = self.operators if confirmation.kind is ConfirmationKind.OPERATOR else self.tasks
+        if confirmation.source_id not in sources:
+            return f'{confirmation.kind.value} source {confirmation.source_id!r} is not authorised'
+        if confirmation.authentication not in self.authentications:
+            return f'authentication {confirmation.authentication.value!r} is not accepted'
+        if confirmation.synthetic and not self.accept_synthetic:
+            return 'synthetic confirmations are accepted only by a test policy'
+        return None

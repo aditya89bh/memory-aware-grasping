@@ -53,13 +53,29 @@ original payload and its hash are kept in ``experience_migrations``, so the
 migration can be audited and the version-1 data is never lost. Databases
 before version 3 store ``grasp-experience/1``; from version 3 on,
 ``grasp-experience/2``.
+
+**Version 4 (05A C06): delayed confirmations.** ``submit_confirmation``
+stores an ``outcome-confirmation/1`` (``confirmation``) about a stored
+trial in one transaction. Confirmations are append-only: nothing is
+updated or deleted, the experience's own outcome evidence is never
+changed, and a correction is a new confirmation that ``amends`` an earlier
+one (same trial, source and kind; one amendment per confirmation). A
+submission is refused, and the refusal recorded with its payload in
+``confirmation_rejections``, when it is malformed, unauthorised under the
+store's ``ConfirmationPolicy``, about an unknown trial, observed before
+the trial started, arriving in the future, an invalid amendment, or when
+it contradicts the same source's standing confirmation without amending
+it. The identical confirmation submitted again changes nothing.
+Contradictions between *different* sources are stored and left for the
+outcome resolution (``outcome``) to report as unresolved.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 import contextlib
 from dataclasses import dataclass
+from enum import Enum
 import hashlib
 import json
 from pathlib import Path
@@ -67,7 +83,14 @@ import sqlite3
 import threading
 import time
 
+from grasping_control.memory.confirmation import (
+    Confirmation,
+    confirmation_from_dict,
+    ConfirmationError,
+    ConfirmationPolicy,
+)
 from grasping_control.memory.experience import (
+    canonical_json,
     Experience,
     experience_from_dict,
     ExperienceError,
@@ -86,7 +109,7 @@ from grasping_control.memory.store import (
 )
 
 APPLICATION = 'grasping_control.memory'
-DB_SCHEMA_VERSION = 3
+DB_SCHEMA_VERSION = 4
 BUSY_TIMEOUT_MS = 5000
 
 # Version 1: the experiences table and its indexes.
@@ -155,6 +178,49 @@ MIGRATION_V3 = (
         PRIMARY KEY (experience_id, from_schema)
     )""",
 )
+
+
+# Version 4: delayed confirmations (append-only) and refused submissions.
+MIGRATION_V4 = (
+    """CREATE TABLE confirmations (
+        confirmation_id TEXT PRIMARY KEY,
+        experience_id TEXT NOT NULL,
+        trial_ref TEXT NOT NULL,
+        kind TEXT NOT NULL CHECK (kind IN ('task_level', 'operator')),
+        source_id TEXT NOT NULL,
+        outcome TEXT NOT NULL CHECK (outcome IN ('success', 'failure')),
+        grasp_causality TEXT NOT NULL CHECK (grasp_causality IN ('established', 'ambiguous')),
+        reliability TEXT NOT NULL CHECK (reliability IN ('direct', 'indirect')),
+        observed_at REAL NOT NULL,
+        received_at REAL NOT NULL CHECK (received_at >= observed_at),
+        stored_at REAL NOT NULL,
+        synthetic INTEGER NOT NULL CHECK (synthetic IN (0, 1)),
+        amends TEXT UNIQUE REFERENCES confirmations (confirmation_id),
+        policy_version TEXT NOT NULL,
+        content_sha256 TEXT NOT NULL,
+        payload TEXT NOT NULL
+    )""",
+    'CREATE INDEX confirmations_trial ON confirmations (trial_ref, stored_at)',
+    'CREATE INDEX confirmations_experience ON confirmations (experience_id)',
+    """CREATE TABLE confirmation_rejections (
+        trial_ref TEXT,
+        confirmation_id TEXT,
+        reason TEXT NOT NULL CHECK (reason IN (
+            'malformed', 'unauthorised', 'unknown_trial', 'observed_before_trial',
+            'arrives_in_future', 'invalid_amendment', 'contradicts_without_amendment'
+        )),
+        detail TEXT NOT NULL,
+        payload TEXT NOT NULL,
+        rejected_at REAL NOT NULL
+    )""",
+    # Append-only: stored confirmations are never changed or removed.
+    """CREATE TRIGGER confirmations_no_update BEFORE UPDATE ON confirmations
+        BEGIN SELECT RAISE(ABORT, 'confirmations are append-only'); END""",
+    """CREATE TRIGGER confirmations_no_delete BEFORE DELETE ON confirmations
+        BEGIN SELECT RAISE(ABORT, 'confirmations are append-only'); END""",
+)
+# How far in the future (s) a confirmation's arrival time may be (clock skew).
+CLOCK_TOLERANCE_S = 5.0
 
 
 def experience_schema_of(db_schema_version: int) -> str:
@@ -226,9 +292,15 @@ def _migrate_v3(connection: sqlite3.Connection, now: float) -> None:
     )
 
 
+def _migrate_v4(connection: sqlite3.Connection, _now: float) -> None:
+    for statement in MIGRATION_V4:
+        connection.execute(statement)
+
+
 MIGRATIONS: dict[int, Callable[[sqlite3.Connection, float], None]] = {
     2: _migrate_v2,
     3: _migrate_v3,
+    4: _migrate_v4,
 }
 
 
@@ -254,6 +326,57 @@ def _index_rows(
     )
 
 
+class ConfirmationStatus(Enum):
+    """What a confirmation submission did."""
+
+    STORED = 'stored'
+    ALREADY_STORED = 'already_stored'  # the identical confirmation was stored before
+    REJECTED = 'rejected'  # refused; the refusal is recorded
+
+
+@dataclass(frozen=True)
+class ConfirmationReceipt:
+    """The answer to one confirmation submission."""
+
+    status: ConfirmationStatus
+    confirmation_id: str | None  # None for a payload that is not a confirmation
+    reason: str | None = None  # a rejection's reason code
+    detail: str = ''
+
+
+@dataclass(frozen=True)
+class StoredConfirmation:
+    """A stored confirmation and when the store accepted it."""
+
+    confirmation: Confirmation
+    stored_at: float
+    policy_version: str
+
+    @property
+    def confirmation_id(self) -> str:
+        """Return the confirmation's id."""
+        return self.confirmation.confirmation_id
+
+
+@dataclass(frozen=True)
+class ConfirmationRejection:
+    """A refused confirmation submission, as recorded."""
+
+    trial_ref: str | None
+    confirmation_id: str | None
+    reason: str
+    detail: str
+    payload: str
+    rejected_at: float
+
+
+class _RejectedError(Exception):
+    def __init__(self, reason: str, detail: str) -> None:
+        super().__init__(detail)
+        self.reason = reason
+        self.detail = detail
+
+
 @dataclass(frozen=True)
 class Migration:
     """One stored experience rewritten into a newer experience schema."""
@@ -275,6 +398,7 @@ class SqliteExperienceStore:
         path: Path | str,
         fault: Callable[[str], None] | None = None,
         clock: Callable[[], float] = time.time,
+        confirmation_policy: ConfirmationPolicy | None = None,
     ) -> None:
         """
         Open (creating or migrating) the store at ``path``.
@@ -282,9 +406,11 @@ class SqliteExperienceStore:
         ``fault`` is called at named points inside write transactions; a
         test raises from it to interrupt a write. Raise
         IncompatibleSchemaError for a database this code must not change
-        and IntegrityError for a corrupt file.
+        and IntegrityError for a corrupt file. ``confirmation_policy``
+        authorises confirmation sources; the default authorises none.
         """
         self.path = Path(path)
+        self.confirmation_policy = confirmation_policy or ConfirmationPolicy()
         self._fault = fault or (lambda _point: None)
         self._clock = clock
         self._lock = threading.Lock()
@@ -509,6 +635,205 @@ class SqliteExperienceStore:
             )
         return [Deletion(str(a), str(b), float(str(c))) for a, b, c in rows]
 
+    # -- confirmations (05A C06) ----------------------------------------------------
+
+    def submit_confirmation(
+        self, submitted: Confirmation | Mapping[str, object]
+    ) -> ConfirmationReceipt:
+        """
+        Store a delayed confirmation atomically, or record why it is refused.
+
+        Never raises for a refused confirmation (the receipt says why);
+        raises StoreError only when the database itself fails, in which
+        case nothing was recorded.
+        """
+        if isinstance(submitted, Confirmation):
+            confirmation: Confirmation | None = submitted
+            payload = submitted.canonical_json()
+        else:
+            try:
+                payload = canonical_json(submitted)
+            except (TypeError, ValueError):
+                payload = repr(submitted)
+            try:
+                confirmation = confirmation_from_dict(submitted)
+            except ConfirmationError as error:
+                trial = submitted.get('trial_ref') if isinstance(submitted, Mapping) else None
+                return self._reject(
+                    None if trial is None else str(trial), None, 'malformed', str(error), payload
+                )
+        assert confirmation is not None
+        identifier = confirmation.confirmation_id
+        refusal = self.confirmation_policy.refusal(confirmation)
+        if refusal is not None:
+            return self._reject(
+                confirmation.trial_ref, identifier, 'unauthorised', refusal, payload
+            )
+        with self._lock:
+            try:
+                with self._transaction('confirm'):
+                    stored = self._db.execute(
+                        'SELECT 1 FROM confirmations WHERE confirmation_id = ?', (identifier,)
+                    ).fetchone()
+                    if stored is not None:
+                        return ConfirmationReceipt(ConfirmationStatus.ALREADY_STORED, identifier)
+                    self._check_confirmation(confirmation)
+                    self._db.execute(
+                        'INSERT INTO confirmations (confirmation_id, experience_id, trial_ref, '
+                        'kind, source_id, outcome, grasp_causality, reliability, observed_at, '
+                        'received_at, stored_at, synthetic, amends, policy_version, '
+                        'content_sha256, payload) '
+                        'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                        (
+                            identifier,
+                            confirmation.experience_id,
+                            confirmation.trial_ref,
+                            confirmation.kind.value,
+                            confirmation.source_id,
+                            confirmation.outcome.value,
+                            confirmation.grasp_causality.value,
+                            confirmation.reliability.value,
+                            confirmation.observed_at,
+                            confirmation.received_at,
+                            self._clock(),
+                            int(confirmation.synthetic),
+                            confirmation.amends,
+                            self.confirmation_policy.version,
+                            hashlib.sha256(payload.encode('utf-8')).hexdigest(),
+                            payload,
+                        ),
+                    )
+                    self._fault('confirm:after-insert')
+            except _RejectedError as error:
+                rejection = error  # recorded below, outside the rolled-back transaction
+            else:
+                return ConfirmationReceipt(ConfirmationStatus.STORED, identifier)
+        return self._reject(
+            confirmation.trial_ref, identifier, rejection.reason, rejection.detail, payload
+        )
+
+    def _check_confirmation(self, confirmation: Confirmation) -> None:
+        """Raise _RejectedError when ``confirmation`` cannot be stored (inside a transaction)."""
+        row = self._db.execute(
+            'SELECT trial_ref, recorded_at FROM experiences WHERE experience_id = ?',
+            (confirmation.experience_id,),
+        ).fetchone()
+        if row is None or row[0] != confirmation.trial_ref:
+            raise _RejectedError('unknown_trial', 'no stored experience has this id and trial')
+        if confirmation.observed_at < float(row[1]):
+            raise _RejectedError(
+                'observed_before_trial', 'the outcome was observed before the trial'
+            )
+        if confirmation.received_at > self._clock() + CLOCK_TOLERANCE_S:
+            raise _RejectedError('arrives_in_future', 'the arrival time is in the future')
+        standing = self._standing(confirmation)
+        if confirmation.amends is not None:
+            amended = self._db.execute(
+                'SELECT trial_ref, source_id, kind FROM confirmations WHERE confirmation_id = ?',
+                (confirmation.amends,),
+            ).fetchone()
+            if amended is None:
+                raise _RejectedError('invalid_amendment', 'the amended confirmation is not stored')
+            if tuple(amended) != (
+                confirmation.trial_ref,
+                confirmation.source_id,
+                confirmation.kind.value,
+            ):
+                raise _RejectedError(
+                    'invalid_amendment', 'only the same source amends its own confirmation'
+                )
+            if confirmation.amends != standing:
+                raise _RejectedError(
+                    'invalid_amendment', 'only the standing (latest) confirmation is amended'
+                )
+            return
+        if standing is not None:
+            previous = self._db.execute(
+                'SELECT outcome, grasp_causality FROM confirmations WHERE confirmation_id = ?',
+                (standing,),
+            ).fetchone()
+            if tuple(previous) != (
+                confirmation.outcome.value,
+                confirmation.grasp_causality.value,
+            ):
+                raise _RejectedError(
+                    'contradicts_without_amendment',
+                    f'contradicts {standing} of the same source; submit an amendment',
+                )
+
+    def _standing(self, confirmation: Confirmation) -> str | None:
+        """Return the same source's latest (not amended) confirmation of the trial."""
+        rows = self._db.execute(
+            'SELECT c.confirmation_id FROM confirmations c WHERE c.trial_ref = ? '
+            'AND c.source_id = ? AND c.kind = ? AND NOT EXISTS '
+            '(SELECT 1 FROM confirmations a WHERE a.amends = c.confirmation_id) '
+            'ORDER BY c.stored_at DESC, c.rowid DESC',
+            (confirmation.trial_ref, confirmation.source_id, confirmation.kind.value),
+        ).fetchall()
+        return None if not rows else str(rows[0][0])
+
+    def _reject(
+        self,
+        trial: str | None,
+        identifier: str | None,
+        reason: str,
+        detail: str,
+        payload: str,
+    ) -> ConfirmationReceipt:
+        with self._lock, self._transaction('reject'):
+            self._db.execute(
+                'INSERT INTO confirmation_rejections (trial_ref, confirmation_id, reason, '
+                'detail, payload, rejected_at) VALUES (?, ?, ?, ?, ?, ?)',
+                (trial, identifier, reason, detail, payload, self._clock()),
+            )
+        return ConfirmationReceipt(ConfirmationStatus.REJECTED, identifier, reason, detail)
+
+    def confirmations(
+        self, trial_ref: str | None = None, stored_by: float | None = None
+    ) -> Sequence[StoredConfirmation]:
+        """
+        Return stored confirmations, in the order they were stored, each verified.
+
+        ``trial_ref`` selects one trial's; ``stored_by`` only those the store
+        had accepted by that time (as-of reading, C08).
+        """
+        clauses: list[str] = []
+        parameters: list[object] = []
+        if trial_ref is not None:
+            clauses.append('trial_ref = ?')
+            parameters.append(trial_ref)
+        if stored_by is not None:
+            clauses.append('stored_at <= ?')
+            parameters.append(stored_by)
+        where = (' WHERE ' + ' AND '.join(clauses)) if clauses else ''
+        with self._lock:
+            rows = self._read(
+                'SELECT confirmation_id, content_sha256, payload, stored_at, policy_version '
+                f'FROM confirmations{where} ORDER BY stored_at, rowid',
+                parameters,
+            )
+        return [_verified_confirmation(*row) for row in rows]
+
+    def confirmation_rejections(self) -> Sequence[ConfirmationRejection]:
+        """Return the recorded refusals, oldest first."""
+        with self._lock:
+            rows = self._read(
+                'SELECT trial_ref, confirmation_id, reason, detail, payload, rejected_at '
+                'FROM confirmation_rejections ORDER BY rowid',
+                (),
+            )
+        return [
+            ConfirmationRejection(
+                None if a is None else str(a),
+                None if b is None else str(b),
+                str(c),
+                str(d),
+                str(e),
+                float(str(f)),
+            )
+            for a, b, c, d, e, f in rows
+        ]
+
     def migrations(self) -> Sequence[Migration]:
         """Return the record of migrated experiences (the originals kept), by id."""
         with self._lock:
@@ -562,6 +887,21 @@ def _verified(
     if experience.experience_id != experience_id or experience.content_sha256() != content_sha256:
         raise IntegrityError(f'{experience_id}: the payload is not the stored experience')
     return experience
+
+
+def _verified_confirmation(
+    identifier: object, digest: object, payload: object, stored_at: object, policy: object
+) -> StoredConfirmation:
+    text = str(payload)
+    if hashlib.sha256(text.encode('utf-8')).hexdigest() != digest:
+        raise IntegrityError(f'{identifier}: the confirmation does not match its hash')
+    try:
+        confirmation = confirmation_from_dict(json.loads(text))
+    except (ConfirmationError, json.JSONDecodeError) as error:
+        raise IntegrityError(f'{identifier}: stored confirmation is invalid: {error}') from error
+    if confirmation.confirmation_id != identifier:
+        raise IntegrityError(f'{identifier}: the payload is not the stored confirmation')
+    return StoredConfirmation(confirmation, float(str(stored_at)), str(policy))
 
 
 def _where(selection: ExperienceFilter) -> tuple[str, list[object]]:

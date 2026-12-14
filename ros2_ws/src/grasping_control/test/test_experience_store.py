@@ -261,7 +261,7 @@ def test_a_version_1_store_is_migrated_with_its_data(path: Path) -> None:
     payload = historical_payloads()[0]
     _v1_database(path, payload)
     with SqliteExperienceStore(path) as store:
-        assert store.db_schema_version == DB_SCHEMA_VERSION == 3
+        assert store.db_schema_version == DB_SCHEMA_VERSION == 4
         experience = store.get(payload['experience_id'])
         assert experience is not None
         assert experience.to_dict() == upgrade_v1(payload)
@@ -273,7 +273,7 @@ def test_a_version_1_store_is_migrated_with_its_data(path: Path) -> None:
 @pytest.mark.parametrize(
     ('key', 'value', 'message'),
     [
-        ('db_schema_version', '4', 'reads up to'),
+        ('db_schema_version', '5', 'reads up to'),
         ('application', 'something_else', 'belongs to'),
         ('experience_schema', 'grasp-experience/1', 'stores'),
         ('experience_schema', 'grasp-experience/3', 'stores'),

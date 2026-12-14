@@ -242,7 +242,7 @@ def test_the_historical_store_migrates_and_keeps_every_original(history: Path) -
     }
     assert len(originals) == HISTORICAL
     with SqliteExperienceStore(history, clock=lambda: 1234.5) as store:
-        assert store.db_schema_version == DB_SCHEMA_VERSION == 3
+        assert store.db_schema_version == DB_SCHEMA_VERSION == 4
         experiences = store.find(ExperienceFilter())
         assert {e.experience_id for e in experiences} == set(originals)
         assert {e.schema_version for e in experiences} == {SCHEMA_VERSION}
@@ -262,7 +262,7 @@ def test_the_historical_store_migrates_and_keeps_every_original(history: Path) -
         assert by_id[migration.experience_id].content_sha256() == migration.migrated_sha256
     meta = dict(_rows(history, 'SELECT key, value FROM meta'))
     assert meta['experience_schema'] == SCHEMA_VERSION
-    assert meta['db_schema_version'] == '3'
+    assert meta['db_schema_version'] == '4'
 
 
 def test_the_migrated_store_answers_the_same_queries(history: Path) -> None:
