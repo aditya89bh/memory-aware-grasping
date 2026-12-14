@@ -950,3 +950,51 @@ Simulation only: rendered physics, a modelled rangefinder with the noise
 and dropouts of `bench-laser-model`, the 15 development objects per
 gripper, repetition 0. No accuracy claim about physical sensors follows.
 
+
+## 12. Authorisation assessment (05C C06): not authorised
+
+`authorisation_assessment.py --c08 results/outcome_sensing/validation`
+applied the gates of section 10.5, unchanged, to the targeted validation
+and the reconciled C08 counts (`authorisation_assessment.json`):
+
+| gate | result | evidence |
+|---|---|---|
+| G1 failures | pass | 100 counted valid failures (cap 4 per object): Franka 60, Robotiq 40; 139 raw, from all 30 objects |
+| G2 false success | **fail** | 4 of 139 valid failures confirmed as success (2.9 %, exact 95 % 0.8 to 7.2 %); Franka 4/84, Robotiq 0/55 |
+| G3 invalid and missing data | pass | no offline fault produced or created a success; all 24 occluder runs failed the beam-path check; all 6 empty closures unknown; 6 invalid evaluations reported apart |
+| G4 successes | pass | pooled 243/249 = 97.6 % (94.8 to 99.1 %); targeted 136/140, C08 107/109 |
+| G5 systematic misclassification | **fail** | one unsafe cluster: Franka `closing_40n`, 4 trials, explained (section 11.2) but not resolved: the beam layout cannot observe closing-axis motion |
+| G6 leakage | pass | no evaluator field in the bench records; evaluator files apart; the monitor subscribes the bench topics only |
+
+**Decision: `task:bench_laser_monitor` with criterion
+`bench-laser-retention/1` is not authorised as a confirmation source,
+for any gripper or scenario.** No threshold, tolerance, beam, criterion
+or gate was changed after the results; nothing was tuned against this
+data.
+
+A narrower scope chosen after the results (Robotiq only) is not
+authorised either. Its 40 counted failures are below G1's 60. Its beams
+have the same closing-axis blind spot, which the Robotiq's perturbations
+here happened not to expose. And choosing the scope from the validation's
+results would be tuning against them.
+
+**Blocker.** A retention confirmation must see the object's motion in
+every direction the task can push it. With two beams (vertical, and
+horizontal along the free axis), translation along the closing axis is
+unobservable, and on the Franka a 40 N closing-axis push moves objects
+10 to 21 mm without dropping them. Removing the blocker needs a change
+of sensing, for example a beam or other measurement along the closing
+axis, followed by a new declared validation on new trials. It cannot
+come from a change of threshold. That is a design decision for the
+project owner and is outside 05C.
+
+**Consequences in 05C.** No source is authorised, so:
+- C09 and C10 (the authorisation policy and its tests) are not
+  implemented;
+- the collection pilot and the full 600-trial collection (C12, C13) do
+  not run;
+- there is no history for C14 to C16 to analyse or freeze;
+- no confirmation of any kind enters an experience database.
+
+Work that does not depend on the authorisation continues: the operator
+pilot package and the collection configuration.

@@ -1,0 +1,146 @@
+{
+  "assessment": "bench-laser-authorisation-assessment/1",
+  "decision": "not authorised: at least one gate failed",
+  "gates": {
+    "G1_failures": {
+      "counted": 100,
+      "counted_per_gripper": {
+        "franka_hand": 60,
+        "robotiq_2f85": 40
+      },
+      "largest_object": {
+        "failures": 10,
+        "object": "robotiq_2f85/sph_s040_h040_m0100_f080"
+      },
+      "objects_with_failures": 30,
+      "passed": true,
+      "raw": 139,
+      "raw_per_gripper": {
+        "franka_hand": 84,
+        "robotiq_2f85": 55
+      }
+    },
+    "G2_false_success": {
+      "false_success": {
+        "exact95": [
+          0.007895280039352082,
+          0.07204023666322196
+        ],
+        "k": 4,
+        "n": 139,
+        "rate": 0.02877697841726619
+      },
+      "passed": false,
+      "per_gripper": {
+        "franka_hand": {
+          "exact95": [
+            0.013125072270497251,
+            0.11745697137182959
+          ],
+          "k": 4,
+          "n": 84,
+          "rate": 0.047619047619047616
+        },
+        "robotiq_2f85": {
+          "exact95": [
+            0.0,
+            0.06487076082542459
+          ],
+          "k": 0,
+          "n": 55,
+          "rate": 0.0
+        }
+      }
+    },
+    "G3_invalid_and_missing_data": {
+      "beam_path_by_group": {
+        "fault_occluder/laser_bottom": {
+          "failed/failure": 3,
+          "failed/success": 9
+        },
+        "fault_occluder/laser_side": {
+          "failed/failure": 3,
+          "failed/success": 9
+        },
+        "natural/-": {
+          "passed/failure": 145,
+          "passed/success": 140
+        }
+      },
+      "empty_closures": [
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown"
+      ],
+      "invalid_evaluations": {
+        "bench": {
+          "failure": 6
+        },
+        "count": 6,
+        "note": "no reference; never counted as correct or wrong"
+      },
+      "occlusion_during_load_false_success": {
+        "bottom_occluded_during_load": [],
+        "side_occluded_during_load": []
+      },
+      "passed": true,
+      "problems": []
+    },
+    "G4_successes": {
+      "c08": {
+        "exact95": [
+          0.9352881443899184,
+          0.9977701206843328
+        ],
+        "k": 107,
+        "n": 109,
+        "rate": 0.981651376146789
+      },
+      "passed": true,
+      "pooled": {
+        "exact95": [
+          0.9482928490063547,
+          0.9911068642209797
+        ],
+        "k": 243,
+        "n": 249,
+        "rate": 0.9759036144578314
+      },
+      "targeted": {
+        "exact95": [
+          0.9284628016714778,
+          0.9921615061089486
+        ],
+        "k": 136,
+        "n": 140,
+        "rate": 0.9714285714285714
+      },
+      "threshold": 0.9
+    },
+    "G5_systematic": {
+      "directions": {
+        "excessive_displacement->success": 4,
+        "retained->failure": 4
+      },
+      "disagreements": 8,
+      "passed": false,
+      "unsafe_clusters": {
+        "franka_hand/closing_40n": 4
+      },
+      "unsafe_disagreements": {
+        "franka_hand/closing_40n": 4
+      }
+    },
+    "G6_leakage": {
+      "bench_records_with_evaluator_fields": [],
+      "code": "validate.run_trial calls the criterion with the bench observations and task events only; BenchMonitor subscribes the bench topics only (test_targeted_validation, test_retention_sensors)",
+      "passed": true,
+      "reference_files_apart": true
+    }
+  },
+  "note": "Experimental acceptance gates for this simulation experiment; not a safety certification and not evidence of real-world sensor accuracy.",
+  "passed": false
+}
