@@ -1,0 +1,1012 @@
+{
+  "validation": "bench-laser-failure-validation/1",
+  "criterion": {
+    "tolerance_m": 0.005,
+    "guard": 3.0,
+    "persistence": 2,
+    "max_gap_s": 0.1,
+    "reference_min_samples": 5,
+    "reference_max_sd_factor": 3.0,
+    "version": "bench-laser-retention/1"
+  },
+  "criterion_sha256": "b1659e5881704d1fda16128bea11c99f0f300f0d8ebdc589ab86c612169cf95c",
+  "sensor_model": {
+    "range_min_m": 0.05,
+    "range_max_m": 0.15,
+    "noise_sd_m": 5e-05,
+    "resolution_m": 1e-05,
+    "linearity_m": 0.0001,
+    "dropout": 0.005,
+    "rate_hz": 100.0,
+    "latency_s": 0.005,
+    "version": "laser-displacement-model/1"
+  },
+  "calibration": "bench-laser-calibration/1",
+  "perturbations": {
+    "franka_hand": [
+      {
+        "name": "down_20n",
+        "family": "down",
+        "magnitude": 20.0,
+        "force_n": [
+          0.0,
+          0.0,
+          -20.0
+        ],
+        "torque_nm": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "free_20n",
+        "family": "free",
+        "magnitude": 20.0,
+        "force_n": [
+          20.0,
+          0.0,
+          0.0
+        ],
+        "torque_nm": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "free_40n",
+        "family": "free",
+        "magnitude": 40.0,
+        "force_n": [
+          40.0,
+          0.0,
+          0.0
+        ],
+        "torque_nm": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "closing_20n",
+        "family": "closing",
+        "magnitude": 20.0,
+        "force_n": [
+          0.0,
+          20.0,
+          0.0
+        ],
+        "torque_nm": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "closing_40n",
+        "family": "closing",
+        "magnitude": 40.0,
+        "force_n": [
+          0.0,
+          40.0,
+          0.0
+        ],
+        "torque_nm": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "tilt_0p25nm",
+        "family": "tilt",
+        "magnitude": 0.25,
+        "force_n": [
+          0.0,
+          0.0,
+          -5.0
+        ],
+        "torque_nm": [
+          0.0,
+          0.25,
+          0.0
+        ]
+      },
+      {
+        "name": "tilt_0p5nm",
+        "family": "tilt",
+        "magnitude": 0.5,
+        "force_n": [
+          0.0,
+          0.0,
+          -5.0
+        ],
+        "torque_nm": [
+          0.0,
+          0.5,
+          0.0
+        ]
+      },
+      {
+        "name": "yaw_0p5nm",
+        "family": "yaw",
+        "magnitude": 0.5,
+        "force_n": [
+          0.0,
+          0.0,
+          -5.0
+        ],
+        "torque_nm": [
+          0.0,
+          0.0,
+          0.5
+        ]
+      },
+      {
+        "name": "yaw_1nm",
+        "family": "yaw",
+        "magnitude": 1.0,
+        "force_n": [
+          0.0,
+          0.0,
+          -5.0
+        ],
+        "torque_nm": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "robotiq_2f85": [
+      {
+        "name": "down_40n",
+        "family": "down",
+        "magnitude": 40.0,
+        "force_n": [
+          0.0,
+          0.0,
+          -40.0
+        ],
+        "torque_nm": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "down_80n",
+        "family": "down",
+        "magnitude": 80.0,
+        "force_n": [
+          0.0,
+          0.0,
+          -80.0
+        ],
+        "torque_nm": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "free_20n",
+        "family": "free",
+        "magnitude": 20.0,
+        "force_n": [
+          0.0,
+          20.0,
+          0.0
+        ],
+        "torque_nm": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "free_40n",
+        "family": "free",
+        "magnitude": 40.0,
+        "force_n": [
+          0.0,
+          40.0,
+          0.0
+        ],
+        "torque_nm": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "closing_20n",
+        "family": "closing",
+        "magnitude": 20.0,
+        "force_n": [
+          20.0,
+          0.0,
+          0.0
+        ],
+        "torque_nm": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "closing_40n",
+        "family": "closing",
+        "magnitude": 40.0,
+        "force_n": [
+          40.0,
+          0.0,
+          0.0
+        ],
+        "torque_nm": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "tilt_0p5nm",
+        "family": "tilt",
+        "magnitude": 0.5,
+        "force_n": [
+          0.0,
+          0.0,
+          -5.0
+        ],
+        "torque_nm": [
+          0.5,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "tilt_1nm",
+        "family": "tilt",
+        "magnitude": 1.0,
+        "force_n": [
+          0.0,
+          0.0,
+          -5.0
+        ],
+        "torque_nm": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "yaw_0p5nm",
+        "family": "yaw",
+        "magnitude": 0.5,
+        "force_n": [
+          0.0,
+          0.0,
+          -5.0
+        ],
+        "torque_nm": [
+          0.0,
+          0.0,
+          0.5
+        ]
+      },
+      {
+        "name": "yaw_1nm",
+        "family": "yaw",
+        "magnitude": 1.0,
+        "force_n": [
+          0.0,
+          0.0,
+          -5.0
+        ],
+        "torque_nm": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "empty_closure_objects": {
+    "franka_hand": [
+      "box_s050_h050_m0080_f050",
+      "cyl_s025_h060_m0050_f100",
+      "cylinder_d30"
+    ],
+    "robotiq_2f85": [
+      "box_s030_h050_m0300_f050",
+      "cyl_s060_h060_m0050_f100",
+      "diag_s030_h050_m0100_f080"
+    ]
+  },
+  "occluded_objects": {
+    "franka_hand": [
+      "cyl_s025_h060_m0050_f100",
+      "sph_s040_h040_m0100_f080",
+      "tall_s035_h070_m0150_f070"
+    ],
+    "robotiq_2f85": [
+      "box_s050_h050_m0080_f050",
+      "cylinder_d30",
+      "cylinder_d70"
+    ]
+  },
+  "effort_seed": 6002,
+  "effort_grid": {
+    "franka_hand": [
+      16.0,
+      18.0,
+      20.0,
+      22.0,
+      24.0
+    ],
+    "robotiq_2f85": [
+      2.0,
+      2.25,
+      2.5,
+      2.75,
+      3.0
+    ]
+  },
+  "objects": [],
+  "trials": 315,
+  "launches": [
+    {
+      "gripper": "franka_hand",
+      "object": "box_s030_h050_m0080_f100",
+      "occluder": "",
+      "sensing_seed": 807870711
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "box_s030_h050_m0080_f100",
+      "occluder": "",
+      "sensing_seed": 1193283681
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "box_s030_h050_m0080_f100",
+      "occluder": "",
+      "sensing_seed": 3727245787
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "box_s030_h050_m0300_f050",
+      "occluder": "",
+      "sensing_seed": 547818349
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "box_s030_h050_m0300_f050",
+      "occluder": "",
+      "sensing_seed": 3200491214
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "box_s030_h050_m0300_f050",
+      "occluder": "",
+      "sensing_seed": 3385110104
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "box_s030_h050_m0300_f050",
+      "occluder": "",
+      "sensing_seed": 1355677666
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "box_s030_h050_m0300_f050",
+      "occluder": "",
+      "sensing_seed": 667602804
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "box_s030_h050_m0300_f050",
+      "occluder": "",
+      "sensing_seed": 3077952229
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "box_s030_h050_m0300_f100",
+      "occluder": "",
+      "sensing_seed": 3285106342
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "box_s030_h050_m0300_f100",
+      "occluder": "",
+      "sensing_seed": 57974090
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "box_s030_h050_m0300_f100",
+      "occluder": "",
+      "sensing_seed": 1953738204
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "box_s050_h050_m0080_f050",
+      "occluder": "",
+      "sensing_seed": 2758545236
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "box_s050_h050_m0080_f050",
+      "occluder": "",
+      "sensing_seed": 3547021250
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "box_s050_h050_m0080_f050",
+      "occluder": "",
+      "sensing_seed": 1292872289
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "box_s050_h050_m0080_f050",
+      "occluder": "",
+      "sensing_seed": 973642487
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "box_s050_h050_m0080_f050",
+      "occluder": "",
+      "sensing_seed": 2734803789
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "box_s050_h050_m0080_f050",
+      "occluder": "",
+      "sensing_seed": 3557227483
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s025_h060_m0050_f100",
+      "occluder": "",
+      "sensing_seed": 2712212866
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s025_h060_m0050_f100",
+      "occluder": "",
+      "sensing_seed": 3601736980
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s025_h060_m0050_f100",
+      "occluder": "",
+      "sensing_seed": 2220871283
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s025_h060_m0050_f100",
+      "occluder": "",
+      "sensing_seed": 4082695909
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s025_h060_m0050_f100",
+      "occluder": "",
+      "sensing_seed": 1783738207
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s040_h060_m0050_f050",
+      "occluder": "",
+      "sensing_seed": 339662955
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s040_h060_m0050_f050",
+      "occluder": "",
+      "sensing_seed": 2321173960
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s040_h060_m0050_f050",
+      "occluder": "",
+      "sensing_seed": 4250762590
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s040_h060_m0050_f050",
+      "occluder": "",
+      "sensing_seed": 1683238116
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s040_h060_m0050_f050",
+      "occluder": "",
+      "sensing_seed": 324213874
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s040_h060_m0050_f050",
+      "occluder": "",
+      "sensing_seed": 2213282275
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s040_h060_m0050_f050",
+      "occluder": "",
+      "sensing_seed": 4109054325
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s040_h060_m0050_f050",
+      "occluder": "",
+      "sensing_seed": 2485958800
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s040_h060_m0050_f100",
+      "occluder": "",
+      "sensing_seed": 361828865
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s040_h060_m0050_f100",
+      "occluder": "",
+      "sensing_seed": 2358789051
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s040_h060_m0050_f100",
+      "occluder": "",
+      "sensing_seed": 4221530925
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s040_h060_m0250_f050",
+      "occluder": "",
+      "sensing_seed": 2138759702
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s040_h060_m0250_f050",
+      "occluder": "",
+      "sensing_seed": 142463616
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s040_h060_m0250_f050",
+      "occluder": "",
+      "sensing_seed": 2440332090
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s040_h060_m0250_f050",
+      "occluder": "",
+      "sensing_seed": 3866342316
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s040_h060_m0250_f050",
+      "occluder": "",
+      "sensing_seed": 1993125437
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s040_h060_m0250_f050",
+      "occluder": "",
+      "sensing_seed": 30121643
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s040_h060_m0250_f050",
+      "occluder": "",
+      "sensing_seed": 928428232
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s060_h060_m0050_f100",
+      "occluder": "",
+      "sensing_seed": 1954565446
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s060_h060_m0050_f100",
+      "occluder": "",
+      "sensing_seed": 3985186044
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s060_h060_m0050_f100",
+      "occluder": "",
+      "sensing_seed": 2593008746
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s060_h060_m0250_f100",
+      "occluder": "",
+      "sensing_seed": 3906021206
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s060_h060_m0250_f100",
+      "occluder": "",
+      "sensing_seed": 2681608128
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s060_h060_m0250_f100",
+      "occluder": "",
+      "sensing_seed": 115295866
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cylinder_d30",
+      "occluder": "",
+      "sensing_seed": 4207956575
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cylinder_d30",
+      "occluder": "",
+      "sensing_seed": 1785679822
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cylinder_d30",
+      "occluder": "",
+      "sensing_seed": 493387608
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cylinder_d30",
+      "occluder": "",
+      "sensing_seed": 2108683965
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cylinder_d30",
+      "occluder": "",
+      "sensing_seed": 178832939
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cylinder_d30",
+      "occluder": "",
+      "sensing_seed": 2476840849
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cylinder_d70",
+      "occluder": "",
+      "sensing_seed": 2134369553
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cylinder_d70",
+      "occluder": "",
+      "sensing_seed": 3780341938
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "diag_s030_h050_m0100_f080",
+      "occluder": "",
+      "sensing_seed": 1858082782
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "diag_s030_h050_m0100_f080",
+      "occluder": "",
+      "sensing_seed": 4157163108
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "diag_s030_h050_m0100_f080",
+      "occluder": "",
+      "sensing_seed": 2161014514
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "sph_s040_h040_m0100_f080",
+      "occluder": "",
+      "sensing_seed": 3543695061
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "sph_s040_h040_m0100_f080",
+      "occluder": "",
+      "sensing_seed": 2755612227
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "sph_s040_h040_m0100_f080",
+      "occluder": "",
+      "sensing_seed": 4140737828
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "sph_s040_h040_m0100_f080",
+      "occluder": "",
+      "sensing_seed": 2177471922
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "tall_s035_h070_m0150_f070",
+      "occluder": "",
+      "sensing_seed": 3821132780
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "tall_s035_h070_m0150_f070",
+      "occluder": "",
+      "sensing_seed": 2496064378
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "tall_s035_h070_m0150_f070",
+      "occluder": "",
+      "sensing_seed": 178421465
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "tall_s035_h070_m0150_f070",
+      "occluder": "",
+      "sensing_seed": 2107985487
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "tall_s035_h070_m0150_f070",
+      "occluder": "",
+      "sensing_seed": 3836485621
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "tall_s035_h070_m0150_f070",
+      "occluder": "",
+      "sensing_seed": 2477469539
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s025_h060_m0050_f100",
+      "occluder": "laser_bottom",
+      "sensing_seed": 2828023458
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "sph_s040_h040_m0100_f080",
+      "occluder": "laser_bottom",
+      "sensing_seed": 219226964
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "tall_s035_h070_m0150_f070",
+      "occluder": "laser_bottom",
+      "sensing_seed": 3760886866
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s025_h060_m0050_f100",
+      "occluder": "laser_side",
+      "sensing_seed": 3423074783
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "sph_s040_h040_m0100_f080",
+      "occluder": "laser_side",
+      "sensing_seed": 1261134911
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "tall_s035_h070_m0150_f070",
+      "occluder": "laser_side",
+      "sensing_seed": 3683588799
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "box_s030_h050_m0080_f100",
+      "occluder": "",
+      "sensing_seed": 1489366533
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "box_s030_h050_m0300_f050",
+      "occluder": "",
+      "sensing_seed": 337999649
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "box_s030_h050_m0300_f100",
+      "occluder": "",
+      "sensing_seed": 2073476252
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "box_s050_h050_m0080_f050",
+      "occluder": "",
+      "sensing_seed": 1166507832
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "cyl_s025_h060_m0050_f100",
+      "occluder": "",
+      "sensing_seed": 807965025
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "cyl_s040_h060_m0050_f050",
+      "occluder": "",
+      "sensing_seed": 1313334869
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "cyl_s040_h060_m0050_f100",
+      "occluder": "",
+      "sensing_seed": 1186584633
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "cyl_s040_h060_m0250_f050",
+      "occluder": "",
+      "sensing_seed": 725609527
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "cyl_s060_h060_m0050_f100",
+      "occluder": "",
+      "sensing_seed": 2263314581
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "cyl_s060_h060_m0250_f100",
+      "occluder": "",
+      "sensing_seed": 500948636
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "cylinder_d30",
+      "occluder": "",
+      "sensing_seed": 469609085
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "cylinder_d70",
+      "occluder": "",
+      "sensing_seed": 4151040253
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "diag_s030_h050_m0100_f080",
+      "occluder": "",
+      "sensing_seed": 2138601181
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "sph_s040_h040_m0100_f080",
+      "occluder": "",
+      "sensing_seed": 837959276
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "tall_s035_h070_m0150_f070",
+      "occluder": "",
+      "sensing_seed": 2693288328
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "box_s050_h050_m0080_f050",
+      "occluder": "laser_bottom",
+      "sensing_seed": 2219452804
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "cylinder_d30",
+      "occluder": "laser_bottom",
+      "sensing_seed": 2195747829
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "cylinder_d70",
+      "occluder": "laser_bottom",
+      "sensing_seed": 4266628197
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "box_s050_h050_m0080_f050",
+      "occluder": "laser_side",
+      "sensing_seed": 4240586343
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "cylinder_d30",
+      "occluder": "laser_side",
+      "sensing_seed": 147466401
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "cylinder_d70",
+      "occluder": "laser_side",
+      "sensing_seed": 1117778309
+    }
+  ],
+  "problems": [
+    "v2-franka_hand-box_s030_h050_m0080_f100-r0-free_40n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0099243 m is 0.0099243 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0099243 m is 0.0099243 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-box_s030_h050_m0080_f100-r0-tilt_0p5nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00993498 m is 0.00993498 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00993498 m is 0.00993498 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-box_s030_h050_m0080_f100-r0-yaw_1nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0428623 m is 0.0428623 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0428623 m is 0.0428623 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_20n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00992469 m is 0.00992469 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00992469 m is 0.00992469 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-box_s030_h050_m0300_f050-r0-free_20n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00992471 m is 0.00992471 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00992471 m is 0.00992471 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-box_s030_h050_m0300_f050-r0-free_40n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00992667 m is 0.00992667 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00992667 m is 0.00992667 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-box_s030_h050_m0300_f050-r0-tilt_0p25nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0133722 m is 0.0133722 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0133722 m is 0.0133722 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-box_s030_h050_m0300_f050-r0-tilt_0p5nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0134239 m is 0.0134239 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0134239 m is 0.0134239 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-box_s030_h050_m0300_f050-r0-yaw_1nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0133808 m is 0.0133808 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0133808 m is 0.0133808 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-box_s030_h050_m0300_f100-r0-free_40n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00992973 m is 0.00992973 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00992973 m is 0.00992973 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-box_s030_h050_m0300_f100-r0-tilt_0p5nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00994365 m is 0.00994365 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00994365 m is 0.00994365 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-box_s030_h050_m0300_f100-r0-yaw_1nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0240811 m is 0.0240811 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0240811 m is 0.0240811 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_20n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00992451 m is 0.00992451 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00992451 m is 0.00992451 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-box_s050_h050_m0080_f050-r0-free_20n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0133659 m is 0.0133659 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0133659 m is 0.0133659 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-box_s050_h050_m0080_f050-r0-free_40n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.013364 m is 0.013364 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.013364 m is 0.013364 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-box_s050_h050_m0080_f050-r0-tilt_0p5nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00992523 m is 0.00992523 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00992523 m is 0.00992523 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-box_s050_h050_m0080_f050-r0-yaw_1nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0240945 m is 0.0240945 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0240945 m is 0.0240945 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-free_40n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00992735 m is 0.00992735 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00992735 m is 0.00992735 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-tilt_0p5nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00992905 m is 0.00992905 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00992905 m is 0.00992905 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-yaw_0p5nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0099279 m is 0.0099279 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0099279 m is 0.0099279 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-yaw_1nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0240811 m is 0.0240811 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0240811 m is 0.0240811 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_20n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00992895 m is 0.00992895 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00992895 m is 0.00992895 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-free_20n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00992434 m is 0.00992434 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00992434 m is 0.00992434 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-free_40n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00992434 m is 0.00992434 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00992434 m is 0.00992434 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-closing_20n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00992884 m is 0.00992884 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00992884 m is 0.00992884 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-tilt_0p25nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00993923 m is 0.00993923 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00993923 m is 0.00993923 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-tilt_0p5nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00992477 m is 0.00992477 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00992477 m is 0.00992477 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-yaw_0p5nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0133693 m is 0.0133693 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0133693 m is 0.0133693 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-yaw_1nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0133449 m is 0.0133449 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0133449 m is 0.0133449 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-free_40n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00992648 m is 0.00992648 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00992648 m is 0.00992648 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-tilt_0p5nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00992839 m is 0.00992839 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00992839 m is 0.00992839 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-yaw_1nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0240811 m is 0.0240811 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0240811 m is 0.0240811 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_20n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00992898 m is 0.00992898 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00992898 m is 0.00992898 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-free_20n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0133675 m is 0.0133675 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0133675 m is 0.0133675 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-free_40n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0133781 m is 0.0133781 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0133781 m is 0.0133781 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-tilt_0p25nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0143864 m is 0.0143864 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0143864 m is 0.0143864 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-tilt_0p5nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0133646 m is 0.0133646 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0133646 m is 0.0133646 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-yaw_0p5nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0133312 m is 0.0133312 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0133312 m is 0.0133312 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-yaw_1nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.013446 m is 0.013446 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.013446 m is 0.013446 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-free_40n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00992432 m is 0.00992432 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00992432 m is 0.00992432 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-tilt_0p5nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0134337 m is 0.0134337 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0134337 m is 0.0134337 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-yaw_1nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0240811 m is 0.0240811 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0240811 m is 0.0240811 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-free_40n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00992455 m is 0.00992455 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00992455 m is 0.00992455 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-tilt_0p5nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00992897 m is 0.00992897 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00992897 m is 0.00992897 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-yaw_1nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0133468 m is 0.0133468 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0133468 m is 0.0133468 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cylinder_d30-r0-free_40n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00841617 m is 0.00841617 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00841617 m is 0.00841617 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cylinder_d30-r0-tilt_0p25nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00993074 m is 0.00993074 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00993074 m is 0.00993074 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cylinder_d30-r0-tilt_0p5nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00992885 m is 0.00992885 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00992885 m is 0.00992885 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cylinder_d30-r0-yaw_0p5nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00992526 m is 0.00992526 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00992526 m is 0.00992526 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cylinder_d30-r0-yaw_1nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00992899 m is 0.00992899 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00992899 m is 0.00992899 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cylinder_d70-r0-free_40n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00992895 m is 0.00992895 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00992895 m is 0.00992895 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-diag_s030_h050_m0100_f080-r0-free_40n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0099459 m is 0.0099459 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0099459 m is 0.0099459 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-diag_s030_h050_m0100_f080-r0-yaw_0p5nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00994769 m is 0.00994769 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00994769 m is 0.00994769 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-diag_s030_h050_m0100_f080-r0-yaw_1nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.040866 m is 0.040866 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.040866 m is 0.040866 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-sph_s040_h040_m0100_f080-r0-free_40n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00992572 m is 0.00992572 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00992572 m is 0.00992572 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-sph_s040_h040_m0100_f080-r0-tilt_0p5nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00992899 m is 0.00992899 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00992899 m is 0.00992899 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-sph_s040_h040_m0100_f080-r0-yaw_0p5nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0134677 m is 0.0134677 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0134677 m is 0.0134677 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-sph_s040_h040_m0100_f080-r0-yaw_1nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0133775 m is 0.0133775 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0133775 m is 0.0133775 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_20n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00992903 m is 0.00992903 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00992903 m is 0.00992903 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-tall_s035_h070_m0150_f070-r0-free_20n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00993491 m is 0.00993491 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00993491 m is 0.00993491 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-tall_s035_h070_m0150_f070-r0-free_40n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00992467 m is 0.00992467 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00992467 m is 0.00992467 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-tall_s035_h070_m0150_f070-r0-tilt_0p5nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00992835 m is 0.00992835 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00992835 m is 0.00992835 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-tall_s035_h070_m0150_f070-r0-yaw_0p5nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00992898 m is 0.00992898 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00992898 m is 0.00992898 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-tall_s035_h070_m0150_f070-r0-yaw_1nm: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00992902 m is 0.00992902 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00992902 m is 0.00992902 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_20n-occluded_laser_bottom: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0133968 m is 0.0133968 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0133968 m is 0.0133968 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_20n-occluded_laser_side: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00994256 m is 0.00994256 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00994256 m is 0.00994256 m beyond the joint range (stop tolerance 0.001 m))"
+  ],
+  "metadata": {
+    "git_commit": "826c9c08836581eb73595e051b068f5493bae299",
+    "python": "3.12.3",
+    "ros_distro": "jazzy",
+    "config_sha256": {
+      "/home/user/maga-mac/ros2_ws/src/grasping_simulation/config/experimental_scenarios_v2.yaml": "da5ca32f54264e1b6a7f32b19bbc407fdbaff16c84fb20ccc658d4bc6bb3237b",
+      "/home/user/maga-mac/ros2_ws/src/grasping_control/config/adaptive_controllers.yaml": "fb8678f0ab15beb6400334c7063a1e15862e1541b36378dba96caeebf8dee6f9"
+    },
+    "seed": 2026,
+    "harness": "benchmarks/outcome_sensing/targeted_validation.py",
+    "validation": "bench-laser-failure-validation/1",
+    "role": "application"
+  }
+}
