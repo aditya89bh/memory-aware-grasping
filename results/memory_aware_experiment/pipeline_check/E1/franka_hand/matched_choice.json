@@ -1,0 +1,43 @@
+{
+  "comparator": "adaptive-matched-fixed-comparator/1",
+  "gripper": "franka_hand",
+  "unit": "N",
+  "baseline": 20.0,
+  "effort": 20.0,
+  "history_sha256": "3cfa7f7753ff67a23f5bd02a6d661753b44904641300a85a32cff49a4934f56b",
+  "off_grid_trials": 0,
+  "candidates": [
+    {
+      "effort": 16.0,
+      "trials": 0,
+      "confirmed_successes": 0,
+      "share": 0.0
+    },
+    {
+      "effort": 18.0,
+      "trials": 1,
+      "confirmed_successes": 0,
+      "share": 0.0
+    },
+    {
+      "effort": 20.0,
+      "trials": 1,
+      "confirmed_successes": 0,
+      "share": 0.0
+    },
+    {
+      "effort": 22.0,
+      "trials": 1,
+      "confirmed_successes": 0,
+      "share": 0.0
+    },
+    {
+      "effort": 24.0,
+      "trials": 1,
+      "confirmed_successes": 0,
+      "share": 0.0
+    }
+  ],
+  "rule": "highest confirmed-success share over all history trials (unknown in the denominator); ties: closest to baseline, then lower",
+  "context": "none: one value per gripper"
+}

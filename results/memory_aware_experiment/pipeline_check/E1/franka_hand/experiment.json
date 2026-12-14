@@ -1,0 +1,103 @@
+{
+  "experiment": "memory-aware-paired-experiment/1",
+  "condition": "E1",
+  "gripper": "franka_hand",
+  "pipeline_check": true,
+  "note": "pipeline check: not evidence, not a comparison",
+  "policy_order": [
+    "conventional",
+    "adaptive",
+    "adaptive_matched_fixed",
+    "memory_aware"
+  ],
+  "history": {
+    "path": "results/experience_collection/pipeline_check/franka_hand/experience.sqlite",
+    "sha256": "3cfa7f7753ff67a23f5bd02a6d661753b44904641300a85a32cff49a4934f56b"
+  },
+  "matched_choice": {
+    "comparator": "adaptive-matched-fixed-comparator/1",
+    "gripper": "franka_hand",
+    "unit": "N",
+    "baseline": 20.0,
+    "effort": 20.0,
+    "history_sha256": "3cfa7f7753ff67a23f5bd02a6d661753b44904641300a85a32cff49a4934f56b",
+    "off_grid_trials": 0,
+    "candidates": [
+      {
+        "effort": 16.0,
+        "trials": 0,
+        "confirmed_successes": 0,
+        "share": 0.0
+      },
+      {
+        "effort": 18.0,
+        "trials": 1,
+        "confirmed_successes": 0,
+        "share": 0.0
+      },
+      {
+        "effort": 20.0,
+        "trials": 1,
+        "confirmed_successes": 0,
+        "share": 0.0
+      },
+      {
+        "effort": 22.0,
+        "trials": 1,
+        "confirmed_successes": 0,
+        "share": 0.0
+      },
+      {
+        "effort": 24.0,
+        "trials": 1,
+        "confirmed_successes": 0,
+        "share": 0.0
+      }
+    ],
+    "rule": "highest confirmed-success share over all history trials (unknown in the denominator); ties: closest to baseline, then lower",
+    "context": "none: one value per gripper"
+  },
+  "groups": [
+    {
+      "condition": "E1",
+      "gripper": "franka_hand",
+      "object": "box_s030_h050_m0080_f100",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/franka_hand/box_s030_h050_m0080_f100/r1/down_5n",
+        "v2/franka_hand/box_s030_h050_m0080_f100/r1/down_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_aware_experiment/pipeline_check/E1/franka_hand/conventional/box_s030_h050_m0080_f100",
+          "trials": 2,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_aware_experiment/pipeline_check/E1/franka_hand/adaptive/box_s030_h050_m0080_f100",
+          "trials": 2,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_aware_experiment/pipeline_check/E1/franka_hand/adaptive_matched_fixed/box_s030_h050_m0080_f100",
+          "trials": 2,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_aware_experiment/pipeline_check/E1/franka_hand/memory_aware/box_s030_h050_m0080_f100",
+          "trials": 2,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    }
+  ]
+}

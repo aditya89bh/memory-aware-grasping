@@ -1,0 +1,103 @@
+{
+  "experiment": "memory-aware-paired-experiment/1",
+  "condition": "E1",
+  "gripper": "robotiq_2f85",
+  "pipeline_check": true,
+  "note": "pipeline check: not evidence, not a comparison",
+  "policy_order": [
+    "conventional",
+    "adaptive",
+    "adaptive_matched_fixed",
+    "memory_aware"
+  ],
+  "history": {
+    "path": "results/experience_collection/pipeline_check/robotiq_2f85/experience.sqlite",
+    "sha256": "49bc1dceddc1c4a68a7488d89a05ea1c483d283be5e0ca556c5b43a6bd2b7fb2"
+  },
+  "matched_choice": {
+    "comparator": "adaptive-matched-fixed-comparator/1",
+    "gripper": "robotiq_2f85",
+    "unit": "N*m",
+    "baseline": 2.5,
+    "effort": 2.5,
+    "history_sha256": "49bc1dceddc1c4a68a7488d89a05ea1c483d283be5e0ca556c5b43a6bd2b7fb2",
+    "off_grid_trials": 0,
+    "candidates": [
+      {
+        "effort": 2.0,
+        "trials": 0,
+        "confirmed_successes": 0,
+        "share": 0.0
+      },
+      {
+        "effort": 2.25,
+        "trials": 1,
+        "confirmed_successes": 0,
+        "share": 0.0
+      },
+      {
+        "effort": 2.5,
+        "trials": 1,
+        "confirmed_successes": 0,
+        "share": 0.0
+      },
+      {
+        "effort": 2.75,
+        "trials": 1,
+        "confirmed_successes": 0,
+        "share": 0.0
+      },
+      {
+        "effort": 3.0,
+        "trials": 1,
+        "confirmed_successes": 0,
+        "share": 0.0
+      }
+    ],
+    "rule": "highest confirmed-success share over all history trials (unknown in the denominator); ties: closest to baseline, then lower",
+    "context": "none: one value per gripper"
+  },
+  "groups": [
+    {
+      "condition": "E1",
+      "gripper": "robotiq_2f85",
+      "object": "box_s030_h050_m0080_f100",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/robotiq_2f85/box_s030_h050_m0080_f100/r1/down_5n",
+        "v2/robotiq_2f85/box_s030_h050_m0080_f100/r1/down_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_aware_experiment/pipeline_check/E1/robotiq_2f85/conventional/box_s030_h050_m0080_f100",
+          "trials": 2,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_aware_experiment/pipeline_check/E1/robotiq_2f85/adaptive/box_s030_h050_m0080_f100",
+          "trials": 2,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_aware_experiment/pipeline_check/E1/robotiq_2f85/adaptive_matched_fixed/box_s030_h050_m0080_f100",
+          "trials": 2,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_aware_experiment/pipeline_check/E1/robotiq_2f85/memory_aware/box_s030_h050_m0080_f100",
+          "trials": 2,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    }
+  ]
+}

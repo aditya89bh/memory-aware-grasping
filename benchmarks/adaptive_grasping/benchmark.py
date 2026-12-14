@@ -174,11 +174,18 @@ DEFAULT_ADAPTIVE_CONFIG = CONFIG_DIR / 'adaptive_controllers.yaml'
 
 
 class JsonlDecisionLog:
-    """Memory decisions of an evaluation run: a file of their own, never the history."""
+    """
+    Memory decisions of an evaluation run: a file of their own, never the history.
 
-    def __init__(self, path: Path) -> None:
-        """Append to ``path``."""
+    With ``audit`` (the run's evaluation database), each decision is also
+    stored there before it is used, so that the trial's experience can be
+    linked to it (protocol section 8); the history never receives either.
+    """
+
+    def __init__(self, path: Path, audit: SqliteExperienceStore | None = None) -> None:
+        """Append to ``path`` (and store in ``audit``)."""
         self.path = path
+        self.audit = audit
         self._seen: set[str] = set()
 
     def record_decision(self, record: Mapping[str, object]) -> bool:
@@ -189,6 +196,8 @@ class JsonlDecisionLog:
         self._seen.add(reference)
         with self.path.open('a', encoding='utf-8') as stream:
             stream.write(json.dumps(record, sort_keys=True, default=str) + '\n')
+        if self.audit is not None:
+            self.audit.record_decision(record)
         return True
 
 
@@ -201,10 +210,18 @@ class Memory:
     decisions: JsonlDecisionLog
 
     @classmethod
-    def open(cls, history: Path, selection: Path | None, decisions: Path) -> Memory:
+    def open(
+        cls,
+        history: Path,
+        selection: Path | None,
+        decisions: Path,
+        audit: SqliteExperienceStore | None = None,
+    ) -> Memory:
         """Verify and open ``history`` read-only; refuse an unfrozen one."""
         return cls(
-            open_frozen(history), load_selection_config(selection), JsonlDecisionLog(decisions)
+            open_frozen(history),
+            load_selection_config(selection),
+            JsonlDecisionLog(decisions, audit),
         )
 
     def record(self) -> dict[str, object]:
@@ -533,11 +550,16 @@ def run(
             raise SystemExit('the evaluation never writes to the history')
     elif history is not None:
         raise SystemExit(f'the {policy} policy reads no history')
+    # The run's own evaluation database: its experiences and, for the
+    # memory-aware policy, its decisions; never read by memory.
+    evaluation_store = None if experience_db is None else SqliteExperienceStore(experience_db)
     if policy == MEMORY_AWARE:
         assert history is not None
         if inputs_path is None:
             raise SystemExit('the memory-aware policy needs --task-inputs')
-        memory = Memory.open(history, memory_config, output / 'memory_decisions.jsonl')
+        memory = Memory.open(
+            history, memory_config, output / 'memory_decisions.jsonl', evaluation_store
+        )
         files.append(Path(memory.selection.source))
     if policy == MATCHED:
         assert history is not None
@@ -567,9 +589,9 @@ def run(
     )
     recorder = TrialRecorder(output / 'application.jsonl', metadata)
     experiences = None
-    if experience_db is not None:
+    if evaluation_store is not None:
         experiences = ExperienceRecorder(
-            SqliteExperienceStore(experience_db),
+            evaluation_store,
             {'execution': ContextValue(ContextSource.DECLARED, 'simulation')},
             log,
         )

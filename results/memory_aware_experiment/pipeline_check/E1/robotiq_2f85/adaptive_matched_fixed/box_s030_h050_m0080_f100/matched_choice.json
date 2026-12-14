@@ -1,0 +1,43 @@
+{
+  "comparator": "adaptive-matched-fixed-comparator/1",
+  "gripper": "robotiq_2f85",
+  "unit": "N*m",
+  "baseline": 2.5,
+  "effort": 2.5,
+  "history_sha256": "49bc1dceddc1c4a68a7488d89a05ea1c483d283be5e0ca556c5b43a6bd2b7fb2",
+  "off_grid_trials": 0,
+  "candidates": [
+    {
+      "effort": 2.0,
+      "trials": 0,
+      "confirmed_successes": 0,
+      "share": 0.0
+    },
+    {
+      "effort": 2.25,
+      "trials": 1,
+      "confirmed_successes": 0,
+      "share": 0.0
+    },
+    {
+      "effort": 2.5,
+      "trials": 1,
+      "confirmed_successes": 0,
+      "share": 0.0
+    },
+    {
+      "effort": 2.75,
+      "trials": 1,
+      "confirmed_successes": 0,
+      "share": 0.0
+    },
+    {
+      "effort": 3.0,
+      "trials": 1,
+      "confirmed_successes": 0,
+      "share": 0.0
+    }
+  ],
+  "rule": "highest confirmed-success share over all history trials (unknown in the denominator); ties: closest to baseline, then lower",
+  "context": "none: one value per gripper"
+}
