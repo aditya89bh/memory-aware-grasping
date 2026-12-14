@@ -156,6 +156,9 @@ BACKENDS = {
     'trajectory': '/gripper_controller/follow_joint_trajectory',
 }
 SETTLE_PERIOD = 0.02  # s between completion checks after a ramp
+# A step of a goal or an adjustment that takes longer than this (wall time) is
+# logged with its duration, so that a slow host shows where the time went.
+SLOW_STEP = 0.1  # s
 # Node whose position PID (pid_gains.position.<joint>) closes the force_pid
 # loop; its output clamp is the effort limit.
 EFFORT_PARAMETERS_NODE = '/mujoco_ros2_control_node'
@@ -337,6 +340,12 @@ class GripperCommandGateway(Node):
                 except ValueError as error:
                     return SetParametersResult(successful=False, reason=str(error))
         return SetParametersResult(successful=True)
+
+    def _log_slow(self, step: str, since: float) -> None:
+        """Log ``step``'s wall duration since ``since`` if it exceeds SLOW_STEP."""
+        elapsed = time.monotonic() - since
+        if elapsed > SLOW_STEP:
+            self._log.info(f'slow step: {step} took {elapsed:.3f} s')
 
     def _timeout(self, name: str) -> float:
         return float(self.get_parameter(name).value)
@@ -673,6 +682,7 @@ class GripperCommandGateway(Node):
         self, goal_handle: ServerGoalHandle
     ) -> tuple[Outcome, str, ParallelGripperCommand.Result]:
         """Execute the goal as a speed-limited ramp; return (outcome, detail, result)."""
+        start = time.monotonic()
         empty = ParallelGripperCommand.Result()
         key = bytes(goal_handle.goal_id.uuid)
         command = validate_goal(self.limits, goal_handle.request).command
@@ -699,8 +709,11 @@ class GripperCommandGateway(Node):
         start_position = self._history[-1][1]
         duration = ramp_duration(start_position, command.position, speed)
         requested = time.monotonic()
+        self._log_slow('trajectory dispatch after the goal started', start)
         sent = self._controller.send_goal_async(self._trajectory(command.position, duration))
-        if not await self._bounded(sent, requested + self._timeout('acceptance_timeout')):
+        accepted = await self._bounded(sent, requested + self._timeout('acceptance_timeout'))
+        self._log_slow('trajectory acceptance', requested)
+        if not accepted:
             sent.add_done_callback(self._cancel_if_accepted)
             return Outcome.TIMEOUT, 'controller did not answer the goal request', empty
         forwarded = sent.result()
@@ -767,9 +780,12 @@ class GripperCommandGateway(Node):
         if not self._set_effort.service_is_ready():
             return f'{self._set_effort.srv_name} is not available'
         request = SetParameters.Request(parameters=effort_parameters(self.limits.joint, effort))
+        sent = time.monotonic()
         call = self._set_effort.call_async(request)
         wait = self._timeout('acceptance_timeout') if within is None else within
-        if not await self._bounded(call, time.monotonic() + wait):
+        answered = await self._bounded(call, sent + wait)
+        self._log_slow(f'{self._set_effort.srv_name} round trip', sent)
+        if not answered:
             return f'{self._set_effort.srv_name} did not answer within {wait:.3f} s'
         refused = [result.reason for result in call.result().results if not result.successful]
         return '; '.join(refused) or ('' if call.result().results else 'no result')
