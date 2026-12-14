@@ -135,3 +135,96 @@ source (a `task_level` monitor), never to a controller, the gateway or the
 memory advisor. Its confirmations enter the experience store only under a
 confirmation policy that explicitly authorises that source; production
 policies authorise none until the source is approved.
+
+## 2. Optical sensing (C02)
+
+### 2.1 Candidates
+
+| Candidate | What it measures | Typical class characteristics (to verify against a chosen datasheet) |
+|---|---|---|
+| fixed optical **presence** sensor (through-beam or diffuse light barrier) | one bit: is the light path interrupted | switching response about 1 ms; no distance; hysteresis; a dark or transparent object may not switch it |
+| **laser displacement** sensor (triangulation, single point) | distance to the first surface on the beam, along the beam | measuring ranges of tens of millimetres around a standoff of 50–150 mm; repeatability of micrometres to tens of micrometres; linearity about ±0.1 % of the range; spot of about 0.1–1 mm; internal sampling in the kHz range; returns lost on dark, transparent or mirror-like surfaces and at steep incidence |
+| **camera** tracking (future) | object pose from images | full pose with occlusion handling; needs intrinsic and extrinsic calibration, lighting, segmentation or markers and a pose estimator: a perception pipeline, out of scope here |
+
+### 2.2 Geometry study
+
+`benchmarks/outcome_sensing/optical_geometry.py` (result
+`results/outcome_sensing/optical_geometry.json`) places ideal beams
+(MuJoCo `rangefinder`: a ray from a world-fixed site to the nearest geom
+of another body) in the evaluation scenes of both grippers, for the 15
+development objects of scenario set v2 (no reserved object is read). It is
+kinematic: objects at rest, displaced by 2 and 5 mm along each axis, or
+removed, and the fingers swept over their whole range without an object.
+No noise: this is the best the geometry allows.
+
+| Beam (per gripper) | Returns at rest | Axes whose 5 mm shift changes the reading (objects of 15) | Reading with no object | Gripper in the beam |
+|---|---|---|---|---|
+| **below, offset**: from the floor (z = 20 mm), 10 mm off the support axis along the free axis, upward | 15 / 15 both | z: 15 / 15; x or y: only curved bottoms (sphere 1–2 objects) | Franka: the hand, 164 mm; Robotiq: the base, 183 mm | Franka never; **Robotiq pads at 106.6 mm when closed empty** |
+| below, on axis | 15 / 15 (it reads the support until the support is removed) | z only | 92–118 mm (the support) | as above |
+| **side, free axis**: horizontal at the grasp height along −x (Franka) or −y (Robotiq) | 15 / 15 both | the free axis: 15 / 15; the closing axis: 10–11 (curved faces, under 1 mm); z: only the sphere | no return (−1) | Franka never; **Robotiq pads at 89 mm when closed empty** |
+| side, 20 mm lower | 15 / 15 | as the side beam | no return, or a lower part of the gripper | as the side beam |
+
+Findings:
+
+- **Presence.** Every development object returns on both the offset
+  bottom beam and the free-side beam at rest; with the object gone the
+  side beam has no return and the bottom beam reads the gripper far above
+  the object. Presence is observable.
+- **Displacement per axis.** The bottom beam measures vertical
+  displacement exactly (a 5 mm drop reads 5.0 mm) for every object; the
+  side beam measures displacement along the free axis exactly. Neither
+  measures motion along the **closing axis** on flat faces, and neither
+  measures rotation. Motion along the closing axis needs the fingers
+  themselves to move (or the object to rotate between them), which the
+  finger positions already show.
+- **Occlusion.** With an object held, the fingers are at the object's
+  sides and never between a beam and the measured surface. With the
+  Robotiq gripper **closed and empty**, the pads cross both beams at
+  nearly the distance a small object's surface had (bottom 106.6 mm
+  against 108.0 mm for the 30 mm cylinder; side 89 mm against 85 mm). A
+  final reading alone therefore cannot distinguish "held" from "lost
+  during the grasp, pads closed" on Robotiq. The loss itself is visible
+  while it happens (the surface leaves the beam or moves by tens of
+  millimetres for about 0.1 s), so a criterion must use the **whole time
+  series**, sampled fast enough to catch that transient, not only the end
+  state. This is a limitation to validate, not to assume away.
+- **Support.** A beam on the support axis is blocked by the support until
+  it is removed; the offset beam is clear of it (support radius 8 mm,
+  smallest development object radius 12.5 mm, placement offsets ≤ 2 mm).
+
+### 2.3 Resolution, sampling, noise, placement and calibration
+
+- **Resolution and noise.** The class's repeatability is far below the
+  0.25 mm (1σ) requirement; linearity and surface effects (curvature,
+  colour, spot size on an edge) dominate. A conservative model is a
+  Gaussian noise of 0.05 mm (1σ) and 0.01 mm quantisation, plus an
+  explicit dropout probability for lost returns.
+- **Sampling.** Internal rates are in the kHz range; what matters is the
+  rate delivered to the monitor. 100 Hz gives about ten samples of a
+  50 mm fall.
+- **Latency.** A few milliseconds in the sensor plus transport; it shifts
+  samples relative to task events and must be bounded and recorded, not
+  corrected by the criterion.
+- **Placement.** Fixed to the bench, not to the gripper or the support:
+  one beam upward from below, offset along the axis no finger covers; one
+  horizontal along that axis at the grasp height. The Franka and Robotiq
+  benches differ (their closing axes differ).
+- **Calibration.** The sensor's own range calibration (datasheet), its
+  mounting pose on the bench (verified with a gauge block of known
+  height and position), and a per-trial zero: the reading while the
+  object rests on the support before the grasp. The calibration has a
+  version that every observation carries.
+- **Occlusion and unavailable measurements.** A reading of no return or
+  out of range is an invalid sample, never a distance. A beam blocked by
+  the support (on-axis) is unusable until the support is removed.
+
+### 2.4 Simplest useful optical candidate
+
+**Two single-point laser displacement sensors per bench**: the offset
+bottom beam (vertical displacement, presence, loss) and the free-side
+beam (displacement along the free axis, presence). One beam alone misses
+a whole axis of displacement (the bottom beam cannot see the lateral load
+on Franka; the side beam cannot see a vertical slip). A presence-only
+light barrier cannot establish displacement at all, so it cannot confirm
+retention within a tolerance; it would only corroborate loss. A camera is
+the future alternative when full pose or rotation is required.
