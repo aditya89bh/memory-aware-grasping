@@ -24,12 +24,12 @@ Launch a simulated gripper with the gripper command gateway.
     ros2 launch grasping_control gripper_control.launch.py system:=<gripper>
         [object:=<name>] [actuation:=servo|force_pid] [evaluator_tools:=true]
         [support:=free|anchored] [experimental_stop:=true]
-        [experimental_sensing:=true [sensing_seed:=<int>]]
+        [experimental_sensing:=true [sensing_seed:=<int>]] [operator_view:=true]
 
 Includes grasping_simulation's simulation.launch.py with the same ``system``,
 ``object``, ``actuation``, ``evaluator_tools``, ``support`` and the
 experimental options (``experimental_stop``, ``experimental_sensing``,
-``sensing_seed``) and starts the
+``sensing_seed``, ``operator_view``) and starts the
 gateway for that gripper with the matching backend: ``force_pid`` uses the
 trajectory backend (speed and effort inputs), ``servo`` the parallel_gripper
 backend. Without ``actuation``, each
@@ -84,6 +84,7 @@ def _launch_setup(context: LaunchContext) -> list[LaunchDescriptionEntity]:
                     context
                 ),
                 'sensing_seed': LaunchConfiguration('sensing_seed').perform(context),
+                'operator_view': LaunchConfiguration('operator_view').perform(context),
             }.items(),
         ),
         Node(
@@ -162,6 +163,11 @@ def generate_launch_description() -> LaunchDescription:
                 'sensing_seed',
                 default_value='0',
                 description='Seed of the experimental sensor model noise',
+            ),
+            DeclareLaunchArgument(
+                'operator_view',
+                default_value='false',
+                description='EXPERIMENTAL operator camera for the confirmation pilot',
             ),
             DeclareLaunchArgument(
                 'application_domain',

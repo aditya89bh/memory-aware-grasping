@@ -1,0 +1,27 @@
+# EXPERIMENTAL operator view (05B C09), loaded by simulation.launch.py only
+# with operator_view:=true. mujoco_ros2_control_plugins 0.1.4's CameraPlugin
+# renders the scene's operator_view camera (added by scenes.write_scene with
+# operator_view=True, 480 x 360) for the operator-confirmation pilot: what a
+# person watching the bench would see. The scene's other cameras (overview,
+# front, side) have no resolution and are disabled. The images go to
+# /operator_view, which no application, policy or monitor reads; only the
+# pilot recorder does.
+mujoco_ros2_control_node:
+  ros__parameters:
+    mujoco_plugins:
+      camera_plugin:
+        type: mujoco_ros2_control_plugins/CameraPlugin
+        camera_publish_rate: 20.0
+        operator_view:
+          policy: streaming
+          frame_name: world
+          image_topic: /operator_view/color
+          info_topic: /operator_view/camera_info
+          depth_topic: /operator_view/depth
+          trigger_service_name: /operator_view/trigger
+        overview:
+          policy: disabled
+        front:
+          policy: disabled
+        side:
+          policy: disabled

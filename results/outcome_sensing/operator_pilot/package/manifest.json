@@ -1,0 +1,210 @@
+{
+  "pilot": "operator-confirmation-pilot/1",
+  "status": "awaiting annotation",
+  "trials": [
+    {
+      "pilot_id": "P01",
+      "gripper": "robotiq_2f85",
+      "load": "sideways push 2.5 N",
+      "video": "P01.mp4",
+      "video_sha256": "8a11947527c9a5c969fd5e83f4ab5660fd1aa9d9d94f9c83a48d1831eff29f4f",
+      "contact_sheet": "P01_contact_sheet.png",
+      "contact_sheet_sha256": "11dfb75a26ca42f93497677e3f7ed8b52cfa771eabeac69d68652fcec7c0a269",
+      "frames": 30,
+      "fps": 6,
+      "duration_s": 4.618
+    },
+    {
+      "pilot_id": "P02",
+      "gripper": "robotiq_2f85",
+      "load": "downward pull 10 N",
+      "video": "P02.mp4",
+      "video_sha256": "cce078ca7af752a5be5ca925387bc2ab5e3d2a3035a59fd790c7626fe9edfbca",
+      "contact_sheet": "P02_contact_sheet.png",
+      "contact_sheet_sha256": "e6a1fac9fd4da88301f480429140a6572d9fbf610fb8346ee152c4728df84235",
+      "frames": 35,
+      "fps": 8,
+      "duration_s": 4.465999999
+    },
+    {
+      "pilot_id": "P03",
+      "gripper": "robotiq_2f85",
+      "load": "sideways push 2.5 N",
+      "video": "P03.mp4",
+      "video_sha256": "893a40ca53e0e67a51c1a3eb35079ac0caabb3cce0fd81e4aa10bd310d36e7af",
+      "contact_sheet": "P03_contact_sheet.png",
+      "contact_sheet_sha256": "f1b63230434e1483c74c84eb1da236d86d25ce5a5294b320c5e3d0096308dd53",
+      "frames": 39,
+      "fps": 9,
+      "duration_s": 4.454
+    },
+    {
+      "pilot_id": "P04",
+      "gripper": "franka_hand",
+      "load": "downward pull 5 N",
+      "video": "P04.mp4",
+      "video_sha256": "f03ece4f4929674a2c4bbb3ddc21a4ece82d88b8b29ede524e7a82f2960f710f",
+      "contact_sheet": "P04_contact_sheet.png",
+      "contact_sheet_sha256": "d6da29db07d566d270c5ed0fdd5da9ca3360236577279c4a53649dab57733d88",
+      "frames": 62,
+      "fps": 12,
+      "duration_s": 5.233999999
+    },
+    {
+      "pilot_id": "P05",
+      "gripper": "robotiq_2f85",
+      "load": "downward pull 10 N",
+      "video": "P05.mp4",
+      "video_sha256": "1e0b4f0f5aa9df5b351efe32f00660d9844ccde857e9ed51707d8d03cd5c9a9e",
+      "contact_sheet": "P05_contact_sheet.png",
+      "contact_sheet_sha256": "fc9d27860c2d9de939faedd30d768721915f883c51df06f1110220b0abb35cbe",
+      "frames": 37,
+      "fps": 8,
+      "duration_s": 4.49
+    },
+    {
+      "pilot_id": "P06",
+      "gripper": "franka_hand",
+      "load": "sideways push 2.5 N",
+      "video": "P06.mp4",
+      "video_sha256": "3db87a80a15f33f0de4e3130be4479f4e0f5ffdd2781648388c6e180b2010491",
+      "contact_sheet": "P06_contact_sheet.png",
+      "contact_sheet_sha256": "e1d55eb1d54f471a01d5d1ae73201b2eec9c3c90468e6619fd2e2826bef1e6ca",
+      "frames": 64,
+      "fps": 12,
+      "duration_s": 5.129999999000001
+    },
+    {
+      "pilot_id": "P07",
+      "gripper": "franka_hand",
+      "load": "downward pull 2.5 N",
+      "video": "P07.mp4",
+      "video_sha256": "7d4b1dda5d247cec1aeb35c95ff56f3278b3b3447dfd939718d0a53fa5963bbc",
+      "contact_sheet": "P07_contact_sheet.png",
+      "contact_sheet_sha256": "ef8a56efeb129d68d4297399bd22624c726ad706addb32faa8a26b368a1421a1",
+      "frames": 64,
+      "fps": 12,
+      "duration_s": 5.332
+    },
+    {
+      "pilot_id": "P08",
+      "gripper": "franka_hand",
+      "load": "downward pull 10 N",
+      "video": "P08.mp4",
+      "video_sha256": "a12210d90589a9d3dde96ba90442cedae609c1f05e500dd8ee3da6341b65db28",
+      "contact_sheet": "P08_contact_sheet.png",
+      "contact_sheet_sha256": "a66d6915e2a873478f1bc33fd2b99498e6fcca37d66a49b4cdfebed1a2259415",
+      "frames": 59,
+      "fps": 11,
+      "duration_s": 5.287999999
+    },
+    {
+      "pilot_id": "P09",
+      "gripper": "franka_hand",
+      "load": "downward pull 5 N",
+      "video": "P09.mp4",
+      "video_sha256": "c1fc55b89ff1ebc5447b564a5d3e542a50624820bcd1d2b6d75d9dc5a26e7ae7",
+      "contact_sheet": "P09_contact_sheet.png",
+      "contact_sheet_sha256": "54046ab92344efe65737fbfde3e426654f0801ad83ec39fd641f541f0623c359",
+      "frames": 69,
+      "fps": 13,
+      "duration_s": 5.149999998999999
+    },
+    {
+      "pilot_id": "P10",
+      "gripper": "robotiq_2f85",
+      "load": "downward pull 5 N",
+      "video": "P10.mp4",
+      "video_sha256": "2c75b5992e4b956dcc2f8e471fc743396efd214cbf728f5eeefe9f63c46603a4",
+      "contact_sheet": "P10_contact_sheet.png",
+      "contact_sheet_sha256": "29e597cd19eb194792bfc7a6be650ac5262901765ef63bd9132dfdd6e7cf8ab0",
+      "frames": 33,
+      "fps": 7,
+      "duration_s": 4.370000000000001
+    },
+    {
+      "pilot_id": "P11",
+      "gripper": "robotiq_2f85",
+      "load": "downward pull 5 N",
+      "video": "P11.mp4",
+      "video_sha256": "ed470c37f4e2492bcd364f64754e286d17117dbe11615aef496b3da80bb3ba38",
+      "contact_sheet": "P11_contact_sheet.png",
+      "contact_sheet_sha256": "ee8fdd0bbeed0156679b9e3ca933ddc05fdad5cb9de82da86d2ffd3b7f0c3258",
+      "frames": 39,
+      "fps": 9,
+      "duration_s": 4.42
+    },
+    {
+      "pilot_id": "P12",
+      "gripper": "franka_hand",
+      "load": "downward pull 10 N",
+      "video": "P12.mp4",
+      "video_sha256": "6ac005734222e328d752611e070286358b97e80d78ff8fc4d797e95a83f27abf",
+      "contact_sheet": "P12_contact_sheet.png",
+      "contact_sheet_sha256": "8ad4a487a8045902231c3f22926670eddd1f1e642340e9c17b312c0e44ba7c0c",
+      "frames": 57,
+      "fps": 11,
+      "duration_s": 5.166000000000001
+    },
+    {
+      "pilot_id": "P13",
+      "gripper": "robotiq_2f85",
+      "load": "downward pull 2.5 N",
+      "video": "P13.mp4",
+      "video_sha256": "2af4e45569d3ff5621c5f630b8084d3e3d774d09b095cd4cd5797c147810deca",
+      "contact_sheet": "P13_contact_sheet.png",
+      "contact_sheet_sha256": "71fc2ac9ee8a39cedbbd2fc31a32ab91ed88ce0cd039abc5a7b828e0e8ff1598",
+      "frames": 32,
+      "fps": 7,
+      "duration_s": 4.571999999000001
+    },
+    {
+      "pilot_id": "P14",
+      "gripper": "franka_hand",
+      "load": "sideways push 2.5 N",
+      "video": "P14.mp4",
+      "video_sha256": "bb7f8e69fab5daccc4bfddf590b3f41d1539ca24f2ba8ca0004d8f578ab24688",
+      "contact_sheet": "P14_contact_sheet.png",
+      "contact_sheet_sha256": "9e6d7508d7b54cb26cbc16d7f7ba1169794667f6fe4098165dcf35348bf8cc3e",
+      "frames": 66,
+      "fps": 13,
+      "duration_s": 4.914
+    },
+    {
+      "pilot_id": "P15",
+      "gripper": "robotiq_2f85",
+      "load": "downward pull 2.5 N",
+      "video": "P15.mp4",
+      "video_sha256": "dbfc957a382409e0e6a03b86743a6aaa5e0d65f72ab39d01938899d4723fb3b1",
+      "contact_sheet": "P15_contact_sheet.png",
+      "contact_sheet_sha256": "b73659443648e8be180fa48f72cff3da9d6871828ab96080da8de755fb8f02c0",
+      "frames": 29,
+      "fps": 6,
+      "duration_s": 4.6419999999999995
+    },
+    {
+      "pilot_id": "P16",
+      "gripper": "franka_hand",
+      "load": "downward pull 2.5 N",
+      "video": "P16.mp4",
+      "video_sha256": "69c32543083bb3b859b4e209053b5a4bf4efc9caa698d52a96d56289713d39e3",
+      "contact_sheet": "P16_contact_sheet.png",
+      "contact_sheet_sha256": "c7d561d320b68de83a073b6695cdba6a09d1168c63884e6c0e307b4531de14c8",
+      "frames": 56,
+      "fps": 12,
+      "duration_s": 4.445999999
+    }
+  ],
+  "provenance": {
+    "commit": "d2963173113175490884e3c3740bcba2b2d24203",
+    "harness": "benchmarks/outcome_sensing/operator_pilot.py",
+    "seed": 5091,
+    "camera": "operator_view (experimental), rendered from the simulation",
+    "observed_in": "simulation"
+  },
+  "criterion": {
+    "identifier": "operator_visual_retention",
+    "quantity": "object_retention",
+    "description": "operator watched the bench recording; success: the object stayed in the hand from support removal to the end without visible slip beyond about 5 mm; failure: it dropped, was pushed out or visibly moved further"
+  }
+}

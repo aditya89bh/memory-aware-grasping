@@ -469,9 +469,9 @@ gripper with seed 5081 into `criterion_development` (threshold
 development) and `criterion_validation` (held out from development). The
 criterion parameters (section 6) were declared before either subset ran,
 and the development run changed none of them. The reserved split was not
-run. Data: `results/outcome_sensing/validation/` (observations, application records and launch log gzipped,
+run. Data: `results/outcome_sensing/validation/` (observations,
 verdicts, application records, offline v2, launch log, run and analysis
-summaries per subset).
+summaries per subset; the large files gzipped).
 
 **Cases.** Every development scenario of the subset's objects (four loads,
 repetition 0), one empty closure per gripper (the fingers closed 0.25 m
@@ -539,3 +539,68 @@ delivery delay.
   rotation that moves no measured surface is not covered by the cases.
 - The mechanism stays experimental and is **not** authorised as a
   confirmation source (section 4.3).
+
+## 8. Operator-confirmation pilot (C09): awaiting annotation
+
+`benchmarks/outcome_sensing/operator_pilot.py` prepares an independent
+human confirmation pilot. **No human annotation has been made**, and none
+has been simulated: no annotator was available in this work, so the pilot
+is delivered as materials and its status is **awaiting annotation**.
+
+**Recording.** 16 development trials (8 per gripper, 2 per load and
+gripper, from the C08 development objects; seed 5091), each in its own
+launch with the bench lasers and an experimental operator camera
+(`operator_view:=true`: one added scene camera, 480 by 360 pixels, beside
+the hand; `config/operator_view_plugins.yaml` streams only it on
+`/operator_view/color`; it changes no body, joint, actuator or sensor of
+the scene, as a test checks). The trials ran the frozen adaptive
+controller 1.0.0 with a grid effort, as in C08. Frames are stamped with
+the simulation time; the camera delivers 6 to 13 frames per second of
+simulated time, enough to see a drop or a slide of the object, not to time
+it to better than about 0.1 s.
+
+**Package** (`results/outcome_sensing/operator_pilot/package/`), all an
+annotator receives:
+
+- `P01.mp4` ... `P16.mp4`: one video per trial with a caption band (pilot
+  id, elapsed time, bench phase), and a four-frame contact sheet each
+  (rest, grasped, end of load, end of trial);
+- `manifest.json`: pilot ids in shuffled order with the gripper, the load
+  and the file checksums; provenance (commit, harness, seed, "rendered
+  from the simulation") and the criterion;
+- `INSTRUCTIONS.md` (`operator_instructions.md`): the criterion
+  (`operator_visual_retention`: success if the object stays in the hand
+  without visible movement beyond about 5 mm from support removal to the
+  end; failure if it drops, is pushed out or moves further; unknown when
+  unsure, never counted as a success) and how to fill in the form;
+- `annotations_template.csv`: `pilot_id`, `annotator_id`, `outcome`
+  (success, failure, unknown), `observed_failure_phase`, `confidence`,
+  `annotated_at_utc` (the annotator's own timestamp) and `note`.
+
+The package holds no trial id, scenario name, bench verdict or evaluator
+label. The map from pilot id to trial, the application records, the
+offline criterion v2 labels and the bench verdicts are in `sealed/`, which
+the annotator must not be given.
+
+**Ingestion** (`operator_pilot.py ingest <output> annotations.csv`)
+validates every row (the empty template is refused), turns each row into
+an `outcome-confirmation/1` operator confirmation (source
+`operator:<annotator_id>`, criterion `operator_visual_retention`, observed
+at the annotator's timestamp, received at ingestion) in
+`confirmations.jsonl`, and only then opens the sealed files to compute the
+agreement with the bench verdict and criterion v2 (`agreement.json`). The
+confirmations are **not** submitted to any experience database; the
+operator source is not authorised (section 4.3).
+
+**Composition, known from the sealed labels and stated here so the pilot
+is read correctly:** criterion v2 labels 13 trials retained, 1 excessive
+displacement and 2 invalid evaluation (both Franka, non-physical
+simulation). With one valid failure the pilot can measure agreement on
+successes and the operator's unknown rate, not the operator's ability to
+see failures; a pilot that must test that needs more failure trials.
+
+**Provenance note.** The recorded manifest names commit `d296317`; the
+recording ran from a working tree that also held the uncommitted pilot
+harness and operator camera, committed together with the recordings in
+the pilot's commit. The harness now also records whether the tree was
+modified.

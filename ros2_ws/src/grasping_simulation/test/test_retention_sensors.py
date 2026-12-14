@@ -217,3 +217,37 @@ def test_topics_are_not_policy_or_evaluator_topics() -> None:
             assert not observations.is_evaluator_topic(topic)
             assert topic not in observations.POLICY_INTERFACES
         assert not observations.is_sensor_model_topic(observation_topic(beam))
+
+
+# -- the operator camera (05B C09, EXPERIMENTAL) -----------------------------------
+
+
+@pytest.mark.parametrize('gripper', ['franka_hand', 'robotiq_2f85'])
+def test_operator_view_adds_one_camera_and_changes_nothing_else(
+    gripper: str, tmp_path: Path
+) -> None:
+    plain = scenes.write_scene(gripper, OBJECT, tmp_path, actuation='force_pid')
+    viewed = scenes.write_scene(
+        gripper, OBJECT, tmp_path, actuation='force_pid', operator_view=True
+    )
+    assert plain != viewed and '_operator_view' in viewed.name
+    assert scenes.OPERATOR_CAMERA not in plain.read_text(encoding='utf-8')
+    a = mujoco.MjModel.from_xml_path(str(plain))
+    b = mujoco.MjModel.from_xml_path(str(viewed))
+    assert (a.nbody, a.ngeom, a.njnt, a.nu, a.nsensor) == (
+        b.nbody,
+        b.ngeom,
+        b.njnt,
+        b.nu,
+        b.nsensor,
+    )
+    assert b.ncam == a.ncam + 1
+    index = b.camera(scenes.OPERATOR_CAMERA).id
+    assert tuple(int(v) for v in b.cam_resolution[index]) == scenes.OPERATOR_CAMERA_RESOLUTION
+
+
+def test_operator_view_plugin_streams_only_the_operator_camera() -> None:
+    data = yaml.safe_load((PACKAGE / 'config' / 'operator_view_plugins.yaml').read_text())
+    text = yaml.safe_dump(data)
+    assert scenes.OPERATOR_CAMERA in text and '/operator_view/color' in text
+    assert 'evaluator' not in text and '/policy' not in text

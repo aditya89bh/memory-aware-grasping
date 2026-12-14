@@ -1,0 +1,167 @@
+{
+  "pilot": "operator-confirmation-pilot/1",
+  "map": [
+    {
+      "pilot_id": "P01",
+      "trial_id": "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r0-lateral_2n5",
+      "initial_effort": 2.0
+    },
+    {
+      "pilot_id": "P02",
+      "trial_id": "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r0-down_10n",
+      "initial_effort": 3.0
+    },
+    {
+      "pilot_id": "P03",
+      "trial_id": "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r0-lateral_2n5",
+      "initial_effort": 2.25
+    },
+    {
+      "pilot_id": "P04",
+      "trial_id": "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_5n",
+      "initial_effort": 16.0
+    },
+    {
+      "pilot_id": "P05",
+      "trial_id": "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r0-down_10n",
+      "initial_effort": 2.25
+    },
+    {
+      "pilot_id": "P06",
+      "trial_id": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-lateral_2n5",
+      "initial_effort": 16.0
+    },
+    {
+      "pilot_id": "P07",
+      "trial_id": "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_2n5",
+      "initial_effort": 24.0
+    },
+    {
+      "pilot_id": "P08",
+      "trial_id": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_10n",
+      "initial_effort": 24.0
+    },
+    {
+      "pilot_id": "P09",
+      "trial_id": "v2-franka_hand-diag_s030_h050_m0100_f080-r0-down_5n",
+      "initial_effort": 24.0
+    },
+    {
+      "pilot_id": "P10",
+      "trial_id": "v2-robotiq_2f85-cylinder_d30-r0-down_5n",
+      "initial_effort": 3.0
+    },
+    {
+      "pilot_id": "P11",
+      "trial_id": "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-down_5n",
+      "initial_effort": 3.0
+    },
+    {
+      "pilot_id": "P12",
+      "trial_id": "v2-franka_hand-box_s030_h050_m0080_f100-r0-down_10n",
+      "initial_effort": 16.0
+    },
+    {
+      "pilot_id": "P13",
+      "trial_id": "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r0-down_2n5",
+      "initial_effort": 3.0
+    },
+    {
+      "pilot_id": "P14",
+      "trial_id": "v2-franka_hand-box_s050_h050_m0080_f050-r0-lateral_2n5",
+      "initial_effort": 22.0
+    },
+    {
+      "pilot_id": "P15",
+      "trial_id": "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-down_2n5",
+      "initial_effort": 2.5
+    },
+    {
+      "pilot_id": "P16",
+      "trial_id": "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_2n5",
+      "initial_effort": 16.0
+    }
+  ],
+  "launches": [
+    {
+      "pilot_id": "P08",
+      "sensing_seed": 3140900969
+    },
+    {
+      "pilot_id": "P12",
+      "sensing_seed": 1123582006
+    },
+    {
+      "pilot_id": "P16",
+      "sensing_seed": 1167410223
+    },
+    {
+      "pilot_id": "P07",
+      "sensing_seed": 730416632
+    },
+    {
+      "pilot_id": "P04",
+      "sensing_seed": 2994738242
+    },
+    {
+      "pilot_id": "P09",
+      "sensing_seed": 3425790207
+    },
+    {
+      "pilot_id": "P06",
+      "sensing_seed": 1552840046
+    },
+    {
+      "pilot_id": "P14",
+      "sensing_seed": 2879071491
+    },
+    {
+      "pilot_id": "P02",
+      "sensing_seed": 1541648759
+    },
+    {
+      "pilot_id": "P05",
+      "sensing_seed": 3313968340
+    },
+    {
+      "pilot_id": "P15",
+      "sensing_seed": 3701216661
+    },
+    {
+      "pilot_id": "P13",
+      "sensing_seed": 905949344
+    },
+    {
+      "pilot_id": "P10",
+      "sensing_seed": 2901860634
+    },
+    {
+      "pilot_id": "P11",
+      "sensing_seed": 3690058124
+    },
+    {
+      "pilot_id": "P03",
+      "sensing_seed": 753172961
+    },
+    {
+      "pilot_id": "P01",
+      "sensing_seed": 3270172877
+    }
+  ],
+  "problems": [
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-lateral_2n5: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00994162 m is 0.00994162 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00994162 m is 0.00994162 m beyond the joint range (stop tolerance 0.001 m))"
+  ],
+  "metadata": {
+    "git_commit": "d2963173113175490884e3c3740bcba2b2d24203",
+    "python": "3.12.3",
+    "ros_distro": "jazzy",
+    "config_sha256": {
+      "/home/user/maga-mac/ros2_ws/src/grasping_simulation/config/experimental_scenarios_v2.yaml": "da5ca32f54264e1b6a7f32b19bbc407fdbaff16c84fb20ccc658d4bc6bb3237b",
+      "/home/user/maga-mac/ros2_ws/src/grasping_control/config/adaptive_controllers.yaml": "fb8678f0ab15beb6400334c7063a1e15862e1541b36378dba96caeebf8dee6f9"
+    },
+    "seed": 2026,
+    "harness": "benchmarks/outcome_sensing/operator_pilot.py",
+    "pilot": "operator-confirmation-pilot/1",
+    "role": "application"
+  }
+}

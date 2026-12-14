@@ -24,6 +24,7 @@ Launch a simulated system: MuJoCo through ros2_control, headless by default.
     ros2 launch grasping_simulation simulation.launch.py system:=<name> [object:=<name>]
         [actuation:=servo|force_pid] [evaluator_tools:=true] [support:=free|anchored]
         [experimental_stop:=true] [experimental_sensing:=true [sensing_seed:=<int>]]
+        [operator_view:=true]
 
 Starts robot_state_publisher, the mujoco_ros2_control node and the system's
 controllers. The launch shuts down if the simulation node exits or if the
@@ -50,6 +51,9 @@ scene, their rays published by the RangefinderLidarPlugin on topics internal
 to the sensor model, and the bench_laser_sensor_model node, which publishes
 the modelled observations (seeded by ``sensing_seed``) under
 observations.EXPERIMENTAL_SENSING_NAMESPACE. Not approved for production use.
+``operator_view`` (with ``object``) adds the EXPERIMENTAL operator camera
+(scenes.OPERATOR_CAMERA) and loads the CameraPlugin, which renders it on
+/operator_view/color for the operator-confirmation pilot only.
 """
 
 from pathlib import Path
@@ -101,6 +105,7 @@ SYSTEMS: dict[str, dict[str, object]] = {
 # mujoco_ros2_control plugins loaded with evaluator_tools.
 EVALUATOR_PLUGINS = 'config/evaluator_plugins.yaml'
 BENCH_SENSOR_PLUGINS = 'config/bench_sensor_plugins.yaml'
+OPERATOR_VIEW_PLUGINS = 'config/operator_view_plugins.yaml'
 
 
 def _launch_setup(context: LaunchContext) -> list[LaunchDescriptionEntity]:
@@ -136,6 +141,9 @@ def _launch_setup(context: LaunchContext) -> list[LaunchDescriptionEntity]:
     if experimental_sensing and not object_name:
         raise ValueError('experimental_sensing needs an object')
     sensing_seed = int(LaunchConfiguration('sensing_seed').perform(context))
+    operator_view = _flag(LaunchConfiguration('operator_view').perform(context))
+    if operator_view and not object_name:
+        raise ValueError('operator_view needs an object')
     if support != 'free' and not evaluator_tools:
         raise ValueError('support needs evaluator_tools')
     if object_name:
@@ -150,6 +158,7 @@ def _launch_setup(context: LaunchContext) -> list[LaunchDescriptionEntity]:
             removable_support=evaluator_tools,
             support=support,
             bench_sensors=experimental_sensing,
+            operator_view=operator_view,
         )
         mujoco_model = str(scene)
     elif not mujoco_model and actuation != 'servo':
@@ -193,6 +202,7 @@ def _launch_setup(context: LaunchContext) -> list[LaunchDescriptionEntity]:
                 *([str(PACKAGE_SHARE / EVALUATOR_PLUGINS)] if evaluator_tools else []),
                 *([stop_file] if experimental_stop else []),
                 *([str(PACKAGE_SHARE / BENCH_SENSOR_PLUGINS)] if experimental_sensing else []),
+                *([str(PACKAGE_SHARE / OPERATOR_VIEW_PLUGINS)] if operator_view else []),
             ],
             # Simulator ground truth goes to the evaluator namespace, away from
             # the topics a controller may observe (grasping_simulation.observations).
@@ -321,6 +331,11 @@ def generate_launch_description() -> LaunchDescription:
                 'sensing_seed',
                 default_value='0',
                 description='Seed of the experimental sensor model noise',
+            ),
+            DeclareLaunchArgument(
+                'operator_view',
+                default_value='false',
+                description='EXPERIMENTAL: operator camera for the confirmation pilot',
             ),
             DeclareLaunchArgument(
                 'controller_manager_timeout',
