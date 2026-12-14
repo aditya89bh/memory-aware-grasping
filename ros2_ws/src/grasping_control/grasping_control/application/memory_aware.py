@@ -67,6 +67,7 @@ from grasping_control.application.evidence import Evidence
 from grasping_control.application.policy import MEMORY_AWARE, PolicyDescription
 from grasping_control.application.records import GraspRecord, ObservationSnapshot
 from grasping_control.application.selection import Selection, TaskContext
+from grasping_control.application.session import GripperSession
 
 RECORD_SCHEMA = 'memory-aware-execution-record/1'
 MEMORY, BASELINE = 'memory', 'adaptive_frozen'
@@ -206,6 +207,11 @@ class MemoryAwareController:
         """Bind the frozen adaptive controller and the advisor (None: memory off)."""
         self.adaptive = adaptive
         self.advisor = advisor
+
+    @property
+    def session(self) -> GripperSession:
+        """Return the gripper session the trials run on."""
+        return self.adaptive.session
 
     def describe(self) -> PolicyDescription:
         """Return the policy's kind and the adaptive configuration's provenance."""

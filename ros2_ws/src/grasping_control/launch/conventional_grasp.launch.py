@@ -23,6 +23,8 @@ Launch the conventional grasping application on a simulated gripper.
     ros2 launch grasping_control conventional_grasp.launch.py system:=<gripper>
         [object:=<name>] [object_category:=<category>] [trials:=<n>]
         [release_after:=true|false] [record_file:=<path>] [experience_db:=<path>]
+        [policy:=conventional|adaptive|memory_aware] [adaptive_config_file:=<path>]
+        [memory_db:=<path>] [memory_config_file:=<path>] [task_file:=<path>]
         [namespace:=<ns>]
         [simulation:=true|false]
 
@@ -40,6 +42,13 @@ service and outcome topic and the joint states topic are parameters
 in the simulation (simulator side); ``object_category`` is what the task
 declares to the application. The two are separate on purpose: the
 application never reads the simulated object.
+
+``policy`` selects the controller (05A C21): ``conventional`` (default,
+unchanged), ``adaptive`` or ``memory_aware``. ``memory_db`` is the history
+the memory-aware policy reads and records its decisions in; empty (the
+default) disables memory, and the memory-aware policy then runs the
+frozen adaptive controller. ``task_file`` holds what the task declares
+about the object and environment.
 """
 
 from pathlib import Path
@@ -102,6 +111,11 @@ def _launch_setup(context: LaunchContext) -> list[LaunchDescriptionEntity]:
         'record_file': LaunchConfiguration('record_file').perform(context),
         'experience_db': LaunchConfiguration('experience_db').perform(context),
         'profiles_file': LaunchConfiguration('profiles_file').perform(context),
+        'policy': LaunchConfiguration('policy').perform(context),
+        'adaptive_config_file': LaunchConfiguration('adaptive_config_file').perform(context),
+        'memory_db': LaunchConfiguration('memory_db').perform(context),
+        'memory_config_file': LaunchConfiguration('memory_config_file').perform(context),
+        'task_file': LaunchConfiguration('task_file').perform(context),
         'repository': LaunchConfiguration('repository').perform(context),
         'startup_timeout_s': float(LaunchConfiguration('startup_timeout_s').perform(context)),
         'use_sim_time': _flag(context, 'simulation') or _flag(context, 'use_sim_time'),
@@ -151,6 +165,31 @@ def generate_launch_description() -> LaunchDescription:
         ),
         DeclareLaunchArgument(
             'profiles_file', default_value='', description='Profile file (empty: installed)'
+        ),
+        DeclareLaunchArgument(
+            'policy',
+            default_value='conventional',
+            description='Controller: conventional, adaptive or memory_aware',
+        ),
+        DeclareLaunchArgument(
+            'adaptive_config_file',
+            default_value='',
+            description='Frozen adaptive configuration (empty: installed)',
+        ),
+        DeclareLaunchArgument(
+            'memory_db',
+            default_value='',
+            description='Experience history of the memory_aware policy (empty: memory off)',
+        ),
+        DeclareLaunchArgument(
+            'memory_config_file',
+            default_value='',
+            description='Memory selection configuration (empty: installed)',
+        ),
+        DeclareLaunchArgument(
+            'task_file',
+            default_value='',
+            description='YAML task declarations: object and environment (optional)',
         ),
         DeclareLaunchArgument(
             'repository', default_value='', description='Git checkout whose commit is recorded'
