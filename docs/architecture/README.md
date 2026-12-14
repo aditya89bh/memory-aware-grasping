@@ -38,6 +38,15 @@ specifications):
   integrity of the integration branch, the root cause and fix of the
   adaptive launch test failure, regression and CI results, assignment 04E.
 
+Experimental protocols (declared before any run; not results):
+
+- [memory-aware-experimental-protocol.md](memory-aware-experimental-protocol.md):
+  the paired comparison of the conventional, adaptive and memory-aware
+  policies and a matched fixed-parameter comparator, history and
+  confirmation rules, leakage rules, and the investigation of autonomous
+  outcome confirmation sources, assignment 05A (not run; awaiting
+  approval and a confirmation source).
+
 Proposals awaiting a decision (not specifications):
 
 - [gripper-sensing-feasibility.md](gripper-sensing-feasibility.md): which
