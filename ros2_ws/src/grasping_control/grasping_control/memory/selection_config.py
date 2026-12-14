@@ -54,6 +54,13 @@ APPROVED_WEIGHTS = {
     'material': 0.05,
     'category': 0.05,
 }
+# The approved eligibility gates (05A C14); the file must state exactly these.
+APPROVED_GATES = {
+    'min_similarity': 0.75,
+    'min_coverage': 0.70,
+    'min_confirmed_successes': 3,
+    'initial_effort_band': 0.20,
+}
 
 
 class SelectionConfigError(ValueError):
@@ -91,6 +98,7 @@ class SelectionConfig:
     status: str
     attributes: tuple[AttributeSpec, ...]
     k: int
+    eligibility: Mapping[str, float]
     sha256: str = ''
     source: str = ''
     schema: str = SCHEMA
@@ -116,7 +124,9 @@ def load_selection_config(path: Path | None = None) -> SelectionConfig:
 def parse_selection_config(data: object) -> SelectionConfig:
     """Return the checked configuration of ``data`` (a parsed file)."""
     data = _mapping(
-        data, 'the configuration', {'schema', 'version', 'status', 'similarity', 'retrieval'}
+        data,
+        'the configuration',
+        {'schema', 'version', 'status', 'similarity', 'retrieval', 'eligibility'},
     )
     if data.get('schema') != SCHEMA:
         raise SelectionConfigError(f'schema must be {SCHEMA!r}, not {data.get("schema")!r}')
@@ -145,7 +155,16 @@ def parse_selection_config(data: object) -> SelectionConfig:
     k = retrieval.get('k')
     if isinstance(k, bool) or not isinstance(k, int) or k <= 0:
         raise SelectionConfigError('retrieval.k is a positive integer')
-    return SelectionConfig(str(data['version']), str(data['status']), attributes, k)
+    gates = _mapping(data.get('eligibility'), 'eligibility', set(APPROVED_GATES))
+    if set(gates) != set(APPROVED_GATES):
+        raise SelectionConfigError(f'eligibility states exactly {sorted(APPROVED_GATES)}')
+    for name, approved in APPROVED_GATES.items():
+        if _number(gates[name], f'eligibility {name}') != approved:
+            raise SelectionConfigError(
+                f'eligibility {name} is {gates[name]}; the approved value is {approved}'
+            )
+    eligibility = {name: float(str(gates[name])) for name in APPROVED_GATES}
+    return SelectionConfig(str(data['version']), str(data['status']), attributes, k, eligibility)
 
 
 def _attribute(name: str, spec: object, weight: float) -> AttributeSpec:

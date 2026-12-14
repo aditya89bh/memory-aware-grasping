@@ -24,8 +24,16 @@
 #
 # retrieval: the number of compatible experiences retrieved (top k).
 #
+# eligibility: the approved gates (05A C14). A retrieved experience supports
+#   memory only with similarity >= min_similarity, coverage >= min_coverage,
+#   a confirmed success, valid observations, compatible hardware and an
+#   initial effort within +-initial_effort_band of the frozen adaptive
+#   baseline (and its effort range). Memory is active with at least
+#   min_confirmed_successes independent supporting trials among the top k.
+#   Gates, not safety guarantees.
+#
 schema: memory-selection-config/1
-version: 0.1.0
+version: 0.2.0
 status: provisional
 
 similarity:
@@ -48,3 +56,9 @@ similarity:
 
 retrieval:
   k: 5
+
+eligibility:
+  min_similarity: 0.75
+  min_coverage: 0.70
+  min_confirmed_successes: 3
+  initial_effort_band: 0.20

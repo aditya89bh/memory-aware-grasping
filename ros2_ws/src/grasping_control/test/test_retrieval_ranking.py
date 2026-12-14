@@ -195,7 +195,7 @@ def test_the_retrieval_record_names_everything_that_produced_it() -> None:
     record: Any = retrieve(QUERY, _history(_variant(1, 0.27)), CONFIG).to_dict()
     assert record['version'] == 'memory-retrieval/1'
     assert record['scoring'] == 'structured-similarity/1'
-    assert record['config']['version'] == '0.1.0' and record['k'] == 5
+    assert record['config']['version'] == CONFIG.version and record['k'] == 5
     assert record['compatibility_rules']['version'] == 'hardware-compatibility/1'
     assert record['history']['decision_time'] == DECISION
     assert record['query']['decision_time'] == DECISION
