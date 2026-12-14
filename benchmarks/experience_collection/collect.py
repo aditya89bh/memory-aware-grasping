@@ -57,8 +57,13 @@ opaque reference.
 confirmations from a file to one database under an explicit confirmation
 policy file that names the authorised sources (none by default), stamps
 their arrival time and records every receipt (accepted or refused, with
-the reason) in ``ingestion.jsonl``. It refuses a frozen history (one
-with a freeze manifest beside it).
+the reason) in ``ingestion.jsonl``. It refuses a frozen history.
+
+``freeze`` freezes one gripper's history once collection and ingestion
+are over (grasping_control.memory.freeze, C12): a manifest with the
+database hash, the collection configuration, the software revision, the
+counts and outcome counts per effort and the confirmation sources and
+arrival times; the file becomes read-only and receives nothing more.
 
     ROS_DOMAIN_ID=87 python benchmarks/experience_collection/collect.py run \
         --gripper franka_hand --limit 10 --output results/experience_collection/dev
@@ -94,7 +99,7 @@ from grasping_control.application.policy import ADAPTIVE
 from grasping_control.application.recording import run_metadata, TrialRecorder
 from grasping_control.attributes import ContextSource, ContextValue
 from grasping_control.capabilities import load_capabilities
-from grasping_control.memory import ingestion
+from grasping_control.memory import freeze, ingestion
 from grasping_control.memory.confirmation import (
     Authentication,
     Confirmation,
@@ -438,6 +443,20 @@ def ingest(database: Path, confirmations: Path, policy_file: Path | None) -> dic
     return {'database': report.database, 'policy': report.policy, 'receipts': report.receipts}
 
 
+def freeze_history(database: Path) -> dict[str, object]:
+    """Freeze a collected history (C12): manifest beside it, file read-only."""
+    config = load_collection_config()
+    try:
+        manifest = freeze.freeze(database, config.to_record(), software_revision())
+    except freeze.FrozenHistoryError as error:
+        raise SystemExit(str(error)) from error
+    return {
+        'database': str(database),
+        'sha256': manifest['sha256'],
+        'summary': manifest['summary'],
+    }
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the collection or ingest confirmations."""
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
@@ -451,8 +470,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     ingesting.add_argument('--database', type=Path, required=True)
     ingesting.add_argument('--confirmations', type=Path, required=True)
     ingesting.add_argument('--policy', type=Path, default=None)
+    freezing = commands.add_parser('freeze')
+    freezing.add_argument('--database', type=Path, required=True)
     args = parser.parse_args(argv)
-    if args.command == 'run':
+    if args.command == 'freeze':
+        print(json.dumps(freeze_history(args.database), indent=1))
+    elif args.command == 'run':
         summary = run(args.gripper, args.output, args.limit, args.bench_sensing)
         print(json.dumps({k: summary[k] for k in ('trials', 'recording_statuses', 'problems')}))
     else:
