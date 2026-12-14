@@ -75,7 +75,17 @@ def test_malformed_requests_are_named(change: dict[str, object], problem: str) -
 
 def test_an_applied_answer_round_trips_and_claims_no_force() -> None:
     result = EffortAdjustmentResult(
-        'adj-1', Code.APPLIED, 'limit set', 'ab12', Phase.RETAINED, 20.0, 30.0, BOUNDS, 3.2, 0.004
+        'adj-1',
+        Code.APPLIED,
+        'limit set',
+        'ab12',
+        Phase.RETAINED,
+        20.0,
+        30.0,
+        BOUNDS,
+        3.2,
+        0.004,
+        0.003,
     )
     response = result.to_message(AdjustEffort.Response())
     assert response.applied and response.code == 'applied'  # type: ignore[attr-defined]

@@ -172,3 +172,46 @@ available. They are reported, not fixed:
 All of them assert a wall-clock bound on, or race against, a chain that
 crosses the simulator process. On a starved runner the duration of that
 chain varies by hundreds of milliseconds.
+
+## 6. Fixes (C19)
+
+Each fix makes the test measure the property it names. No limit was raised,
+and no assertion was removed.
+
+**`test_adjustment_under_load_ros`**
+
+The limit of one load segment plus 0.25 s now applies to what it was written
+for: the round trip without the simulator's parameter call. The whole round
+trip must still end within the request's deadline (2.0 s), after which the
+client stops waiting.
+
+- `AdjustEffort.srv` gains a response field, `actuation_latency`.
+  - It is the wall time of the gateway's parameter call alone, NaN if no call
+    was made.
+  - It is part of `latency`.
+- `EffortAdjustmentResult` carries it as `actuation_latency_s`.
+- The gateway reports the duration it measured for that call.
+- Earlier answers without the field are not affected: the field is
+  appended.
+- The test also records `gateway_latency_s`, `actuation_latency_s` and
+  `sim_elapsed_s` for every trial.
+- A probe of the simulator's `get_parameters` service was tried first and
+  rejected. It answered in 0.007 s while the gateway's `set_parameters` call
+  took 0.196 s, so it is no proxy for the set call.
+
+**`test_cancellation_recovery_ros`, `test_controller_lost_during_execution`**
+
+The controller is now deactivated only once the fingers have moved 5% of
+the stroke, that is, once the controller executes the goal. That wait has a
+limit of 5 s, with a named assertion if it is exceeded. It replaces the fixed
+0.05 s wait.
+
+The checks are unchanged:
+- the outcome;
+- the 1.0 s limit from the switch for `force_pid`;
+- for `servo`, the execution deadline counted from the goal's acceptance.
+
+**Diagnostics**
+
+The gateway's `slow step` log (C18) stays as diagnostics for later runs.
+

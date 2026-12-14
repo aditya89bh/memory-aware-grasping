@@ -700,7 +700,7 @@ class GripperCommandGateway(Node):
                 # limit must be the last one set.
                 limit = time.monotonic() + self._timeout('acceptance_timeout')
                 await self._bounded(adjusting, limit, confirmation=True)
-            failure = await self._apply_effort(effort)
+            failure, _ = await self._apply_effort(effort)
             if failure:
                 return Outcome.EXECUTION_FAILED, f'effort limit not applied: {failure}', empty
             self._arbiter.goal_effort(key.hex(), effort)
@@ -770,25 +770,31 @@ class GripperCommandGateway(Node):
             effort = self.limits.effort.default
         return speed, effort
 
-    async def _apply_effort(self, effort: float, within: float | None = None) -> str:
+    async def _apply_effort(
+        self, effort: float, within: float | None = None
+    ) -> tuple[str, float | None]:
         """
-        Set the PID output clamp to ``effort``; return '' or why it failed.
+        Set the PID output clamp to ``effort``; return ('' or why it failed, call time).
 
-        Wait at most ``within`` seconds (default: the acceptance timeout). An
-        unanswered call may still be applied later: the limit is then unknown.
+        The call time is the wall time of the parameter call alone (None if
+        it was not made): the simulator's share, which the gateway does not
+        control. Wait at most ``within`` seconds (default: the acceptance
+        timeout). An unanswered call may still be applied later: the limit is
+        then unknown.
         """
         if not self._set_effort.service_is_ready():
-            return f'{self._set_effort.srv_name} is not available'
+            return f'{self._set_effort.srv_name} is not available', None
         request = SetParameters.Request(parameters=effort_parameters(self.limits.joint, effort))
         sent = time.monotonic()
         call = self._set_effort.call_async(request)
         wait = self._timeout('acceptance_timeout') if within is None else within
         answered = await self._bounded(call, sent + wait)
+        elapsed = time.monotonic() - sent
         self._log_slow(f'{self._set_effort.srv_name} round trip', sent)
         if not answered:
-            return f'{self._set_effort.srv_name} did not answer within {wait:.3f} s'
+            return f'{self._set_effort.srv_name} did not answer within {wait:.3f} s', elapsed
         refused = [result.reason for result in call.result().results if not result.successful]
-        return '; '.join(refused) or ('' if call.result().results else 'no result')
+        return '; '.join(refused) or ('' if call.result().results else 'no result'), elapsed
 
     async def _on_adjust(
         self, message: AdjustEffort.Request, response: AdjustEffort.Response
@@ -799,6 +805,7 @@ class GripperCommandGateway(Node):
         decision = self._arbiter.check(request, received)
         bounds = self._arbiter.bounds
         applied = decision.previous_effort
+        actuation: float | None = None
         issues = self.readiness_issues() if decision.allowed else []
         if issues:
             decision = replace(
@@ -814,7 +821,7 @@ class GripperCommandGateway(Node):
             # gateway's own acceptance timeout, whichever is shorter.
             limit = min(request.deadline_s, self._timeout('acceptance_timeout'))
             try:
-                failure = await self._apply_effort(request.requested_effort, limit)
+                failure, actuation = await self._apply_effort(request.requested_effort, limit)
             finally:
                 done.set_result(True)
             if failure:
@@ -844,6 +851,7 @@ class GripperCommandGateway(Node):
             bounds,
             self._history[-1][0] if self._history else None,
             time.monotonic() - received,
+            actuation,
         )
         report = (
             f'effort adjustment {request.adjustment_id} for goal {request.owner_goal_id}: '
