@@ -204,10 +204,30 @@ def _grasp_ended(session: GripperSession) -> bool:
     return session.engaged and session.active is None
 
 
+# The bench's task events (05B C07): when the bench itself acted, in
+# simulation time, read as the latest simulation stamp at the moment of the
+# action. An outcome-confirmation source may use them; they carry no
+# simulator state.
+REFERENCE_S = 0.3  # the rest window before the grasp, ending when the policy starts
+
+
 def run_scenario(
-    roles: Roles, scenario: Scenario, criteria: RetentionCriteriaV2
+    roles: Roles,
+    scenario: Scenario,
+    criteria: RetentionCriteriaV2,
+    bench_events: dict[str, float] | None = None,
+    context: TaskContext | None = None,
 ) -> tuple[PolicyTrial, EvaluationRecordV2, dict[str, object], str]:
-    """Run one trial: place, policy trial with the load during its window, release."""
+    """
+    Run one trial: place, policy trial with the load during its window, release.
+
+    With ``bench_events``, the bench's task events are written into it
+    (reference_start, reference_end, support_removed, load_start, load_end,
+    trial_end); nothing else changes. ``context`` replaces the default task
+    context (the scenario's trial id and declared category only), for
+    callers that declare more task inputs (05B collection) or run a
+    scenario more than once under distinct trial ids.
+    """
     evaluator = roles.evaluator
     grasp_point = scenes.GRIPPERS[scenario.gripper].grasp_height
     placed = (scenario.offset_m[0], scenario.offset_m[1], grasp_point)
@@ -216,12 +236,17 @@ def run_scenario(
     assert reset is not None
     rest = evaluator.settle(retention.SETTLE_S)
     settle = evaluator.samples_between(reset.stamp + retention.RESET_SKIP_S, rest.stamp)
-    width = scenes.find_object(scenario.object_name).width
-    context = TaskContext(
-        retention.trial_id(scenario),
-        object_category=retention.declared_category(width) or None,
-        release_after=False,
-    )
+    if context is None:
+        width = scenes.find_object(scenario.object_name).width
+        context = TaskContext(
+            retention.trial_id(scenario),
+            object_category=retention.declared_category(width) or None,
+            release_after=False,
+        )
+    events: dict[str, float] = {
+        'reference_start': max(reset.stamp + retention.RESET_SKIP_S, rest.stamp - REFERENCE_S),
+        'reference_end': rest.stamp,
+    }
     # Application: the policy's trial in a worker thread.
     trials: list[PolicyTrial] = []
     worker = threading.Thread(target=lambda: trials.append(roles.policy.run(context)))
@@ -236,9 +261,13 @@ def run_scenario(
     held = evaluator.latest()
     assert held is not None
     before = held
+    events['support_removed'] = held.stamp
     evaluator.remove_support()
     load, start = evaluator.start_load(scenario.load.force_n, criteria.window_s, LOAD_SEGMENT_S)
+    events['load_start'] = start.stamp
     record: SegmentedLoadRecord = evaluator.wait_load(load, 60.0)
+    events['load_end'] = record.end
+    events['trial_end'] = record.end + criteria.post_load_s
     window_end = start.stamp + criteria.window_s
     evaluator.wait_until(window_end, 30.0)
     end = evaluator.sample_at(window_end)
@@ -300,6 +329,8 @@ def run_scenario(
         **record.to_dict(),
     }
     problem = retention.release(roles.session)
+    if bench_events is not None:
+        bench_events.update(events)
     return trial, evaluation, load_row, problem
 
 

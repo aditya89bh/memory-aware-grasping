@@ -450,3 +450,92 @@ distances along two beams, not the object's centre in three dimensions,
 and it cannot see displacement along the closing axis or rotation that
 moves no measured surface. Its agreement with v2 is measured offline in
 C08; the evaluator and criterion v2 are unchanged.
+
+## 7. Bounded development-only validation (C08)
+
+`benchmarks/outcome_sensing/validate.py` runs development trials through
+the full ROS 2 and MuJoCo loop with the bench lasers on
+(`experimental_sensing:=true`), the frozen adaptive controller 1.0.0 and
+a seeded initial effort from the C10 grid per trial. The criterion
+receives only the bench observations and the bench's task events (rest,
+support removal, load window, trial end), recorded by the harness from
+the application's own phase timeline. Criterion v2 runs **offline**, after
+the trial, into separate files (`evaluation_v2.jsonl`,
+`evaluator_offline.jsonl`); nothing it produces reaches the criterion, the
+controller or a store. `analyse_validation.py` compares the two offline.
+
+**Separation.** The development objects of scenario set v2 were split per
+gripper with seed 5081 into `criterion_development` (threshold
+development) and `criterion_validation` (held out from development). The
+criterion parameters (section 6) were declared before either subset ran,
+and the development run changed none of them. The reserved split was not
+run. Data: `results/outcome_sensing/validation/` (observations, application records and launch log gzipped,
+verdicts, application records, offline v2, launch log, run and analysis
+summaries per subset).
+
+**Cases.** Every development scenario of the subset's objects (four loads,
+repetition 0), one empty closure per gripper (the fingers closed 0.25 m
+from the object), and invalid-observation cases made offline from the
+recorded observations: one beam removed, a 0.2 s outage at the start of
+the load, and the stream cut at the end of the load.
+
+### 7.1 Results
+
+Grasp trials, bench verdict against criterion v2 (*positive* = success):
+
+| Subset | Trials | TP | TN | FP | FN | Unknown | v2 invalid, bench failure |
+|---|---|---|---|---|---|---|---|
+| criterion_development | 58 | 52 | 0 | 0 | 0 | 2 | 2 |
+| criterion_validation | 66 | 55 | 7 | 0 | 0 | 0 | 2 |
+
+Per class in the validation subset: retained 55/55 success; excessive
+displacement 6/6 failure (one Franka load displacement of 18 mm, one
+Robotiq grasp displacement of 6.0 mm, four Robotiq sphere grasp
+displacements of 21 mm); lost during grasp 1/1 failure. Invalid placements
+(1 per gripper and subset) were unknown, as required. No disagreement
+with a valid v2 label occurred in either subset: no false success, no
+false failure.
+
+**Disagreements and their physical causes.**
+
+- *Development, 2 unknown on retained trials.* Both were the first Robotiq
+  trial after a launch: the harness's sensor subscriber was not yet
+  receiving, so the reference window had no samples
+  (`reference_insufficient`). The criterion did what it should; the
+  harness now waits for every beam before the first trial
+  (`BenchMonitor.wait_ready`) and the validation subset had none.
+- *Both subsets, 4 trials v2 labels `invalid_evaluation`, bench failure.*
+  v2 refuses to label these because the simulation was non-physical
+  (grasp peak speed 4.7 to 8.2 m/s, joint excursion 0.45 rad). The object
+  did move out of the beams, so the bench reports what it measured. They
+  are excluded from the confusion counts; they show that a failure
+  verdict cannot tell a simulator artefact from a real loss.
+- *Empty closures (2 per subset): unknown.* Without an object in the beams
+  there is no reference; the criterion does not claim success. An empty
+  closure is therefore never confirmed in either direction by this
+  mechanism.
+
+**Invalid observations.** In all three removals of both subsets no
+verdict became success: successes became unknown, failures stayed
+failures (one became unknown when the beam that saw it was removed).
+
+**Latency.** Per trial, the largest delivery delay of an observation:
+median 22 ms (development) and 21 ms (validation), maximum 60 and 104 ms.
+A failure verdict is available from 0 to 0.11 s after support removal
+(median 0) and coincides with v2's failure onset to within 20 ms. A
+success verdict is only available at the end of the trial plus the
+delivery delay.
+
+### 7.2 Limits of this validation
+
+- It is development-only and small: 124 grasp trials, 9 valid v2 failures,
+  of which 4 are one object (a Robotiq sphere) under four loads and 7 are
+  Robotiq. No `lost_during_load` case and no Franka grasp loss occurred.
+  The failure path is therefore only lightly exercised, and the false
+  success rate is bounded only weakly (0 of 9 failures).
+- Agreement with v2 is consistency with a simulator-side reference, not
+  physical accuracy: the bench lasers are a simulated sensor model.
+- Retention between 5 mm along an unmeasured axis (the closing axis) or a
+  rotation that moves no measured surface is not covered by the cases.
+- The mechanism stays experimental and is **not** authorised as a
+  confirmation source (section 4.3).
