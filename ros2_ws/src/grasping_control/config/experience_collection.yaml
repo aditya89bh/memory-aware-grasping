@@ -1,0 +1,59 @@
+# Experience-history collection grid (05B C10), experience-collection-config/1.
+#
+# DECLARED, NOT APPROVED TO RUN: the full collection (600 trials) needs the
+# project owner's explicit approval, as does the confirmation source that
+# would confirm its trials (docs/architecture/memory-aware-experimental-protocol.md,
+# sections 3 and 10). Loaded and checked by
+# grasping_control.application.collection.
+#
+# The history the memory-aware controller recommends from must contain
+# tuples other than the frozen baseline (it recommends only tuples a trial
+# actually ran). The collection therefore runs the frozen adaptive
+# controller 1.0.0 with ONE parameter changed per trial: the initial
+# (contact) effort, in each gripper's native effort unit, on a grid of
+# 0.8, 0.9, 1.0, 1.1 and 1.2 times the frozen baseline. Every other
+# parameter (opening, speeds, holding effort, rules, limits, budgets,
+# deadlines, recovery) is the frozen configuration, unchanged. The grid
+# lies inside the memory's approved initial-effort band (+/-20 %,
+# memory_selection.yaml) and the configuration's effort range; the loader
+# refuses it otherwise.
+#
+# Scenarios: scenario set v2, development split, placement repetition 0
+# only (60 per gripper); every scenario runs once at every grid value
+# (300 trials per gripper, 600 in all). Order: scenario-file order; within
+# a scenario, the grid values in an order shuffled with seed 2026 per
+# scenario. One experience database per gripper; evaluator records go to a
+# separate file and never to a database.
+
+schema: experience-collection-config/1
+version: 1.0.0
+status: declared
+
+policy:
+  controller: adaptive
+  configuration: adaptive_controllers.yaml
+  configuration_version: 1.0.0
+  configuration_sha256: fb8678f0ab15beb6400334c7063a1e15862e1541b36378dba96caeebf8dee6f9
+  varied: initial_effort
+
+scenarios:
+  set: experimental_scenarios_v2.yaml
+  split: development
+  repetitions: [0]
+
+order:
+  seed: 2026
+
+grippers:
+  franka_hand:
+    unit: N
+    quantity: actuator_tendon_force_limit
+    baseline: 20.0
+    initial_efforts: [16.0, 18.0, 20.0, 22.0, 24.0]
+  robotiq_2f85:
+    unit: N*m
+    quantity: driver_torque_limit
+    baseline: 2.5
+    initial_efforts: [2.0, 2.25, 2.5, 2.75, 3.0]
+
+expected_trials: 600
