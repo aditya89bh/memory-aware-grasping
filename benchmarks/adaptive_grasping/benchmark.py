@@ -44,7 +44,14 @@ gripper session over the gateway:
   explicit task inputs (``--task-inputs``): the declared object and
   environment the advisor compares, never the simulator's.
 
-The three are independently selectable; conventional and adaptive run
+- ``adaptive_matched_fixed`` (05B C15): the frozen adaptive controller
+  with one initial effort per gripper, chosen once before any trial from
+  the same frozen history (``--history``) by the declared rule of
+  grasping_control.memory.matched (comparator
+  ``adaptive-matched-fixed-comparator/1``) among the collection grid;
+  no object context; the choice is recorded in ``matched_choice.json``.
+
+The four are independently selectable; conventional and adaptive run
 exactly as before unless ``--task-inputs`` is given, which then only adds
 the declared object and environment to their task context (they do not
 read it).
@@ -90,6 +97,7 @@ import time
 
 from grasping_control.application.adaptive import AdaptiveController
 from grasping_control.application.adaptive_config import load_adaptive_config
+from grasping_control.application.collection import load_collection_config, with_initial_effort
 from grasping_control.application.conventional import ConventionalController
 from grasping_control.application.grippers import create_session
 from grasping_control.application.memory_aware import MemoryAwareController
@@ -107,6 +115,7 @@ from grasping_control.application.ros import bind_session, GatewayTransport, Joi
 from grasping_control.application.selection import TaskContext
 from grasping_control.application.session import GripperSession
 from grasping_control.capabilities import load_capabilities
+from grasping_control.memory import matched
 from grasping_control.memory.advisor import MemoryAdvisor
 from grasping_control.memory.context import ContextSource, ContextValue
 from grasping_control.memory.freeze import FrozenHistory, open_frozen
@@ -148,7 +157,9 @@ task_inputs = importlib.util.module_from_spec(_INPUTS_SPEC)
 sys.modules[_INPUTS_SPEC.name] = task_inputs
 _INPUTS_SPEC.loader.exec_module(task_inputs)
 
-POLICIES = (CONVENTIONAL, ADAPTIVE, MEMORY_AWARE)
+MATCHED = 'adaptive_matched_fixed'
+POLICIES = (CONVENTIONAL, ADAPTIVE, MATCHED, MEMORY_AWARE)
+READS_HISTORY = (MATCHED, MEMORY_AWARE)
 DEPLOYMENT = {'execution': ContextValue(ContextSource.DECLARED, 'simulation')}
 COMPARATOR = 'conventional-concurrent-load-comparator/1'
 BENCHMARK = 'adaptive-grasping-benchmark/1'
@@ -238,6 +249,7 @@ def start_roles(
     policy: str,
     config_path: Path,
     memory: Memory | None = None,
+    matched_effort: float | None = None,
 ) -> Roles:
     """Create the application (with ``policy``) and evaluator nodes."""
     catalog = load_capabilities()
@@ -249,8 +261,12 @@ def start_roles(
     session = create_session(catalog, gripper, BACKEND, transport, source)
     bind_session(application, session)
     controller: GraspPolicy
-    if policy in (ADAPTIVE, MEMORY_AWARE):
+    if policy in (ADAPTIVE, MATCHED, MEMORY_AWARE):
         config = load_adaptive_config(catalog, config_path)
+        if policy == MATCHED:
+            if matched_effort is None:
+                raise SystemExit('the matched comparator needs its chosen effort')
+            config = with_initial_effort(config, gripper, matched_effort, BACKEND)
         controller = AdaptiveController(session, config, load_calibrations(), transport)
         if policy == MEMORY_AWARE:
             if memory is None:
@@ -506,19 +522,32 @@ def run(
     catalog = load_capabilities()
     files = [Path(V2_FILE)]
     memory: Memory | None = None
-    if policy == MEMORY_AWARE:
-        if history is None or inputs_path is None:
-            raise SystemExit('the memory-aware policy needs --history and --task-inputs')
-        if {r.gripper for r in chosen} != {_history_gripper(history)}:
+    choice: matched.MatchedChoice | None = None
+    if policy in READS_HISTORY:
+        if history is None:
+            raise SystemExit(f'the {policy} policy needs a frozen history (--history)')
+        gripper = _history_gripper(history)
+        if {r.gripper for r in chosen} != {gripper}:
             raise SystemExit('a history serves only its own gripper: no cross-gripper transfer')
         if experience_db is not None and experience_db.resolve() == history.resolve():
             raise SystemExit('the evaluation never writes to the history')
-        memory = Memory.open(history, memory_config, output / 'memory_decisions.jsonl')
-        files.append(Path(memory.selection.source))
     elif history is not None:
         raise SystemExit(f'the {policy} policy reads no history')
+    if policy == MEMORY_AWARE:
+        assert history is not None
+        if inputs_path is None:
+            raise SystemExit('the memory-aware policy needs --task-inputs')
+        memory = Memory.open(history, memory_config, output / 'memory_decisions.jsonl')
+        files.append(Path(memory.selection.source))
+    if policy == MATCHED:
+        assert history is not None
+        choice = matched_choice(history, config_path)
+        (output / 'matched_choice.json').write_text(
+            json.dumps(choice.to_record(), indent=2) + '\n', encoding='utf-8'
+        )
+        log(f'matched comparator: {choice.gripper} initial effort {choice.effort:g} {choice.unit}')
     inputs = None if inputs_path is None else task_inputs.load_task_inputs(inputs_path)
-    if policy in (ADAPTIVE, MEMORY_AWARE):
+    if policy in (ADAPTIVE, MATCHED, MEMORY_AWARE):
         files.append(config_path)
     else:
         files.append(Path(load_profiles(catalog).source))
@@ -532,7 +561,7 @@ def run(
             'harness': 'benchmarks/adaptive_grasping/benchmark.py',
             'benchmark': BENCHMARK,
             'policy': policy,
-            'comparator': COMPARATOR if policy == CONVENTIONAL else '',
+            'comparator': _comparator(policy),
             'role': 'application',
         },
     )
@@ -558,7 +587,14 @@ def run(
                 # A trial whose release fails leaves the simulation in an
                 # unknown state: the rest of the group runs in a new launch.
                 with retention.simulation(gripper, object_name, output / 'launch.log', 'anchored'):
-                    roles = start_roles(gripper, object_name, policy, config_path, memory)
+                    roles = start_roles(
+                        gripper,
+                        object_name,
+                        policy,
+                        config_path,
+                        memory,
+                        None if choice is None else choice.effort,
+                    )
                     description = roles.policy.describe().to_record()
                     try:
                         while pending:
@@ -589,7 +625,7 @@ def run(
     summary: dict[str, object] = {
         'benchmark': BENCHMARK,
         'policy': policy,
-        'comparator': COMPARATOR if policy == CONVENTIONAL else '',
+        'comparator': _comparator(policy),
         'description': description,
         'scenario_set': scenarios.version,
         'support': scenarios.support,
@@ -600,6 +636,7 @@ def run(
         'problems': problems,
         'relaunches': relaunches,
         'memory': None if memory is None else memory.record(),
+        'matched': None if choice is None else choice.to_record(),
         'task_inputs': None
         if inputs is None
         else {'version': inputs.version, 'sha256': inputs.sha256},
@@ -612,6 +649,25 @@ def run(
     }
     (output / 'run.json').write_text(json.dumps(summary, indent=2) + '\n', encoding='utf-8')
     return summary
+
+
+def _comparator(policy: str) -> str:
+    """Return the comparator version a policy runs as ('' for none)."""
+    return {CONVENTIONAL: COMPARATOR, MATCHED: matched.COMPARATOR}.get(policy, '')
+
+
+def matched_choice(history: Path, config_path: Path) -> matched.MatchedChoice:
+    """Choose the matched comparator's effort once, from the frozen history."""
+    gripper = _history_gripper(history)
+    collection = load_collection_config()
+    grid = collection.grippers[gripper]
+    frozen = load_adaptive_config(load_capabilities(), config_path).parameters(gripper, BACKEND)
+    if abs(frozen.contact_effort.value - grid.baseline) > 1e-9:
+        raise SystemExit('the adaptive baseline is not the collection grid baseline')
+    with open_frozen(history) as view:
+        return matched.choose_from_history(
+            view, gripper, grid.initial_efforts, grid.baseline, grid.unit, view.sha256
+        )
 
 
 def _history_gripper(history: Path) -> str:
