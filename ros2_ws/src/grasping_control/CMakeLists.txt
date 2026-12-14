@@ -79,6 +79,7 @@ if(BUILD_TESTING)
   ament_add_pytest_test(test_task_declarations test/test_task_declarations.py)
   ament_add_pytest_test(test_experience_migration test/test_experience_migration.py)
   ament_add_pytest_test(test_context_validation test/test_context_validation.py)
+  ament_add_pytest_test(test_confirmation_contract test/test_confirmation_contract.py)
 
   # ROS 2 launch tests, each in an isolated ROS domain (as in grasping_simulation).
   find_package(ament_cmake_ros REQUIRED)
