@@ -2,7 +2,9 @@
 
 Architecture specifications for the framework. These are supplied by the
 research and architecture workstream and are authoritative for implementation.
-None have been added yet.
+
+- [0005-memory-aware-grasp-controller.md](0005-memory-aware-grasp-controller.md):
+  the memory-aware grasp controller.
 
 Results records of engineering work on the architecture (not
 specifications):
@@ -37,6 +39,13 @@ specifications):
 - [integration-branch-stabilisation-results.md](integration-branch-stabilisation-results.md):
   integrity of the integration branch, the root cause and fix of the
   adaptive launch test failure, regression and CI results, assignment 04E.
+- [memory-aware-controller-results.md](memory-aware-controller-results.md):
+  confirmation contract, as-of retrieval, structured similarity,
+  eligibility, medoid selection, negative evidence, constraints, the
+  optional memory-aware controller with audited decisions and ROS 2
+  policy selection, with deterministic fallback to the frozen adaptive
+  controller; no comparative experiment (no approved confirmation
+  source), assignment 05A.
 
 Experimental protocols (declared before any run; not results):
 
