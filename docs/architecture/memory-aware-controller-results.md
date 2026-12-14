@@ -248,8 +248,15 @@ What the regression covers:
 CI: the new tests are registered in `CMakeLists.txt`, so the existing
 workflow (`.github/workflows/ci.yml`) runs them, and its repeat job
 (`-R '_ros$'`, three repetitions) includes the new launch test. CI itself
-runs when the branch is pushed; its result is not part of this local
-record.
+on the pushed branch: `cc4061d` (C25) passed both jobs. Of the earlier
+05A pushes, 11 of 27 runs failed. One was C14's import-guard violation
+(fixed in `184b499`); in the failed runs inspected, the others were
+intermittent failures of timing-sensitive gateway launch tests
+(cancellation recovery, deadlines, controller deactivation, session
+lifecycle, grasp cycle, adjustment under load, adaptive grasping) that
+05A did not change, and that passed on later pushes and in the local
+three-repetition run. They cluster when several pushes ran CI at once.
+Their root cause is **not** established; see Known limitations.
 
 ## Known limitations
 
@@ -266,6 +273,9 @@ record.
   memory-aware policy yet.
 - No staleness or expiry policy; no confirmation transport or
   authentication beyond configured source identifiers.
+- Intermittent CI failures of timing-sensitive gateway launch tests
+  (Tests and CI), not caused by and not investigated in 05A; they need
+  their own root-cause task before integration.
 - All results are simulation (MuJoCo through ROS 2); the known Franka
   joint-limit and timing limitations remain.
 
