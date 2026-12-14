@@ -135,3 +135,48 @@ def test_an_unfrozen_history_has_no_manifest(database: Path) -> None:
     assert not freeze.is_frozen(database)
     with pytest.raises(freeze.FrozenHistoryError, match='not frozen'):
         freeze.verify(database)
+
+
+# -- a frozen history as the memory's source (05B C14) ------------------------------
+
+
+def test_a_frozen_history_serves_the_advisor_and_stays_unchanged(tmp_path: Path) -> None:
+    """Recommend from a frozen history (synthetic fixtures); decisions go elsewhere."""
+    from grasping_control.memory.advisor import MemoryAdvisor
+    from grasping_control.memory.history import finished_by as _finished
+    from memory_fixtures import baseline, confirmed, FROZEN, SELECTION, SUCCESS, trial
+    from test_memory_aware_controller import _task
+    from test_memory_recommendation import _store
+
+    effort = baseline('franka_hand').parameters.initial_effort * 1.1  # type: ignore[operator]
+    trials = [trial(n, 'franka_hand', effort=effort) for n in (1, 2, 3)]
+    path = tmp_path / 'franka_hand' / 'experience.sqlite'
+    path.parent.mkdir()
+    _store(path, [(t, confirmed(t, SUCCESS)) for t in trials]).close()
+    manifest = _frozen(path)
+
+    class Decisions:
+        def __init__(self) -> None:
+            self.records: list[object] = []
+
+        def record_decision(self, record: object) -> bool:
+            self.records.append(record)
+            return True
+
+    decisions = Decisions()
+    with freeze.open_frozen(path) as history:
+        latest = max(_finished(e) for e in history.find(ExperienceFilter()))
+        advisor = MemoryAdvisor(
+            history,
+            SELECTION,
+            FROZEN,
+            'franka_hand',
+            'trajectory',
+            clock=lambda: latest + 3600.0,
+            log=decisions,
+        )
+        advice = advisor.advise(_task())
+    assert advice.source == 'memory' and advice.parameters is not None
+    assert advice.parameters.initial_effort == effort
+    assert len(decisions.records) == 1
+    assert freeze.verify(path)['sha256'] == manifest['sha256']

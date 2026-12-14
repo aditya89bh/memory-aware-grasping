@@ -240,6 +240,10 @@ class FrozenHistory:
         """Return the experiences ``selection`` matches as stored by ``stored_by``."""
         return self._store.find_as_of(selection, stored_by)
 
+    def count_stored_after(self, selection: ExperienceFilter, stored_after: float) -> int:
+        """Return how many matching experiences were stored after ``stored_after``."""
+        return self._store.count_stored_after(selection, stored_after)
+
     def count(self, selection: ExperienceFilter) -> int:
         """Return how many stored experiences ``selection`` matches."""
         return self._store.count(selection)
