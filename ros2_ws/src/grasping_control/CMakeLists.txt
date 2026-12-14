@@ -103,8 +103,14 @@ if(BUILD_TESTING)
   find_package(ament_cmake_ros REQUIRED)
   find_package(launch_testing_ament_cmake REQUIRED)
   set(isolated_runner "${ament_cmake_ros_DIR}/run_test_isolated.py")
+  # TEST_HELPERS: the test imports helper modules from test/ (launch_test does
+  # not put the test's directory on the Python path).
   function(add_isolated_launch_test filename)
-    cmake_parse_arguments(arg "" "TIMEOUT" "" ${ARGN})
+    cmake_parse_arguments(arg "TEST_HELPERS" "TIMEOUT" "" ${ARGN})
+    set(helpers "")
+    if(arg_TEST_HELPERS)
+      set(helpers APPEND_ENV "PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR}/test")
+    endif()
     get_filename_component(name "${filename}" NAME_WE)
     set(result "${AMENT_TEST_RESULTS_DIR}/${PROJECT_NAME}/${name}.xunit.xml")
     ament_add_test("${name}"
@@ -114,7 +120,8 @@ if(BUILD_TESTING)
       RUNNER "${isolated_runner}"
       OUTPUT_FILE "${CMAKE_BINARY_DIR}/launch_test/${name}.txt"
       RESULT_FILE "${result}"
-      TIMEOUT "${arg_TIMEOUT}")
+      TIMEOUT "${arg_TIMEOUT}"
+      ${helpers})
     set_tests_properties("${name}" PROPERTIES LABELS launch_test)
   endfunction()
 
@@ -142,6 +149,7 @@ if(BUILD_TESTING)
   add_isolated_launch_test(test/test_ros_retention_harness.py TIMEOUT 400)
   add_isolated_launch_test(test/test_adaptive_grasping_ros.py TIMEOUT 400)
   add_isolated_launch_test(test/test_experience_recording_ros.py TIMEOUT 400)
+  add_isolated_launch_test(test/test_memory_aware_grasping_ros.py TIMEOUT 400 TEST_HELPERS)
 endif()
 
 ament_package()
