@@ -419,3 +419,34 @@ sensor model.
 
 No evaluator label, criterion v2 field or simulator state other than the
 ray is used. The prototype is not an approved confirmation source.
+
+## 6. Independent retention criterion (C07)
+
+`grasping_control.experimental.outcome.criterion`, version
+`bench-laser-retention/1`, outputs `success`, `failure` or `unknown` from
+the bench observations and the bench's task events only. Its parameters
+are declared, not fitted:
+
+| Parameter | Value | Source |
+|---|---|---|
+| tolerance | 5 mm | task tolerance declared in 03B |
+| guard band | 3 standard uncertainties | decision confidence; with the model's 0.076 mm the band is about 0.3 mm |
+| persistence | 2 consecutive samples | rejects an isolated sample as proof of failure; a real loss spans many samples at 100 Hz |
+| maximum gap | 0.1 s | C01 coverage requirement |
+| reference | ≥ 5 valid samples at rest before the grasp, sd ≤ 3 u, range margin ≥ tolerance + guard | C01 reference requirement |
+
+Rules, per beam, over support removal to the end of the post-load period:
+a beam is *exceeded* if two consecutive samples clearly exceed the
+tolerance or show the surface leaving the measuring path; it is *within*
+if every valid sample is clearly within it and coverage holds; otherwise
+it is *undecided* (coverage gap, guard band, isolated exceedance). The
+trial is a `failure` if any beam is exceeded, a `success` if every beam is
+within, otherwise `unknown`. Missing or unexpected sensors, calibration or
+unit mismatches, and inconsistent task events give `unknown`. Invalid
+samples (dropouts, uncalibrated) only reduce coverage.
+
+The criterion does not reproduce criterion v2: it measures surface
+distances along two beams, not the object's centre in three dimensions,
+and it cannot see displacement along the closing axis or rotation that
+moves no measured surface. Its agreement with v2 is measured offline in
+C08; the evaluator and criterion v2 are unchanged.

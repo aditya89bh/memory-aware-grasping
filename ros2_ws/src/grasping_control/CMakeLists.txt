@@ -99,6 +99,7 @@ if(BUILD_TESTING)
   ament_add_pytest_test(test_memory_demo test/test_memory_demo.py)
   ament_add_pytest_test(test_memory_fallback_regression test/test_memory_fallback_regression.py)
   ament_add_pytest_test(test_sensor_observation test/test_sensor_observation.py)
+  ament_add_pytest_test(test_retention_criterion test/test_retention_criterion.py)
 
   # ROS 2 launch tests, each in an isolated ROS domain (as in grasping_simulation).
   find_package(ament_cmake_ros REQUIRED)
