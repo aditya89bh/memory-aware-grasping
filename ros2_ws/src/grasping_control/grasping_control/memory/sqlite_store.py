@@ -600,6 +600,38 @@ class SqliteExperienceStore:
             raise IntegrityError('a stored experience contradicts its indexed columns')
         return found
 
+    def find_as_of(
+        self, selection: ExperienceFilter, stored_by: float
+    ) -> Sequence[tuple[Experience, float]]:
+        """
+        Return the matching experiences the store held at ``stored_by``, with their insertion time.
+
+        Oldest first, each verified (as-of reading, 05A C08).
+        """
+        where, parameters = _where(selection)
+        where = f'{where} AND inserted_at <= ?' if where else ' WHERE inserted_at <= ?'
+        limit = '' if selection.limit is None else f' LIMIT {int(selection.limit)}'
+        with self._lock:
+            rows = self._read(
+                'SELECT experience_id, content_sha256, schema_version, payload, inserted_at '
+                f'FROM experiences{where} ORDER BY recorded_at, experience_id{limit}',
+                [*parameters, stored_by],
+            )
+        found = [(_verified(*row[:4]), float(str(row[4]))) for row in rows]
+        if not all(selection.matches(e) for e, _ in found):
+            raise IntegrityError('a stored experience contradicts its indexed columns')
+        return found
+
+    def count_stored_after(self, selection: ExperienceFilter, stored_after: float) -> int:
+        """Return how many matching experiences were stored after ``stored_after``."""
+        where, parameters = _where(selection)
+        where = f'{where} AND inserted_at > ?' if where else ' WHERE inserted_at > ?'
+        with self._lock:
+            rows = self._read(
+                f'SELECT COUNT(*) FROM experiences{where}', [*parameters, stored_after]
+            )
+        return int(str(rows[0][0]))
+
     def count(self, selection: ExperienceFilter) -> int:
         """Return how many experiences match."""
         where, parameters = _where(selection)
