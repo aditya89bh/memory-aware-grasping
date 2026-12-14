@@ -67,6 +67,9 @@ class EligibilityEntry:
     parameters: ParameterTuple
     role: str  # supporting, negative or rejected
     reasons: tuple[str, ...]
+    # Passed the similarity, coverage, validity, compatibility and duplicate
+    # gates: comparable to the query whatever its outcome (C16 reads this).
+    comparable: bool = True
 
     def to_dict(self) -> dict[str, object]:
         """Return the JSON-compatible form."""
@@ -76,6 +79,7 @@ class EligibilityEntry:
             'rank': self.ranked.rank,
             'role': self.role,
             'reasons': list(self.reasons),
+            'comparable': self.comparable,
             'parameters': self.parameters.to_dict(),
         }
 
@@ -151,7 +155,9 @@ def assess_eligibility(
         seen_sources.add(source)
         evidence = ranked.trial.resolution.evidence_class
         if comparable:
-            entries.append(EligibilityEntry(ranked, parameters, REJECTED, tuple(comparable)))
+            entries.append(
+                EligibilityEntry(ranked, parameters, REJECTED, tuple(comparable), False)
+            )
             continue
         if evidence is EvidenceClass.CONFIRMED_FAILURE:
             entries.append(

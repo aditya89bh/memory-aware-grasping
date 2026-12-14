@@ -121,7 +121,7 @@ def _component(result: Score, name: str) -> ScoreComponent:
 
 
 def test_the_configuration_states_the_approved_weights_and_provisional_scales() -> None:
-    assert CONFIG.status == 'provisional' and CONFIG.version == '0.3.0'
+    assert CONFIG.status == 'provisional' and CONFIG.version == '0.4.0'
     assert {a.name: a.weight for a in CONFIG.attributes} == APPROVED_WEIGHTS
     assert sum(a.weight for a in CONFIG.attributes) == pytest.approx(1.0)
     scales = {a.name: a.scale for a in CONFIG.attributes if a.scale is not None}

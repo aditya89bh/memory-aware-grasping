@@ -104,6 +104,7 @@ class SelectionConfig:
     eligibility: Mapping[str, float]
     method: str
     distance_scales: Mapping[str, float]
+    conflict_radius: float
     sha256: str = ''
     source: str = ''
     schema: str = SCHEMA
@@ -131,7 +132,16 @@ def parse_selection_config(data: object) -> SelectionConfig:
     data = _mapping(
         data,
         'the configuration',
-        {'schema', 'version', 'status', 'similarity', 'retrieval', 'eligibility', 'selection'},
+        {
+            'schema',
+            'version',
+            'status',
+            'similarity',
+            'retrieval',
+            'eligibility',
+            'selection',
+            'negative_evidence',
+        },
     )
     if data.get('schema') != SCHEMA:
         raise SelectionConfigError(f'schema must be {SCHEMA!r}, not {data.get("schema")!r}')
@@ -184,6 +194,10 @@ def parse_selection_config(data: object) -> SelectionConfig:
         distance_scales[name] = _number(scales[name], f'distance scale {name}')
         if distance_scales[name] <= 0:
             raise SelectionConfigError(f'distance scale {name}: the scale is positive')
+    negative = _mapping(data.get('negative_evidence'), 'negative_evidence', {'conflict_radius'})
+    radius = _number(negative.get('conflict_radius'), 'negative_evidence.conflict_radius')
+    if radius < 0:
+        raise SelectionConfigError('negative_evidence.conflict_radius is not negative')
     return SelectionConfig(
         str(data['version']),
         str(data['status']),
@@ -192,6 +206,7 @@ def parse_selection_config(data: object) -> SelectionConfig:
         eligibility,
         str(selection['method']),
         distance_scales,
+        radius,
     )
 
 

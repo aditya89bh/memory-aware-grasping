@@ -47,8 +47,20 @@
 #   Ties (cost within 1e-9): higher own similarity, then the more recent
 #   trial (finished later), then the smaller experience id.
 #
+# negative_evidence: comparable failures and conflicts (05A C16).
+#   conflict_radius  PROVISIONAL: a comparable confirmed failure, or a
+#                    comparable trial with unresolved conflicting evidence,
+#                    whose tuple is within this distance (the selection
+#                    distance above) of the selected tuple puts the evidence
+#                    in conflict; memory then falls back to the baseline.
+#                    0.20 = one parameter one full scale away, or every
+#                    parameter 4 % of the baseline away. Failures farther
+#                    away are recorded as cautionary only: no cause is
+#                    assumed, so they neither block nor steer the choice.
+#   Indirect negative evidence is advisory and recorded only.
+#
 schema: memory-selection-config/1
-version: 0.3.0
+version: 0.4.0
 status: provisional
 
 similarity:
@@ -86,3 +98,6 @@ selection:
     contact_speed: 0.20
     initial_effort: 0.20
     hold_effort: 0.20
+
+negative_evidence:
+  conflict_radius: 0.20

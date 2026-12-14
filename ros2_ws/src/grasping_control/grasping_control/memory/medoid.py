@@ -149,16 +149,14 @@ def select_medoid(eligibility: Eligibility, config: SelectionConfig) -> MedoidSe
     if not eligibility.active:
         return result((), [], None, 'memory inactive: ' + '; '.join(eligibility.reasons))
     base = eligibility.baseline.parameters
-    norms: dict[str, float] = {}
-    for name in RECOMMENDABLE:
-        value = getattr(base, name)
-        if value is None or value == 0 or not math.isfinite(value):
-            return result((), [], None, f'baseline {name} {value!r} cannot normalise a distance')
-        norms[name] = scales[name] * abs(value)
+    try:
+        norms = normalisers(base, scales)
+    except ValueError as error:
+        return result((), [], None, str(error))
     complete: list[EligibilityEntry] = []
     excluded: list[tuple[str, str]] = []
     for entry in eligibility.supporting:
-        reason = _incomplete(entry.parameters, base)
+        reason = incomplete(entry.parameters, base)
         if reason:
             excluded.append((entry.ranked.experience_id, reason))
         else:
@@ -174,7 +172,8 @@ def select_medoid(eligibility: Eligibility, config: SelectionConfig) -> MedoidSe
     candidates = []
     for c in complete:
         distances = {
-            j.ranked.experience_id: _distance(c.parameters, j.parameters, norms) for j in complete
+            j.ranked.experience_id: tuple_distance(c.parameters, j.parameters, norms)
+            for j in complete
         }
         cost = sum(j.ranked.score.score * distances[j.ranked.experience_id] for j in complete)
         candidates.append(MedoidCandidate(c, cost, distances))
@@ -205,7 +204,19 @@ def _ordered(candidates: list[MedoidCandidate]) -> list[MedoidCandidate]:
     return ordered
 
 
-def _incomplete(parameters: ParameterTuple, base: ParameterTuple) -> str:
+def normalisers(base: ParameterTuple, scales: dict[str, float]) -> dict[str, float]:
+    """Return each recommendable parameter's distance unit (scale x |baseline|)."""
+    norms = {}
+    for name in RECOMMENDABLE:
+        value = getattr(base, name)
+        if value is None or value == 0 or not math.isfinite(value):
+            raise ValueError(f'baseline {name} {value!r} cannot normalise a distance')
+        norms[name] = scales[name] * abs(value)
+    return norms
+
+
+def incomplete(parameters: ParameterTuple, base: ParameterTuple) -> str:
+    """Return why ``parameters`` cannot be compared with ``base`` ('' if it can)."""
     if parameters.effort_unit != base.effort_unit or parameters.speed_unit != base.speed_unit:
         return (
             f'units {parameters.effort_unit}/{parameters.speed_unit} are not the '
@@ -217,7 +228,8 @@ def _incomplete(parameters: ParameterTuple, base: ParameterTuple) -> str:
     return ''
 
 
-def _distance(a: ParameterTuple, b: ParameterTuple, norms: dict[str, float]) -> float:
+def tuple_distance(a: ParameterTuple, b: ParameterTuple, norms: dict[str, float]) -> float:
+    """Return the normalised distance between two complete tuples."""
     total = 0.0
     for name, norm in norms.items():
         x, y = getattr(a, name), getattr(b, name)
