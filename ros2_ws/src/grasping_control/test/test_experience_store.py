@@ -23,17 +23,29 @@
 from __future__ import annotations
 
 from dataclasses import replace
+import hashlib
 import json
 from pathlib import Path
 import sqlite3
 import subprocess
 import sys
 import threading
+from typing import Any
 
-from experience_fixtures import adaptive_experience, conventional_record, SIMULATION
+from experience_fixtures import (
+    adaptive_experience,
+    conventional_record,
+    historical_payloads,
+    SIMULATION,
+)
 from grasping_control.memory.context import ContextSource, ContextValue, environment_context
 from grasping_control.memory.conversion import convert
-from grasping_control.memory.experience import Experience, IncompatibleSchemaError
+from grasping_control.memory.experience import (
+    canonical_json,
+    Experience,
+    IncompatibleSchemaError,
+    upgrade_v1,
+)
 from grasping_control.memory.sqlite_store import (
     _create_v1,
     DB_SCHEMA_VERSION,
@@ -110,7 +122,8 @@ def test_duplicates_are_prevented(path: Path) -> None:
         store.insert(FRANKA)
         assert store.insert(FRANKA) is InsertStatus.ALREADY_STORED
         with pytest.raises(DuplicateExperienceError):  # same id, other content
-            store.insert(replace(FRANKA, recorded_at=FRANKA.recorded_at + 1.0))
+            longer = replace(FRANKA.execution, duration_s=FRANKA.execution.duration_s + 1.0)
+            store.insert(replace(FRANKA, execution=longer))
         with pytest.raises(DuplicateExperienceError):  # same trial, other id
             store.insert(replace(FRANKA, experience_id='exp-' + 'f' * 32))
         assert store.count(ALL) == 1
@@ -213,28 +226,30 @@ def test_a_file_that_is_not_a_database_is_refused(tmp_path: Path) -> None:
 # -- C30 versioning and migrations --------------------------------------------------
 
 
-def _v1_database(path: Path, experience: Experience) -> None:
+def _v1_database(path: Path, payload: dict[str, Any]) -> None:
+    """Write a database schema 1 store holding one grasp-experience/1 payload."""
+    text = canonical_json(payload)
     raw = sqlite3.connect(path, isolation_level=None)
     raw.execute('BEGIN')
     _create_v1(raw)
     raw.execute(
         'INSERT INTO experiences VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         (
-            experience.experience_id,
-            experience.trial_ref,
-            experience.content_sha256(),
-            experience.schema_version,
-            experience.recorded_at,
-            experience.hardware.gripper_id,
-            experience.hardware.backend_id,
-            experience.hardware.config_id,
+            payload['experience_id'],
+            payload['trial_ref'],
+            hashlib.sha256(text.encode('utf-8')).hexdigest(),
+            payload['schema_version'],
+            payload['recorded_at'],
+            payload['hardware']['gripper_id'],
+            payload['hardware']['backend_id'],
+            'config',
             'medium',
             'simulation',
             'unknown',
             'indirect',
             1,
-            experience.provenance['software_commit'],
-            experience.canonical_json(),
+            payload['provenance']['software_commit'],
+            text,
             0.0,
         ),
     )
@@ -243,21 +258,25 @@ def _v1_database(path: Path, experience: Experience) -> None:
 
 
 def test_a_version_1_store_is_migrated_with_its_data(path: Path) -> None:
-    _v1_database(path, FRANKA)
+    payload = historical_payloads()[0]
+    _v1_database(path, payload)
     with SqliteExperienceStore(path) as store:
-        assert store.db_schema_version == DB_SCHEMA_VERSION == 2
-        assert store.get(FRANKA.experience_id) == FRANKA
+        assert store.db_schema_version == DB_SCHEMA_VERSION == 3
+        experience = store.get(payload['experience_id'])
+        assert experience is not None
+        assert experience.to_dict() == upgrade_v1(payload)
         found = store.find(ExperienceFilter(required_dimensions=('contact_aperture_m',)))
-        assert found == [FRANKA]  # the migration indexed the stored dimensions
+        assert found == [experience]  # the migrations indexed the stored dimensions
         assert store.count(ExperienceFilter(evidence_type='aperture_series')) == 1
 
 
 @pytest.mark.parametrize(
     ('key', 'value', 'message'),
     [
-        ('db_schema_version', '3', 'reads up to'),
+        ('db_schema_version', '4', 'reads up to'),
         ('application', 'something_else', 'belongs to'),
-        ('experience_schema', 'grasp-experience/2', 'stores'),
+        ('experience_schema', 'grasp-experience/1', 'stores'),
+        ('experience_schema', 'grasp-experience/3', 'stores'),
     ],
 )
 def test_incompatible_stores_are_refused_and_left_unchanged(

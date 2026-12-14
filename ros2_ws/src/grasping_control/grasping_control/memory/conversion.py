@@ -24,9 +24,12 @@ Conversion of application trial records into experiences (C27).
 Input: one trial record as grasping_control.application.recording writes
 it (``conventional-grasp-record/2`` or ``/3``; the conventional or the
 adaptive policy). Output: an ``Experience``. A ``/3`` record carries the
-task's structured declarations (05A C01): the object attributes the task
-declared are kept with their source, unit and note; a ``/2`` record has
-none, so they stay unavailable.
+task's structured declarations (05A C01, C02): the object and environment
+attributes the task declared (including the expected external load) are
+kept with their source, unit and note; a ``/2`` record has none, so they
+stay unavailable. The experience's execution times are the record's wall
+clock start and finish; its target holding effort is the adaptive policy's
+recorded hold effort (the conventional grasp holds at its grasp effort).
 
 Only the application's own data is read, field by field: the task's
 declarations, the commands as requested and answered, the observations,
@@ -85,14 +88,35 @@ from grasping_control.memory.experience import (
     ExperienceError,
     HardwareConfig,
     ObservationSummary,
+    ParameterSelection,
     ParameterSet,
     Provenance,
+    SCHEMA_VERSION,
 )
 
-CONVERTER = 'trial-record-to-experience/1'
+CONVERTER = 'trial-record-to-experience/2'
 SOURCE_SCHEMAS = ('conventional-grasp-record/2', 'conventional-grasp-record/3')
-# Declared object attributes an experience keeps (object-declaration/1 -> context).
-DECLARED_OBJECT = ('width_m', 'mass_kg', 'friction', 'shape')
+# Declared attributes an experience keeps (object-declaration/1,
+# environment-declaration/1 -> context), by the same names.
+DECLARED_OBJECT = (
+    'shape',
+    'width_m',
+    'depth_m',
+    'height_m',
+    'grip_width_m',
+    'mass_kg',
+    'material',
+    'friction',
+)
+DECLARED_ENVIRONMENT = (
+    'support',
+    'orientation',
+    'expected_load_n',
+    'expected_load_direction',
+    'expected_load_duration_s',
+    'measured_load_n',
+)
+SELECTION = {'conventional': 'frozen_profile', 'adaptive': 'adaptive_frozen'}
 USABLE = ('measured', 'estimated')
 NOT_MEASURED = 'not measured by the application'
 
@@ -186,6 +210,7 @@ def _convert(record: Mapping[str, object], environment: Mapping[str, ContextValu
         **_declared_object(record),
     )
     started = _map(record['started'])
+    finished = _map(record['finished'])
     return Experience(
         experience_id='exp-' + hashlib.sha256(f'{digest}/{CONVERTER}'.encode()).hexdigest()[:32],
         trial_ref=trial_ref(
@@ -201,6 +226,7 @@ def _convert(record: Mapping[str, object], environment: Mapping[str, ContextValu
         observations=observations,
         adaptive_actions=_actions(policy) if kind == 'adaptive' else (),
         final_parameters=final,
+        parameter_selection=_selection(policy, kind),
         execution=ExecutionSummary(
             policy=kind,
             commands=tuple(
@@ -211,6 +237,8 @@ def _convert(record: Mapping[str, object], environment: Mapping[str, ContextValu
             final_state=None if policy.get('final_state') is None else str(policy['final_state']),
             duration_s=float(str(record['duration_s'])),
             errors=len(_list(record['errors'])),
+            started_at=float(str(started['wall'])),
+            finished_at=float(str(finished['wall'])),
         ),
         outcome=outcome,
         measurement_validity=validity,
@@ -237,8 +265,22 @@ def _declared_object(record: Mapping[str, object]) -> dict[str, ContextValue]:
     return values
 
 
+def _selection(policy: Mapping[str, object], kind: str) -> ParameterSelection:
+    """Return where the trial's initial parameters came from."""
+    recorded = policy.get('parameter_selection')
+    if recorded is None:
+        if kind not in SELECTION:
+            raise ConversionError(f'a {kind} trial records its parameter selection')
+        return ParameterSelection(SELECTION[kind])
+    selection = _map(recorded)
+    reference = selection.get('decision_ref')
+    return ParameterSelection(
+        str(selection['source']), None if reference is None else str(reference)
+    )
+
+
 def _declared_environment(record: Mapping[str, object]) -> dict[str, ContextValue]:
-    """Return the support a /3 record's task declared (expected loads: C03)."""
+    """Return the environment attributes a /3 record's task declared."""
     declarations = record.get('declarations')
     if record['schema'] == SOURCE_SCHEMAS[0] or not declarations:
         return {}
@@ -249,8 +291,11 @@ def _declared_environment(record: Mapping[str, object]) -> dict[str, ContextValu
         environment = EnvironmentDeclaration.from_record(_map(declared))
     except DeclarationError as error:
         raise ConversionError(f'malformed environment declaration: {error}') from error
-    support = environment.get('support')
-    return {'support': support} if support.available else {}
+    return {
+        name: environment.get(name)
+        for name in DECLARED_ENVIRONMENT
+        if environment.get(name).available
+    }
 
 
 def _evidence_item(entry: object) -> EvidenceItem:
@@ -311,8 +356,10 @@ def _parameters(
         initial = _adaptive_parameters(policy['initial_parameters'], opening, hardware)
         final = _adaptive_parameters(policy['final_parameters'], opening, hardware)
     else:
+        grip = float(str(effort['value']))
+        # The conventional grasp holds at its grasp effort.
         initial = final = ParameterSet(
-            opening, None, None, float(str(speed['value'])), float(str(effort['value']))
+            opening, None, None, float(str(speed['value'])), grip, hold_effort=grip
         )
     return hardware, initial, final
 
@@ -325,12 +372,14 @@ def _adaptive_parameters(
         raise ConversionError('the policy effort unit differs from the command effort unit')
     margin = values.get('approach_until_margin_m')
     effort = values.get('effort')
+    hold = values.get('hold_effort')  # recorded from conventional-grasp-record/3 on
     return ParameterSet(
         opening,
         float(str(values['approach_speed'])),
         None if margin is None else float(str(margin)),
         float(str(values['contact_speed'])),
         None if effort is None else float(str(effort)),
+        hold_effort=None if hold is None else float(str(hold)),
     )
 
 
@@ -495,6 +544,7 @@ def _provenance(record: Mapping[str, object], kind: str, digest: str) -> Provena
         'source_schema': record['schema'],
         'source_sha256': digest,
         'converter': CONVERTER,
+        'schema_lineage': SCHEMA_VERSION,
     }
     return Provenance({k: str(v) if v not in (None, '') else 'unknown' for k, v in values.items()})
 

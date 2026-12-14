@@ -82,6 +82,7 @@ def test_the_schema_has_every_declared_part() -> None:
         'observations',
         'adaptive_actions',
         'final_parameters',
+        'parameter_selection',
         'execution',
         'outcome',
         'measurement_validity',
@@ -110,9 +111,11 @@ def test_a_missing_nested_field_is_refused() -> None:
 
 def test_another_schema_version_is_incompatible() -> None:
     payload = adaptive_experience().to_dict()
-    payload['schema_version'] = 'grasp-experience/2'
-    with pytest.raises(IncompatibleSchemaError):
-        experience_from_dict(payload)
+    for version in ('grasp-experience/1', 'grasp-experience/3'):
+        # Version 1 is read only through the explicit upgrade (upgrade_v1).
+        payload['schema_version'] = version
+        with pytest.raises(IncompatibleSchemaError):
+            experience_from_dict(payload)
     with pytest.raises(IncompatibleSchemaError):
         replace(adaptive_experience(), schema_version='grasp-experience/0')
 

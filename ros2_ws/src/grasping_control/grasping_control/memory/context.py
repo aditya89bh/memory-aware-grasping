@@ -57,7 +57,11 @@ from grasping_control.attributes import (
 
 __all__ = [
     'ENVIRONMENT_ATTRIBUTES',
+    'ENVIRONMENT_ATTRIBUTES_V1',
     'OBJECT_ATTRIBUTES',
+    'OBJECT_ATTRIBUTES_V1',
+    'PRE_GRASP_ENVIRONMENT',
+    'PRE_GRASP_OBJECT',
     'UNAVAILABLE',
     'ContextError',
     'ContextModel',
@@ -70,22 +74,47 @@ __all__ = [
     'unavailable',
 ]
 
-# The attributes an experience's object and environment contexts have.
-# All are listed in every experience; unknown ones are unavailable, so that
-# "not known" is explicit and never confused with "not recorded".
+# The attributes an experience's object and environment contexts have
+# (grasp-experience/2). All are listed in every experience; unknown ones are
+# unavailable, so that "not known" is explicit and never confused with "not
+# recorded". Except contact_aperture_m (measured during the grasp) and
+# measured_load_n, every attribute is known before the grasp: it is what
+# the task declared (application.declarations).
 OBJECT_ATTRIBUTES = (
     'category',  # declared object category (the task's declaration)
-    'width_m',  # object width
-    'contact_aperture_m',  # finger aperture when the fingers settled on contact
+    'shape',
+    'width_m',  # object dimensions, as declared
+    'depth_m',
+    'height_m',
+    'grip_width_m',  # width between the fingers' contact faces, as declared
+    'mass_kg',
+    'material',
+    'friction',  # coefficient for a stated surface pair
+    'contact_aperture_m',  # finger aperture when the fingers settled (during the grasp)
+)
+ENVIRONMENT_ATTRIBUTES = (
+    'support',  # what supports the object before the grasp
+    'orientation',  # the object's declared orientation
+    'expected_load_n',  # external load the task expects (declared or estimated)
+    'expected_load_direction',
+    'expected_load_duration_s',
+    'measured_load_n',  # a load the application measured (no sensor yet: unavailable)
+    'execution',  # simulation or hardware
+)
+# The attributes are known before the grasp starts (may inform its parameters).
+PRE_GRASP_OBJECT = tuple(n for n in OBJECT_ATTRIBUTES if n != 'contact_aperture_m')
+PRE_GRASP_ENVIRONMENT = tuple(n for n in ENVIRONMENT_ATTRIBUTES if n != 'measured_load_n')
+
+# grasp-experience/1 (kept to read and migrate stored version-1 experiences).
+OBJECT_ATTRIBUTES_V1 = (
+    'category',
+    'width_m',
+    'contact_aperture_m',
     'mass_kg',
     'friction',
     'shape',
 )
-ENVIRONMENT_ATTRIBUTES = (
-    'support',  # what supports the object before the grasp
-    'external_load',  # loads acting on the object during the trial
-    'execution',  # simulation or hardware
-)
+ENVIRONMENT_ATTRIBUTES_V1 = ('support', 'external_load', 'execution')
 
 
 @dataclass(frozen=True)

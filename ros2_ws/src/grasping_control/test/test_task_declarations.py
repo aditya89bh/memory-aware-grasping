@@ -19,6 +19,8 @@
 # THE SOFTWARE.
 """Declared object and environment context: task inputs, records, experiences (05A C01-C02)."""
 
+from typing import Any
+
 from grasping_control.application.declarations import (
     DeclarationError,
     ENVIRONMENT_FIELDS,
@@ -158,7 +160,7 @@ def test_declarations_do_not_change_the_conventional_profile() -> None:
     assert _commands(plain) == _commands(declared)
 
 
-ENVIRONMENT = {
+ENVIRONMENT: dict[str, dict[str, Any]] = {
     'orientation': {'value': 'upright', 'unit': ''},
     'support': {'value': 'removable', 'unit': ''},
     'expected_load_n': {'value': 5.0, 'unit': 'N'},
@@ -224,13 +226,21 @@ def test_no_load_expected_is_a_declared_zero() -> None:
     assert environment.available() == ('expected_load_n', 'expected_load_direction')
 
 
-def test_the_declared_support_reaches_the_experience() -> None:
+def test_the_declared_environment_reaches_the_experience() -> None:
     trial = _adaptive('franka_hand').run(object_category='medium', environment=ENVIRONMENT)
     record = trial_record(trial)
     experience = convert(record, {'execution': SIMULATION})
     support = experience.environment_context.get('support')
     assert (support.source, support.value) == (ContextSource.DECLARED, 'removable')
-    assert not experience.environment_context.get('external_load').available
+    for name, declared in ENVIRONMENT.items():
+        value = experience.environment_context.get(name)
+        assert (value.source, value.value, value.unit) == (
+            ContextSource.DECLARED,
+            declared['value'],
+            declared['unit'],
+        )
+    # Nothing was measured: unavailable, never filled from the declaration.
+    assert not experience.environment_context.get('measured_load_n').available
     with pytest.raises(ValueError, match='both the deployment and the task'):
         convert(record, {'support': ContextValue(ContextSource.DECLARED, 'fixture')})
 

@@ -21,7 +21,7 @@
 """
 The versioned experience schema (C24).
 
-One ``Experience`` per finished trial, schema ``grasp-experience/1``:
+One ``Experience`` per finished trial, schema ``grasp-experience/2``:
 
 - identity: ``experience_id`` (derived from the source record's hash, so
   the same trial record always yields the same id), ``trial_ref`` (an
@@ -33,16 +33,32 @@ One ``Experience`` per finished trial, schema ``grasp-experience/1``:
   quantity and unit, speed quantity and unit) and sensing calibration;
 - ``object_context`` and ``environment_context`` (``context``): declared,
   measured, estimated or unavailable;
-- ``initial_parameters`` and ``final_parameters`` (native units);
+- ``initial_parameters`` and ``final_parameters`` (native units; the
+  target holding effort where the policy has one);
+- ``parameter_selection``: where the initial parameters came from (the
+  frozen profile, the frozen adaptive configuration or a recorded memory
+  decision);
 - ``observations``: a summary of what the application observed;
 - ``adaptive_actions``: every change the policy made (or decided not to);
-- ``execution``: how each command ended and how the policy terminated;
+- ``execution``: how each command ended and how the policy terminated,
+  its duration and its wall-clock start and finish;
 - ``outcome``: the application's outcome label with its evidence and
   reliability (``evidence``); ``measurement_validity``;
-- ``provenance``: software and configuration versions and the source
-  record's schema and hash.
+- ``provenance``: software and configuration versions, the source
+  record's schema and hash and the experience's schema lineage.
 
 An experience is data about the past. It is not read by any controller.
+
+**Schema evolution (05A C03).** ``grasp-experience/2`` adds the declared
+object and environment attributes (``context``), the target holding effort,
+the execution start and finish times, the parameter source and the schema
+lineage, and accepts the ``memory_aware`` policy. ``upgrade_v1`` rewrites a
+stored ``grasp-experience/1`` payload explicitly: every attribute or field
+that version 1 did not record is unavailable or None, never inferred; the
+version-1 ``external_load`` (never recorded as available) has no version-2
+counterpart and an available one is refused, not guessed into the expected
+or measured load. The identity (experience id, trial reference) is kept and
+the lineage names both schemas.
 """
 
 from __future__ import annotations
@@ -58,7 +74,9 @@ from grasping_control.memory.context import (
     ContextError,
     ContextModel,
     ENVIRONMENT_ATTRIBUTES,
+    ENVIRONMENT_ATTRIBUTES_V1,
     OBJECT_ATTRIBUTES,
+    OBJECT_ATTRIBUTES_V1,
 )
 from grasping_control.memory.evidence import (
     EvidenceError,
@@ -66,8 +84,12 @@ from grasping_control.memory.evidence import (
     OutcomeEvidence,
 )
 
-SCHEMA_VERSION = 'grasp-experience/1'
-POLICIES = ('conventional', 'adaptive')
+SCHEMA_VERSION = 'grasp-experience/2'
+SCHEMA_VERSION_V1 = 'grasp-experience/1'
+POLICIES = ('conventional', 'adaptive', 'memory_aware')
+# Where a trial's initial parameters came from.
+PARAMETER_SOURCES = ('frozen_profile', 'adaptive_frozen', 'memory')
+NOT_IN_V1 = 'not recorded in grasp-experience/1'
 
 
 class ExperienceError(ValueError):
@@ -131,6 +153,8 @@ class ParameterSet:
     approach_until_margin_m: float | None
     contact_speed: float | None
     effort: float | None  # None: the limit is not known (an unanswered adjustment)
+    # The target holding effort (same unit as effort); None: not recorded.
+    hold_effort: float | None = None
 
     def __post_init__(self) -> None:
         """Require finite values."""
@@ -145,7 +169,27 @@ class ParameterSet:
             'approach_until_margin_m': self.approach_until_margin_m,
             'contact_speed': self.contact_speed,
             'effort': self.effort,
+            'hold_effort': self.hold_effort,
         }
+
+
+@dataclass(frozen=True)
+class ParameterSelection:
+    """Where a trial's initial parameters came from."""
+
+    source: str  # one of PARAMETER_SOURCES
+    decision_ref: str | None = None  # the memory decision's reference (source 'memory')
+
+    def __post_init__(self) -> None:
+        """Require a known source; a decision reference exactly for memory."""
+        if self.source not in PARAMETER_SOURCES:
+            raise ExperienceError(f'unknown parameter source {self.source!r}')
+        if (self.source == 'memory') != bool(self.decision_ref):
+            raise ExperienceError('a decision reference exactly for memory-selected parameters')
+
+    def to_dict(self) -> dict[str, str | None]:
+        """Return the JSON-compatible form."""
+        return {'source': self.source, 'decision_ref': self.decision_ref}
 
 
 ACTION_KINDS = ('effort_adjustment', 'retain')
@@ -243,14 +287,26 @@ class ExecutionSummary:
     final_state: str | None
     duration_s: float
     errors: int
+    # Wall clock (s since the epoch) at the trial's start and finish; None
+    # where not recorded (grasp-experience/1 recorded neither).
+    started_at: float | None = None
+    finished_at: float | None = None
 
     def __post_init__(self) -> None:
-        """Require a known policy and finite duration."""
+        """Require a known policy, a finite duration and ordered times."""
         if self.policy not in POLICIES:
             raise ExperienceError(f'unknown policy {self.policy!r}')
         _finite(self.duration_s, 'duration_s')
+        _finite(self.started_at, 'started_at')
+        _finite(self.finished_at, 'finished_at')
         if self.duration_s < 0 or self.errors < 0:
             raise ExperienceError('duration and errors are not negative')
+        if (
+            self.started_at is not None
+            and self.finished_at is not None
+            and self.finished_at < self.started_at
+        ):
+            raise ExperienceError('a trial finishes after it starts')
 
     @property
     def status(self) -> str:
@@ -269,6 +325,8 @@ class ExecutionSummary:
             'final_state': self.final_state,
             'duration_s': self.duration_s,
             'errors': self.errors,
+            'started_at': self.started_at,
+            'finished_at': self.finished_at,
             'status': self.status,
         }
 
@@ -285,6 +343,7 @@ PROVENANCE_FIELDS = (
     'source_schema',
     'source_sha256',
     'converter',
+    'schema_lineage',  # the experience schemas it was written in, oldest first
 )
 
 
@@ -302,6 +361,8 @@ class Provenance:
             )
         if not self.values['source_sha256'] or not self.values['converter']:
             raise ExperienceError('provenance needs the source hash and the converter')
+        if not self.values['schema_lineage'].endswith(SCHEMA_VERSION):
+            raise ExperienceError(f'the schema lineage ends with {SCHEMA_VERSION!r}')
 
     def __getitem__(self, name: str) -> str:
         """Return field ``name``."""
@@ -326,6 +387,7 @@ class Experience:
     observations: ObservationSummary
     adaptive_actions: tuple[AdaptiveAction, ...]
     final_parameters: ParameterSet
+    parameter_selection: ParameterSelection
     execution: ExecutionSummary
     outcome: OutcomeEvidence
     measurement_validity: MeasurementValidity
@@ -347,6 +409,18 @@ class Experience:
             raise ExperienceError('the environment context has the environment attributes')
         if self.execution.policy == 'conventional' and self.adaptive_actions:
             raise ExperienceError('a conventional trial has no adaptive actions')
+        expected = {
+            'conventional': ('frozen_profile',),
+            'adaptive': ('adaptive_frozen',),
+            'memory_aware': ('adaptive_frozen', 'memory'),
+        }[self.execution.policy]
+        if self.parameter_selection.source not in expected:
+            raise ExperienceError(
+                f'a {self.execution.policy} trial takes its parameters from {expected}'
+            )
+        started = self.execution.started_at
+        if started is not None and started != self.recorded_at:
+            raise ExperienceError('recorded_at is the execution start')
 
     @property
     def available_dimensions(self) -> tuple[str, ...]:
@@ -367,6 +441,7 @@ class Experience:
             'observations': self.observations.to_dict(),
             'adaptive_actions': [a.to_dict() for a in self.adaptive_actions],
             'final_parameters': self.final_parameters.to_dict(),
+            'parameter_selection': self.parameter_selection.to_dict(),
             'execution': self.execution.to_dict(),
             'outcome': self.outcome.to_dict(),
             'measurement_validity': self.measurement_validity.to_dict(),
@@ -399,6 +474,7 @@ EXPERIENCE_FIELDS = (
     'observations',
     'adaptive_actions',
     'final_parameters',
+    'parameter_selection',
     'execution',
     'outcome',
     'measurement_validity',
@@ -443,6 +519,7 @@ def experience_from_dict(data: Mapping[str, object]) -> Experience:
             observations=_build(ObservationSummary, data['observations']),
             adaptive_actions=tuple(_build(AdaptiveAction, a) for a in actions),
             final_parameters=_build(ParameterSet, data['final_parameters']),
+            parameter_selection=_build(ParameterSelection, data['parameter_selection']),
             execution=ExecutionSummary(
                 commands=tuple(_build(CommandStatus, c) for c in commands),
                 **execution,  # type: ignore[arg-type]
@@ -460,6 +537,62 @@ def experience_from_dict(data: Mapping[str, object]) -> Experience:
         if isinstance(error, ExperienceError):
             raise
         raise ExperienceError(f'malformed experience: {error!r}') from error
+
+
+def upgrade_v1(data: Mapping[str, object]) -> dict[str, object]:
+    """
+    Return the grasp-experience/2 payload of a stored grasp-experience/1 one.
+
+    Nothing is inferred: attributes and fields version 1 did not record are
+    unavailable (noted ``NOT_IN_V1``) or None; the start time is the
+    version-1 ``recorded_at`` (which was the trial's start); the parameter
+    source follows from the policy, the only source version 1 knew. Raise
+    IncompatibleSchemaError for another schema and ExperienceError for a
+    malformed payload or one whose ``external_load`` was available (it has
+    no version-2 counterpart that could be chosen without guessing).
+    """
+    if not isinstance(data, Mapping) or data.get('schema_version') != SCHEMA_VERSION_V1:
+        raise IncompatibleSchemaError(f'not a {SCHEMA_VERSION_V1!r} payload')
+    try:
+        objects = dict(_mapping(data['object_context']))
+        environment = dict(_mapping(data['environment_context']))
+        if set(objects) != set(OBJECT_ATTRIBUTES_V1) or set(environment) != set(
+            ENVIRONMENT_ATTRIBUTES_V1
+        ):
+            raise ExperienceError('the version-1 contexts do not have the version-1 attributes')
+        load = _mapping(environment.pop('external_load'))
+        if load.get('source') != 'unavailable':
+            raise ExperienceError(
+                'an available version-1 external_load cannot be migrated without guessing '
+                'whether it was expected or measured'
+            )
+        missing = {'source': 'unavailable', 'value': None, 'unit': '', 'note': NOT_IN_V1}
+        execution = dict(_mapping(data['execution']))
+        policy = execution.get('policy')
+        if policy not in ('conventional', 'adaptive'):
+            raise ExperienceError(f'a version-1 experience has no policy {policy!r}')
+        execution['started_at'] = data['recorded_at']
+        execution['finished_at'] = None
+        provenance = dict(_mapping(data['provenance']))
+        provenance['schema_lineage'] = f'{SCHEMA_VERSION_V1}>{SCHEMA_VERSION}'
+        upgraded = dict(data)
+        upgraded.update(
+            schema_version=SCHEMA_VERSION,
+            object_context={n: objects.get(n, missing) for n in OBJECT_ATTRIBUTES},
+            environment_context={n: environment.get(n, missing) for n in ENVIRONMENT_ATTRIBUTES},
+            initial_parameters={**_mapping(data['initial_parameters']), 'hold_effort': None},
+            final_parameters={**_mapping(data['final_parameters']), 'hold_effort': None},
+            parameter_selection={
+                'source': 'frozen_profile' if policy == 'conventional' else 'adaptive_frozen',
+                'decision_ref': None,
+            },
+            execution=execution,
+            provenance=provenance,
+        )
+    except KeyError as error:
+        raise ExperienceError(f'malformed version-1 experience: {error!r}') from error
+    experience_from_dict(upgraded)  # the result is a valid version-2 experience
+    return upgraded
 
 
 def _build[T](cls: type[T], value: object) -> T:

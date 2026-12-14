@@ -890,6 +890,7 @@ def _parameters_record(
         'contact_speed': parameters.contact_speed.value,
         'speed_unit': parameters.contact_speed.unit,
         'effort': effort,
+        'hold_effort': parameters.hold_effort.value,  # the target holding effort
         'effort_unit': parameters.contact_effort.unit,
         'effort_quantity': parameters.contact_effort.quantity,
     }

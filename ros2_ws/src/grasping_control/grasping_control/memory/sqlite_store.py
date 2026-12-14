@@ -45,12 +45,21 @@ with an older database schema migrates it, step by step, in one
 transaction per step; a newer or unknown version, another application's
 database or another experience schema is refused (IncompatibleSchemaError)
 and the file is left unchanged.
+
+**Version 3 (05A C03).** The stored experiences are rewritten from
+``grasp-experience/1`` to ``/2`` (``experience.upgrade_v1``: attributes
+version 1 did not record become unavailable, nothing is inferred). Each
+original payload and its hash are kept in ``experience_migrations``, so the
+migration can be audited and the version-1 data is never lost. Databases
+before version 3 store ``grasp-experience/1``; from version 3 on,
+``grasp-experience/2``.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator, Sequence
 import contextlib
+from dataclasses import dataclass
 import hashlib
 import json
 from pathlib import Path
@@ -64,6 +73,8 @@ from grasping_control.memory.experience import (
     ExperienceError,
     IncompatibleSchemaError,
     SCHEMA_VERSION,
+    SCHEMA_VERSION_V1,
+    upgrade_v1,
 )
 from grasping_control.memory.store import (
     Deletion,
@@ -75,7 +86,7 @@ from grasping_control.memory.store import (
 )
 
 APPLICATION = 'grasping_control.memory'
-DB_SCHEMA_VERSION = 2
+DB_SCHEMA_VERSION = 3
 BUSY_TIMEOUT_MS = 5000
 
 # Version 1: the experiences table and its indexes.
@@ -131,6 +142,26 @@ MIGRATION_V2 = (
 )
 
 
+# Version 3: grasp-experience/2 payloads; the version-1 originals kept.
+MIGRATION_V3 = (
+    """CREATE TABLE experience_migrations (
+        experience_id TEXT NOT NULL,
+        from_schema TEXT NOT NULL,
+        to_schema TEXT NOT NULL,
+        original_sha256 TEXT NOT NULL,
+        original_payload TEXT NOT NULL,
+        migrated_sha256 TEXT NOT NULL,
+        migrated_at REAL NOT NULL,
+        PRIMARY KEY (experience_id, from_schema)
+    )""",
+)
+
+
+def experience_schema_of(db_schema_version: int) -> str:
+    """Return the experience schema a database of ``db_schema_version`` stores."""
+    return SCHEMA_VERSION_V1 if db_schema_version < 3 else SCHEMA_VERSION
+
+
 def _create_v1(connection: sqlite3.Connection) -> None:
     for statement in SCHEMA_V1:
         connection.execute(statement)
@@ -139,12 +170,12 @@ def _create_v1(connection: sqlite3.Connection) -> None:
         [
             ('application', APPLICATION),
             ('db_schema_version', '1'),
-            ('experience_schema', SCHEMA_VERSION),
+            ('experience_schema', SCHEMA_VERSION_V1),
         ],
     )
 
 
-def _migrate_v2(connection: sqlite3.Connection) -> None:
+def _migrate_v2(connection: sqlite3.Connection, _now: float) -> None:
     for statement in MIGRATION_V2:
         connection.execute(statement)
     # Data migration: index the dimensions and evidence of stored experiences.
@@ -154,7 +185,51 @@ def _migrate_v2(connection: sqlite3.Connection) -> None:
         _index_rows(connection, experience_id, data)
 
 
-MIGRATIONS: dict[int, Callable[[sqlite3.Connection], None]] = {2: _migrate_v2}
+def _migrate_v3(connection: sqlite3.Connection, now: float) -> None:
+    for statement in MIGRATION_V3:
+        connection.execute(statement)
+    rows = connection.execute(
+        'SELECT experience_id, content_sha256, schema_version, payload FROM experiences '
+        'ORDER BY experience_id'
+    ).fetchall()
+    for experience_id, digest, schema, payload in rows:
+        if hashlib.sha256(str(payload).encode('utf-8')).hexdigest() != digest:
+            raise IntegrityError(f'{experience_id}: the payload does not match its hash')
+        if schema != SCHEMA_VERSION_V1:
+            raise IncompatibleSchemaError(f'{experience_id}: stored schema {schema!r}')
+        try:
+            upgraded = experience_from_dict(upgrade_v1(json.loads(payload)))
+        except (ExperienceError, json.JSONDecodeError) as error:
+            raise IncompatibleSchemaError(
+                f'{experience_id} cannot be migrated to {SCHEMA_VERSION}: {error}'
+            ) from error
+        if upgraded.experience_id != experience_id:
+            raise IntegrityError(f'{experience_id}: the payload names another experience')
+        migrated = upgraded.canonical_json()
+        migrated_digest = upgraded.content_sha256()
+        connection.execute(
+            'INSERT INTO experience_migrations (experience_id, from_schema, to_schema, '
+            'original_sha256, original_payload, migrated_sha256, migrated_at) '
+            'VALUES (?, ?, ?, ?, ?, ?, ?)',
+            (experience_id, schema, SCHEMA_VERSION, digest, payload, migrated_digest, now),
+        )
+        connection.execute(
+            'UPDATE experiences SET content_sha256 = ?, schema_version = ?, payload = ? '
+            'WHERE experience_id = ?',
+            (migrated_digest, SCHEMA_VERSION, migrated, experience_id),
+        )
+        for table in ('experience_dimensions', 'experience_evidence'):
+            connection.execute(f'DELETE FROM {table} WHERE experience_id = ?', (experience_id,))
+        _index_rows(connection, experience_id, upgraded.to_dict())
+    connection.execute(
+        "UPDATE meta SET value = ? WHERE key = 'experience_schema'", (SCHEMA_VERSION,)
+    )
+
+
+MIGRATIONS: dict[int, Callable[[sqlite3.Connection, float], None]] = {
+    2: _migrate_v2,
+    3: _migrate_v3,
+}
 
 
 def _index_rows(
@@ -177,6 +252,19 @@ def _index_rows(
         'INSERT INTO experience_evidence (experience_id, evidence_type) VALUES (?, ?)',
         [(experience_id, t) for t in types],
     )
+
+
+@dataclass(frozen=True)
+class Migration:
+    """One stored experience rewritten into a newer experience schema."""
+
+    experience_id: str
+    from_schema: str
+    to_schema: str
+    original_sha256: str
+    original_payload: str  # the payload as it was stored, unchanged
+    migrated_sha256: str
+    migrated_at: float
 
 
 class SqliteExperienceStore:
@@ -254,7 +342,7 @@ class SqliteExperienceStore:
         while version < DB_SCHEMA_VERSION:
             target = version + 1
             with self._transaction(f'migrate-{target}'):
-                MIGRATIONS[target](self._db)
+                MIGRATIONS[target](self._db, self._clock())
                 self._db.execute(
                     "UPDATE meta SET value = ? WHERE key = 'db_schema_version'", (str(target),)
                 )
@@ -264,10 +352,6 @@ class SqliteExperienceStore:
         meta = dict(self._db.execute('SELECT key, value FROM meta').fetchall())
         if meta.get('application') != APPLICATION:
             raise IncompatibleSchemaError(f'{self.path} belongs to {meta.get("application")!r}')
-        if meta.get('experience_schema') != SCHEMA_VERSION:
-            raise IncompatibleSchemaError(
-                f'{self.path} stores {meta.get("experience_schema")!r}, not {SCHEMA_VERSION!r}'
-            )
         try:
             version = int(meta['db_schema_version'])
         except (KeyError, ValueError) as error:
@@ -276,6 +360,11 @@ class SqliteExperienceStore:
             raise IncompatibleSchemaError(
                 f'{self.path} has database schema {version}; this code reads up to '
                 f'{DB_SCHEMA_VERSION}'
+            )
+        expected = experience_schema_of(version)
+        if meta.get('experience_schema') != expected:
+            raise IncompatibleSchemaError(
+                f'{self.path} stores {meta.get("experience_schema")!r}, not {expected!r}'
             )
         return version
 
@@ -419,6 +508,20 @@ class SqliteExperienceStore:
                 'SELECT experience_id, reason, deleted_at FROM deletions ORDER BY rowid', ()
             )
         return [Deletion(str(a), str(b), float(str(c))) for a, b, c in rows]
+
+    def migrations(self) -> Sequence[Migration]:
+        """Return the record of migrated experiences (the originals kept), by id."""
+        with self._lock:
+            rows = self._read(
+                'SELECT experience_id, from_schema, to_schema, original_sha256, '
+                'original_payload, migrated_sha256, migrated_at FROM experience_migrations '
+                'ORDER BY experience_id, from_schema',
+                (),
+            )
+        return [
+            Migration(str(a), str(b), str(c), str(d), str(e), str(f), float(str(g)))
+            for a, b, c, d, e, f, g in rows
+        ]
 
     def close(self) -> None:
         """Close the connection (the WAL is checkpointed by SQLite)."""

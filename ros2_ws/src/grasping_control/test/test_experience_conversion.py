@@ -143,7 +143,7 @@ def test_undeclared_environment_values_are_refused() -> None:
     with pytest.raises(ConversionError, match='declared'):
         convert(
             adaptive_record(),
-            {'external_load': ContextValue(ContextSource.MEASURED, 'down_10n')},
+            {'measured_load_n': ContextValue(ContextSource.MEASURED, 10.0, 'N')},
         )
 
 
