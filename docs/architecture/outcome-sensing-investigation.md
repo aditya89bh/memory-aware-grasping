@@ -308,3 +308,69 @@ less independent of the grasp than an optical sensor: the mount is part
 of the gripper's own load path. It is useful as corroboration of loss
 and as the cheapest add-on on real hardware (many arms estimate the
 external wrench at the flange), not as the confirmation of retention.
+
+## 4. Recommendation (C04)
+
+### 4.1 Comparison
+
+| | Optical: two laser displacement beams | Load: mount force/torque (+ catch tray) |
+|---|---|---|
+| Physical plausibility | high: standard bench sensors, fixed mounts, datasheet characteristics | high: standard load cells; mount F/T is a common add-on |
+| Observability: presence | yes (both beams) | yes (carried load) |
+| Observability: loss | yes, with the time it happened | yes (mount step; tray after landing) |
+| Observability: displacement within 5 mm | **yes** along z and the free axis; not along the closing axis, not rotation | **no** (section 3.3) |
+| Implementation complexity (simulation) | low: MuJoCo `rangefinder` sites in the scene, published by the installed `RangefinderLidarPlugin`, plus a sensor-model node for noise, rate, latency and validity | moderate: an MJCF force sensor, a ros2_control sensor interface and a broadcaster, a gravity model of the gripper |
+| Hardware transferability | a bench with two brackets per gripper; per-gripper placement because the closing axes differ; surface finish of real objects matters | the mount sensor transfers to any bench or arm; tray placement is bench-specific |
+| Failure modes | lost returns (dark, transparent, specular, steep surfaces), occlusion by an empty Robotiq closure near the object's reference distance (section 2.2), unmeasured axis and rotation, misalignment | drift, vibration, weight shared with fixtures, uncaught losses, no displacement information |
+| Evidence reliability for confirmation | direct evidence of surface position: can confirm success within the tolerance along the measured axes, and failure | direct evidence of loss only; a success confirmation would be presence, not retention |
+| Independence from the evaluator | separate measurement (surface along a ray, not the object centre), separate code path and criterion | separate measurement, but part of the gripper's own load path |
+
+### 4.2 Minimum viable sensing configuration (recommended, experimental)
+
+1. **Two single-point laser displacement sensors per gripper bench**,
+   fixed to the bench:
+   - **bottom beam**: upward from 20 mm above the floor, 10 mm off the
+     support axis along the free axis (Franka x, Robotiq y);
+   - **side beam**: horizontal at the grasp height along the free axis,
+     100 mm from the grasp point, pointing at it.
+2. **Sensor model** (simulation only): the MuJoCo ray to the nearest
+   surface, then an explicit model of range limits, quantisation,
+   Gaussian noise, dropouts, sampling rate and latency, with a versioned
+   calibration. Applications receive only the modelled observation.
+3. **A task-level confirmation monitor** that receives the sensor
+   observations and the bench's task events (support removed, load
+   applied, load released), applies a versioned criterion defined from
+   the 5 mm task tolerance and the sensor uncertainty, over the **whole**
+   trial, and issues `outcome-confirmation/1` confirmations
+   (`task_level`, criterion `object_retention`). Ambiguous or invalid
+   evidence gives **unknown**, never a guess.
+4. **Load sensing is not part of the minimum configuration.** A mount
+   force/torque sensor is the recommended *corroborating* sensor for loss
+   if a second, physically different channel is later required.
+5. **No camera, no tactile array, no arm, no placement infrastructure.**
+
+### 4.3 Isolation and approval
+
+- The sensors and the monitor are **experimental**: the simulation
+  launches them only with an explicit flag (off by default); the default
+  launch, the evaluator and every frozen result are unchanged.
+- Sensor observations reach only the monitor. No controller, gateway,
+  advisor or production node subscribes to them (checked by a boundary
+  test, as for the evaluator namespace).
+- The monitor's confirmations enter an experience store only under a
+  confirmation policy that names its source explicitly. No production
+  policy names it; memory decisions therefore cannot use it until the
+  project owner approves the source.
+- Criterion v2 and the evaluator are not changed. Evaluator results are
+  used only offline, to assess the sensor and its criterion.
+
+### 4.4 Known limitations of the recommendation
+
+- Displacement along the closing axis and rotation are not measured.
+- The closed empty Robotiq gripper can stand in the beams near a small
+  object's reference distance; detecting such losses depends on the
+  transient (to be validated in C08).
+- Real surfaces (dark, transparent, glossy, deformable objects) are not
+  modelled beyond a dropout probability.
+- Every number of the sensor model is an assumption for this sensor
+  class, not a datasheet of a selected product.
