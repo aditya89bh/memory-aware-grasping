@@ -7,6 +7,7 @@ find_package(ament_cmake_python REQUIRED)
 ament_python_install_package(${PROJECT_NAME})
 
 install(DIRECTORY config launch mjcf urdf DESTINATION share/${PROJECT_NAME})
+install(PROGRAMS scripts/bench_laser_sensor_model DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
@@ -40,6 +41,7 @@ if(BUILD_TESTING)
   ament_add_pytest_test(test_demo test/test_demo.py TIMEOUT 180 ENV MUJOCO_GL=egl)
   ament_add_pytest_test(test_parameter_demo test/test_parameter_demo.py TIMEOUT 300 ENV MUJOCO_GL=egl)
   ament_add_pytest_test(test_headless test/test_headless.py TIMEOUT 120 ENV MUJOCO_GL=egl)
+  ament_add_pytest_test(test_retention_sensors test/test_retention_sensors.py TIMEOUT 120)
 
   # Tests that start a simulation run on their own ROS domain (picked by
   # domain_coordinator, unless ROS_DOMAIN_ID is set), so they cannot talk to

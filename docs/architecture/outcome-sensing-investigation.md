@@ -374,3 +374,48 @@ external wrench at the flange), not as the confirmation of retention.
   modelled beyond a dropout probability.
 - Every number of the sensor model is an assumption for this sensor
   class, not a datasheet of a selected product.
+
+## 5. Experimental prototype (C06)
+
+The recommended configuration is implemented as an experimental,
+disabled-by-default prototype. It is started only with
+`experimental_sensing:=true` (both `simulation.launch.py` and
+`gripper_control.launch.py`, with an object); every other launch is
+unchanged, and the composed scene text without the option is
+byte-identical to before (`test_retention_sensors`).
+
+| Stage | Component | Output |
+|---|---|---|
+| Ray | world-fixed `rangefinder` sites in the scene (`grasping_simulation.retention_sensors.BEAMS`), published by mujoco_ros2_control's `RangefinderLidarPlugin` (`config/bench_sensor_plugins.yaml`) | ideal distance on `/sensor_model/raw/<beam>`, read only by the sensor model |
+| Sensor model | `bench_laser_sensor_model` node (`retention_sensor_node`, `LaserModel`) | `grasping_interfaces/msg/SensorObservation` on `/experimental_sensing/<beam>` |
+| Interface | `grasping_control.experimental.outcome.observation` (C05) | validated observation records |
+
+Sensor model `laser-displacement-model/1`, calibration
+`bench-laser-calibration/1`. Every value is a declared assumption for this
+sensor class, not a datasheet:
+
+| Property | Assumption |
+|---|---|
+| Measuring range | 50-150 mm; outside it `out_of_range`, no surface `no_return` |
+| Noise | 0.05 mm, Gaussian, independent per sample |
+| Resolution | 0.01 mm output quantisation |
+| Linearity | +/-0.1 mm smooth systematic error over the span |
+| Dropouts | 0.5 % of samples, independent |
+| Sampling | 100 Hz delivered (simulation time) |
+| Latency | 5 ms from measurement to publication; samples keep their measurement time |
+| Occlusion | physical: the ray reports whatever surface it meets first (fingers, support, gripper behind a lost object); not filtered or corrected |
+| Reported uncertainty | 0.076 mm (1 sd: noise, quantisation and linearity combined) |
+
+Noise is generated per run and per sensor from a recorded seed
+(`sensing_seed`), so a run's observations are reproducible.
+
+Checks at rest, cylinder_d30, both grippers (unit test, compiled scene):
+the side beam reads 85 mm (100 mm standoff minus the 15 mm radius) and the
+bottom beam the object base minus 20 mm (Franka 97 mm, Robotiq 108 mm).
+A live launch (Franka, anchored support) published valid observations on
+both beams at about 90 Hz of wall-clock time (the simulation ran slightly
+slower than real time). The raw ray topic had exactly one subscriber, the
+sensor model.
+
+No evaluator label, criterion v2 field or simulator state other than the
+ray is used. The prototype is not an approved confirmation source.

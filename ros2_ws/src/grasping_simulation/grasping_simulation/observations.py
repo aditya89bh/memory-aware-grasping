@@ -133,10 +133,24 @@ POLICY_INTERFACES = {
 # not simulator ground truth.
 CONTROLLER_NAMESPACE = '/gripper_controller'
 
+# EXPERIMENTAL bench sensors (05B, grasping_simulation.retention_sensors;
+# only with experimental_sensing:=true). The ideal rays the simulator
+# computes are sensor-model input: simulation-internal, read only by the
+# sensor model node, never by an application or a confirmation monitor.
+SENSOR_MODEL_NAMESPACE = '/sensor_model'
+# The modelled bench sensor observations. Not policy-visible (not bridged,
+# not a controller input): only an outcome-confirmation monitor reads them.
+EXPERIMENTAL_SENSING_NAMESPACE = '/experimental_sensing'
+
 
 def is_evaluator_topic(name: str) -> bool:
     """Return whether ``name`` is evaluator data."""
     return name == EVALUATOR_NAMESPACE or name.startswith(f'{EVALUATOR_NAMESPACE}/')
+
+
+def is_sensor_model_topic(name: str) -> bool:
+    """Return whether ``name`` is a simulator ray for the experimental sensor model."""
+    return name == SENSOR_MODEL_NAMESPACE or name.startswith(f'{SENSOR_MODEL_NAMESPACE}/')
 
 
 def bridge_configuration(from_domain: int, to_domain: int) -> dict[str, object]:

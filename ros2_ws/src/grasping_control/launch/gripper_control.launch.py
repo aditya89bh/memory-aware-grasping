@@ -24,9 +24,12 @@ Launch a simulated gripper with the gripper command gateway.
     ros2 launch grasping_control gripper_control.launch.py system:=<gripper>
         [object:=<name>] [actuation:=servo|force_pid] [evaluator_tools:=true]
         [support:=free|anchored] [experimental_stop:=true]
+        [experimental_sensing:=true [sensing_seed:=<int>]]
 
 Includes grasping_simulation's simulation.launch.py with the same ``system``,
-``object``, ``actuation``, ``evaluator_tools`` and ``support`` and starts the
+``object``, ``actuation``, ``evaluator_tools``, ``support`` and the
+experimental options (``experimental_stop``, ``experimental_sensing``,
+``sensing_seed``) and starts the
 gateway for that gripper with the matching backend: ``force_pid`` uses the
 trajectory backend (speed and effort inputs), ``servo`` the parallel_gripper
 backend. Without ``actuation``, each
@@ -77,6 +80,10 @@ def _launch_setup(context: LaunchContext) -> list[LaunchDescriptionEntity]:
                 'evaluator_tools': LaunchConfiguration('evaluator_tools').perform(context),
                 'support': LaunchConfiguration('support').perform(context),
                 'experimental_stop': LaunchConfiguration('experimental_stop').perform(context),
+                'experimental_sensing': LaunchConfiguration('experimental_sensing').perform(
+                    context
+                ),
+                'sensing_seed': LaunchConfiguration('sensing_seed').perform(context),
             }.items(),
         ),
         Node(
@@ -144,6 +151,17 @@ def generate_launch_description() -> LaunchDescription:
                 'experimental_stop',
                 default_value='false',
                 description='EXPERIMENTAL controller-level stop prototype (not supported)',
+            ),
+            DeclareLaunchArgument(
+                'experimental_sensing',
+                default_value='false',
+                description='EXPERIMENTAL bench lasers and sensor model (needs object; '
+                'not approved for production use)',
+            ),
+            DeclareLaunchArgument(
+                'sensing_seed',
+                default_value='0',
+                description='Seed of the experimental sensor model noise',
             ),
             DeclareLaunchArgument(
                 'application_domain',

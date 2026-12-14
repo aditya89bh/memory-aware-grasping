@@ -23,7 +23,7 @@ Launch a simulated system: MuJoCo through ros2_control, headless by default.
 
     ros2 launch grasping_simulation simulation.launch.py system:=<name> [object:=<name>]
         [actuation:=servo|force_pid] [evaluator_tools:=true] [support:=free|anchored]
-        [experimental_stop:=true]
+        [experimental_stop:=true] [experimental_sensing:=true [sensing_seed:=<int>]]
 
 Starts robot_state_publisher, the mujoco_ros2_control node and the system's
 controllers. The launch shuts down if the simulation node exits or if the
@@ -44,6 +44,12 @@ services in grasping_simulation.observations.EVALUATOR_SERVICES.
 ``experimental_stop`` (force_pid only) also loads the EXPERIMENTAL
 controller-level stop prototype, inactive (config/<system>/stop_controller.yaml,
 grasping_simulation.experimental_stop); it is not a supported operation.
+``experimental_sensing`` (with ``object``) adds the EXPERIMENTAL bench lasers
+(grasping_simulation.retention_sensors): world-fixed rangefinders in the
+scene, their rays published by the RangefinderLidarPlugin on topics internal
+to the sensor model, and the bench_laser_sensor_model node, which publishes
+the modelled observations (seeded by ``sensing_seed``) under
+observations.EXPERIMENTAL_SENSING_NAMESPACE. Not approved for production use.
 """
 
 from pathlib import Path
@@ -94,6 +100,7 @@ SYSTEMS: dict[str, dict[str, object]] = {
 
 # mujoco_ros2_control plugins loaded with evaluator_tools.
 EVALUATOR_PLUGINS = 'config/evaluator_plugins.yaml'
+BENCH_SENSOR_PLUGINS = 'config/bench_sensor_plugins.yaml'
 
 
 def _launch_setup(context: LaunchContext) -> list[LaunchDescriptionEntity]:
@@ -125,6 +132,10 @@ def _launch_setup(context: LaunchContext) -> list[LaunchDescriptionEntity]:
     if experimental_stop and actuation != 'force_pid':
         raise ValueError('experimental_stop needs actuation force_pid')
     stop_file = str(PACKAGE_SHARE / 'config' / system / 'stop_controller.yaml')
+    experimental_sensing = _flag(LaunchConfiguration('experimental_sensing').perform(context))
+    if experimental_sensing and not object_name:
+        raise ValueError('experimental_sensing needs an object')
+    sensing_seed = int(LaunchConfiguration('sensing_seed').perform(context))
     if support != 'free' and not evaluator_tools:
         raise ValueError('support needs evaluator_tools')
     if object_name:
@@ -138,6 +149,7 @@ def _launch_setup(context: LaunchContext) -> list[LaunchDescriptionEntity]:
             actuation=actuation,
             removable_support=evaluator_tools,
             support=support,
+            bench_sensors=experimental_sensing,
         )
         mujoco_model = str(scene)
     elif not mujoco_model and actuation != 'servo':
@@ -180,6 +192,7 @@ def _launch_setup(context: LaunchContext) -> list[LaunchDescriptionEntity]:
                 controllers_file,
                 *([str(PACKAGE_SHARE / EVALUATOR_PLUGINS)] if evaluator_tools else []),
                 *([stop_file] if experimental_stop else []),
+                *([str(PACKAGE_SHARE / BENCH_SENSOR_PLUGINS)] if experimental_sensing else []),
             ],
             # Simulator ground truth goes to the evaluator namespace, away from
             # the topics a controller may observe (grasping_simulation.observations).
@@ -198,7 +211,18 @@ def _launch_setup(context: LaunchContext) -> list[LaunchDescriptionEntity]:
         spawner,
         RegisterEventHandler(OnProcessExit(target_action=spawner, on_exit=_shutdown_on_failure)),
         *([_stop_spawner(stop_file, context)] if experimental_stop else []),
+        *([_sensor_model(system, sensing_seed)] if experimental_sensing else []),
     ]
+
+
+def _sensor_model(system: str, seed: int) -> Node:
+    """Start the experimental bench laser sensor model (experimental_sensing)."""
+    return Node(
+        package='grasping_simulation',
+        executable='bench_laser_sensor_model',
+        parameters=[{'gripper': system, 'seed': seed, 'use_sim_time': True}],
+        output='screen',
+    )
 
 
 def _stop_spawner(stop_file: str, context: LaunchContext) -> Node:
@@ -286,6 +310,17 @@ def generate_launch_description() -> LaunchDescription:
                 default_value='false',
                 description='EXPERIMENTAL: load the controller-level stop prototype, inactive '
                 '(force_pid only; not a supported operation)',
+            ),
+            DeclareLaunchArgument(
+                'experimental_sensing',
+                default_value='false',
+                description='EXPERIMENTAL: bench lasers and their sensor model '
+                '(needs object; not approved for production use)',
+            ),
+            DeclareLaunchArgument(
+                'sensing_seed',
+                default_value='0',
+                description='Seed of the experimental sensor model noise',
             ),
             DeclareLaunchArgument(
                 'controller_manager_timeout',

@@ -1,0 +1,31 @@
+# EXPERIMENTAL bench laser rays (05B C06), loaded by simulation.launch.py
+# only with experimental_sensing:=true. mujoco_ros2_control_plugins 0.1.4's
+# RangefinderLidarPlugin publishes each single-beam rangefinder group
+# (<lidar>-0 in the scene, grasping_simulation.retention_sensors) as a
+# sensor_msgs/LaserScan with the ideal ray distance (-1 for no hit). Those
+# topics are internal to the sensor model (observations.SENSOR_MODEL_NAMESPACE):
+# only the bench_laser_sensor_model node reads them, and the application sees
+# its modelled observations instead. The plugin key must be
+# rangefinder_lidar_plugin: the plugin reads its publish rate under that name.
+mujoco_ros2_control_node:
+  ros__parameters:
+    mujoco_plugins:
+      rangefinder_lidar_plugin:
+        type: mujoco_ros2_control_plugins/RangefinderLidarPlugin
+        lidar_publish_rate: 100.0
+        laser_bottom:
+          frame_name: world
+          min_angle: 0.0
+          max_angle: 0.0
+          angle_increment: 1.0
+          range_min: 0.0
+          range_max: 10.0
+          laserscan_topic: /sensor_model/raw/laser_bottom
+        laser_side:
+          frame_name: world
+          min_angle: 0.0
+          max_angle: 0.0
+          angle_increment: 1.0
+          range_min: 0.0
+          range_max: 10.0
+          laserscan_topic: /sensor_model/raw/laser_side
