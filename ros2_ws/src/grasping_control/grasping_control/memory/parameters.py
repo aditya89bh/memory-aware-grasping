@@ -48,7 +48,7 @@ from __future__ import annotations
 from dataclasses import dataclass, fields
 from typing import Protocol
 
-from grasping_control.memory.experience import Experience
+from grasping_control.memory.experience import Experience, HardwareConfig
 
 # The parameters a memory decision may recommend (05A C17).
 RECOMMENDABLE = (
@@ -64,6 +64,10 @@ class _Native(Protocol):
     @property
     def value(self) -> float:
         """Return the value in native units."""
+
+    @property
+    def quantity(self) -> str:
+        """Return the physical quantity the value is."""
 
     @property
     def unit(self) -> str:
@@ -120,6 +124,10 @@ class FrozenConfig(Protocol):
     @property
     def sha256(self) -> str:
         """Return the configuration digest."""
+
+    @property
+    def sensing_calibration(self) -> str:
+        """Return the sensing calibration the configuration was frozen with."""
 
     def parameters(self, gripper: str, backend: str) -> FrozenParameters:
         """Return the parameters of ``gripper``/``backend``."""
@@ -210,3 +218,17 @@ class Baseline:
             'effort_range': [self.effort_min, self.effort_max],
             'config': dict(self.config),
         }
+
+
+def hardware_of(config: FrozenConfig, gripper: str, backend: str) -> HardwareConfig:
+    """Return the hardware semantics the frozen configuration runs ``gripper``/``backend`` with."""
+    parameters = config.parameters(gripper, backend)
+    return HardwareConfig(
+        gripper_id=gripper,
+        backend_id=backend,
+        effort_quantity=parameters.contact_effort.quantity,
+        effort_unit=parameters.contact_effort.unit,
+        speed_quantity=parameters.contact_speed.quantity,
+        speed_unit=parameters.contact_speed.unit,
+        sensing_calibration=config.sensing_calibration,
+    )

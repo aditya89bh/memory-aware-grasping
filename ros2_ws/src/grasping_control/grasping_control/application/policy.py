@@ -34,12 +34,17 @@ conventional    fixed, frozen profiles; nothing changes during a trial
 adaptive        bounded, rule-based changes during a trial from the
                 trial's own current observations only
                 (grasping_control.application.adaptive)
-memory_aware    reserved: not implemented; would use earlier experiences
+memory_aware    the adaptive controller, unchanged, whose *initial*
+                parameters a pre-grasp memory decision may replace by a
+                tuple an earlier confirmed successful trial ran; otherwise
+                exactly the frozen adaptive controller (05A C19,
+                grasping_control.application.memory_aware)
 ==============  ===========================================================
 
-No policy reads simulator ground truth, the evaluator's records or earlier
-trials' outcomes. ``PolicyDescription.uses_memory`` is False for every
-implemented policy.
+No policy reads simulator ground truth or the evaluator's records. Only
+the memory-aware policy reads earlier trials, and only through the advice
+it is given before the grasp (``PolicyDescription.uses_memory``); the
+conventional and adaptive policies never do.
 """
 
 from __future__ import annotations
@@ -55,7 +60,7 @@ from grasping_control.application.selection import Selection, TaskContext
 CONVENTIONAL = 'conventional'
 ADAPTIVE = 'adaptive'
 MEMORY_AWARE = 'memory_aware'
-IMPLEMENTED = (CONVENTIONAL, ADAPTIVE)
+IMPLEMENTED = (CONVENTIONAL, ADAPTIVE, MEMORY_AWARE)
 KINDS = (*IMPLEMENTED, MEMORY_AWARE)
 
 
@@ -72,11 +77,11 @@ class PolicyDescription:
     uses_memory: bool = False
 
     def __post_init__(self) -> None:
-        """Accept implemented kinds only; no implemented policy uses memory."""
+        """Accept implemented kinds only; only the memory-aware policy uses memory."""
         if self.kind not in IMPLEMENTED:
             raise ValueError(f'policy kind {self.kind!r} is not implemented ({IMPLEMENTED})')
-        if self.uses_memory:
-            raise ValueError('no implemented policy uses experience memory')
+        if self.uses_memory != (self.kind == MEMORY_AWARE):
+            raise ValueError('exactly the memory-aware policy uses experience memory')
 
     def to_record(self) -> dict[str, object]:
         """Return a JSON-compatible description."""

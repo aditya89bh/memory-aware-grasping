@@ -201,11 +201,8 @@ def _convert(record: Mapping[str, object], environment: Mapping[str, ContextValu
             tuple(evidence),
             indications,
         )
-    category = _map(record['task_context']).get('object_category') or ''
     objects = object_context(
-        category=ContextValue(ContextSource.DECLARED, str(category), note='declared by the task')
-        if category
-        else unavailable('no category declared'),
+        category=_category(_map(record['task_context'])),
         contact_aperture_m=contact_aperture,
         **_declared_object(record),
     )
@@ -244,6 +241,42 @@ def _convert(record: Mapping[str, object], environment: Mapping[str, ContextValu
         measurement_validity=validity,
         provenance=_provenance(record, kind, digest),
     )
+
+
+def pre_grasp_context(
+    task_context: Mapping[str, object],
+    declarations: Mapping[str, object],
+    environment: Mapping[str, ContextValue] | None = None,
+) -> tuple[ContextModel, ContextModel]:
+    """
+    Return the object and environment contexts of a trial before its grasp (05A C19).
+
+    ``task_context`` and ``declarations`` are the trial's records as the
+    application writes them (``TaskContext.to_record`` and
+    ``declarations``); ``environment`` is the deployment's declaration. The
+    contexts are built exactly as ``convert`` builds a stored experience's,
+    so a query and the experiences it is compared with agree; the in-trial
+    attributes (contact aperture, measured load) are unavailable.
+    """
+    record = {'schema': SOURCE_SCHEMAS[-1], 'declarations': declarations}
+    objects = object_context(
+        category=_category(task_context),
+        contact_aperture_m=unavailable('measured during the grasp'),
+        **_declared_object(record),
+    )
+    task = {
+        name: value
+        for name, value in _declared_environment(record).items()
+        if name not in ('measured_load_n',)  # measured during the trial
+    }
+    return objects, _environment(environment or {}, task)
+
+
+def _category(task_context: Mapping[str, object]) -> ContextValue:
+    category = task_context.get('object_category') or ''
+    if not category:
+        return unavailable('no category declared')
+    return ContextValue(ContextSource.DECLARED, str(category), note='declared by the task')
 
 
 def _declared_object(record: Mapping[str, object]) -> dict[str, ContextValue]:
