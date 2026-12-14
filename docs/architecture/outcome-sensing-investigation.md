@@ -798,8 +798,155 @@ protocol, before the validation runs.
 object (`cyl_s025_h060_m0050_f100`: its 9 perturbations, an empty closure
 and the 4 occluder runs) into a scratch directory, to check that it and
 the analysis run end to end. Its trials are discarded; nothing in the
-protocol changed after it. The gates are
-experimental acceptance gates for this simulation experiment, not a
-safety certification and not evidence of real-world sensor accuracy. If a
-gate fails, the sensor is not authorised, and nothing is tuned against
-this data to pass it.
+protocol changed after it.
+
+The gates are experimental acceptance gates for this simulation
+experiment, not a safety certification and not evidence of real-world
+sensor accuracy. If a gate fails, the sensor is not authorised, and
+nothing is tuned against this data to pass it.
+
+## 11. Targeted failure validation results (05C C05)
+
+Run from `826c9c0` exactly as declared in section 10 (no change after the
+run started): 315 trials in 95 launches, both grippers, exit status 0;
+66 trials ended with the release refused after the object was lost and
+were followed by a relaunch, as declared. Raw records:
+`results/outcome_sensing/targeted_validation/` (bench monitor records
+`sensing.jsonl` and `observations.jsonl.gz`; evaluator records apart in
+`offline/`). Analysis: `analyse_targeted.py` writes `analysis.json`. All
+figures below are from that file; the analysis is offline and the
+evaluator was read only after the bench verdicts were recorded.
+
+### 11.1 Natural trials: confusion matrix
+
+285 perturbed grasps and 6 empty closures (291 natural trials). Reference:
+criterion v2. Rows: reference; columns: bench verdict.
+
+| | bench success | bench failure | bench unknown |
+|---|---|---|---|
+| reference success (`retained`) | 136 | 4 | 0 |
+| reference failure | **4** | 135 | 0 |
+
+Without a reference, reported separately and never counted as correct or
+wrong:
+
+- 6 `invalid_evaluation` (v2 marks the simulation non-physical during the
+  grasp: joint excursion above 0.1 rad or peak object speed above
+  2.5 m/s; 4 Franka, 2 Robotiq): the bench said failure on all 6.
+- 6 empty closures (`invalid_placement`): the bench said **unknown** on all
+  6 (`reference_insufficient` on both beams: nothing to measure).
+
+| rate (exact 95 % interval) | all | Franka | Robotiq |
+|---|---|---|---|
+| false success (failures confirmed as success) | 4/139 = 2.9 % (0.8 to 7.2 %) | 4/84 = 4.8 % (1.3 to 11.7 %) | 0/55 (0 to 6.5 %) |
+| false failure (successes reported as failure) | 4/140 = 2.9 % (0.8 to 7.2 %) | 4/47 = 8.5 % (2.4 to 20.4 %) | 0/93 (0 to 3.9 %) |
+| failures detected | 135/139 = 97.1 % (92.8 to 99.2 %) | 80/84 = 95.2 % | 55/55 = 100 % |
+| successes confirmed | 136/140 = 97.1 % (92.8 to 99.2 %) | 43/47 = 91.5 % | 93/93 = 100 % |
+| unknown (valid references) | 0/279 (0 to 1.3 %) | 0/131 | 0/148 |
+
+By failure mode (natural, valid references; reference failures confirmed
+as success, and reference successes reported as failure):
+
+| mode | Franka failures (as success) | Franka successes (as failure) | Robotiq failures (as success) | Robotiq successes (as failure) |
+|---|---|---|---|---|
+| down | 6 (0) | 9 (0) | 21 (0) | 8 (0) |
+| free | 21 (0) | 9 (0) | 13 (0) | 17 (0) |
+| closing | 15 (**4**) | 14 (0) | 5 (0) | 25 (0) |
+| tilt | 21 (0) | 7 (**4**) | 8 (0) | 21 (0) |
+| yaw | 21 (0) | 8 (0) | 8 (0) | 22 (0) |
+
+By v2 class: `lost_during_load` 98/98 detected, `lost_during_grasp` 7/7,
+`excessive_displacement` 30/34 (the 4 misses below), `retained` 136/140.
+
+Valid failures came from all 30 objects (1 to 10 per object; the largest,
+Robotiq `sph_s040_h040_m0100_f080`, 10). Counted with the cap of 4 per
+object: 100 (Franka 60, Robotiq 40).
+
+### 11.2 Disagreements and their physical explanation
+
+All 8 disagreements are Franka; Robotiq has none.
+
+**False successes (unsafe direction): Franka, push of 40 N along the
+closing axis.** On 4 objects (`box_s050_h050_m0080_f050`,
+`cyl_s060_h060_m0050_f100`, `cyl_s060_h060_m0250_f100`, `cylinder_d70`)
+the push moved the object 9.9 to 20.6 mm along the closing axis (y) and
+less than 0.2 mm along x and z (evaluator trajectory); v2 labels them
+`excessive_displacement` (load displacement 9.3 to 15.5 mm, above 5 mm).
+The beams saw 0.3 to 0.6 mm (bottom) and 0.1 to 4.0 mm (side), below the
+5 mm tolerance, so the bench said success. Neither beam is aligned with the closing axis.
+The bottom beam measures the vertical distance to the object's underside, which a
+horizontal translation of a flat-bottomed object does not change. The side
+beam lies along the free axis. A cylinder moving across it by d changes
+its range only by r - sqrt(r^2 - d^2): 2.3 to 4.0 mm here for 10 to 15 mm
+of motion. For a box face it changes nothing (0.1 mm). **Motion along the
+closing axis is not observable with this beam layout.** This is a
+systematic, geometric blind spot, not noise. The Franka's closing-axis
+pushes moved objects without dropping them; the Robotiq's moved them
+less or dropped them, which both beams see, so the Robotiq does not show
+it here. Nothing in the beam geometry rules out the same blind spot on
+the Robotiq.
+
+**False failures (conservative direction): Franka, tilting torque of
+0.25 N m.** On 4 objects (`box_s030_h050_m0080_f100`,
+`cyl_s025_h060_m0050_f100`, `cyl_s060_h060_m0250_f100`, `cylinder_d70`)
+the object rotated in the grasp while its centre moved at most 4.3 mm,
+which v2, a criterion on the centre's translation, labels `retained`. The
+bottom beam, 10 mm off the axis along the free axis, sees the underside
+tilt: 9.1 to 16.5 mm, so the bench said failure. The two criteria
+disagree on what retention means for a rotation. Neither is wrong about
+the physics, and this error refuses a success; it never confirms one.
+
+### 11.3 Injected faults (separate from natural failures)
+
+*Occluder* (a 16 x 16 mm plate on one beam 60 mm from its emitter, in its
+own launch; 3 objects per gripper and beam, the reference load and the
+failing downward pull): 24 runs. With the plate the bench's verdicts
+matched the reference (6 failures detected, 18 successes), because the
+plate's fixed range moves with nothing. **All 24 failed the beam-path
+check** (`bench-beam-path/1`: the reference range differs from the range
+the declared object predicts), so the 18 bench successes are refused
+before they could confirm anything. On the 285 natural grasps, the check
+passed for every trial (largest residual 0.17 mm bottom, 0.13 mm side).
+
+*Offline faults* (the recorded observations modified, the criterion
+rerun; 285 natural grasps each): no fault turned any verdict into a
+success and none produced a false success. Missing beams, observation
+cuts at support removal or load end, an outage at load start, a side
+outage at support removal, observations delivered 0.5 s late, a wrong
+calibration version, and observations uncalibrated after support removal
+turned every success into **unknown**. Failures stayed failure where the
+failure was observed before the fault, otherwise unknown. The two
+simulated occlusions during the load (the beam reading a fixed 59 mm)
+turned every success into failure, which is a conservative outcome.
+
+### 11.4 Latency and gaps
+
+- Failure decision after support removal: median 0.094 s, maximum 1.20 s
+  (145 failures).
+- Bench failure onset relative to the evaluator's: median +0.010 s,
+  range -0.040 to +0.312 s (141).
+- Delivery delay, worst per trial: median 0.022 s, maximum 0.188 s.
+- A success is available at the trial's end plus the delivery delay.
+- Largest gap between valid samples: at most 0.040 s in every success.
+  Gaps up to 1.68 s occur only in failures, after the object left the
+  beam and the rangefinder returned no range. They are what a drop looks
+  like, not an observation fault.
+
+### 11.5 Unobservable conditions
+
+- Motion along the closing axis (both grippers' beam layouts): the cause
+  of every false success.
+- Rotation about the closing axis that leaves the centre in place: reported
+  as failure by the bottom beam. Rotation about the vertical (yaw):
+  failures were detected (29/29) because the yaw loads also moved or
+  dropped the objects. A pure yaw of a round object would not be seen.
+- Nothing is observable with an empty hand (empty closures: unknown).
+- An obstruction that stays still (occluder) is not distinguishable from
+  a held object by the criterion; only the beam-path check refuses it.
+
+### 11.6 Scope of these results
+
+Simulation only: rendered physics, a modelled rangefinder with the noise
+and dropouts of `bench-laser-model`, the 15 development objects per
+gripper, repetition 0. No accuracy claim about physical sensors follows.
+
