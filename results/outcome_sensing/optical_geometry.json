@@ -1,0 +1,3347 @@
+{
+ "beams": {
+  "franka_hand": [
+   {
+    "description": "from the floor, 10 mm off the support axis along x, upward",
+    "kind": "displacement",
+    "name": "below_offset",
+    "position": [
+     0.01,
+     0.0,
+     0.02
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "description": "from the floor, on axis",
+    "kind": "displacement",
+    "name": "below_centre",
+    "position": [
+     0.0,
+     0.0,
+     0.02
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "description": "horizontal at the grasp height, along -x (the face no finger covers)",
+    "kind": "displacement",
+    "name": "side_free",
+    "position": [
+     0.1,
+     0.0,
+     0.147
+    ],
+    "quat": [
+     0.7071067811865476,
+     0.0,
+     -0.7071067811865476,
+     0.0
+    ]
+   },
+   {
+    "description": "horizontal 20 mm below the grasp height, along -x",
+    "kind": "presence",
+    "name": "side_free_low",
+    "position": [
+     0.1,
+     0.0,
+     0.127
+    ],
+    "quat": [
+     0.7071067811865476,
+     0.0,
+     -0.7071067811865476,
+     0.0
+    ]
+   }
+  ],
+  "robotiq_2f85": [
+   {
+    "description": "from the floor, 10 mm off the support axis along y, upward",
+    "kind": "displacement",
+    "name": "below_offset",
+    "position": [
+     0.0,
+     0.01,
+     0.02
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "description": "from the floor, on axis",
+    "kind": "displacement",
+    "name": "below_centre",
+    "position": [
+     0.0,
+     0.0,
+     0.02
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "description": "horizontal at the grasp height, along -y (the face no finger covers)",
+    "kind": "displacement",
+    "name": "side_free",
+    "position": [
+     0.0,
+     0.1,
+     0.158
+    ],
+    "quat": [
+     0.7071067811865476,
+     0.7071067811865476,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "description": "horizontal 20 mm below the grasp height, along -y",
+    "kind": "presence",
+    "name": "side_free_low",
+    "position": [
+     0.0,
+     0.1,
+     0.138
+    ],
+    "quat": [
+     0.7071067811865476,
+     0.7071067811865476,
+     0.0,
+     0.0
+    ]
+   }
+  ]
+ },
+ "results": {
+  "franka_hand": {
+   "box_s030_h050_m0080_f100": {
+    "below_centre": {
+     "absent_m": 0.102,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.102
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": -0.0020000000000000157,
+      "z-5mm": -0.005000000000000018
+     },
+     "rest_m": 0.102
+    },
+    "below_offset": {
+     "absent_m": 0.16422862191033544,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.1642
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0020000000000000018,
+      "z+5mm": 0.0050000000000000044,
+      "z-2mm": -0.0020000000000000295,
+      "z-5mm": -0.005000000000000032
+     },
+     "rest_m": 0.10200000000000001
+    },
+    "side_free": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [],
+     "observed_axes": [
+      "x"
+     ],
+     "response_m": {
+      "x+2mm": -0.0020000000000000018,
+      "x+5mm": -0.0050000000000000044,
+      "x-2mm": 0.0020000000000000018,
+      "x-5mm": 0.0050000000000000044,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.08499999999999999
+    },
+    "side_free_low": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [],
+     "observed_axes": [
+      "x"
+     ],
+     "response_m": {
+      "x+2mm": -0.0020000000000000018,
+      "x+5mm": -0.0050000000000000044,
+      "x-2mm": 0.0020000000000000018,
+      "x-5mm": 0.0050000000000000044,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.08499999999999999
+    }
+   },
+   "box_s030_h050_m0300_f050": {
+    "below_centre": {
+     "absent_m": 0.102,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.102
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": -0.0020000000000000157,
+      "z-5mm": -0.005000000000000018
+     },
+     "rest_m": 0.102
+    },
+    "below_offset": {
+     "absent_m": 0.16422862191033544,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.1642
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0020000000000000018,
+      "z+5mm": 0.0050000000000000044,
+      "z-2mm": -0.0020000000000000295,
+      "z-5mm": -0.005000000000000032
+     },
+     "rest_m": 0.10200000000000001
+    },
+    "side_free": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [],
+     "observed_axes": [
+      "x"
+     ],
+     "response_m": {
+      "x+2mm": -0.0020000000000000018,
+      "x+5mm": -0.0050000000000000044,
+      "x-2mm": 0.0020000000000000018,
+      "x-5mm": 0.0050000000000000044,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.08499999999999999
+    },
+    "side_free_low": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [],
+     "observed_axes": [
+      "x"
+     ],
+     "response_m": {
+      "x+2mm": -0.0020000000000000018,
+      "x+5mm": -0.0050000000000000044,
+      "x-2mm": 0.0020000000000000018,
+      "x-5mm": 0.0050000000000000044,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.08499999999999999
+    }
+   },
+   "box_s030_h050_m0300_f100": {
+    "below_centre": {
+     "absent_m": 0.102,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.102
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": -0.0020000000000000157,
+      "z-5mm": -0.005000000000000018
+     },
+     "rest_m": 0.102
+    },
+    "below_offset": {
+     "absent_m": 0.16422862191033544,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.1642
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0020000000000000018,
+      "z+5mm": 0.0050000000000000044,
+      "z-2mm": -0.0020000000000000295,
+      "z-5mm": -0.005000000000000032
+     },
+     "rest_m": 0.10200000000000001
+    },
+    "side_free": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [],
+     "observed_axes": [
+      "x"
+     ],
+     "response_m": {
+      "x+2mm": -0.0020000000000000018,
+      "x+5mm": -0.0050000000000000044,
+      "x-2mm": 0.0020000000000000018,
+      "x-5mm": 0.0050000000000000044,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.08499999999999999
+    },
+    "side_free_low": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [],
+     "observed_axes": [
+      "x"
+     ],
+     "response_m": {
+      "x+2mm": -0.0020000000000000018,
+      "x+5mm": -0.0050000000000000044,
+      "x-2mm": 0.0020000000000000018,
+      "x-5mm": 0.0050000000000000044,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.08499999999999999
+    }
+   },
+   "box_s050_h050_m0080_f050": {
+    "below_centre": {
+     "absent_m": 0.102,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.102
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": -0.0020000000000000157,
+      "z-5mm": -0.005000000000000018
+     },
+     "rest_m": 0.102
+    },
+    "below_offset": {
+     "absent_m": 0.16422862191033544,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.1642
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0020000000000000018,
+      "z+5mm": 0.0050000000000000044,
+      "z-2mm": -0.0020000000000000295,
+      "z-5mm": -0.005000000000000032
+     },
+     "rest_m": 0.10200000000000001
+    },
+    "side_free": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [],
+     "observed_axes": [
+      "x"
+     ],
+     "response_m": {
+      "x+2mm": -0.0020000000000000018,
+      "x+5mm": -0.0050000000000000044,
+      "x-2mm": 0.0020000000000000018,
+      "x-5mm": 0.0050000000000000044,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.075
+    },
+    "side_free_low": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [],
+     "observed_axes": [
+      "x"
+     ],
+     "response_m": {
+      "x+2mm": -0.0020000000000000018,
+      "x+5mm": -0.0050000000000000044,
+      "x-2mm": 0.0020000000000000018,
+      "x-5mm": 0.0050000000000000044,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.075
+    }
+   },
+   "cyl_s025_h060_m0050_f100": {
+    "below_centre": {
+     "absent_m": 0.09699999999999999,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.097
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": -0.0020000000000000018,
+      "z-5mm": -0.0050000000000000044
+     },
+     "rest_m": 0.09699999999999999
+    },
+    "below_offset": {
+     "absent_m": 0.16422862191033544,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.1642
+     ],
+     "observed_axes": [
+      "x",
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.06722862191033543,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0020000000000000018,
+      "z+5mm": 0.0050000000000000044,
+      "z-2mm": -0.0020000000000000157,
+      "z-5mm": -0.005000000000000018
+     },
+     "rest_m": 0.097
+    },
+    "side_free": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": -0.002000000000000071,
+      "x+5mm": -0.005000000000000074,
+      "x-2mm": 0.0020000000000000018,
+      "x-5mm": 0.004999999999999935,
+      "y+2mm": 0.00016103732074695953,
+      "y+5mm": 0.001043560762610432,
+      "y-2mm": 0.00016103732074695953,
+      "y-5mm": 0.001043560762610432,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.08749999999999998
+    },
+    "side_free_low": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": -0.002000000000000071,
+      "x+5mm": -0.005000000000000074,
+      "x-2mm": 0.0020000000000000018,
+      "x-5mm": 0.004999999999999935,
+      "y+2mm": 0.00016103732074695953,
+      "y+5mm": 0.001043560762610432,
+      "y-2mm": 0.00016103732074695953,
+      "y-5mm": 0.001043560762610432,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.08749999999999998
+    }
+   },
+   "cyl_s040_h060_m0050_f050": {
+    "below_centre": {
+     "absent_m": 0.09699999999999999,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.097
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": -0.0020000000000000018,
+      "z-5mm": -0.0050000000000000044
+     },
+     "rest_m": 0.09699999999999999
+    },
+    "below_offset": {
+     "absent_m": 0.16422862191033544,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.1642
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0020000000000000018,
+      "z+5mm": 0.0050000000000000044,
+      "z-2mm": -0.0020000000000000157,
+      "z-5mm": -0.005000000000000018
+     },
+     "rest_m": 0.097
+    },
+    "side_free": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": -0.001999999999999988,
+      "x+5mm": -0.0049999999999999906,
+      "x-2mm": 0.0020000000000000295,
+      "x-5mm": 0.0050000000000000044,
+      "y+2mm": 0.0001002512578676118,
+      "y+5mm": 0.0006350832689629299,
+      "y-2mm": 0.0001002512578676118,
+      "y-5mm": 0.0006350832689629299,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.07999999999999997
+    },
+    "side_free_low": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": -0.001999999999999988,
+      "x+5mm": -0.0049999999999999906,
+      "x-2mm": 0.0020000000000000295,
+      "x-5mm": 0.0050000000000000044,
+      "y+2mm": 0.0001002512578676118,
+      "y+5mm": 0.0006350832689629299,
+      "y-2mm": 0.0001002512578676118,
+      "y-5mm": 0.0006350832689629299,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.07999999999999997
+    }
+   },
+   "cyl_s040_h060_m0050_f100": {
+    "below_centre": {
+     "absent_m": 0.09699999999999999,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.097
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": -0.0020000000000000018,
+      "z-5mm": -0.0050000000000000044
+     },
+     "rest_m": 0.09699999999999999
+    },
+    "below_offset": {
+     "absent_m": 0.16422862191033544,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.1642
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0020000000000000018,
+      "z+5mm": 0.0050000000000000044,
+      "z-2mm": -0.0020000000000000157,
+      "z-5mm": -0.005000000000000018
+     },
+     "rest_m": 0.097
+    },
+    "side_free": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": -0.001999999999999988,
+      "x+5mm": -0.0049999999999999906,
+      "x-2mm": 0.0020000000000000295,
+      "x-5mm": 0.0050000000000000044,
+      "y+2mm": 0.0001002512578676118,
+      "y+5mm": 0.0006350832689629299,
+      "y-2mm": 0.0001002512578676118,
+      "y-5mm": 0.0006350832689629299,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.07999999999999997
+    },
+    "side_free_low": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": -0.001999999999999988,
+      "x+5mm": -0.0049999999999999906,
+      "x-2mm": 0.0020000000000000295,
+      "x-5mm": 0.0050000000000000044,
+      "y+2mm": 0.0001002512578676118,
+      "y+5mm": 0.0006350832689629299,
+      "y-2mm": 0.0001002512578676118,
+      "y-5mm": 0.0006350832689629299,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.07999999999999997
+    }
+   },
+   "cyl_s040_h060_m0250_f050": {
+    "below_centre": {
+     "absent_m": 0.09699999999999999,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.097
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": -0.0020000000000000018,
+      "z-5mm": -0.0050000000000000044
+     },
+     "rest_m": 0.09699999999999999
+    },
+    "below_offset": {
+     "absent_m": 0.16422862191033544,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.1642
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0020000000000000018,
+      "z+5mm": 0.0050000000000000044,
+      "z-2mm": -0.0020000000000000157,
+      "z-5mm": -0.005000000000000018
+     },
+     "rest_m": 0.097
+    },
+    "side_free": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": -0.001999999999999988,
+      "x+5mm": -0.0049999999999999906,
+      "x-2mm": 0.0020000000000000295,
+      "x-5mm": 0.0050000000000000044,
+      "y+2mm": 0.0001002512578676118,
+      "y+5mm": 0.0006350832689629299,
+      "y-2mm": 0.0001002512578676118,
+      "y-5mm": 0.0006350832689629299,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.07999999999999997
+    },
+    "side_free_low": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": -0.001999999999999988,
+      "x+5mm": -0.0049999999999999906,
+      "x-2mm": 0.0020000000000000295,
+      "x-5mm": 0.0050000000000000044,
+      "y+2mm": 0.0001002512578676118,
+      "y+5mm": 0.0006350832689629299,
+      "y-2mm": 0.0001002512578676118,
+      "y-5mm": 0.0006350832689629299,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.07999999999999997
+    }
+   },
+   "cyl_s060_h060_m0050_f100": {
+    "below_centre": {
+     "absent_m": 0.09699999999999999,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.097
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": -0.0020000000000000018,
+      "z-5mm": -0.0050000000000000044
+     },
+     "rest_m": 0.09699999999999999
+    },
+    "below_offset": {
+     "absent_m": 0.16422862191033544,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.1642
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0020000000000000018,
+      "z+5mm": 0.0050000000000000044,
+      "z-2mm": -0.0020000000000000157,
+      "z-5mm": -0.005000000000000018
+     },
+     "rest_m": 0.097
+    },
+    "side_free": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": -0.0020000000000000018,
+      "x+5mm": -0.0050000000000000044,
+      "x-2mm": 0.0020000000000000018,
+      "x-5mm": 0.0050000000000000044,
+      "y+2mm": 6.674090580847947e-05,
+      "y+5mm": 0.0004196010845019249,
+      "y-2mm": 6.674090580847947e-05,
+      "y-5mm": 0.0004196010845019249,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.06999999999999998
+    },
+    "side_free_low": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": -0.0020000000000000018,
+      "x+5mm": -0.0050000000000000044,
+      "x-2mm": 0.0020000000000000018,
+      "x-5mm": 0.0050000000000000044,
+      "y+2mm": 6.674090580847947e-05,
+      "y+5mm": 0.0004196010845019249,
+      "y-2mm": 6.674090580847947e-05,
+      "y-5mm": 0.0004196010845019249,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.06999999999999998
+    }
+   },
+   "cyl_s060_h060_m0250_f100": {
+    "below_centre": {
+     "absent_m": 0.09699999999999999,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.097
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": -0.0020000000000000018,
+      "z-5mm": -0.0050000000000000044
+     },
+     "rest_m": 0.09699999999999999
+    },
+    "below_offset": {
+     "absent_m": 0.16422862191033544,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.1642
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0020000000000000018,
+      "z+5mm": 0.0050000000000000044,
+      "z-2mm": -0.0020000000000000157,
+      "z-5mm": -0.005000000000000018
+     },
+     "rest_m": 0.097
+    },
+    "side_free": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": -0.0020000000000000018,
+      "x+5mm": -0.0050000000000000044,
+      "x-2mm": 0.0020000000000000018,
+      "x-5mm": 0.0050000000000000044,
+      "y+2mm": 6.674090580847947e-05,
+      "y+5mm": 0.0004196010845019249,
+      "y-2mm": 6.674090580847947e-05,
+      "y-5mm": 0.0004196010845019249,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.06999999999999998
+    },
+    "side_free_low": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": -0.0020000000000000018,
+      "x+5mm": -0.0050000000000000044,
+      "x-2mm": 0.0020000000000000018,
+      "x-5mm": 0.0050000000000000044,
+      "y+2mm": 6.674090580847947e-05,
+      "y+5mm": 0.0004196010845019249,
+      "y-2mm": 6.674090580847947e-05,
+      "y-5mm": 0.0004196010845019249,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.06999999999999998
+    }
+   },
+   "cylinder_d30": {
+    "below_centre": {
+     "absent_m": 0.09699999999999999,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.097
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": -0.0020000000000000018,
+      "z-5mm": -0.0050000000000000044
+     },
+     "rest_m": 0.09699999999999999
+    },
+    "below_offset": {
+     "absent_m": 0.16422862191033544,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.1642
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0020000000000000018,
+      "z+5mm": 0.0050000000000000044,
+      "z-2mm": -0.0020000000000000157,
+      "z-5mm": -0.005000000000000018
+     },
+     "rest_m": 0.097
+    },
+    "side_free": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": -0.0020000000000000573,
+      "x+5mm": -0.00500000000000006,
+      "x-2mm": 0.0020000000000000018,
+      "x-5mm": 0.004999999999999949,
+      "y+2mm": 0.0001339312526815184,
+      "y+5mm": 0.0008578643762690852,
+      "y-2mm": 0.0001339312526815184,
+      "y-5mm": 0.0008578643762690852,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.085
+    },
+    "side_free_low": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": -0.0020000000000000573,
+      "x+5mm": -0.00500000000000006,
+      "x-2mm": 0.0020000000000000018,
+      "x-5mm": 0.004999999999999949,
+      "y+2mm": 0.0001339312526815184,
+      "y+5mm": 0.0008578643762690852,
+      "y-2mm": 0.0001339312526815184,
+      "y-5mm": 0.0008578643762690852,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.085
+    }
+   },
+   "cylinder_d70": {
+    "below_centre": {
+     "absent_m": 0.09699999999999999,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.097
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": -0.0020000000000000018,
+      "z-5mm": -0.0050000000000000044
+     },
+     "rest_m": 0.09699999999999999
+    },
+    "below_offset": {
+     "absent_m": 0.16422862191033544,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.1642
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0020000000000000018,
+      "z+5mm": 0.0050000000000000044,
+      "z-2mm": -0.0020000000000000157,
+      "z-5mm": -0.005000000000000018
+     },
+     "rest_m": 0.097
+    },
+    "side_free": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": -0.0020000000000000018,
+      "x+5mm": -0.0050000000000000044,
+      "x-2mm": 0.0020000000000000018,
+      "x-5mm": 0.0050000000000000044,
+      "y+2mm": 5.718958068770541e-05,
+      "y+5mm": 0.00035898384862245725,
+      "y-2mm": 5.718958068770541e-05,
+      "y-5mm": 0.00035898384862245725,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.06499999999999997
+    },
+    "side_free_low": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": -0.0020000000000000018,
+      "x+5mm": -0.0050000000000000044,
+      "x-2mm": 0.0020000000000000018,
+      "x-5mm": 0.0050000000000000044,
+      "y+2mm": 5.718958068770541e-05,
+      "y+5mm": 0.00035898384862245725,
+      "y-2mm": 5.718958068770541e-05,
+      "y-5mm": 0.00035898384862245725,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.06499999999999997
+    }
+   },
+   "diag_s030_h050_m0100_f080": {
+    "below_centre": {
+     "absent_m": 0.102,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.102
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": -0.0020000000000000157,
+      "z-5mm": -0.005000000000000018
+     },
+     "rest_m": 0.102
+    },
+    "below_offset": {
+     "absent_m": 0.16422862191033544,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.1642
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0020000000000000018,
+      "z+5mm": 0.0050000000000000044,
+      "z-2mm": -0.0020000000000000295,
+      "z-5mm": -0.005000000000000032
+     },
+     "rest_m": 0.10200000000000001
+    },
+    "side_free": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": -0.001999999999999988,
+      "x+5mm": -0.0050000000000000044,
+      "x-2mm": 0.0020000000000000157,
+      "x-5mm": 0.0050000000000000044,
+      "y+2mm": 0.0019999555519278067,
+      "y+5mm": 0.004999962492175311,
+      "y-2mm": 0.0019999953731790476,
+      "y-5mm": 0.004999988432947605,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.07878682110181291
+    },
+    "side_free_low": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": -0.001999999999999988,
+      "x+5mm": -0.0050000000000000044,
+      "x-2mm": 0.0020000000000000157,
+      "x-5mm": 0.0050000000000000044,
+      "y+2mm": 0.0019999555519278067,
+      "y+5mm": 0.004999962492175311,
+      "y-2mm": 0.0019999953731790476,
+      "y-5mm": 0.004999988432947605,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.07878682110181291
+    }
+   },
+   "sph_s040_h040_m0100_f080": {
+    "below_centre": {
+     "absent_m": 0.107,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.107
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 1.3877787807814457e-17,
+      "x+5mm": 1.3877787807814457e-17,
+      "x-2mm": 1.3877787807814457e-17,
+      "x-5mm": 1.3877787807814457e-17,
+      "y+2mm": 1.3877787807814457e-17,
+      "y+5mm": 1.3877787807814457e-17,
+      "y-2mm": 1.3877787807814457e-17,
+      "y-5mm": 1.3877787807814457e-17,
+      "z+2mm": 1.3877787807814457e-17,
+      "z+5mm": 1.3877787807814457e-17,
+      "z-2mm": -0.001999999999999974,
+      "z-5mm": -0.004999999999999977
+     },
+     "rest_m": 0.10699999999999998
+    },
+    "below_offset": {
+     "absent_m": 0.16422862191033544,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.1642
+     ],
+     "observed_axes": [
+      "x",
+      "y",
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": -0.001009794704134509,
+      "x+5mm": -0.0020444086553482593,
+      "x-2mm": 0.001320508075688745,
+      "x-5mm": 0.004091751520365811,
+      "y+2mm": 0.00011585754160353678,
+      "y+5mm": 0.0007373841239118051,
+      "y-2mm": 0.00011585754160353678,
+      "y-5mm": 0.0007373841239118051,
+      "z+2mm": 0.0020000000000000018,
+      "z+5mm": 0.0050000000000000044,
+      "z-2mm": -0.00199999999999996,
+      "z-5mm": -0.004999999999999963
+     },
+     "rest_m": 0.10967949192431117
+    },
+    "side_free": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [],
+     "observed_axes": [
+      "x",
+      "y",
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": -0.001999999999999988,
+      "x+5mm": -0.0049999999999999906,
+      "x-2mm": 0.0020000000000000295,
+      "x-5mm": 0.0050000000000000044,
+      "y+2mm": 0.0001002512578676118,
+      "y+5mm": 0.0006350832689629299,
+      "y-2mm": 0.0001002512578676118,
+      "y-5mm": 0.0006350832689629299,
+      "z+2mm": 0.0001002512578676118,
+      "z+5mm": 0.0006350832689629299,
+      "z-2mm": 0.0001002512578676118,
+      "z-5mm": 0.0006350832689629299
+     },
+     "rest_m": 0.07999999999999997
+    },
+    "side_free_low": {
+     "absent_m": 0.092,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.092
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": -0.0007177978870813312,
+      "z-5mm": -0.005228756555322955
+     },
+     "rest_m": 0.092
+    }
+   },
+   "tall_s035_h070_m0150_f070": {
+    "below_centre": {
+     "absent_m": 0.09199999999999998,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.092
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": -0.0020000000000000018,
+      "z-5mm": -0.0050000000000000044
+     },
+     "rest_m": 0.09199999999999998
+    },
+    "below_offset": {
+     "absent_m": 0.16422862191033544,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.1642
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0020000000000000018,
+      "z+5mm": 0.0050000000000000044,
+      "z-2mm": -0.0020000000000000157,
+      "z-5mm": -0.005000000000000018
+     },
+     "rest_m": 0.092
+    },
+    "side_free": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": -0.0020000000000000018,
+      "x+5mm": -0.0049999999999999906,
+      "x-2mm": 0.0020000000000000573,
+      "x-5mm": 0.0050000000000000044,
+      "y+2mm": 0.00011466134928631022,
+      "y+5mm": 0.0007294901687515953,
+      "y-2mm": 0.00011466134928631022,
+      "y-5mm": 0.0007294901687515953,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.08249999999999996
+    },
+    "side_free_low": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": -0.0020000000000000018,
+      "x+5mm": -0.0049999999999999906,
+      "x-2mm": 0.0020000000000000573,
+      "x-5mm": 0.0050000000000000044,
+      "y+2mm": 0.00011466134928631022,
+      "y+5mm": 0.0007294901687515953,
+      "y-2mm": 0.00011466134928631022,
+      "y-5mm": 0.0007294901687515953,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.08249999999999996
+    }
+   }
+  },
+  "robotiq_2f85": {
+   "box_s030_h050_m0080_f100": {
+    "below_centre": {
+     "absent_m": 0.113,
+     "fingers_occlude": true,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [
+      0.1066,
+      0.113
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": -0.001999999999999988,
+      "z-5mm": -0.0049999999999999906
+     },
+     "rest_m": 0.113
+    },
+    "below_offset": {
+     "absent_m": 0.1831999813847991,
+     "fingers_occlude": true,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [
+      0.1066,
+      0.1832
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0020000000000000018,
+      "z+5mm": 0.0050000000000000044,
+      "z-2mm": -0.0020000000000000018,
+      "z-5mm": -0.0050000000000000044
+     },
+     "rest_m": 0.11300000000000002
+    },
+    "side_free": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.089
+     ],
+     "observed_axes": [
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": -0.0020000000000000018,
+      "y+5mm": -0.0050000000000000044,
+      "y-2mm": 0.0020000000000000018,
+      "y-5mm": 0.0050000000000000044,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.08499999999999999
+    },
+    "side_free_low": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.089
+     ],
+     "observed_axes": [
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": -0.0020000000000000018,
+      "y+5mm": -0.0050000000000000044,
+      "y-2mm": 0.0020000000000000018,
+      "y-5mm": 0.0050000000000000044,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.08499999999999999
+    }
+   },
+   "box_s030_h050_m0300_f050": {
+    "below_centre": {
+     "absent_m": 0.113,
+     "fingers_occlude": true,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [
+      0.1066,
+      0.113
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": -0.001999999999999988,
+      "z-5mm": -0.0049999999999999906
+     },
+     "rest_m": 0.113
+    },
+    "below_offset": {
+     "absent_m": 0.1831999813847991,
+     "fingers_occlude": true,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [
+      0.1066,
+      0.1832
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0020000000000000018,
+      "z+5mm": 0.0050000000000000044,
+      "z-2mm": -0.0020000000000000018,
+      "z-5mm": -0.0050000000000000044
+     },
+     "rest_m": 0.11300000000000002
+    },
+    "side_free": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.089
+     ],
+     "observed_axes": [
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": -0.0020000000000000018,
+      "y+5mm": -0.0050000000000000044,
+      "y-2mm": 0.0020000000000000018,
+      "y-5mm": 0.0050000000000000044,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.08499999999999999
+    },
+    "side_free_low": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.089
+     ],
+     "observed_axes": [
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": -0.0020000000000000018,
+      "y+5mm": -0.0050000000000000044,
+      "y-2mm": 0.0020000000000000018,
+      "y-5mm": 0.0050000000000000044,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.08499999999999999
+    }
+   },
+   "box_s030_h050_m0300_f100": {
+    "below_centre": {
+     "absent_m": 0.113,
+     "fingers_occlude": true,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [
+      0.1066,
+      0.113
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": -0.001999999999999988,
+      "z-5mm": -0.0049999999999999906
+     },
+     "rest_m": 0.113
+    },
+    "below_offset": {
+     "absent_m": 0.1831999813847991,
+     "fingers_occlude": true,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [
+      0.1066,
+      0.1832
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0020000000000000018,
+      "z+5mm": 0.0050000000000000044,
+      "z-2mm": -0.0020000000000000018,
+      "z-5mm": -0.0050000000000000044
+     },
+     "rest_m": 0.11300000000000002
+    },
+    "side_free": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.089
+     ],
+     "observed_axes": [
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": -0.0020000000000000018,
+      "y+5mm": -0.0050000000000000044,
+      "y-2mm": 0.0020000000000000018,
+      "y-5mm": 0.0050000000000000044,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.08499999999999999
+    },
+    "side_free_low": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.089
+     ],
+     "observed_axes": [
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": -0.0020000000000000018,
+      "y+5mm": -0.0050000000000000044,
+      "y-2mm": 0.0020000000000000018,
+      "y-5mm": 0.0050000000000000044,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.08499999999999999
+    }
+   },
+   "box_s050_h050_m0080_f050": {
+    "below_centre": {
+     "absent_m": 0.113,
+     "fingers_occlude": true,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [
+      0.1066,
+      0.113
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": -0.001999999999999988,
+      "z-5mm": -0.0049999999999999906
+     },
+     "rest_m": 0.113
+    },
+    "below_offset": {
+     "absent_m": 0.1831999813847991,
+     "fingers_occlude": true,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [
+      0.1066,
+      0.1832
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0020000000000000018,
+      "z+5mm": 0.0050000000000000044,
+      "z-2mm": -0.0020000000000000018,
+      "z-5mm": -0.0050000000000000044
+     },
+     "rest_m": 0.11300000000000002
+    },
+    "side_free": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.089
+     ],
+     "observed_axes": [
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": -0.0020000000000000018,
+      "y+5mm": -0.0050000000000000044,
+      "y-2mm": 0.0020000000000000018,
+      "y-5mm": 0.0050000000000000044,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.075
+    },
+    "side_free_low": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.089
+     ],
+     "observed_axes": [
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": -0.0020000000000000018,
+      "y+5mm": -0.0050000000000000044,
+      "y-2mm": 0.0020000000000000018,
+      "y-5mm": 0.0050000000000000044,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.075
+    }
+   },
+   "cyl_s025_h060_m0050_f100": {
+    "below_centre": {
+     "absent_m": 0.108,
+     "fingers_occlude": true,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [
+      0.1066,
+      0.108
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": -0.001999999999999988,
+      "z-5mm": -0.0049999999999999906
+     },
+     "rest_m": 0.108
+    },
+    "below_offset": {
+     "absent_m": 0.1831999813847991,
+     "fingers_occlude": true,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [
+      0.1066,
+      0.1832
+     ],
+     "observed_axes": [
+      "y",
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.07519998138479908,
+      "z+2mm": 0.0020000000000000018,
+      "z+5mm": 0.0050000000000000044,
+      "z-2mm": -0.0020000000000000018,
+      "z-5mm": -0.0050000000000000044
+     },
+     "rest_m": 0.10800000000000001
+    },
+    "side_free": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.089
+     ],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": 0.00016103732074695953,
+      "x+5mm": 0.001043560762610432,
+      "x-2mm": 0.00016103732074695953,
+      "x-5mm": 0.001043560762610432,
+      "y+2mm": -0.002000000000000071,
+      "y+5mm": -0.005000000000000074,
+      "y-2mm": 0.0020000000000000018,
+      "y-5mm": 0.004999999999999935,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.08749999999999998
+    },
+    "side_free_low": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.089
+     ],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": 0.00016103732074695953,
+      "x+5mm": 0.001043560762610432,
+      "x-2mm": 0.00016103732074695953,
+      "x-5mm": 0.001043560762610432,
+      "y+2mm": -0.002000000000000071,
+      "y+5mm": -0.005000000000000074,
+      "y-2mm": 0.0020000000000000018,
+      "y-5mm": 0.004999999999999935,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.08749999999999998
+    }
+   },
+   "cyl_s040_h060_m0050_f050": {
+    "below_centre": {
+     "absent_m": 0.108,
+     "fingers_occlude": true,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [
+      0.1066,
+      0.108
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": -0.001999999999999988,
+      "z-5mm": -0.0049999999999999906
+     },
+     "rest_m": 0.108
+    },
+    "below_offset": {
+     "absent_m": 0.1831999813847991,
+     "fingers_occlude": true,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [
+      0.1066,
+      0.1832
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0020000000000000018,
+      "z+5mm": 0.0050000000000000044,
+      "z-2mm": -0.0020000000000000018,
+      "z-5mm": -0.0050000000000000044
+     },
+     "rest_m": 0.10800000000000001
+    },
+    "side_free": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.089
+     ],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": 0.0001002512578676118,
+      "x+5mm": 0.0006350832689629299,
+      "x-2mm": 0.0001002512578676118,
+      "x-5mm": 0.0006350832689629299,
+      "y+2mm": -0.001999999999999988,
+      "y+5mm": -0.0049999999999999906,
+      "y-2mm": 0.0020000000000000295,
+      "y-5mm": 0.0050000000000000044,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.07999999999999997
+    },
+    "side_free_low": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.089
+     ],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": 0.0001002512578676118,
+      "x+5mm": 0.0006350832689629299,
+      "x-2mm": 0.0001002512578676118,
+      "x-5mm": 0.0006350832689629299,
+      "y+2mm": -0.001999999999999988,
+      "y+5mm": -0.0049999999999999906,
+      "y-2mm": 0.0020000000000000295,
+      "y-5mm": 0.0050000000000000044,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.07999999999999997
+    }
+   },
+   "cyl_s040_h060_m0050_f100": {
+    "below_centre": {
+     "absent_m": 0.108,
+     "fingers_occlude": true,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [
+      0.1066,
+      0.108
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": -0.001999999999999988,
+      "z-5mm": -0.0049999999999999906
+     },
+     "rest_m": 0.108
+    },
+    "below_offset": {
+     "absent_m": 0.1831999813847991,
+     "fingers_occlude": true,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [
+      0.1066,
+      0.1832
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0020000000000000018,
+      "z+5mm": 0.0050000000000000044,
+      "z-2mm": -0.0020000000000000018,
+      "z-5mm": -0.0050000000000000044
+     },
+     "rest_m": 0.10800000000000001
+    },
+    "side_free": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.089
+     ],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": 0.0001002512578676118,
+      "x+5mm": 0.0006350832689629299,
+      "x-2mm": 0.0001002512578676118,
+      "x-5mm": 0.0006350832689629299,
+      "y+2mm": -0.001999999999999988,
+      "y+5mm": -0.0049999999999999906,
+      "y-2mm": 0.0020000000000000295,
+      "y-5mm": 0.0050000000000000044,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.07999999999999997
+    },
+    "side_free_low": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.089
+     ],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": 0.0001002512578676118,
+      "x+5mm": 0.0006350832689629299,
+      "x-2mm": 0.0001002512578676118,
+      "x-5mm": 0.0006350832689629299,
+      "y+2mm": -0.001999999999999988,
+      "y+5mm": -0.0049999999999999906,
+      "y-2mm": 0.0020000000000000295,
+      "y-5mm": 0.0050000000000000044,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.07999999999999997
+    }
+   },
+   "cyl_s040_h060_m0250_f050": {
+    "below_centre": {
+     "absent_m": 0.108,
+     "fingers_occlude": true,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [
+      0.1066,
+      0.108
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": -0.001999999999999988,
+      "z-5mm": -0.0049999999999999906
+     },
+     "rest_m": 0.108
+    },
+    "below_offset": {
+     "absent_m": 0.1831999813847991,
+     "fingers_occlude": true,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [
+      0.1066,
+      0.1832
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0020000000000000018,
+      "z+5mm": 0.0050000000000000044,
+      "z-2mm": -0.0020000000000000018,
+      "z-5mm": -0.0050000000000000044
+     },
+     "rest_m": 0.10800000000000001
+    },
+    "side_free": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.089
+     ],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": 0.0001002512578676118,
+      "x+5mm": 0.0006350832689629299,
+      "x-2mm": 0.0001002512578676118,
+      "x-5mm": 0.0006350832689629299,
+      "y+2mm": -0.001999999999999988,
+      "y+5mm": -0.0049999999999999906,
+      "y-2mm": 0.0020000000000000295,
+      "y-5mm": 0.0050000000000000044,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.07999999999999997
+    },
+    "side_free_low": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.089
+     ],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": 0.0001002512578676118,
+      "x+5mm": 0.0006350832689629299,
+      "x-2mm": 0.0001002512578676118,
+      "x-5mm": 0.0006350832689629299,
+      "y+2mm": -0.001999999999999988,
+      "y+5mm": -0.0049999999999999906,
+      "y-2mm": 0.0020000000000000295,
+      "y-5mm": 0.0050000000000000044,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.07999999999999997
+    }
+   },
+   "cyl_s060_h060_m0050_f100": {
+    "below_centre": {
+     "absent_m": 0.108,
+     "fingers_occlude": true,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [
+      0.1066,
+      0.108
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": -0.001999999999999988,
+      "z-5mm": -0.0049999999999999906
+     },
+     "rest_m": 0.108
+    },
+    "below_offset": {
+     "absent_m": 0.1831999813847991,
+     "fingers_occlude": true,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [
+      0.1066,
+      0.1832
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0020000000000000018,
+      "z+5mm": 0.0050000000000000044,
+      "z-2mm": -0.0020000000000000018,
+      "z-5mm": -0.0050000000000000044
+     },
+     "rest_m": 0.10800000000000001
+    },
+    "side_free": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.089
+     ],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": 6.674090580847947e-05,
+      "x+5mm": 0.0004196010845019249,
+      "x-2mm": 6.674090580847947e-05,
+      "x-5mm": 0.0004196010845019249,
+      "y+2mm": -0.0020000000000000018,
+      "y+5mm": -0.0050000000000000044,
+      "y-2mm": 0.0020000000000000018,
+      "y-5mm": 0.0050000000000000044,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.06999999999999998
+    },
+    "side_free_low": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.089
+     ],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": 6.674090580847947e-05,
+      "x+5mm": 0.0004196010845019249,
+      "x-2mm": 6.674090580847947e-05,
+      "x-5mm": 0.0004196010845019249,
+      "y+2mm": -0.0020000000000000018,
+      "y+5mm": -0.0050000000000000044,
+      "y-2mm": 0.0020000000000000018,
+      "y-5mm": 0.0050000000000000044,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.06999999999999998
+    }
+   },
+   "cyl_s060_h060_m0250_f100": {
+    "below_centre": {
+     "absent_m": 0.108,
+     "fingers_occlude": true,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [
+      0.1066,
+      0.108
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": -0.001999999999999988,
+      "z-5mm": -0.0049999999999999906
+     },
+     "rest_m": 0.108
+    },
+    "below_offset": {
+     "absent_m": 0.1831999813847991,
+     "fingers_occlude": true,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [
+      0.1066,
+      0.1832
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0020000000000000018,
+      "z+5mm": 0.0050000000000000044,
+      "z-2mm": -0.0020000000000000018,
+      "z-5mm": -0.0050000000000000044
+     },
+     "rest_m": 0.10800000000000001
+    },
+    "side_free": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.089
+     ],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": 6.674090580847947e-05,
+      "x+5mm": 0.0004196010845019249,
+      "x-2mm": 6.674090580847947e-05,
+      "x-5mm": 0.0004196010845019249,
+      "y+2mm": -0.0020000000000000018,
+      "y+5mm": -0.0050000000000000044,
+      "y-2mm": 0.0020000000000000018,
+      "y-5mm": 0.0050000000000000044,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.06999999999999998
+    },
+    "side_free_low": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.089
+     ],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": 6.674090580847947e-05,
+      "x+5mm": 0.0004196010845019249,
+      "x-2mm": 6.674090580847947e-05,
+      "x-5mm": 0.0004196010845019249,
+      "y+2mm": -0.0020000000000000018,
+      "y+5mm": -0.0050000000000000044,
+      "y-2mm": 0.0020000000000000018,
+      "y-5mm": 0.0050000000000000044,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.06999999999999998
+    }
+   },
+   "cylinder_d30": {
+    "below_centre": {
+     "absent_m": 0.108,
+     "fingers_occlude": true,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [
+      0.1066,
+      0.108
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": -0.001999999999999988,
+      "z-5mm": -0.0049999999999999906
+     },
+     "rest_m": 0.108
+    },
+    "below_offset": {
+     "absent_m": 0.1831999813847991,
+     "fingers_occlude": true,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [
+      0.1066,
+      0.1832
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0020000000000000018,
+      "z+5mm": 0.0050000000000000044,
+      "z-2mm": -0.0020000000000000018,
+      "z-5mm": -0.0050000000000000044
+     },
+     "rest_m": 0.10800000000000001
+    },
+    "side_free": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.089
+     ],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": 0.0001339312526815184,
+      "x+5mm": 0.0008578643762690852,
+      "x-2mm": 0.0001339312526815184,
+      "x-5mm": 0.0008578643762690852,
+      "y+2mm": -0.0020000000000000573,
+      "y+5mm": -0.00500000000000006,
+      "y-2mm": 0.0020000000000000018,
+      "y-5mm": 0.004999999999999949,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.085
+    },
+    "side_free_low": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.089
+     ],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": 0.0001339312526815184,
+      "x+5mm": 0.0008578643762690852,
+      "x-2mm": 0.0001339312526815184,
+      "x-5mm": 0.0008578643762690852,
+      "y+2mm": -0.0020000000000000573,
+      "y+5mm": -0.00500000000000006,
+      "y-2mm": 0.0020000000000000018,
+      "y-5mm": 0.004999999999999949,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.085
+    }
+   },
+   "cylinder_d70": {
+    "below_centre": {
+     "absent_m": 0.108,
+     "fingers_occlude": true,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [
+      0.1066,
+      0.108
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": -0.001999999999999988,
+      "z-5mm": -0.0049999999999999906
+     },
+     "rest_m": 0.108
+    },
+    "below_offset": {
+     "absent_m": 0.1831999813847991,
+     "fingers_occlude": true,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [
+      0.1066,
+      0.1832
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0020000000000000018,
+      "z+5mm": 0.0050000000000000044,
+      "z-2mm": -0.0020000000000000018,
+      "z-5mm": -0.0050000000000000044
+     },
+     "rest_m": 0.10800000000000001
+    },
+    "side_free": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.089
+     ],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": 5.718958068770541e-05,
+      "x+5mm": 0.00035898384862245725,
+      "x-2mm": 5.718958068770541e-05,
+      "x-5mm": 0.00035898384862245725,
+      "y+2mm": -0.0020000000000000018,
+      "y+5mm": -0.0050000000000000044,
+      "y-2mm": 0.0020000000000000018,
+      "y-5mm": 0.0050000000000000044,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.06499999999999997
+    },
+    "side_free_low": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.089
+     ],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": 5.718958068770541e-05,
+      "x+5mm": 0.00035898384862245725,
+      "x-2mm": 5.718958068770541e-05,
+      "x-5mm": 0.00035898384862245725,
+      "y+2mm": -0.0020000000000000018,
+      "y+5mm": -0.0050000000000000044,
+      "y-2mm": 0.0020000000000000018,
+      "y-5mm": 0.0050000000000000044,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.06499999999999997
+    }
+   },
+   "diag_s030_h050_m0100_f080": {
+    "below_centre": {
+     "absent_m": 0.113,
+     "fingers_occlude": true,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [
+      0.1066,
+      0.113
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": -0.001999999999999988,
+      "z-5mm": -0.0049999999999999906
+     },
+     "rest_m": 0.113
+    },
+    "below_offset": {
+     "absent_m": 0.1831999813847991,
+     "fingers_occlude": true,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [
+      0.1066,
+      0.1832
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0020000000000000018,
+      "z+5mm": 0.0050000000000000044,
+      "z-2mm": -0.0020000000000000018,
+      "z-5mm": -0.0050000000000000044
+     },
+     "rest_m": 0.11300000000000002
+    },
+    "side_free": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.089
+     ],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": 0.0019999953731790476,
+      "x+5mm": 0.004999988432947605,
+      "x-2mm": 0.0019999555519278067,
+      "x-5mm": 0.004999962492175311,
+      "y+2mm": -0.001999999999999988,
+      "y+5mm": -0.0050000000000000044,
+      "y-2mm": 0.0020000000000000157,
+      "y-5mm": 0.0050000000000000044,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.07878682110181291
+    },
+    "side_free_low": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.089
+     ],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": 0.0019999953731790476,
+      "x+5mm": 0.004999988432947605,
+      "x-2mm": 0.0019999555519278067,
+      "x-5mm": 0.004999962492175311,
+      "y+2mm": -0.001999999999999988,
+      "y+5mm": -0.0050000000000000044,
+      "y-2mm": 0.0020000000000000157,
+      "y-5mm": 0.0050000000000000044,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.07878682110181291
+    }
+   },
+   "sph_s040_h040_m0100_f080": {
+    "below_centre": {
+     "absent_m": 0.11800000000000001,
+     "fingers_occlude": true,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [
+      0.1066,
+      0.118
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 1.3877787807814457e-17,
+      "x+5mm": 1.3877787807814457e-17,
+      "x-2mm": 1.3877787807814457e-17,
+      "x-5mm": 1.3877787807814457e-17,
+      "y+2mm": 1.3877787807814457e-17,
+      "y+5mm": 1.3877787807814457e-17,
+      "y-2mm": 1.3877787807814457e-17,
+      "y-5mm": 1.3877787807814457e-17,
+      "z+2mm": 1.3877787807814457e-17,
+      "z+5mm": 1.3877787807814457e-17,
+      "z-2mm": -0.0020000000000000018,
+      "z-5mm": -0.0050000000000000044
+     },
+     "rest_m": 0.118
+    },
+    "below_offset": {
+     "absent_m": 0.1831999813847991,
+     "fingers_occlude": true,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [
+      0.1066,
+      0.1832
+     ],
+     "observed_axes": [
+      "x",
+      "y",
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.00011585754160353678,
+      "x+5mm": 0.0007373841239118051,
+      "x-2mm": 0.00011585754160353678,
+      "x-5mm": 0.0007373841239118051,
+      "y+2mm": -0.001009794704134509,
+      "y+5mm": -0.0020444086553482593,
+      "y-2mm": 0.001320508075688745,
+      "y-5mm": 0.004091751520365811,
+      "z+2mm": 0.0020000000000000018,
+      "z+5mm": 0.0050000000000000044,
+      "z-2mm": -0.0020000000000000018,
+      "z-5mm": -0.0050000000000000044
+     },
+     "rest_m": 0.12067949192431118
+    },
+    "side_free": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.089
+     ],
+     "observed_axes": [
+      "x",
+      "y",
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0001002512578676118,
+      "x+5mm": 0.0006350832689629299,
+      "x-2mm": 0.0001002512578676118,
+      "x-5mm": 0.0006350832689629299,
+      "y+2mm": -0.001999999999999988,
+      "y+5mm": -0.0049999999999999906,
+      "y-2mm": 0.0020000000000000295,
+      "y-5mm": 0.0050000000000000044,
+      "z+2mm": 0.0001002512578676118,
+      "z+5mm": 0.0006350832689629299,
+      "z-2mm": 0.0001002512578676118,
+      "z-5mm": 0.0006350832689629299
+     },
+     "rest_m": 0.07999999999999997
+    },
+    "side_free_low": {
+     "absent_m": 0.092,
+     "fingers_occlude": true,
+     "gripper_behind_object": false,
+     "gripper_readings_m": [
+      0.089,
+      0.092
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": -0.0007177978870813312,
+      "z-5mm": -0.005228756555322955
+     },
+     "rest_m": 0.092
+    }
+   },
+   "tall_s035_h070_m0150_f070": {
+    "below_centre": {
+     "absent_m": 0.103,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.103
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": -0.001999999999999988,
+      "z-5mm": -0.0049999999999999906
+     },
+     "rest_m": 0.103
+    },
+    "below_offset": {
+     "absent_m": 0.1831999813847991,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.1066,
+      0.1832
+     ],
+     "observed_axes": [
+      "z"
+     ],
+     "response_m": {
+      "x+2mm": 0.0,
+      "x+5mm": 0.0,
+      "x-2mm": 0.0,
+      "x-5mm": 0.0,
+      "y+2mm": 0.0,
+      "y+5mm": 0.0,
+      "y-2mm": 0.0,
+      "y-5mm": 0.0,
+      "z+2mm": 0.0020000000000000018,
+      "z+5mm": 0.0050000000000000044,
+      "z-2mm": -0.0020000000000000018,
+      "z-5mm": -0.0050000000000000044
+     },
+     "rest_m": 0.10300000000000001
+    },
+    "side_free": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.089
+     ],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": 0.00011466134928631022,
+      "x+5mm": 0.0007294901687515953,
+      "x-2mm": 0.00011466134928631022,
+      "x-5mm": 0.0007294901687515953,
+      "y+2mm": -0.0020000000000000018,
+      "y+5mm": -0.0049999999999999906,
+      "y-2mm": 0.0020000000000000573,
+      "y-5mm": 0.0050000000000000044,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.08249999999999996
+    },
+    "side_free_low": {
+     "absent_m": -1.0,
+     "fingers_occlude": false,
+     "gripper_behind_object": true,
+     "gripper_readings_m": [
+      0.089
+     ],
+     "observed_axes": [
+      "x",
+      "y"
+     ],
+     "response_m": {
+      "x+2mm": 0.00011466134928631022,
+      "x+5mm": 0.0007294901687515953,
+      "x-2mm": 0.00011466134928631022,
+      "x-5mm": 0.0007294901687515953,
+      "y+2mm": -0.0020000000000000018,
+      "y+5mm": -0.0049999999999999906,
+      "y-2mm": 0.0020000000000000573,
+      "y-5mm": 0.0050000000000000044,
+      "z+2mm": 0.0,
+      "z+5mm": 0.0,
+      "z-2mm": 0.0,
+      "z-5mm": 0.0
+     },
+     "rest_m": 0.08249999999999996
+    }
+   }
+  }
+ },
+ "scenarios": "v2",
+ "schema": "optical-geometry-study/1",
+ "split": "development"
+}

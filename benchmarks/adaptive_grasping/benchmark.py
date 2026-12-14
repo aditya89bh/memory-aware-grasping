@@ -33,7 +33,28 @@ gripper session over the gateway:
 - ``adaptive``: grasping_control.application.adaptive with the adaptive
   configuration (``--config``), its adjustments through the gateway;
 - ``conventional``: the frozen conventional controller, unchanged
-  (conventional_profiles.yaml 0.3.0).
+  (conventional_profiles.yaml 0.3.0);
+- ``memory_aware`` (05B C14): the frozen adaptive controller with a
+  pre-grasp memory advisor (grasping_control.application.memory_aware)
+  reading a **frozen** experience history (``--history``, one gripper's
+  database frozen by grasping_control.memory.freeze, verified against its
+  manifest and opened read-only) with the memory selection configuration
+  (``--memory-config``, default memory_selection.yaml). Its decisions are
+  recorded in ``memory_decisions.jsonl``, never in the history. It needs
+  explicit task inputs (``--task-inputs``): the declared object and
+  environment the advisor compares, never the simulator's.
+
+- ``adaptive_matched_fixed`` (05B C15): the frozen adaptive controller
+  with one initial effort per gripper, chosen once before any trial from
+  the same frozen history (``--history``) by the declared rule of
+  grasping_control.memory.matched (comparator
+  ``adaptive-matched-fixed-comparator/1``) among the collection grid;
+  no object context; the choice is recorded in ``matched_choice.json``.
+
+The four are independently selectable; conventional and adaptive run
+exactly as before unless ``--task-inputs`` is given, which then only adds
+the declared object and environment to their task context (they do not
+read it).
 
 **Evaluator** (``adaptive_evaluator`` node): places the object, then, once
 the application's grasp command has ended (read from the application's
@@ -64,7 +85,7 @@ the application record only, never from the evaluation.
 from __future__ import annotations
 
 import argparse
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 import importlib.util
 import json
@@ -76,18 +97,30 @@ import time
 
 from grasping_control.application.adaptive import AdaptiveController
 from grasping_control.application.adaptive_config import load_adaptive_config
+from grasping_control.application.collection import load_collection_config, with_initial_effort
 from grasping_control.application.conventional import ConventionalController
 from grasping_control.application.grippers import create_session
+from grasping_control.application.memory_aware import MemoryAwareController
 from grasping_control.application.node import wait_until_ready
-from grasping_control.application.policy import ADAPTIVE, CONVENTIONAL, GraspPolicy, PolicyTrial
+from grasping_control.application.policy import (
+    ADAPTIVE,
+    CONVENTIONAL,
+    GraspPolicy,
+    MEMORY_AWARE,
+    PolicyTrial,
+)
 from grasping_control.application.profiles import load_profiles
 from grasping_control.application.recording import run_metadata, TrialRecorder
 from grasping_control.application.ros import bind_session, GatewayTransport, JointStateSource
 from grasping_control.application.selection import TaskContext
 from grasping_control.application.session import GripperSession
 from grasping_control.capabilities import load_capabilities
+from grasping_control.memory import matched
+from grasping_control.memory.advisor import MemoryAdvisor
 from grasping_control.memory.context import ContextSource, ContextValue
+from grasping_control.memory.freeze import FrozenHistory, open_frozen
 from grasping_control.memory.recording import ExperienceRecorder
+from grasping_control.memory.selection_config import load_selection_config, SelectionConfig
 from grasping_control.memory.sqlite_store import SqliteExperienceStore
 from grasping_control.sensing.calibration import load_calibrations
 from grasping_simulation import evaluation as ev
@@ -115,8 +148,19 @@ assert _SPEC is not None and _SPEC.loader is not None
 retention = importlib.util.module_from_spec(_SPEC)
 sys.modules[_SPEC.name] = retention
 _SPEC.loader.exec_module(retention)
+_INPUTS_SPEC = importlib.util.spec_from_file_location(
+    'collection_task_inputs',
+    REPOSITORY / 'benchmarks' / 'experience_collection' / 'task_inputs.py',
+)
+assert _INPUTS_SPEC is not None and _INPUTS_SPEC.loader is not None
+task_inputs = importlib.util.module_from_spec(_INPUTS_SPEC)
+sys.modules[_INPUTS_SPEC.name] = task_inputs
+_INPUTS_SPEC.loader.exec_module(task_inputs)
 
-POLICIES = (CONVENTIONAL, ADAPTIVE)
+MATCHED = 'adaptive_matched_fixed'
+POLICIES = (CONVENTIONAL, ADAPTIVE, MATCHED, MEMORY_AWARE)
+READS_HISTORY = (MATCHED, MEMORY_AWARE)
+DEPLOYMENT = {'execution': ContextValue(ContextSource.DECLARED, 'simulation')}
 COMPARATOR = 'conventional-concurrent-load-comparator/1'
 BENCHMARK = 'adaptive-grasping-benchmark/1'
 BACKEND = 'trajectory'
@@ -127,6 +171,70 @@ TRIGGER_TIMEOUT_S = 30.0
 TRIAL_TIMEOUT_S = 60.0
 CONFIG_DIR = REPOSITORY / 'ros2_ws' / 'src' / 'grasping_control' / 'config'
 DEFAULT_ADAPTIVE_CONFIG = CONFIG_DIR / 'adaptive_controllers.yaml'
+
+
+class JsonlDecisionLog:
+    """
+    Memory decisions of an evaluation run: a file of their own, never the history.
+
+    With ``audit`` (the run's evaluation database), each decision is also
+    stored there before it is used, so that the trial's experience can be
+    linked to it (protocol section 8); the history never receives either.
+    """
+
+    def __init__(self, path: Path, audit: SqliteExperienceStore | None = None) -> None:
+        """Append to ``path`` (and store in ``audit``)."""
+        self.path = path
+        self.audit = audit
+        self._seen: set[str] = set()
+
+    def record_decision(self, record: Mapping[str, object]) -> bool:
+        """Append the decision's audit record; return whether it was new."""
+        reference = str(record.get('decision_ref', ''))
+        if reference in self._seen:
+            return False
+        self._seen.add(reference)
+        with self.path.open('a', encoding='utf-8') as stream:
+            stream.write(json.dumps(record, sort_keys=True, default=str) + '\n')
+        if self.audit is not None:
+            self.audit.record_decision(record)
+        return True
+
+
+@dataclass
+class Memory:
+    """What the memory-aware policy reads: a frozen history, read-only."""
+
+    history: FrozenHistory
+    selection: SelectionConfig
+    decisions: JsonlDecisionLog
+
+    @classmethod
+    def open(
+        cls,
+        history: Path,
+        selection: Path | None,
+        decisions: Path,
+        audit: SqliteExperienceStore | None = None,
+    ) -> Memory:
+        """Verify and open ``history`` read-only; refuse an unfrozen one."""
+        return cls(
+            open_frozen(history),
+            load_selection_config(selection),
+            JsonlDecisionLog(decisions, audit),
+        )
+
+    def record(self) -> dict[str, object]:
+        """Return the run's provenance of the memory."""
+        return {
+            'history_sha256': self.history.sha256,
+            'history_manifest': {
+                k: self.history.manifest.get(k)
+                for k in ('schema', 'database', 'collection', 'software_revision', 'frozen_at')
+            },
+            'selection': self.selection.identity(),
+            'decisions': str(self.decisions.path),
+        }
 
 
 @dataclass
@@ -152,7 +260,14 @@ class Roles:
         self.evaluator_node.destroy_node()  # type: ignore[no-untyped-call]
 
 
-def start_roles(gripper: str, object_name: str, policy: str, config_path: Path) -> Roles:
+def start_roles(
+    gripper: str,
+    object_name: str,
+    policy: str,
+    config_path: Path,
+    memory: Memory | None = None,
+    matched_effort: float | None = None,
+) -> Roles:
     """Create the application (with ``policy``) and evaluator nodes."""
     catalog = load_capabilities()
     application = rclpy.create_node(
@@ -163,9 +278,26 @@ def start_roles(gripper: str, object_name: str, policy: str, config_path: Path) 
     session = create_session(catalog, gripper, BACKEND, transport, source)
     bind_session(application, session)
     controller: GraspPolicy
-    if policy == ADAPTIVE:
+    if policy in (ADAPTIVE, MATCHED, MEMORY_AWARE):
         config = load_adaptive_config(catalog, config_path)
+        if policy == MATCHED:
+            if matched_effort is None:
+                raise SystemExit('the matched comparator needs its chosen effort')
+            config = with_initial_effort(config, gripper, matched_effort, BACKEND)
         controller = AdaptiveController(session, config, load_calibrations(), transport)
+        if policy == MEMORY_AWARE:
+            if memory is None:
+                raise SystemExit('the memory-aware policy needs a frozen history (--history)')
+            advisor = MemoryAdvisor(
+                memory.history,
+                memory.selection,
+                config,
+                gripper,
+                BACKEND,
+                DEPLOYMENT,
+                log=memory.decisions,
+            )
+            controller = MemoryAwareController(controller, advisor)
     else:
         profiles = load_profiles(catalog)
         if profiles.status != 'frozen':
@@ -204,10 +336,30 @@ def _grasp_ended(session: GripperSession) -> bool:
     return session.engaged and session.active is None
 
 
+# The bench's task events (05B C07): when the bench itself acted, in
+# simulation time, read as the latest simulation stamp at the moment of the
+# action. An outcome-confirmation source may use them; they carry no
+# simulator state.
+REFERENCE_S = 0.3  # the rest window before the grasp, ending when the policy starts
+
+
 def run_scenario(
-    roles: Roles, scenario: Scenario, criteria: RetentionCriteriaV2
+    roles: Roles,
+    scenario: Scenario,
+    criteria: RetentionCriteriaV2,
+    bench_events: dict[str, float] | None = None,
+    context: TaskContext | None = None,
 ) -> tuple[PolicyTrial, EvaluationRecordV2, dict[str, object], str]:
-    """Run one trial: place, policy trial with the load during its window, release."""
+    """
+    Run one trial: place, policy trial with the load during its window, release.
+
+    With ``bench_events``, the bench's task events are written into it
+    (reference_start, reference_end, support_removed, load_start, load_end,
+    trial_end); nothing else changes. ``context`` replaces the default task
+    context (the scenario's trial id and declared category only), for
+    callers that declare more task inputs (05B collection) or run a
+    scenario more than once under distinct trial ids.
+    """
     evaluator = roles.evaluator
     grasp_point = scenes.GRIPPERS[scenario.gripper].grasp_height
     placed = (scenario.offset_m[0], scenario.offset_m[1], grasp_point)
@@ -216,12 +368,17 @@ def run_scenario(
     assert reset is not None
     rest = evaluator.settle(retention.SETTLE_S)
     settle = evaluator.samples_between(reset.stamp + retention.RESET_SKIP_S, rest.stamp)
-    width = scenes.find_object(scenario.object_name).width
-    context = TaskContext(
-        retention.trial_id(scenario),
-        object_category=retention.declared_category(width) or None,
-        release_after=False,
-    )
+    if context is None:
+        width = scenes.find_object(scenario.object_name).width
+        context = TaskContext(
+            retention.trial_id(scenario),
+            object_category=retention.declared_category(width) or None,
+            release_after=False,
+        )
+    events: dict[str, float] = {
+        'reference_start': max(reset.stamp + retention.RESET_SKIP_S, rest.stamp - REFERENCE_S),
+        'reference_end': rest.stamp,
+    }
     # Application: the policy's trial in a worker thread.
     trials: list[PolicyTrial] = []
     worker = threading.Thread(target=lambda: trials.append(roles.policy.run(context)))
@@ -236,9 +393,13 @@ def run_scenario(
     held = evaluator.latest()
     assert held is not None
     before = held
+    events['support_removed'] = held.stamp
     evaluator.remove_support()
     load, start = evaluator.start_load(scenario.load.force_n, criteria.window_s, LOAD_SEGMENT_S)
+    events['load_start'] = start.stamp
     record: SegmentedLoadRecord = evaluator.wait_load(load, 60.0)
+    events['load_end'] = record.end
+    events['trial_end'] = record.end + criteria.post_load_s
     window_end = start.stamp + criteria.window_s
     evaluator.wait_until(window_end, 30.0)
     end = evaluator.sample_at(window_end)
@@ -300,7 +461,21 @@ def run_scenario(
         **record.to_dict(),
     }
     problem = retention.release(roles.session)
+    if bench_events is not None:
+        bench_events.update(events)
     return trial, evaluation, load_row, problem
+
+
+def declared_context(inputs: object, scenario: Scenario) -> TaskContext:
+    """Return the scenario's task context from the explicit task inputs only."""
+    width = scenes.find_object(scenario.object_name).width
+    context: TaskContext = inputs.context(  # type: ignore[attr-defined]
+        retention.trial_id(scenario),
+        scenario.object_name,
+        scenario.load.name,
+        retention.declared_category(width) or None,
+    )
+    return context
 
 
 def run_one(
@@ -312,11 +487,13 @@ def run_one(
     output: Path,
     log: Callable[[str], object],
     experiences: ExperienceRecorder | None = None,
+    inputs: object | None = None,
 ) -> str:
     """Run and record one scenario; return a problem ('' if none)."""
     criteria = retention.criteria_v2_of(scenarios, scenario)
     assert criteria is not None
-    trial, evaluation, load_row, problem = run_scenario(roles, scenario, criteria)
+    context = None if inputs is None else declared_context(inputs, scenario)
+    trial, evaluation, load_row, problem = run_scenario(roles, scenario, criteria, None, context)
     line = recorder.write(trial)
     if experiences is not None:
         # After the trial, from the application's finished record only: the
@@ -345,21 +522,59 @@ def run(
     config_path: Path,
     log: Callable[[str], object] = print,
     experience_db: Path | None = None,
+    history: Path | None = None,
+    memory_config: Path | None = None,
+    inputs_path: Path | None = None,
 ) -> dict[str, object]:
     """
     Run ``chosen`` with ``policy`` (one launch per gripper and object).
 
     With ``experience_db``, each finished application record is also stored
     as an experience (optional, C37); nothing about it reaches the policy.
+    The memory-aware policy reads the frozen ``history`` (never written)
+    with ``memory_config`` and needs the task inputs ``inputs_path``.
     """
     output.mkdir(parents=True, exist_ok=True)
     scenarios = load_scenarios(V2_FILE)
     catalog = load_capabilities()
     files = [Path(V2_FILE)]
-    if policy == ADAPTIVE:
+    memory: Memory | None = None
+    choice: matched.MatchedChoice | None = None
+    if policy in READS_HISTORY:
+        if history is None:
+            raise SystemExit(f'the {policy} policy needs a frozen history (--history)')
+        gripper = _history_gripper(history)
+        if {r.gripper for r in chosen} != {gripper}:
+            raise SystemExit('a history serves only its own gripper: no cross-gripper transfer')
+        if experience_db is not None and experience_db.resolve() == history.resolve():
+            raise SystemExit('the evaluation never writes to the history')
+    elif history is not None:
+        raise SystemExit(f'the {policy} policy reads no history')
+    # The run's own evaluation database: its experiences and, for the
+    # memory-aware policy, its decisions; never read by memory.
+    evaluation_store = None if experience_db is None else SqliteExperienceStore(experience_db)
+    if policy == MEMORY_AWARE:
+        assert history is not None
+        if inputs_path is None:
+            raise SystemExit('the memory-aware policy needs --task-inputs')
+        memory = Memory.open(
+            history, memory_config, output / 'memory_decisions.jsonl', evaluation_store
+        )
+        files.append(Path(memory.selection.source))
+    if policy == MATCHED:
+        assert history is not None
+        choice = matched_choice(history, config_path)
+        (output / 'matched_choice.json').write_text(
+            json.dumps(choice.to_record(), indent=2) + '\n', encoding='utf-8'
+        )
+        log(f'matched comparator: {choice.gripper} initial effort {choice.effort:g} {choice.unit}')
+    inputs = None if inputs_path is None else task_inputs.load_task_inputs(inputs_path)
+    if policy in (ADAPTIVE, MATCHED, MEMORY_AWARE):
         files.append(config_path)
     else:
         files.append(Path(load_profiles(catalog).source))
+    if inputs is not None:
+        files.append(Path(inputs.source))
     metadata = run_metadata(
         files,
         seed=scenarios.seed,
@@ -368,15 +583,15 @@ def run(
             'harness': 'benchmarks/adaptive_grasping/benchmark.py',
             'benchmark': BENCHMARK,
             'policy': policy,
-            'comparator': COMPARATOR if policy == CONVENTIONAL else '',
+            'comparator': _comparator(policy),
             'role': 'application',
         },
     )
     recorder = TrialRecorder(output / 'application.jsonl', metadata)
     experiences = None
-    if experience_db is not None:
+    if evaluation_store is not None:
         experiences = ExperienceRecorder(
-            SqliteExperienceStore(experience_db),
+            evaluation_store,
             {'execution': ContextValue(ContextSource.DECLARED, 'simulation')},
             log,
         )
@@ -394,7 +609,14 @@ def run(
                 # A trial whose release fails leaves the simulation in an
                 # unknown state: the rest of the group runs in a new launch.
                 with retention.simulation(gripper, object_name, output / 'launch.log', 'anchored'):
-                    roles = start_roles(gripper, object_name, policy, config_path)
+                    roles = start_roles(
+                        gripper,
+                        object_name,
+                        policy,
+                        config_path,
+                        memory,
+                        None if choice is None else choice.effort,
+                    )
                     description = roles.policy.describe().to_record()
                     try:
                         while pending:
@@ -408,6 +630,7 @@ def run(
                                 output,
                                 log,
                                 experiences,
+                                inputs,
                             )
                             if problem:
                                 problems.append(problem)
@@ -419,10 +642,12 @@ def run(
         try_shutdown()
         if experiences is not None:
             experiences.store.close()
+        if memory is not None:
+            memory.history.close()
     summary: dict[str, object] = {
         'benchmark': BENCHMARK,
         'policy': policy,
-        'comparator': COMPARATOR if policy == CONVENTIONAL else '',
+        'comparator': _comparator(policy),
         'description': description,
         'scenario_set': scenarios.version,
         'support': scenarios.support,
@@ -432,6 +657,11 @@ def run(
         'trials': len(chosen),
         'problems': problems,
         'relaunches': relaunches,
+        'memory': None if memory is None else memory.record(),
+        'matched': None if choice is None else choice.to_record(),
+        'task_inputs': None
+        if inputs is None
+        else {'version': inputs.version, 'sha256': inputs.sha256},
         'experiences': None
         if experiences is None
         else {
@@ -441,6 +671,37 @@ def run(
     }
     (output / 'run.json').write_text(json.dumps(summary, indent=2) + '\n', encoding='utf-8')
     return summary
+
+
+def _comparator(policy: str) -> str:
+    """Return the comparator version a policy runs as ('' for none)."""
+    return {CONVENTIONAL: COMPARATOR, MATCHED: matched.COMPARATOR}.get(policy, '')
+
+
+def matched_choice(history: Path, config_path: Path) -> matched.MatchedChoice:
+    """Choose the matched comparator's effort once, from the frozen history."""
+    gripper = _history_gripper(history)
+    collection = load_collection_config()
+    grid = collection.grippers[gripper]
+    frozen = load_adaptive_config(load_capabilities(), config_path).parameters(gripper, BACKEND)
+    if abs(frozen.contact_effort.value - grid.baseline) > 1e-9:
+        raise SystemExit('the adaptive baseline is not the collection grid baseline')
+    with open_frozen(history) as view:
+        return matched.choose_from_history(
+            view, gripper, grid.initial_efforts, grid.baseline, grid.unit, view.sha256
+        )
+
+
+def _history_gripper(history: Path) -> str:
+    """Return the one gripper a frozen history holds (from its manifest)."""
+    from grasping_control.memory.freeze import load_manifest
+
+    summary = load_manifest(history).get('summary')
+    cells = summary.get('cells') if isinstance(summary, dict) else None
+    grippers = sorted(cells) if isinstance(cells, dict) else []
+    if len(grippers) != 1:
+        raise SystemExit(f'{history}: a history must hold exactly one gripper, not {grippers}')
+    return str(grippers[0])
 
 
 def _count(values: Iterable[str]) -> dict[str, int]:
@@ -467,6 +728,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         default=None,
         help='also store each finished trial as an experience (off by default)',
     )
+    parser.add_argument('--history', type=Path, default=None, help='frozen history (memory_aware)')
+    parser.add_argument('--memory-config', type=Path, default=None)
+    parser.add_argument('--task-inputs', type=Path, default=None)
     arguments = parser.parse_args(argv)
     if os.environ.get('ROS_DOMAIN_ID', '0') in ('', '0'):
         print('set ROS_DOMAIN_ID to a domain of its own', file=sys.stderr)
@@ -486,6 +750,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         arguments.output,
         arguments.config,
         experience_db=arguments.experience_db,
+        history=arguments.history,
+        memory_config=arguments.memory_config,
+        inputs_path=arguments.task_inputs,
     )
     print(json.dumps({k: v for k, v in summary.items() if k != 'description'}))
     return 0  # release problems are recorded in run.json and load.jsonl

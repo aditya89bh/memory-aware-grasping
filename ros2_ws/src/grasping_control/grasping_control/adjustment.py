@@ -206,6 +206,9 @@ class EffortAdjustmentResult:
     bounds: AdjustmentBounds | None = None
     sim_stamp: float | None = None  # simulation time of the last joint state when answered
     latency_s: float | None = None  # monotonic, from receipt to the answer
+    # Of latency_s, the call that set the limit at the actuator interface
+    # (the simulator's parameter service): time the gateway does not control.
+    actuation_latency_s: float | None = None
 
     def __post_init__(self) -> None:
         """Require a message for a refusal and a bound goal for an applied limit."""
@@ -238,6 +241,7 @@ class EffortAdjustmentResult:
             ('min_interval', _nan(None if bounds is None else bounds.min_interval_s)),
             ('sim_stamp', _nan(self.sim_stamp)),
             ('latency', _nan(self.latency_s)),
+            ('actuation_latency', _nan(self.actuation_latency_s)),
         ):
             setattr(response, name, value)
         return response
@@ -272,6 +276,7 @@ class EffortAdjustmentResult:
             bounds,
             _value(get('sim_stamp')),
             _value(get('latency')),
+            _value(get('actuation_latency')),
         )
 
 

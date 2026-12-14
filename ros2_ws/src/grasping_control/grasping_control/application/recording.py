@@ -51,7 +51,8 @@ from grasping_control.application.policy import PolicyTrial
 from grasping_control.application.records import ObservationSnapshot
 
 # /2 (04B C12): adds 'policy', the policy's own execution record.
-RECORD_SCHEMA = 'conventional-grasp-record/2'
+# /3 (05A C01): adds 'declarations', the task's structured declarations.
+RECORD_SCHEMA = 'conventional-grasp-record/3'
 
 
 def to_json_value(value: object) -> object:
@@ -128,6 +129,7 @@ def trial_record(
         'profile_id': record.profile_id,
         'profile_version': record.profile_version,
         'task_context': dict(record.task_context),
+        'declarations': to_json_value(record.declarations),
         'selection': None if trial.selection is None else trial.selection.to_record(),
         'command_ids': list(record.command_ids),
         'commands': commands,

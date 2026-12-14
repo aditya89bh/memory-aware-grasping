@@ -1,0 +1,546 @@
+# Task inputs of the experience collection (05B C11), written by task_inputs.py
+# from the object catalogue and the bench plan; see that module for what is
+# declared, estimated or unavailable, and why. Reviewed input: regenerate,
+# never hand-edit.
+loads:
+  down_10n:
+    expected_load_direction:
+      source: declared
+      unit: ''
+      value: down
+    expected_load_duration_s:
+      source: declared
+      unit: s
+      value: 1.0
+    expected_load_n:
+      source: declared
+      unit: N
+      value: 10.0
+    orientation:
+      source: declared
+      unit: ''
+      value: upright
+    support:
+      source: declared
+      unit: ''
+      value: anchored
+  down_2n5:
+    expected_load_direction:
+      source: declared
+      unit: ''
+      value: down
+    expected_load_duration_s:
+      source: declared
+      unit: s
+      value: 1.0
+    expected_load_n:
+      source: declared
+      unit: N
+      value: 2.5
+    orientation:
+      source: declared
+      unit: ''
+      value: upright
+    support:
+      source: declared
+      unit: ''
+      value: anchored
+  down_5n:
+    expected_load_direction:
+      source: declared
+      unit: ''
+      value: down
+    expected_load_duration_s:
+      source: declared
+      unit: s
+      value: 1.0
+    expected_load_n:
+      source: declared
+      unit: N
+      value: 5.0
+    orientation:
+      source: declared
+      unit: ''
+      value: upright
+    support:
+      source: declared
+      unit: ''
+      value: anchored
+  lateral_2n5:
+    expected_load_direction:
+      source: declared
+      unit: ''
+      value: lateral
+    expected_load_duration_s:
+      source: declared
+      unit: s
+      value: 1.0
+    expected_load_n:
+      source: declared
+      unit: N
+      value: 2.5
+    orientation:
+      source: declared
+      unit: ''
+      value: upright
+    support:
+      source: declared
+      unit: ''
+      value: anchored
+objects:
+  box_s030_h050_m0080_f100:
+    depth_m:
+      source: declared
+      unit: m
+      value: 0.03
+    friction:
+      note: object surface against the finger pads; catalogue value (object library
+        v1)
+      source: estimated
+      unit: '1'
+      value: 1.0
+    grip_width_m:
+      source: declared
+      unit: m
+      value: 0.03
+    height_m:
+      source: declared
+      unit: m
+      value: 0.05
+    mass_kg:
+      source: declared
+      unit: kg
+      value: 0.08
+    shape:
+      source: declared
+      unit: ''
+      value: box
+    width_m:
+      source: declared
+      unit: m
+      value: 0.03
+  box_s030_h050_m0300_f050:
+    depth_m:
+      source: declared
+      unit: m
+      value: 0.03
+    friction:
+      note: object surface against the finger pads; catalogue value (object library
+        v1)
+      source: estimated
+      unit: '1'
+      value: 0.5
+    grip_width_m:
+      source: declared
+      unit: m
+      value: 0.03
+    height_m:
+      source: declared
+      unit: m
+      value: 0.05
+    mass_kg:
+      source: declared
+      unit: kg
+      value: 0.3
+    shape:
+      source: declared
+      unit: ''
+      value: box
+    width_m:
+      source: declared
+      unit: m
+      value: 0.03
+  box_s030_h050_m0300_f100:
+    depth_m:
+      source: declared
+      unit: m
+      value: 0.03
+    friction:
+      note: object surface against the finger pads; catalogue value (object library
+        v1)
+      source: estimated
+      unit: '1'
+      value: 1.0
+    grip_width_m:
+      source: declared
+      unit: m
+      value: 0.03
+    height_m:
+      source: declared
+      unit: m
+      value: 0.05
+    mass_kg:
+      source: declared
+      unit: kg
+      value: 0.3
+    shape:
+      source: declared
+      unit: ''
+      value: box
+    width_m:
+      source: declared
+      unit: m
+      value: 0.03
+  box_s050_h050_m0080_f050:
+    depth_m:
+      source: declared
+      unit: m
+      value: 0.05
+    friction:
+      note: object surface against the finger pads; catalogue value (object library
+        v1)
+      source: estimated
+      unit: '1'
+      value: 0.5
+    grip_width_m:
+      source: declared
+      unit: m
+      value: 0.05
+    height_m:
+      source: declared
+      unit: m
+      value: 0.05
+    mass_kg:
+      source: declared
+      unit: kg
+      value: 0.08
+    shape:
+      source: declared
+      unit: ''
+      value: box
+    width_m:
+      source: declared
+      unit: m
+      value: 0.05
+  cyl_s025_h060_m0050_f100:
+    depth_m:
+      source: declared
+      unit: m
+      value: 0.025
+    friction:
+      note: object surface against the finger pads; catalogue value (object library
+        v1)
+      source: estimated
+      unit: '1'
+      value: 1.0
+    grip_width_m:
+      source: declared
+      unit: m
+      value: 0.025
+    height_m:
+      source: declared
+      unit: m
+      value: 0.06
+    mass_kg:
+      source: declared
+      unit: kg
+      value: 0.05
+    shape:
+      source: declared
+      unit: ''
+      value: cylinder
+    width_m:
+      source: declared
+      unit: m
+      value: 0.025
+  cyl_s040_h060_m0050_f050:
+    depth_m:
+      source: declared
+      unit: m
+      value: 0.04
+    friction:
+      note: object surface against the finger pads; catalogue value (object library
+        v1)
+      source: estimated
+      unit: '1'
+      value: 0.5
+    grip_width_m:
+      source: declared
+      unit: m
+      value: 0.04
+    height_m:
+      source: declared
+      unit: m
+      value: 0.06
+    mass_kg:
+      source: declared
+      unit: kg
+      value: 0.05
+    shape:
+      source: declared
+      unit: ''
+      value: cylinder
+    width_m:
+      source: declared
+      unit: m
+      value: 0.04
+  cyl_s040_h060_m0050_f100:
+    depth_m:
+      source: declared
+      unit: m
+      value: 0.04
+    friction:
+      note: object surface against the finger pads; catalogue value (object library
+        v1)
+      source: estimated
+      unit: '1'
+      value: 1.0
+    grip_width_m:
+      source: declared
+      unit: m
+      value: 0.04
+    height_m:
+      source: declared
+      unit: m
+      value: 0.06
+    mass_kg:
+      source: declared
+      unit: kg
+      value: 0.05
+    shape:
+      source: declared
+      unit: ''
+      value: cylinder
+    width_m:
+      source: declared
+      unit: m
+      value: 0.04
+  cyl_s040_h060_m0250_f050:
+    depth_m:
+      source: declared
+      unit: m
+      value: 0.04
+    friction:
+      note: object surface against the finger pads; catalogue value (object library
+        v1)
+      source: estimated
+      unit: '1'
+      value: 0.5
+    grip_width_m:
+      source: declared
+      unit: m
+      value: 0.04
+    height_m:
+      source: declared
+      unit: m
+      value: 0.06
+    mass_kg:
+      source: declared
+      unit: kg
+      value: 0.25
+    shape:
+      source: declared
+      unit: ''
+      value: cylinder
+    width_m:
+      source: declared
+      unit: m
+      value: 0.04
+  cyl_s060_h060_m0050_f100:
+    depth_m:
+      source: declared
+      unit: m
+      value: 0.06
+    friction:
+      note: object surface against the finger pads; catalogue value (object library
+        v1)
+      source: estimated
+      unit: '1'
+      value: 1.0
+    grip_width_m:
+      source: declared
+      unit: m
+      value: 0.06
+    height_m:
+      source: declared
+      unit: m
+      value: 0.06
+    mass_kg:
+      source: declared
+      unit: kg
+      value: 0.05
+    shape:
+      source: declared
+      unit: ''
+      value: cylinder
+    width_m:
+      source: declared
+      unit: m
+      value: 0.06
+  cyl_s060_h060_m0250_f100:
+    depth_m:
+      source: declared
+      unit: m
+      value: 0.06
+    friction:
+      note: object surface against the finger pads; catalogue value (object library
+        v1)
+      source: estimated
+      unit: '1'
+      value: 1.0
+    grip_width_m:
+      source: declared
+      unit: m
+      value: 0.06
+    height_m:
+      source: declared
+      unit: m
+      value: 0.06
+    mass_kg:
+      source: declared
+      unit: kg
+      value: 0.25
+    shape:
+      source: declared
+      unit: ''
+      value: cylinder
+    width_m:
+      source: declared
+      unit: m
+      value: 0.06
+  cylinder_d30:
+    depth_m:
+      source: declared
+      unit: m
+      value: 0.03
+    grip_width_m:
+      source: declared
+      unit: m
+      value: 0.03
+    height_m:
+      source: declared
+      unit: m
+      value: 0.06
+    mass_kg:
+      source: declared
+      unit: kg
+      value: 0.05
+    shape:
+      source: declared
+      unit: ''
+      value: cylinder
+    width_m:
+      source: declared
+      unit: m
+      value: 0.03
+  cylinder_d70:
+    depth_m:
+      source: declared
+      unit: m
+      value: 0.07
+    grip_width_m:
+      source: declared
+      unit: m
+      value: 0.07
+    height_m:
+      source: declared
+      unit: m
+      value: 0.06
+    mass_kg:
+      source: declared
+      unit: kg
+      value: 0.15
+    shape:
+      source: declared
+      unit: ''
+      value: cylinder
+    width_m:
+      source: declared
+      unit: m
+      value: 0.07
+  diag_s030_h050_m0100_f080:
+    depth_m:
+      source: declared
+      unit: m
+      value: 0.042426
+    friction:
+      note: object surface against the finger pads; catalogue value (object library
+        v1)
+      source: estimated
+      unit: '1'
+      value: 0.8
+    grip_width_m:
+      source: declared
+      unit: m
+      value: 0.042426
+    height_m:
+      source: declared
+      unit: m
+      value: 0.05
+    mass_kg:
+      source: declared
+      unit: kg
+      value: 0.1
+    shape:
+      source: declared
+      unit: ''
+      value: box
+    width_m:
+      source: declared
+      unit: m
+      value: 0.042426
+  sph_s040_h040_m0100_f080:
+    depth_m:
+      source: declared
+      unit: m
+      value: 0.04
+    friction:
+      note: object surface against the finger pads; catalogue value (object library
+        v1)
+      source: estimated
+      unit: '1'
+      value: 0.8
+    grip_width_m:
+      source: declared
+      unit: m
+      value: 0.04
+    height_m:
+      source: declared
+      unit: m
+      value: 0.04
+    mass_kg:
+      source: declared
+      unit: kg
+      value: 0.1
+    shape:
+      source: declared
+      unit: ''
+      value: sphere
+    width_m:
+      source: declared
+      unit: m
+      value: 0.04
+  tall_s035_h070_m0150_f070:
+    depth_m:
+      source: declared
+      unit: m
+      value: 0.035
+    friction:
+      note: object surface against the finger pads; catalogue value (object library
+        v1)
+      source: estimated
+      unit: '1'
+      value: 0.7
+    grip_width_m:
+      source: declared
+      unit: m
+      value: 0.035
+    height_m:
+      source: declared
+      unit: m
+      value: 0.07
+    mass_kg:
+      source: declared
+      unit: kg
+      value: 0.15
+    shape:
+      source: declared
+      unit: ''
+      value: cylinder
+    width_m:
+      source: declared
+      unit: m
+      value: 0.035
+schema: collection-task-inputs/1
+source: object catalogue (object library v1, shared objects) and the bench plan
+version: 1.0.0

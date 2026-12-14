@@ -1,0 +1,131 @@
+# Memory-aware parameter selection configuration
+# (grasping_control.memory.selection_config; 05A).
+#
+# Declared BEFORE any tuning or comparative experiment.
+#
+# Version 1.0.0 (05B C13), status: provisionally_frozen, PENDING FINAL
+# EXPERIMENT APPROVAL. Declared for the memory-aware comparative experiment
+# with NO tuning: every gate, weight, scale, radius and bound below is the
+# 0.5.0 value, unchanged (min_similarity 0.75, min_coverage 0.70,
+# min_confirmed_successes 3, k 5, initial_effort_band +-20 %). The only
+# parameter a recommendation may change remains the initial effort
+# (constraints.bounded). Its SHA-256 is recorded in
+# docs/architecture/memory-aware-experimental-protocol.md; any change to
+# this file needs a new version and the project owner's approval.
+#
+# similarity: the approved structured similarity (05A C11).
+#   weights          approved shares, summing to 1: grip width 25 %, mass 20 %,
+#                    surface friction 20 %, shape 15 %, expected external
+#                    load 10 %, material 5 %, category 5 %
+#   attributes       how each is compared:
+#     numeric        max(0, 1 - |query - past| / scale), same unit only
+#     categorical    1 if equal, 0 otherwise
+#     expected_load  magnitude compared numerically (scale) only when the
+#                    declared directions are equal; different directions: 0
+#   scales           PROVISIONAL engineering values, not tuned and not
+#                    user-approved thresholds: a difference of one scale
+#                    gives similarity 0. Grip width 0.04 m (about the span
+#                    between the declared small and large categories), mass
+#                    0.2 kg, friction coefficient 0.6, load 10 N.
+#   Missing information (unavailable on either side) scores 0 and keeps its
+#   weight in the denominator; coverage is the compared share of the weight.
+#   Only attributes known before the grasp are compared: the contact
+#   aperture and the measured load are measured during the trial.
+#
+# retrieval: the number of compatible experiences retrieved (top k).
+#
+# eligibility: the approved gates (05A C14). A retrieved experience supports
+#   memory only with similarity >= min_similarity, coverage >= min_coverage,
+#   a confirmed success, valid observations, compatible hardware and an
+#   initial effort within +-initial_effort_band of the frozen adaptive
+#   baseline (and its effort range). Memory is active with at least
+#   min_confirmed_successes independent supporting trials among the top k.
+#   Gates, not safety guarantees.
+#
+# selection: how one observed successful parameter tuple is chosen (05A C15).
+#   method           similarity_weighted_medoid: among the supporting trials,
+#                    the tuple c minimising cost(c) = sum_j s_j * d(c, j),
+#                    s_j the similarity of trial j to the query (j = c
+#                    included, at distance 0). The result is always a tuple
+#                    some trial actually ran; values are never averaged.
+#   distance_scales  d(a, b) = mean over the recommendable parameters p of
+#                    |a_p - b_p| / (scale_p * |baseline_p|): each difference
+#                    in units of a share of the frozen baseline's own value,
+#                    so parameters in different native units are comparable.
+#                    PROVISIONAL engineering values (0.20 = the approved
+#                    initial effort band), not tuned.
+#   Ties (cost within 1e-9): higher own similarity, then the more recent
+#   trial (finished later), then the smaller experience id.
+#
+# negative_evidence: comparable failures and conflicts (05A C16).
+#   conflict_radius  PROVISIONAL: a comparable confirmed failure, or a
+#                    comparable trial with unresolved conflicting evidence,
+#                    whose tuple is within this distance (the selection
+#                    distance above) of the selected tuple puts the evidence
+#                    in conflict; memory then falls back to the baseline.
+#                    0.20 = one parameter one full scale away, or every
+#                    parameter 4 % of the baseline away. Failures farther
+#                    away are recorded as cautionary only: no cause is
+#                    assumed, so they neither block nor steer the choice.
+#   Indirect negative evidence is advisory and recorded only.
+#
+# constraints: what a recommendation may change (05A C17).
+#   bounded          the recommendable parameters with an APPROVED bound.
+#                    Only the initial effort has one: within
+#                    +-initial_effort_band of the frozen baseline and within
+#                    the baseline's effort range, in its native unit. Every
+#                    other parameter (opening aperture, approach speed,
+#                    closing speed, target holding effort, and the
+#                    non-recommendable approach margin) retains the baseline
+#                    value. A selected tuple that differs from the baseline
+#                    in an unbounded parameter, or exceeds a bound, is
+#                    rejected whole (never clipped: a clipped tuple was never
+#                    run), and the decision falls back to the baseline.
+#   Safety limits, adjustment budgets, recovery and deadlines are not
+#   parameters here and are never changed.
+#
+schema: memory-selection-config/1
+version: 1.0.0
+status: provisionally_frozen
+
+similarity:
+  weights:
+    grip_width_m: 0.25
+    mass_kg: 0.20
+    friction: 0.20
+    shape: 0.15
+    expected_load: 0.10
+    material: 0.05
+    category: 0.05
+  attributes:
+    grip_width_m: {kind: numeric, context: object, unit: m, scale: 0.04}
+    mass_kg: {kind: numeric, context: object, unit: kg, scale: 0.2}
+    friction: {kind: numeric, context: object, unit: '1', scale: 0.6}
+    shape: {kind: categorical, context: object}
+    expected_load: {kind: expected_load, context: environment, unit: N, scale: 10.0}
+    material: {kind: categorical, context: object}
+    category: {kind: categorical, context: object}
+
+retrieval:
+  k: 5
+
+eligibility:
+  min_similarity: 0.75
+  min_coverage: 0.70
+  min_confirmed_successes: 3
+  initial_effort_band: 0.20
+
+selection:
+  method: similarity_weighted_medoid
+  distance_scales:
+    open_aperture_m: 0.20
+    approach_speed: 0.20
+    contact_speed: 0.20
+    initial_effort: 0.20
+    hold_effort: 0.20
+
+negative_evidence:
+  conflict_radius: 0.20
+
+constraints:
+  bounded: [initial_effort]

@@ -366,6 +366,7 @@ class ConventionalController:
             retries=trial.retries,
             errors=tuple(trial.errors),
             provenance=provenance,
+            declarations=trial.context.declarations(),
         )
         return ConventionalTrial(record, selection, tuple(trial.snapshots), tuple(trial.evidence))
 

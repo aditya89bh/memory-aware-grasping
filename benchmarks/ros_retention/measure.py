@@ -421,9 +421,17 @@ def run_scenario(
 
 @contextmanager
 def simulation(
-    gripper: str, object_name: str, log: Path, support: str = 'free'
+    gripper: str,
+    object_name: str,
+    log: Path,
+    support: str = 'free',
+    arguments: Sequence[str] = (),
 ) -> Iterator[subprocess.Popen[bytes]]:
-    """Launch the gripper, gateway and evaluator tools; stop them afterwards."""
+    """
+    Launch the gripper, gateway and evaluator tools; stop them afterwards.
+
+    ``arguments`` are extra ``name:=value`` launch arguments (none by default).
+    """
     with log.open('ab') as stream:
         process = subprocess.Popen(
             [
@@ -435,6 +443,7 @@ def simulation(
                 f'object:={object_name}',
                 'evaluator_tools:=true',
                 f'support:={support}',
+                *arguments,
             ],
             stdout=stream,
             stderr=subprocess.STDOUT,

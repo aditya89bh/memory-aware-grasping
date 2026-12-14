@@ -1,0 +1,606 @@
+# Outcome sensing investigation
+
+Engineering assignment 05B, work package A. Branch
+`engineering/outcome-confirmation-and-experimental-readiness`.
+
+This page investigates how a grasp trial's **physical outcome** could be
+established by a sensor that is independent of the grasp policy and of
+the evaluator, so that it can act as a `task_level` source of
+`outcome-confirmation/1` (05A C05). It is an investigation and a
+recommendation, **not** an approved design. Any sensor prototype built
+from it is experimental, isolated from production decisions and disabled
+by default until approved.
+
+## 1. Sensing requirements (C01)
+
+### 1.1 The test and its phases
+
+Every trial follows the scenario-v2 retention test (stationary gripper,
+fingers closing horizontally at the grasp height; see
+[experimental methodology](experimental-methodology-hardening-results.md)):
+
+| Phase | What happens | Who knows it happens |
+|---|---|---|
+| rest | the object stands on the anchored support between the open fingers | the test bench (it placed the object) |
+| grasp | the policy closes and settles | the application (its own commands) |
+| support removal | the support is moved away; only the fingers hold the object | the test bench |
+| load | a load is applied to the object for 1 s (down 2.5, 5 or 10 N, or lateral 2.5 N along x) | the test bench |
+| after the load | 0.5 s with no load | the test bench |
+
+The phase boundaries are **task events**: a real test bench or downstream
+task removes the support and applies the load itself, so it knows when.
+They are not hidden simulator state, and a confirmation source may use
+them. Nothing else about the trial (object pose, contacts, the
+evaluator's measurements or labels) may be used.
+
+The gripper is fixed to the world in every scene. A sensor fixed to the
+world therefore measures motion **relative to the hand** without needing
+the gripper's pose.
+
+Closing directions differ: the Franka fingers close along **y** (pads at
+±y), the Robotiq pads along **x** (pads at ±x). The object faces that no
+finger covers are ±x for Franka and ±y for Robotiq, and the underside for
+both once the support is removed.
+
+### 1.2 The outcomes to be established
+
+| Outcome | Definition used here | Minimum information |
+|---|---|---|
+| **presence** | something occupies the grasp volume between the fingers | one measurement that distinguishes "object surface where the object should be" from "no object" at a known time |
+| **retention under a load** | the object is present from the start of support removal to the end of the post-load period, **and** stays within the task's displacement tolerance of where it was held | presence over the whole interval (no gap longer than the fastest loss), plus displacement relative to a reference taken while the object was still supported or just held, in every direction the load can move it |
+| **loss** | the object leaves the grasp volume | presence turning to absence, with the time it happened (to attribute it to a phase) |
+| **excessive displacement** | the object is still held but moved beyond the tolerance | a displacement measurement whose uncertainty is well below the tolerance, along the directions the object can move |
+| **uncertain or invalid** | the measurements cannot support either conclusion | per-sample validity (no return, out of range, occluded, saturated, dropped), coverage of every phase, calibration identity, and an uncertainty that can be compared with the tolerance |
+
+**Presence is not retention, and retention is not acceptable
+displacement.**
+
+- The finger positions already show presence (fingers short of the closed
+  stop, 04A section D): on development data this agrees with criterion v2
+  on 363 of 364 retained/not-retained calls. But a Robotiq 25 mm cylinder
+  displaced 56 mm by the load and still held was called present. Presence
+  says nothing about where the object is.
+- An object can be held throughout and still have moved too far: the
+  Robotiq 40 mm sphere is lifted 21 mm by the closing fingers and held
+  there (`excessive_displacement`). Retention without a displacement
+  bound would confirm it as a success.
+- An object can be absent from the grasp volume without falling (pushed
+  out sideways and wedged on a finger); "not present" and "fell" are
+  different claims.
+
+### 1.3 Quantitative requirements
+
+From the task tolerance, the phase durations and the development data:
+
+| Requirement | Value | Reason |
+|---|---|---|
+| displacement tolerance (task) | 5 mm | the retention tolerance the project declared before any experiment (03B, `evaluator-retention/1`) for a downstream task. A task requirement, not a value fitted to sensor data |
+| measurement uncertainty | ≤ 0.5 mm (1σ ≤ 0.25 mm) along each measured axis | an order of magnitude below the tolerance, so that a guard band of a few σ leaves most of the range decidable |
+| range of displacements to measure | about ±60 mm before "absent" | development losses fall > 76 mm; held displacements reach 56 mm |
+| sampling | ≥ 50 Hz | a dropped object falls the 50 mm "lost" distance in about 0.1 s (free fall); a gap longer than 0.1 s could miss when a loss started, although its end state is still seen |
+| latency | known and bounded (≤ 50 ms) | the source must align samples with task events; latency only shifts samples, it is not part of the decision |
+| coverage | every phase sampled, with no gap > 0.1 s | an unobserved phase cannot be confirmed |
+| reference | a measurement while the object rests on the support before the grasp | displacement is relative to where the task placed the object |
+
+The tolerance applies to the object's displacement relative to the hand.
+Rotation is only constrained indirectly (a tilted object moves its
+surfaces).
+
+### 1.4 What a physically plausible independent sensor can and cannot establish
+
+A **physically plausible independent sensor** is a device that could be
+bought and mounted on a real test bench, measures a physical quantity of
+the object (a surface position, a weight, a light path), has a datasheet
+range, resolution, noise and rate, and is neither part of the grasp
+policy nor of the evaluator. In simulation it is a model: it may read the
+simulated world **only** through a declared measurement model (ray cast,
+force sensor) with explicit noise, resolution, rate, latency and range,
+and its output is all the application side ever sees.
+
+It **can** establish:
+
+- presence or absence of a surface on its measurement path;
+- displacement of that surface along its measurement axis, within its
+  resolution and range;
+- the time of a change, within its sampling period and latency;
+- whether a measurement is valid (return received, within range,
+  calibration known).
+
+It **cannot** establish:
+
+- why a failure happened (grasp, load or bench); a task-level failure
+  whose cause may lie outside the grasp is `ambiguous` (05A C05);
+- motion it does not observe: displacement along an unmeasured axis,
+  rotation about its own axis, sliding of a surface that keeps the same
+  distance (a flat face moving parallel to itself);
+- contact forces, which finger holds the object, or slip that has not yet
+  moved a surface;
+- anything while it is occluded, out of range or without a return;
+- the **evaluator's** quantity: criterion v2 measures the object's
+  centre in three dimensions from simulator ground truth. A surface
+  sensor measures something different, so disagreement is expected and
+  must be reported, not tuned away.
+
+**Independence in simulation.** Every simulated sensor ultimately reads
+the same simulated physics as the evaluator; this cannot be avoided.
+Independence here means: a separate measurement model with its own
+limitations (a ray to the nearest surface, not the object's centre), its
+own code path (no import of evaluator modules, no evaluator topic), its
+own versioned criterion defined from the task tolerance and the sensor's
+uncertainty, and no use of evaluator labels except for offline
+assessment.
+
+**Isolation from production.** Sensor observations go to a confirmation
+source (a `task_level` monitor), never to a controller, the gateway or the
+memory advisor. Its confirmations enter the experience store only under a
+confirmation policy that explicitly authorises that source; production
+policies authorise none until the source is approved.
+
+## 2. Optical sensing (C02)
+
+### 2.1 Candidates
+
+| Candidate | What it measures | Typical class characteristics (to verify against a chosen datasheet) |
+|---|---|---|
+| fixed optical **presence** sensor (through-beam or diffuse light barrier) | one bit: is the light path interrupted | switching response about 1 ms; no distance; hysteresis; a dark or transparent object may not switch it |
+| **laser displacement** sensor (triangulation, single point) | distance to the first surface on the beam, along the beam | measuring ranges of tens of millimetres around a standoff of 50–150 mm; repeatability of micrometres to tens of micrometres; linearity about ±0.1 % of the range; spot of about 0.1–1 mm; internal sampling in the kHz range; returns lost on dark, transparent or mirror-like surfaces and at steep incidence |
+| **camera** tracking (future) | object pose from images | full pose with occlusion handling; needs intrinsic and extrinsic calibration, lighting, segmentation or markers and a pose estimator: a perception pipeline, out of scope here |
+
+### 2.2 Geometry study
+
+`benchmarks/outcome_sensing/optical_geometry.py` (result
+`results/outcome_sensing/optical_geometry.json`) places ideal beams
+(MuJoCo `rangefinder`: a ray from a world-fixed site to the nearest geom
+of another body) in the evaluation scenes of both grippers, for the 15
+development objects of scenario set v2 (no reserved object is read). It is
+kinematic: objects at rest, displaced by 2 and 5 mm along each axis, or
+removed, and the fingers swept over their whole range without an object.
+No noise: this is the best the geometry allows.
+
+| Beam (per gripper) | Returns at rest | Axes whose 5 mm shift changes the reading (objects of 15) | Reading with no object | Gripper in the beam |
+|---|---|---|---|---|
+| **below, offset**: from the floor (z = 20 mm), 10 mm off the support axis along the free axis, upward | 15 / 15 both | z: 15 / 15; x or y: only curved bottoms (sphere 1–2 objects) | Franka: the hand, 164 mm; Robotiq: the base, 183 mm | Franka never; **Robotiq pads at 106.6 mm when closed empty** |
+| below, on axis | 15 / 15 (it reads the support until the support is removed) | z only | 92–118 mm (the support) | as above |
+| **side, free axis**: horizontal at the grasp height along −x (Franka) or −y (Robotiq) | 15 / 15 both | the free axis: 15 / 15; the closing axis: 10–11 (curved faces, under 1 mm); z: only the sphere | no return (−1) | Franka never; **Robotiq pads at 89 mm when closed empty** |
+| side, 20 mm lower | 15 / 15 | as the side beam | no return, or a lower part of the gripper | as the side beam |
+
+Findings:
+
+- **Presence.** Every development object returns on both the offset
+  bottom beam and the free-side beam at rest; with the object gone the
+  side beam has no return and the bottom beam reads the gripper far above
+  the object. Presence is observable.
+- **Displacement per axis.** The bottom beam measures vertical
+  displacement exactly (a 5 mm drop reads 5.0 mm) for every object; the
+  side beam measures displacement along the free axis exactly. Neither
+  measures motion along the **closing axis** on flat faces, and neither
+  measures rotation. Motion along the closing axis needs the fingers
+  themselves to move (or the object to rotate between them), which the
+  finger positions already show.
+- **Occlusion.** With an object held, the fingers are at the object's
+  sides and never between a beam and the measured surface. With the
+  Robotiq gripper **closed and empty**, the pads cross both beams at
+  nearly the distance a small object's surface had (bottom 106.6 mm
+  against 108.0 mm for the 30 mm cylinder; side 89 mm against 85 mm). A
+  final reading alone therefore cannot distinguish "held" from "lost
+  during the grasp, pads closed" on Robotiq. The loss itself is visible
+  while it happens (the surface leaves the beam or moves by tens of
+  millimetres for about 0.1 s), so a criterion must use the **whole time
+  series**, sampled fast enough to catch that transient, not only the end
+  state. This is a limitation to validate, not to assume away.
+- **Support.** A beam on the support axis is blocked by the support until
+  it is removed; the offset beam is clear of it (support radius 8 mm,
+  smallest development object radius 12.5 mm, placement offsets ≤ 2 mm).
+
+### 2.3 Resolution, sampling, noise, placement and calibration
+
+- **Resolution and noise.** The class's repeatability is far below the
+  0.25 mm (1σ) requirement; linearity and surface effects (curvature,
+  colour, spot size on an edge) dominate. A conservative model is a
+  Gaussian noise of 0.05 mm (1σ) and 0.01 mm quantisation, plus an
+  explicit dropout probability for lost returns.
+- **Sampling.** Internal rates are in the kHz range; what matters is the
+  rate delivered to the monitor. 100 Hz gives about ten samples of a
+  50 mm fall.
+- **Latency.** A few milliseconds in the sensor plus transport; it shifts
+  samples relative to task events and must be bounded and recorded, not
+  corrected by the criterion.
+- **Placement.** Fixed to the bench, not to the gripper or the support:
+  one beam upward from below, offset along the axis no finger covers; one
+  horizontal along that axis at the grasp height. The Franka and Robotiq
+  benches differ (their closing axes differ).
+- **Calibration.** The sensor's own range calibration (datasheet), its
+  mounting pose on the bench (verified with a gauge block of known
+  height and position), and a per-trial zero: the reading while the
+  object rests on the support before the grasp. The calibration has a
+  version that every observation carries.
+- **Occlusion and unavailable measurements.** A reading of no return or
+  out of range is an invalid sample, never a distance. A beam blocked by
+  the support (on-axis) is unusable until the support is removed.
+
+### 2.4 Simplest useful optical candidate
+
+**Two single-point laser displacement sensors per bench**: the offset
+bottom beam (vertical displacement, presence, loss) and the free-side
+beam (displacement along the free axis, presence). One beam alone misses
+a whole axis of displacement (the bottom beam cannot see the lateral load
+on Franka; the side beam cannot see a vertical slip). A presence-only
+light barrier cannot establish displacement at all, so it cannot confirm
+retention within a tolerance; it would only corroborate loss. A camera is
+the future alternative when full pose or rotation is required.
+
+## 3. Load-based sensing (C03)
+
+Analysis from the scenes' masses and the scenario loads; no load sensor
+was simulated. Development objects weigh 0.05–0.30 kg (0.49–2.94 N); the
+scenario loads are 2.5, 5 and 10 N downward and 2.5 N lateral; the
+simulated grippers weigh 0.76 kg (Franka hand, 7.5 N) and 1.05 kg
+(Robotiq 2F-85, 10.3 N).
+
+### 3.1 Candidates
+
+| Candidate | What it measures | In simulation |
+|---|---|---|
+| **gripper mount** force/torque (between the bench and the gripper) | the total wrench the gripper transmits: its own weight, the object's weight and any external load on the object, while the gripper holds it | MJCF `force`/`torque` sensors on a site at the gripper root, exposed by mujoco_ros2_control as a ros2_control sensor (`force_torque_sensor_broadcaster`); 03C proposal 5 |
+| **support** load cell (under the support) | the part of the object's weight the support still carries | `force` sensor on the support body |
+| **catch fixture** load cell (a tray under the grasp point) | the weight of whatever lies on the tray | a static tray body with a `force` sensor |
+| **object weight** (bench scale before and after) | the object's mass, once | a declaration or a single measurement |
+
+Load cells of the needed range (a few to tens of newtons) resolve
+milli-newtons; their limitations are drift, temperature, creep, and
+vibration of the structure they are mounted on.
+
+### 3.2 What each can establish
+
+- **Mount force/torque.** With the object held and static, every force
+  on the object reaches the mount through the fingers, so the mount reads
+  gripper weight + object weight + external load. When the object is lost
+  the reading drops by the object's weight (and the load stops acting on
+  the gripper). It therefore shows **presence of a carried load** and
+  **loss**, with a step of 0.5–2.9 N on top of 7.5–10.3 N (5–40 %),
+  easily resolved.
+- **Support load cell.** Before removal it shows whether the grasp took
+  the object's weight off the support (a lift or a weight transfer).
+  After removal it reads nothing, whatever happens.
+- **Catch fixture.** Shows that something of the object's weight landed
+  on the tray, after it landed.
+- **Object weight.** Calibrates the expected steps; establishes nothing
+  about the trial.
+
+### 3.3 Cases a load measurement cannot distinguish
+
+1. **Held but displaced.** A static object held 20 mm lower, rotated, or
+   slid along the pads loads the mount exactly as one held in place: in
+   equilibrium the transmitted force does not depend on where the object
+   sits between the fingers. The Robotiq 25 mm cylinder held after a 56 mm
+   displacement, and the Robotiq 40 mm sphere lifted 21 mm by the fingers,
+   both read as perfectly retained. **Load sensing cannot establish
+   acceptable displacement.**
+2. **Slip during the load.** While the object slides, the friction force
+   still transmits the load; the mount sees at most a transient while the
+   object accelerates. A slow slip is invisible; a fast one is
+   indistinguishable from vibration without a model of the structure.
+3. **Lateral load.** The 2.5 N lateral load is transmitted whether the
+   object is held in place or has rotated against a pad.
+4. **Object resting on the fixture or the floor and on a finger.** A
+   partly fallen object shares its weight between the gripper and the
+   tray (or floor): the mount and the tray each read a fraction, and the
+   split says nothing about where it is.
+5. **Loss that the tray does not catch.** An object ejected sideways or
+   bouncing off the tray reads as "nothing on the tray", which looks like
+   retention.
+6. **Contact between the fingers.** On a closed empty gripper the mount
+   reads only the gripper; the pad-to-pad squeeze is internal and
+   invisible to the mount. This is correct (no object) but must not be
+   mistaken for evidence about the grasp.
+7. **During the load itself.** The external load is applied to the object
+   by the bench, so the mount reads it only while the object is held; a
+   loss during the load and a held object differ, but a held object that
+   moved too far does not.
+
+### 3.4 Relation to retention
+
+Load sensing answers "is the gripper carrying the object (or something
+of its weight)?" That is **presence of a carried load**, the same class
+of evidence the finger positions already give (04A): it can confirm a
+loss, but never a success within a displacement tolerance. It is also
+less independent of the grasp than an optical sensor: the mount is part
+of the gripper's own load path. It is useful as corroboration of loss
+and as the cheapest add-on on real hardware (many arms estimate the
+external wrench at the flange), not as the confirmation of retention.
+
+## 4. Recommendation (C04)
+
+### 4.1 Comparison
+
+| | Optical: two laser displacement beams | Load: mount force/torque (+ catch tray) |
+|---|---|---|
+| Physical plausibility | high: standard bench sensors, fixed mounts, datasheet characteristics | high: standard load cells; mount F/T is a common add-on |
+| Observability: presence | yes (both beams) | yes (carried load) |
+| Observability: loss | yes, with the time it happened | yes (mount step; tray after landing) |
+| Observability: displacement within 5 mm | **yes** along z and the free axis; not along the closing axis, not rotation | **no** (section 3.3) |
+| Implementation complexity (simulation) | low: MuJoCo `rangefinder` sites in the scene, published by the installed `RangefinderLidarPlugin`, plus a sensor-model node for noise, rate, latency and validity | moderate: an MJCF force sensor, a ros2_control sensor interface and a broadcaster, a gravity model of the gripper |
+| Hardware transferability | a bench with two brackets per gripper; per-gripper placement because the closing axes differ; surface finish of real objects matters | the mount sensor transfers to any bench or arm; tray placement is bench-specific |
+| Failure modes | lost returns (dark, transparent, specular, steep surfaces), occlusion by an empty Robotiq closure near the object's reference distance (section 2.2), unmeasured axis and rotation, misalignment | drift, vibration, weight shared with fixtures, uncaught losses, no displacement information |
+| Evidence reliability for confirmation | direct evidence of surface position: can confirm success within the tolerance along the measured axes, and failure | direct evidence of loss only; a success confirmation would be presence, not retention |
+| Independence from the evaluator | separate measurement (surface along a ray, not the object centre), separate code path and criterion | separate measurement, but part of the gripper's own load path |
+
+### 4.2 Minimum viable sensing configuration (recommended, experimental)
+
+1. **Two single-point laser displacement sensors per gripper bench**,
+   fixed to the bench:
+   - **bottom beam**: upward from 20 mm above the floor, 10 mm off the
+     support axis along the free axis (Franka x, Robotiq y);
+   - **side beam**: horizontal at the grasp height along the free axis,
+     100 mm from the grasp point, pointing at it.
+2. **Sensor model** (simulation only): the MuJoCo ray to the nearest
+   surface, then an explicit model of range limits, quantisation,
+   Gaussian noise, dropouts, sampling rate and latency, with a versioned
+   calibration. Applications receive only the modelled observation.
+3. **A task-level confirmation monitor** that receives the sensor
+   observations and the bench's task events (support removed, load
+   applied, load released), applies a versioned criterion defined from
+   the 5 mm task tolerance and the sensor uncertainty, over the **whole**
+   trial, and issues `outcome-confirmation/1` confirmations
+   (`task_level`, criterion `object_retention`). Ambiguous or invalid
+   evidence gives **unknown**, never a guess.
+4. **Load sensing is not part of the minimum configuration.** A mount
+   force/torque sensor is the recommended *corroborating* sensor for loss
+   if a second, physically different channel is later required.
+5. **No camera, no tactile array, no arm, no placement infrastructure.**
+
+### 4.3 Isolation and approval
+
+- The sensors and the monitor are **experimental**: the simulation
+  launches them only with an explicit flag (off by default); the default
+  launch, the evaluator and every frozen result are unchanged.
+- Sensor observations reach only the monitor. No controller, gateway,
+  advisor or production node subscribes to them (checked by a boundary
+  test, as for the evaluator namespace).
+- The monitor's confirmations enter an experience store only under a
+  confirmation policy that names its source explicitly. No production
+  policy names it; memory decisions therefore cannot use it until the
+  project owner approves the source.
+- Criterion v2 and the evaluator are not changed. Evaluator results are
+  used only offline, to assess the sensor and its criterion.
+
+### 4.4 Known limitations of the recommendation
+
+- Displacement along the closing axis and rotation are not measured.
+- The closed empty Robotiq gripper can stand in the beams near a small
+  object's reference distance; detecting such losses depends on the
+  transient (to be validated in C08).
+- Real surfaces (dark, transparent, glossy, deformable objects) are not
+  modelled beyond a dropout probability.
+- Every number of the sensor model is an assumption for this sensor
+  class, not a datasheet of a selected product.
+
+## 5. Experimental prototype (C06)
+
+The recommended configuration is implemented as an experimental,
+disabled-by-default prototype. It is started only with
+`experimental_sensing:=true` (both `simulation.launch.py` and
+`gripper_control.launch.py`, with an object); every other launch is
+unchanged, and the composed scene text without the option is
+byte-identical to before (`test_retention_sensors`).
+
+| Stage | Component | Output |
+|---|---|---|
+| Ray | world-fixed `rangefinder` sites in the scene (`grasping_simulation.retention_sensors.BEAMS`), published by mujoco_ros2_control's `RangefinderLidarPlugin` (`config/bench_sensor_plugins.yaml`) | ideal distance on `/sensor_model/raw/<beam>`, read only by the sensor model |
+| Sensor model | `bench_laser_sensor_model` node (`retention_sensor_node`, `LaserModel`) | `grasping_interfaces/msg/SensorObservation` on `/experimental_sensing/<beam>` |
+| Interface | `grasping_control.experimental.outcome.observation` (C05) | validated observation records |
+
+Sensor model `laser-displacement-model/1`, calibration
+`bench-laser-calibration/1`. Every value is a declared assumption for this
+sensor class, not a datasheet:
+
+| Property | Assumption |
+|---|---|
+| Measuring range | 50-150 mm; outside it `out_of_range`, no surface `no_return` |
+| Noise | 0.05 mm, Gaussian, independent per sample |
+| Resolution | 0.01 mm output quantisation |
+| Linearity | +/-0.1 mm smooth systematic error over the span |
+| Dropouts | 0.5 % of samples, independent |
+| Sampling | 100 Hz delivered (simulation time) |
+| Latency | 5 ms from measurement to publication; samples keep their measurement time |
+| Occlusion | physical: the ray reports whatever surface it meets first (fingers, support, gripper behind a lost object); not filtered or corrected |
+| Reported uncertainty | 0.076 mm (1 sd: noise, quantisation and linearity combined) |
+
+Noise is generated per run and per sensor from a recorded seed
+(`sensing_seed`), so a run's observations are reproducible.
+
+Checks at rest, cylinder_d30, both grippers (unit test, compiled scene):
+the side beam reads 85 mm (100 mm standoff minus the 15 mm radius) and the
+bottom beam the object base minus 20 mm (Franka 97 mm, Robotiq 108 mm).
+A live launch (Franka, anchored support) published valid observations on
+both beams at about 90 Hz of wall-clock time (the simulation ran slightly
+slower than real time). The raw ray topic had exactly one subscriber, the
+sensor model.
+
+No evaluator label, criterion v2 field or simulator state other than the
+ray is used. The prototype is not an approved confirmation source.
+
+## 6. Independent retention criterion (C07)
+
+`grasping_control.experimental.outcome.criterion`, version
+`bench-laser-retention/1`, outputs `success`, `failure` or `unknown` from
+the bench observations and the bench's task events only. Its parameters
+are declared, not fitted:
+
+| Parameter | Value | Source |
+|---|---|---|
+| tolerance | 5 mm | task tolerance declared in 03B |
+| guard band | 3 standard uncertainties | decision confidence; with the model's 0.076 mm the band is about 0.3 mm |
+| persistence | 2 consecutive samples | rejects an isolated sample as proof of failure; a real loss spans many samples at 100 Hz |
+| maximum gap | 0.1 s | C01 coverage requirement |
+| reference | ≥ 5 valid samples at rest before the grasp, sd ≤ 3 u, range margin ≥ tolerance + guard | C01 reference requirement |
+
+Rules, per beam, over support removal to the end of the post-load period:
+a beam is *exceeded* if two consecutive samples clearly exceed the
+tolerance or show the surface leaving the measuring path; it is *within*
+if every valid sample is clearly within it and coverage holds; otherwise
+it is *undecided* (coverage gap, guard band, isolated exceedance). The
+trial is a `failure` if any beam is exceeded, a `success` if every beam is
+within, otherwise `unknown`. Missing or unexpected sensors, calibration or
+unit mismatches, and inconsistent task events give `unknown`. Invalid
+samples (dropouts, uncalibrated) only reduce coverage.
+
+The criterion does not reproduce criterion v2: it measures surface
+distances along two beams, not the object's centre in three dimensions,
+and it cannot see displacement along the closing axis or rotation that
+moves no measured surface. Its agreement with v2 is measured offline in
+C08; the evaluator and criterion v2 are unchanged.
+
+## 7. Bounded development-only validation (C08)
+
+`benchmarks/outcome_sensing/validate.py` runs development trials through
+the full ROS 2 and MuJoCo loop with the bench lasers on
+(`experimental_sensing:=true`), the frozen adaptive controller 1.0.0 and
+a seeded initial effort from the C10 grid per trial. The criterion
+receives only the bench observations and the bench's task events (rest,
+support removal, load window, trial end), recorded by the harness from
+the application's own phase timeline. Criterion v2 runs **offline**, after
+the trial, into separate files (`evaluation_v2.jsonl`,
+`evaluator_offline.jsonl`); nothing it produces reaches the criterion, the
+controller or a store. `analyse_validation.py` compares the two offline.
+
+**Separation.** The development objects of scenario set v2 were split per
+gripper with seed 5081 into `criterion_development` (threshold
+development) and `criterion_validation` (held out from development). The
+criterion parameters (section 6) were declared before either subset ran,
+and the development run changed none of them. The reserved split was not
+run. Data: `results/outcome_sensing/validation/` (observations,
+verdicts, application records, offline v2, launch log, run and analysis
+summaries per subset; the large files gzipped).
+
+**Cases.** Every development scenario of the subset's objects (four loads,
+repetition 0), one empty closure per gripper (the fingers closed 0.25 m
+from the object), and invalid-observation cases made offline from the
+recorded observations: one beam removed, a 0.2 s outage at the start of
+the load, and the stream cut at the end of the load.
+
+### 7.1 Results
+
+Grasp trials, bench verdict against criterion v2 (*positive* = success):
+
+| Subset | Trials | TP | TN | FP | FN | Unknown | v2 invalid, bench failure |
+|---|---|---|---|---|---|---|---|
+| criterion_development | 58 | 52 | 0 | 0 | 0 | 2 | 2 |
+| criterion_validation | 66 | 55 | 7 | 0 | 0 | 0 | 2 |
+
+Per class in the validation subset: retained 55/55 success; excessive
+displacement 6/6 failure (one Franka load displacement of 18 mm, one
+Robotiq grasp displacement of 6.0 mm, four Robotiq sphere grasp
+displacements of 21 mm); lost during grasp 1/1 failure. Invalid placements
+(1 per gripper and subset) were unknown, as required. No disagreement
+with a valid v2 label occurred in either subset: no false success, no
+false failure.
+
+**Disagreements and their physical causes.**
+
+- *Development, 2 unknown on retained trials.* Both were the first Robotiq
+  trial after a launch: the harness's sensor subscriber was not yet
+  receiving, so the reference window had no samples
+  (`reference_insufficient`). The criterion did what it should; the
+  harness now waits for every beam before the first trial
+  (`BenchMonitor.wait_ready`) and the validation subset had none.
+- *Both subsets, 4 trials v2 labels `invalid_evaluation`, bench failure.*
+  v2 refuses to label these because the simulation was non-physical
+  (grasp peak speed 4.7 to 8.2 m/s, joint excursion 0.45 rad). The object
+  did move out of the beams, so the bench reports what it measured. They
+  are excluded from the confusion counts; they show that a failure
+  verdict cannot tell a simulator artefact from a real loss.
+- *Empty closures (2 per subset): unknown.* Without an object in the beams
+  there is no reference; the criterion does not claim success. An empty
+  closure is therefore never confirmed in either direction by this
+  mechanism.
+
+**Invalid observations.** In all three removals of both subsets no
+verdict became success: successes became unknown, failures stayed
+failures (one became unknown when the beam that saw it was removed).
+
+**Latency.** Per trial, the largest delivery delay of an observation:
+median 22 ms (development) and 21 ms (validation), maximum 60 and 104 ms.
+A failure verdict is available from 0 to 0.11 s after support removal
+(median 0) and coincides with v2's failure onset to within 20 ms. A
+success verdict is only available at the end of the trial plus the
+delivery delay.
+
+### 7.2 Limits of this validation
+
+- It is development-only and small: 124 grasp trials, 9 valid v2 failures,
+  of which 4 are one object (a Robotiq sphere) under four loads and 7 are
+  Robotiq. No `lost_during_load` case and no Franka grasp loss occurred.
+  The failure path is therefore only lightly exercised, and the false
+  success rate is bounded only weakly (0 of 9 failures).
+- Agreement with v2 is consistency with a simulator-side reference, not
+  physical accuracy: the bench lasers are a simulated sensor model.
+- Retention between 5 mm along an unmeasured axis (the closing axis) or a
+  rotation that moves no measured surface is not covered by the cases.
+- The mechanism stays experimental and is **not** authorised as a
+  confirmation source (section 4.3).
+
+## 8. Operator-confirmation pilot (C09): awaiting annotation
+
+`benchmarks/outcome_sensing/operator_pilot.py` prepares an independent
+human confirmation pilot. **No human annotation has been made**, and none
+has been simulated: no annotator was available in this work, so the pilot
+is delivered as materials and its status is **awaiting annotation**.
+
+**Recording.** 16 development trials (8 per gripper, 2 per load and
+gripper, from the C08 development objects; seed 5091), each in its own
+launch with the bench lasers and an experimental operator camera
+(`operator_view:=true`: one added scene camera, 480 by 360 pixels, beside
+the hand; `config/operator_view_plugins.yaml` streams only it on
+`/operator_view/color`; it changes no body, joint, actuator or sensor of
+the scene, as a test checks). The trials ran the frozen adaptive
+controller 1.0.0 with a grid effort, as in C08. Frames are stamped with
+the simulation time; the camera delivers 6 to 13 frames per second of
+simulated time, enough to see a drop or a slide of the object, not to time
+it to better than about 0.1 s.
+
+**Package** (`results/outcome_sensing/operator_pilot/package/`), all an
+annotator receives:
+
+- `P01.mp4` ... `P16.mp4`: one video per trial with a caption band (pilot
+  id, elapsed time, bench phase), and a four-frame contact sheet each
+  (rest, grasped, end of load, end of trial);
+- `manifest.json`: pilot ids in shuffled order with the gripper, the load
+  and the file checksums; provenance (commit, harness, seed, "rendered
+  from the simulation") and the criterion;
+- `INSTRUCTIONS.md` (`operator_instructions.md`): the criterion
+  (`operator_visual_retention`: success if the object stays in the hand
+  without visible movement beyond about 5 mm from support removal to the
+  end; failure if it drops, is pushed out or moves further; unknown when
+  unsure, never counted as a success) and how to fill in the form;
+- `annotations_template.csv`: `pilot_id`, `annotator_id`, `outcome`
+  (success, failure, unknown), `observed_failure_phase`, `confidence`,
+  `annotated_at_utc` (the annotator's own timestamp) and `note`.
+
+The package holds no trial id, scenario name, bench verdict or evaluator
+label. The map from pilot id to trial, the application records, the
+offline criterion v2 labels and the bench verdicts are in `sealed/`, which
+the annotator must not be given.
+
+**Ingestion** (`operator_pilot.py ingest <output> annotations.csv`)
+validates every row (the empty template is refused), turns each row into
+an `outcome-confirmation/1` operator confirmation (source
+`operator:<annotator_id>`, criterion `operator_visual_retention`, observed
+at the annotator's timestamp, received at ingestion) in
+`confirmations.jsonl`, and only then opens the sealed files to compute the
+agreement with the bench verdict and criterion v2 (`agreement.json`). The
+confirmations are **not** submitted to any experience database; the
+operator source is not authorised (section 4.3).
+
+**Composition, known from the sealed labels and stated here so the pilot
+is read correctly:** criterion v2 labels 13 trials retained, 1 excessive
+displacement and 2 invalid evaluation (both Franka, non-physical
+simulation). With one valid failure the pilot can measure agreement on
+successes and the operator's unknown rate, not the operator's ability to
+see failures; a pilot that must test that needs more failure trials.
+
+**Provenance note.** The recorded manifest names commit `d296317`; the
+recording ran from a working tree that also held the uncommitted pilot
+harness and operator camera, committed together with the recordings in
+the pilot's commit. The harness now also records whether the tree was
+modified.

@@ -1,0 +1,191 @@
+{
+  "validation": "bench-laser-validation/1",
+  "criterion": {
+    "tolerance_m": 0.005,
+    "guard": 3.0,
+    "persistence": 2,
+    "max_gap_s": 0.1,
+    "reference_min_samples": 5,
+    "reference_max_sd_factor": 3.0,
+    "version": "bench-laser-retention/1"
+  },
+  "criterion_sha256": "b1659e5881704d1fda16128bea11c99f0f300f0d8ebdc589ab86c612169cf95c",
+  "sensor_model": {
+    "range_min_m": 0.05,
+    "range_max_m": 0.15,
+    "noise_sd_m": 5e-05,
+    "resolution_m": 1e-05,
+    "linearity_m": 0.0001,
+    "dropout": 0.005,
+    "rate_hz": 100.0,
+    "latency_s": 0.005,
+    "version": "laser-displacement-model/1"
+  },
+  "calibration": "bench-laser-calibration/1",
+  "subsets": {
+    "franka_hand": {
+      "criterion_development": [
+        "box_s030_h050_m0300_f100",
+        "cyl_s040_h060_m0050_f050",
+        "cyl_s060_h060_m0250_f100",
+        "cylinder_d30",
+        "diag_s030_h050_m0100_f080",
+        "sph_s040_h040_m0100_f080",
+        "tall_s035_h070_m0150_f070"
+      ],
+      "criterion_validation": [
+        "box_s030_h050_m0080_f100",
+        "box_s030_h050_m0300_f050",
+        "box_s050_h050_m0080_f050",
+        "cyl_s025_h060_m0050_f100",
+        "cyl_s040_h060_m0050_f100",
+        "cyl_s040_h060_m0250_f050",
+        "cyl_s060_h060_m0050_f100",
+        "cylinder_d70"
+      ]
+    },
+    "robotiq_2f85": {
+      "criterion_development": [
+        "box_s030_h050_m0080_f100",
+        "box_s050_h050_m0080_f050",
+        "cyl_s040_h060_m0050_f100",
+        "cyl_s060_h060_m0250_f100",
+        "cylinder_d30",
+        "cylinder_d70",
+        "diag_s030_h050_m0100_f080"
+      ],
+      "criterion_validation": [
+        "box_s030_h050_m0300_f050",
+        "box_s030_h050_m0300_f100",
+        "cyl_s025_h060_m0050_f100",
+        "cyl_s040_h060_m0050_f050",
+        "cyl_s040_h060_m0250_f050",
+        "cyl_s060_h060_m0050_f100",
+        "sph_s040_h040_m0100_f080",
+        "tall_s035_h070_m0150_f070"
+      ]
+    }
+  },
+  "objects": [],
+  "subset_seed": 5081,
+  "effort_seed": 5082,
+  "effort_grid": {
+    "franka_hand": [
+      16.0,
+      18.0,
+      20.0,
+      22.0,
+      24.0
+    ],
+    "robotiq_2f85": [
+      2.0,
+      2.25,
+      2.5,
+      2.75,
+      3.0
+    ]
+  },
+  "trials": 58,
+  "launches": [
+    {
+      "gripper": "franka_hand",
+      "object": "box_s030_h050_m0300_f100",
+      "sensing_seed": 3385006589
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s040_h060_m0050_f050",
+      "sensing_seed": 660590194
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s040_h060_m0050_f050",
+      "sensing_seed": 3193348040
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s040_h060_m0050_f050",
+      "sensing_seed": 3377573726
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s060_h060_m0250_f100",
+      "sensing_seed": 2477802958
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cylinder_d30",
+      "sensing_seed": 1199270327
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "diag_s030_h050_m0100_f080",
+      "sensing_seed": 3685919055
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "sph_s040_h040_m0100_f080",
+      "sensing_seed": 2068966116
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "tall_s035_h070_m0150_f070",
+      "sensing_seed": 1266792263
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "box_s030_h050_m0080_f100",
+      "sensing_seed": 1318387865
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "box_s050_h050_m0080_f050",
+      "sensing_seed": 1075753690
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "cyl_s040_h060_m0050_f100",
+      "sensing_seed": 803443288
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "cyl_s060_h060_m0250_f100",
+      "sensing_seed": 172129118
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "cylinder_d30",
+      "sensing_seed": 2875949465
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "cylinder_d70",
+      "sensing_seed": 3230642938
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "diag_s030_h050_m0100_f080",
+      "sensing_seed": 2319375054
+    }
+  ],
+  "problems": [
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_5n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0133765 m is 0.0133765 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0133765 m is 0.0133765 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_2n5: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00993924 m is 0.00993924 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00993924 m is 0.00993924 m beyond the joint range (stop tolerance 0.001 m))"
+  ],
+  "metadata": {
+    "git_commit": "e63db5fc7379973f46760ba3f8d771ba4557fcdb",
+    "python": "3.12.3",
+    "ros_distro": "jazzy",
+    "config_sha256": {
+      "/home/user/maga-mac/ros2_ws/src/grasping_simulation/config/experimental_scenarios_v2.yaml": "da5ca32f54264e1b6a7f32b19bbc407fdbaff16c84fb20ccc658d4bc6bb3237b",
+      "/home/user/maga-mac/ros2_ws/src/grasping_control/config/adaptive_controllers.yaml": "fb8678f0ab15beb6400334c7063a1e15862e1541b36378dba96caeebf8dee6f9"
+    },
+    "seed": 2026,
+    "harness": "benchmarks/outcome_sensing/validate.py",
+    "validation": "bench-laser-validation/1",
+    "subsets": [
+      "criterion_development"
+    ],
+    "role": "application"
+  }
+}

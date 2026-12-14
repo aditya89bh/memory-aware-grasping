@@ -68,7 +68,9 @@ from grasping_control.memory.context import (
 from grasping_control.memory.evidence import Reliability
 from grasping_control.memory.experience import Experience, HardwareConfig, SCHEMA_VERSION
 
-WEIGHTS_VERSION = 'structured-similarity/0'
+# /0.1: grasp-experience/2 has no 'external_load'; its declared expected load
+# direction takes that attribute's place and weight (05A C03).
+WEIGHTS_VERSION = 'structured-similarity/0.1'
 
 # (context, attribute, kind): kind 'exact' or 'numeric'
 ATTRIBUTES = (
@@ -79,7 +81,7 @@ ATTRIBUTES = (
     ('object', 'friction', 'numeric'),
     ('object', 'shape', 'exact'),
     ('environment', 'support', 'exact'),
-    ('environment', 'external_load', 'exact'),
+    ('environment', 'expected_load_direction', 'exact'),
     ('environment', 'execution', 'exact'),
 )
 
@@ -97,7 +99,7 @@ class SimilarityWeights:
             'friction': 0.5,
             'shape': 0.5,
             'support': 0.25,
-            'external_load': 0.25,
+            'expected_load_direction': 0.25,
             'execution': 0.5,
         }
     )

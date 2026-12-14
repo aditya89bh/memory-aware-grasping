@@ -22,6 +22,8 @@
 
 from __future__ import annotations
 
+import re
+
 from experience_fixtures import adaptive_record, conventional_record, SIMULATION
 from grasping_control.memory.conversion import (
     ConversionError,
@@ -56,9 +58,27 @@ LEAKS = (
 def test_no_evaluator_or_scenario_information_reaches_an_experience(make: object) -> None:
     record = make()  # type: ignore[operator]
     assert 'cyl_s040' in record['trial_id']  # the harness named the trial after a scenario
-    text = convert(record, SIMULATION).canonical_json()
+    text = _without_digests(convert(record, SIMULATION).canonical_json())
     for word in LEAKS:
         assert word not in text, word
+
+
+# Content hashes (source_sha256, experience and trial ids) are lowercase hex
+# derived from wall-clock times, so about one record in 600 contains a
+# scenario word such as 'f050' by chance. They carry no scenario
+# information: mask them before searching, and only them.
+_DIGEST = re.compile(r'(?<![0-9a-z])(?:[a-z]+-)?[0-9a-f]{24,}(?![0-9a-z])')
+
+
+def _without_digests(text: str) -> str:
+    return _DIGEST.sub('<digest>', text)
+
+
+def test_masking_digests_cannot_hide_a_scenario_name() -> None:
+    assert _without_digests('"trial-b993db11ff050fc84ad469ed"') == '"<digest>"'
+    assert _without_digests('"c72636f05078440a16c5f5ae73cafe00"') == '"<digest>"'
+    for name in ('cyl_s040_m0250_f050_down_10n', 'f050', 'v2-cyl_s040', 'trial-cyl_s040'):
+        assert _without_digests(f'"{name}"') == f'"{name}"'
 
 
 def test_an_experience_is_traceable_to_its_source_record() -> None:
@@ -143,7 +163,7 @@ def test_undeclared_environment_values_are_refused() -> None:
     with pytest.raises(ConversionError, match='declared'):
         convert(
             adaptive_record(),
-            {'external_load': ContextValue(ContextSource.MEASURED, 'down_10n')},
+            {'measured_load_n': ContextValue(ContextSource.MEASURED, 10.0, 'N')},
         )
 
 

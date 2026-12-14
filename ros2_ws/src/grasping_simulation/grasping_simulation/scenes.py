@@ -30,6 +30,7 @@ the object, so mujoco_ros2_control can load them like any other model.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -188,6 +189,8 @@ def scene_xml(
     actuation: str = 'servo',
     removable_support: bool = False,
     support: str = 'free',
+    bench_sensors: bool = False,
+    operator_view: bool = False,
 ) -> str:
     """
     Return the MJCF text of ``gripper``'s scene with ``object_name`` added.
@@ -195,7 +198,11 @@ def scene_xml(
     With ``removable_support`` the pedestal is a free body (``SUPPORT_BODY``)
     standing on the floor instead of a static geom; its geom keeps the name
     ``pedestal``. ``support`` (one of ``SUPPORTS``) selects how that body
-    behaves.
+    behaves. ``bench_sensors`` adds the EXPERIMENTAL bench lasers
+    (``retention_sensors``): world-fixed sites and rangefinder sensors,
+    which change nothing else in the scene. ``operator_view`` adds the
+    EXPERIMENTAL operator camera (``OPERATOR_CAMERA``, 05B C09), a
+    world-fixed camera with a resolution, for the operator pilot.
     """
     if support not in SUPPORTS:
         raise ValueError(f'unknown support {support!r}; choose one of {list(SUPPORTS)}')
@@ -222,19 +229,68 @@ def scene_xml(
       <geom name="pedestal" type="cylinder" size="{PEDESTAL_RADIUS} {height / 2}"
         mass="{SUPPORT_MASS}" rgba="0.5 0.5 0.5 1"/>
     </body>"""
+    sites, sensors = '', ''
+    if bench_sensors:
+        from grasping_simulation.retention_sensors import mjcf_elements
+
+        sites, sensors = mjcf_elements(gripper)
+        sites = f'\n    {sites}'
+        sensors = f'\n  <sensor>\n    {sensors}\n  </sensor>'
+    visual = ''
+    if operator_view:
+        sites += f'\n    {operator_camera(gripper)}'
+        # Rendering only: the operator sees the scene, not the bench lasers' rays.
+        visual = '\n  <visual>\n    <rgba rangefinder="0 0 0 0"/>\n  </visual>'
     return f"""<mujoco model="{gripper}_{object_name}">
   <include file="{base / scene_file}"/>
   <asset>
     <model name="grasp_object" file="{base / 'objects' / grasp_object.file}"/>
-  </asset>
+  </asset>{visual}
   <worldbody>
     {pedestal}
     <frame pos="0 0 {gripper_scene.grasp_height}">
       <attach model="grasp_object" body="object" prefix=""/>
-    </frame>
-  </worldbody>
+    </frame>{sites}
+  </worldbody>{sensors}
 </mujoco>
 """
+
+
+# EXPERIMENTAL operator camera (05B C09): what a person watching the bench
+# would see, rendered by mujoco_ros2_control's CameraPlugin only with
+# operator_view:=true. Oblique, from the side no finger covers (Franka +x,
+# Robotiq -y), slightly above the grasp point.
+OPERATOR_CAMERA = 'operator_view'
+OPERATOR_CAMERA_RESOLUTION = (480, 360)
+_OPERATOR_CAMERA_OFFSET = {
+    'franka_hand': (0.22, -0.12, 0.07),
+    'robotiq_2f85': (0.12, -0.22, 0.07),
+}
+
+
+def _cross(a: tuple[float, ...], b: tuple[float, ...]) -> tuple[float, float, float]:
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def _unit(v: tuple[float, ...]) -> tuple[float, float, float]:
+    norm = math.sqrt(sum(c * c for c in v))
+    return (v[0] / norm, v[1] / norm, v[2] / norm)
+
+
+def operator_camera(gripper: str) -> str:
+    """Return the MJCF element of the operator camera, aimed at the grasp point."""
+    height = GRIPPERS[gripper].grasp_height
+    x, y, z = _OPERATOR_CAMERA_OFFSET[gripper]
+    position = (x, y, height + z)
+    forward = _unit((-x, -y, -z - 0.01))  # towards 10 mm below the grasp point
+    right = _unit(_cross(forward, (0.0, 0.0, 1.0)))
+    up = _cross(right, forward)
+    values = ' '.join(f'{v:.6f}' for v in (*right, *up))
+    width, image_height = OPERATOR_CAMERA_RESOLUTION
+    return (
+        f'<camera name="{OPERATOR_CAMERA}" pos="{" ".join(f"{v:.4f}" for v in position)}" '
+        f'xyaxes="{values}" fovy="40" resolution="{width} {image_height}"/>'
+    )
 
 
 def write_scene(
@@ -245,14 +301,29 @@ def write_scene(
     actuation: str = 'servo',
     removable_support: bool = False,
     support: str = 'free',
+    bench_sensors: bool = False,
+    operator_view: bool = False,
 ) -> Path:
     """Write the composed scene into ``directory`` and return its path."""
     directory.mkdir(parents=True, exist_ok=True)
     suffix = '_removable' if removable_support else ''
     if removable_support and support != 'free':
         suffix += f'_{support}'
+    if bench_sensors:
+        suffix += '_bench_sensors'
+    if operator_view:
+        suffix += '_operator_view'
     path = directory / f'{gripper}_{object_name}_{actuation}{suffix}.xml'
-    text = scene_xml(gripper, object_name, mjcf_dir, actuation, removable_support, support)
+    text = scene_xml(
+        gripper,
+        object_name,
+        mjcf_dir,
+        actuation,
+        removable_support,
+        support,
+        bench_sensors,
+        operator_view,
+    )
     path.write_text(text, encoding='utf-8')
     return path
 

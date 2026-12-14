@@ -86,6 +86,10 @@ CONFIGURATIONS = [
 # cancellation test: a full stroke takes 8 s on both grippers
 # (config/grippers.yaml). The servo backend accepts no speed; its position
 # actuator closes the Robotiq to 90 % of the stroke 0.25 s after acceptance.
+# Share of the stroke the fingers must have moved before the controller is
+# deactivated, and how long to wait for it (wall time).
+MOVED_FRACTION = 0.05
+START_TIMEOUT = 5.0  # s
 SLOWEST = {'franka_hand': 0.005, 'robotiq_2f85': 0.1}
 SERVO_NINETY_PERCENT = 0.25  # s after acceptance, measured
 # Tolerances on the final position after recovery (native units).
@@ -312,12 +316,25 @@ class TestCancellationRecovery(unittest.TestCase):
         self._assert_recovered(system, opened)
 
     def test_controller_lost_during_execution(self, system: str, actuation: str) -> None:
-        _, opened, closed = self._limits(system)
+        joint, opened, closed = self._limits(system)
         self._open(system)
         count = len(self.outcomes)
+        before = self._position(joint)
         handle = self._start(closed)
-        self._settle(0.05)
         started = time.monotonic()
+        # Deactivate the controller once the fingers move, i.e. once the
+        # controller executes the goal. A fixed wait (0.05 s) was not enough
+        # on a CPU-starved host: the gateway first sets the effort limit
+        # through the simulator's parameter service, which took up to 0.75 s
+        # there, so the controller was deactivated before it had the
+        # trajectory and the test measured a rejection, not a loss (05B C18).
+        moved = MOVED_FRACTION * abs(closed - opened)
+        self.assertTrue(
+            spin_until(
+                self.node, lambda: abs(self._position(joint) - before) > moved, START_TIMEOUT
+            ),
+            f'the fingers did not start moving within {START_TIMEOUT} s',
+        )
         self._switch([], ['gripper_controller'])
         # The loss is reported promptly once the controller is deactivated:
         # measured from the switch's completion, not from its request, which

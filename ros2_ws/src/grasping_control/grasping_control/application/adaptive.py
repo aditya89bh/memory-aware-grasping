@@ -298,6 +298,26 @@ class AdaptiveController:
         self._clock = clock
         self._on_transition = on_transition
 
+    def with_config(self, config: AdaptiveConfig) -> AdaptiveController:
+        """
+        Return a controller like this one running ``config`` (05A C19).
+
+        Same session, calibrations, adjustment transport, classifier, clocks
+        and observer; used for one trial whose initial parameters a
+        memory-aware decision changed. Limits, budgets, deadlines and
+        recovery are whatever ``config`` states.
+        """
+        return AdaptiveController(
+            self.session,
+            config,
+            self.calibrations,
+            self.adjuster.transport,
+            self.classifier,
+            self._sleep,
+            self._clock,
+            self._on_transition,
+        )
+
     def describe(self) -> PolicyDescription:
         """Return the policy's kind and the configuration's provenance (C12)."""
         return PolicyDescription(
@@ -858,6 +878,7 @@ class AdaptiveController:
             Stamp.now(),
             errors=tuple(run.errors),
             provenance=provenance,
+            declarations=run.context.declarations(),
         )
         return AdaptiveTrial(
             record,
@@ -889,6 +910,7 @@ def _parameters_record(
         'contact_speed': parameters.contact_speed.value,
         'speed_unit': parameters.contact_speed.unit,
         'effort': effort,
+        'hold_effort': parameters.hold_effort.value,  # the target holding effort
         'effort_unit': parameters.contact_effort.unit,
         'effort_quantity': parameters.contact_effort.quantity,
     }

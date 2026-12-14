@@ -1,0 +1,188 @@
+{
+  "validation": "bench-laser-validation/1",
+  "criterion": {
+    "tolerance_m": 0.005,
+    "guard": 3.0,
+    "persistence": 2,
+    "max_gap_s": 0.1,
+    "reference_min_samples": 5,
+    "reference_max_sd_factor": 3.0,
+    "version": "bench-laser-retention/1"
+  },
+  "criterion_sha256": "b1659e5881704d1fda16128bea11c99f0f300f0d8ebdc589ab86c612169cf95c",
+  "sensor_model": {
+    "range_min_m": 0.05,
+    "range_max_m": 0.15,
+    "noise_sd_m": 5e-05,
+    "resolution_m": 1e-05,
+    "linearity_m": 0.0001,
+    "dropout": 0.005,
+    "rate_hz": 100.0,
+    "latency_s": 0.005,
+    "version": "laser-displacement-model/1"
+  },
+  "calibration": "bench-laser-calibration/1",
+  "subsets": {
+    "franka_hand": {
+      "criterion_development": [
+        "box_s030_h050_m0300_f100",
+        "cyl_s040_h060_m0050_f050",
+        "cyl_s060_h060_m0250_f100",
+        "cylinder_d30",
+        "diag_s030_h050_m0100_f080",
+        "sph_s040_h040_m0100_f080",
+        "tall_s035_h070_m0150_f070"
+      ],
+      "criterion_validation": [
+        "box_s030_h050_m0080_f100",
+        "box_s030_h050_m0300_f050",
+        "box_s050_h050_m0080_f050",
+        "cyl_s025_h060_m0050_f100",
+        "cyl_s040_h060_m0050_f100",
+        "cyl_s040_h060_m0250_f050",
+        "cyl_s060_h060_m0050_f100",
+        "cylinder_d70"
+      ]
+    },
+    "robotiq_2f85": {
+      "criterion_development": [
+        "box_s030_h050_m0080_f100",
+        "box_s050_h050_m0080_f050",
+        "cyl_s040_h060_m0050_f100",
+        "cyl_s060_h060_m0250_f100",
+        "cylinder_d30",
+        "cylinder_d70",
+        "diag_s030_h050_m0100_f080"
+      ],
+      "criterion_validation": [
+        "box_s030_h050_m0300_f050",
+        "box_s030_h050_m0300_f100",
+        "cyl_s025_h060_m0050_f100",
+        "cyl_s040_h060_m0050_f050",
+        "cyl_s040_h060_m0250_f050",
+        "cyl_s060_h060_m0050_f100",
+        "sph_s040_h040_m0100_f080",
+        "tall_s035_h070_m0150_f070"
+      ]
+    }
+  },
+  "objects": [],
+  "subset_seed": 5081,
+  "effort_seed": 5082,
+  "effort_grid": {
+    "franka_hand": [
+      16.0,
+      18.0,
+      20.0,
+      22.0,
+      24.0
+    ],
+    "robotiq_2f85": [
+      2.0,
+      2.25,
+      2.5,
+      2.75,
+      3.0
+    ]
+  },
+  "trials": 66,
+  "launches": [
+    {
+      "gripper": "franka_hand",
+      "object": "box_s030_h050_m0080_f100",
+      "sensing_seed": 2569797862
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "box_s030_h050_m0300_f050",
+      "sensing_seed": 3027955945
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "box_s050_h050_m0080_f050",
+      "sensing_seed": 4190053789
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s025_h060_m0050_f100",
+      "sensing_seed": 2034656947
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s040_h060_m0050_f100",
+      "sensing_seed": 1569448831
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s040_h060_m0250_f050",
+      "sensing_seed": 617077334
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cyl_s060_h060_m0050_f100",
+      "sensing_seed": 2035021023
+    },
+    {
+      "gripper": "franka_hand",
+      "object": "cylinder_d70",
+      "sensing_seed": 639082444
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "box_s030_h050_m0300_f050",
+      "sensing_seed": 1673785494
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "box_s030_h050_m0300_f100",
+      "sensing_seed": 511318402
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "cyl_s025_h060_m0050_f100",
+      "sensing_seed": 2236839703
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "cyl_s040_h060_m0050_f050",
+      "sensing_seed": 744476301
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "cyl_s040_h060_m0250_f050",
+      "sensing_seed": 3980011254
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "cyl_s060_h060_m0050_f100",
+      "sensing_seed": 623505929
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "sph_s040_h040_m0100_f080",
+      "sensing_seed": 325035473
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "object": "tall_s035_h070_m0150_f070",
+      "sensing_seed": 452349036
+    }
+  ],
+  "problems": [],
+  "metadata": {
+    "git_commit": "e63db5fc7379973f46760ba3f8d771ba4557fcdb",
+    "python": "3.12.3",
+    "ros_distro": "jazzy",
+    "config_sha256": {
+      "/home/user/maga-mac/ros2_ws/src/grasping_simulation/config/experimental_scenarios_v2.yaml": "da5ca32f54264e1b6a7f32b19bbc407fdbaff16c84fb20ccc658d4bc6bb3237b",
+      "/home/user/maga-mac/ros2_ws/src/grasping_control/config/adaptive_controllers.yaml": "fb8678f0ab15beb6400334c7063a1e15862e1541b36378dba96caeebf8dee6f9"
+    },
+    "seed": 2026,
+    "harness": "benchmarks/outcome_sensing/validate.py",
+    "validation": "bench-laser-validation/1",
+    "subsets": [
+      "criterion_validation"
+    ],
+    "role": "application"
+  }
+}

@@ -82,8 +82,15 @@ def test_every_trial_record_carries_the_policy_record() -> None:
     assert record['policy'] == {'kind': CONVENTIONAL, 'adjustments': [], 'decisions': []}
 
 
-def test_the_memory_aware_policy_is_not_implemented() -> None:
+def test_only_the_memory_aware_policy_uses_memory() -> None:
+    # 05A C19 implements the memory-aware policy; it, and only it, uses memory.
     with pytest.raises(ValueError, match='not implemented'):
+        PolicyDescription('learned', 's', 'v', 'seed', '', adapts_within_trial=True)
+    with pytest.raises(ValueError, match='memory'):
         PolicyDescription(MEMORY_AWARE, 's', 'v', 'seed', '', adapts_within_trial=True)
     with pytest.raises(ValueError, match='memory'):
         PolicyDescription(ADAPTIVE, 's', 'v', 'seed', '', True, uses_memory=True)
+    with pytest.raises(ValueError, match='memory'):
+        PolicyDescription(CONVENTIONAL, 's', 'v', 'seed', '', False, uses_memory=True)
+    described = PolicyDescription(MEMORY_AWARE, 's', 'v', 'seed', '', True, uses_memory=True)
+    assert described.to_record()['uses_memory'] is True

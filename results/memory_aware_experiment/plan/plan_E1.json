@@ -1,0 +1,635 @@
+{
+ "experiment": "memory-aware-paired-experiment/1",
+ "groups": [
+  {
+   "condition": "E1",
+   "gripper": "franka_hand",
+   "object": "box_s030_h050_m0080_f100",
+   "policies": [
+    "conventional",
+    "adaptive",
+    "adaptive_matched_fixed",
+    "memory_aware"
+   ],
+   "pairs": [
+    "v2/franka_hand/box_s030_h050_m0080_f100/r1/down_5n",
+    "v2/franka_hand/box_s030_h050_m0080_f100/r1/down_2n5",
+    "v2/franka_hand/box_s030_h050_m0080_f100/r1/down_10n",
+    "v2/franka_hand/box_s030_h050_m0080_f100/r1/lateral_2n5",
+    "v2/franka_hand/box_s030_h050_m0080_f100/r2/down_5n",
+    "v2/franka_hand/box_s030_h050_m0080_f100/r2/down_2n5",
+    "v2/franka_hand/box_s030_h050_m0080_f100/r2/down_10n",
+    "v2/franka_hand/box_s030_h050_m0080_f100/r2/lateral_2n5"
+   ]
+  },
+  {
+   "condition": "E1",
+   "gripper": "franka_hand",
+   "object": "box_s030_h050_m0300_f050",
+   "policies": [
+    "conventional",
+    "adaptive",
+    "adaptive_matched_fixed",
+    "memory_aware"
+   ],
+   "pairs": [
+    "v2/franka_hand/box_s030_h050_m0300_f050/r1/down_5n",
+    "v2/franka_hand/box_s030_h050_m0300_f050/r1/down_2n5",
+    "v2/franka_hand/box_s030_h050_m0300_f050/r1/down_10n",
+    "v2/franka_hand/box_s030_h050_m0300_f050/r1/lateral_2n5",
+    "v2/franka_hand/box_s030_h050_m0300_f050/r2/down_5n",
+    "v2/franka_hand/box_s030_h050_m0300_f050/r2/down_2n5",
+    "v2/franka_hand/box_s030_h050_m0300_f050/r2/down_10n",
+    "v2/franka_hand/box_s030_h050_m0300_f050/r2/lateral_2n5"
+   ]
+  },
+  {
+   "condition": "E1",
+   "gripper": "franka_hand",
+   "object": "box_s030_h050_m0300_f100",
+   "policies": [
+    "conventional",
+    "adaptive",
+    "adaptive_matched_fixed",
+    "memory_aware"
+   ],
+   "pairs": [
+    "v2/franka_hand/box_s030_h050_m0300_f100/r1/down_5n",
+    "v2/franka_hand/box_s030_h050_m0300_f100/r1/down_2n5",
+    "v2/franka_hand/box_s030_h050_m0300_f100/r1/down_10n",
+    "v2/franka_hand/box_s030_h050_m0300_f100/r1/lateral_2n5",
+    "v2/franka_hand/box_s030_h050_m0300_f100/r2/down_5n",
+    "v2/franka_hand/box_s030_h050_m0300_f100/r2/down_2n5",
+    "v2/franka_hand/box_s030_h050_m0300_f100/r2/down_10n",
+    "v2/franka_hand/box_s030_h050_m0300_f100/r2/lateral_2n5"
+   ]
+  },
+  {
+   "condition": "E1",
+   "gripper": "franka_hand",
+   "object": "box_s050_h050_m0080_f050",
+   "policies": [
+    "conventional",
+    "adaptive",
+    "adaptive_matched_fixed",
+    "memory_aware"
+   ],
+   "pairs": [
+    "v2/franka_hand/box_s050_h050_m0080_f050/r1/down_5n",
+    "v2/franka_hand/box_s050_h050_m0080_f050/r1/down_2n5",
+    "v2/franka_hand/box_s050_h050_m0080_f050/r1/down_10n",
+    "v2/franka_hand/box_s050_h050_m0080_f050/r1/lateral_2n5",
+    "v2/franka_hand/box_s050_h050_m0080_f050/r2/down_5n",
+    "v2/franka_hand/box_s050_h050_m0080_f050/r2/down_2n5",
+    "v2/franka_hand/box_s050_h050_m0080_f050/r2/down_10n",
+    "v2/franka_hand/box_s050_h050_m0080_f050/r2/lateral_2n5"
+   ]
+  },
+  {
+   "condition": "E1",
+   "gripper": "franka_hand",
+   "object": "cyl_s025_h060_m0050_f100",
+   "policies": [
+    "conventional",
+    "adaptive",
+    "adaptive_matched_fixed",
+    "memory_aware"
+   ],
+   "pairs": [
+    "v2/franka_hand/cyl_s025_h060_m0050_f100/r1/down_5n",
+    "v2/franka_hand/cyl_s025_h060_m0050_f100/r1/down_2n5",
+    "v2/franka_hand/cyl_s025_h060_m0050_f100/r1/down_10n",
+    "v2/franka_hand/cyl_s025_h060_m0050_f100/r1/lateral_2n5",
+    "v2/franka_hand/cyl_s025_h060_m0050_f100/r2/down_5n",
+    "v2/franka_hand/cyl_s025_h060_m0050_f100/r2/down_2n5",
+    "v2/franka_hand/cyl_s025_h060_m0050_f100/r2/down_10n",
+    "v2/franka_hand/cyl_s025_h060_m0050_f100/r2/lateral_2n5"
+   ]
+  },
+  {
+   "condition": "E1",
+   "gripper": "franka_hand",
+   "object": "cyl_s040_h060_m0050_f050",
+   "policies": [
+    "conventional",
+    "adaptive",
+    "adaptive_matched_fixed",
+    "memory_aware"
+   ],
+   "pairs": [
+    "v2/franka_hand/cyl_s040_h060_m0050_f050/r1/down_5n",
+    "v2/franka_hand/cyl_s040_h060_m0050_f050/r1/down_2n5",
+    "v2/franka_hand/cyl_s040_h060_m0050_f050/r1/down_10n",
+    "v2/franka_hand/cyl_s040_h060_m0050_f050/r1/lateral_2n5",
+    "v2/franka_hand/cyl_s040_h060_m0050_f050/r2/down_5n",
+    "v2/franka_hand/cyl_s040_h060_m0050_f050/r2/down_2n5",
+    "v2/franka_hand/cyl_s040_h060_m0050_f050/r2/down_10n",
+    "v2/franka_hand/cyl_s040_h060_m0050_f050/r2/lateral_2n5"
+   ]
+  },
+  {
+   "condition": "E1",
+   "gripper": "franka_hand",
+   "object": "cyl_s040_h060_m0050_f100",
+   "policies": [
+    "conventional",
+    "adaptive",
+    "adaptive_matched_fixed",
+    "memory_aware"
+   ],
+   "pairs": [
+    "v2/franka_hand/cyl_s040_h060_m0050_f100/r1/down_5n",
+    "v2/franka_hand/cyl_s040_h060_m0050_f100/r1/down_2n5",
+    "v2/franka_hand/cyl_s040_h060_m0050_f100/r1/down_10n",
+    "v2/franka_hand/cyl_s040_h060_m0050_f100/r1/lateral_2n5",
+    "v2/franka_hand/cyl_s040_h060_m0050_f100/r2/down_5n",
+    "v2/franka_hand/cyl_s040_h060_m0050_f100/r2/down_2n5",
+    "v2/franka_hand/cyl_s040_h060_m0050_f100/r2/down_10n",
+    "v2/franka_hand/cyl_s040_h060_m0050_f100/r2/lateral_2n5"
+   ]
+  },
+  {
+   "condition": "E1",
+   "gripper": "franka_hand",
+   "object": "cyl_s040_h060_m0250_f050",
+   "policies": [
+    "conventional",
+    "adaptive",
+    "adaptive_matched_fixed",
+    "memory_aware"
+   ],
+   "pairs": [
+    "v2/franka_hand/cyl_s040_h060_m0250_f050/r1/down_5n",
+    "v2/franka_hand/cyl_s040_h060_m0250_f050/r1/down_2n5",
+    "v2/franka_hand/cyl_s040_h060_m0250_f050/r1/down_10n",
+    "v2/franka_hand/cyl_s040_h060_m0250_f050/r1/lateral_2n5",
+    "v2/franka_hand/cyl_s040_h060_m0250_f050/r2/down_5n",
+    "v2/franka_hand/cyl_s040_h060_m0250_f050/r2/down_2n5",
+    "v2/franka_hand/cyl_s040_h060_m0250_f050/r2/down_10n",
+    "v2/franka_hand/cyl_s040_h060_m0250_f050/r2/lateral_2n5"
+   ]
+  },
+  {
+   "condition": "E1",
+   "gripper": "franka_hand",
+   "object": "cyl_s060_h060_m0050_f100",
+   "policies": [
+    "conventional",
+    "adaptive",
+    "adaptive_matched_fixed",
+    "memory_aware"
+   ],
+   "pairs": [
+    "v2/franka_hand/cyl_s060_h060_m0050_f100/r1/down_5n",
+    "v2/franka_hand/cyl_s060_h060_m0050_f100/r1/down_2n5",
+    "v2/franka_hand/cyl_s060_h060_m0050_f100/r1/down_10n",
+    "v2/franka_hand/cyl_s060_h060_m0050_f100/r1/lateral_2n5",
+    "v2/franka_hand/cyl_s060_h060_m0050_f100/r2/down_5n",
+    "v2/franka_hand/cyl_s060_h060_m0050_f100/r2/down_2n5",
+    "v2/franka_hand/cyl_s060_h060_m0050_f100/r2/down_10n",
+    "v2/franka_hand/cyl_s060_h060_m0050_f100/r2/lateral_2n5"
+   ]
+  },
+  {
+   "condition": "E1",
+   "gripper": "franka_hand",
+   "object": "cyl_s060_h060_m0250_f100",
+   "policies": [
+    "conventional",
+    "adaptive",
+    "adaptive_matched_fixed",
+    "memory_aware"
+   ],
+   "pairs": [
+    "v2/franka_hand/cyl_s060_h060_m0250_f100/r1/down_5n",
+    "v2/franka_hand/cyl_s060_h060_m0250_f100/r1/down_2n5",
+    "v2/franka_hand/cyl_s060_h060_m0250_f100/r1/down_10n",
+    "v2/franka_hand/cyl_s060_h060_m0250_f100/r1/lateral_2n5",
+    "v2/franka_hand/cyl_s060_h060_m0250_f100/r2/down_5n",
+    "v2/franka_hand/cyl_s060_h060_m0250_f100/r2/down_2n5",
+    "v2/franka_hand/cyl_s060_h060_m0250_f100/r2/down_10n",
+    "v2/franka_hand/cyl_s060_h060_m0250_f100/r2/lateral_2n5"
+   ]
+  },
+  {
+   "condition": "E1",
+   "gripper": "franka_hand",
+   "object": "cylinder_d30",
+   "policies": [
+    "conventional",
+    "adaptive",
+    "adaptive_matched_fixed",
+    "memory_aware"
+   ],
+   "pairs": [
+    "v2/franka_hand/cylinder_d30/r1/down_5n",
+    "v2/franka_hand/cylinder_d30/r1/down_2n5",
+    "v2/franka_hand/cylinder_d30/r1/down_10n",
+    "v2/franka_hand/cylinder_d30/r1/lateral_2n5",
+    "v2/franka_hand/cylinder_d30/r2/down_5n",
+    "v2/franka_hand/cylinder_d30/r2/down_2n5",
+    "v2/franka_hand/cylinder_d30/r2/down_10n",
+    "v2/franka_hand/cylinder_d30/r2/lateral_2n5"
+   ]
+  },
+  {
+   "condition": "E1",
+   "gripper": "franka_hand",
+   "object": "cylinder_d70",
+   "policies": [
+    "conventional",
+    "adaptive",
+    "adaptive_matched_fixed",
+    "memory_aware"
+   ],
+   "pairs": [
+    "v2/franka_hand/cylinder_d70/r1/down_5n",
+    "v2/franka_hand/cylinder_d70/r1/down_2n5",
+    "v2/franka_hand/cylinder_d70/r1/down_10n",
+    "v2/franka_hand/cylinder_d70/r1/lateral_2n5",
+    "v2/franka_hand/cylinder_d70/r2/down_5n",
+    "v2/franka_hand/cylinder_d70/r2/down_2n5",
+    "v2/franka_hand/cylinder_d70/r2/down_10n",
+    "v2/franka_hand/cylinder_d70/r2/lateral_2n5"
+   ]
+  },
+  {
+   "condition": "E1",
+   "gripper": "franka_hand",
+   "object": "diag_s030_h050_m0100_f080",
+   "policies": [
+    "conventional",
+    "adaptive",
+    "adaptive_matched_fixed",
+    "memory_aware"
+   ],
+   "pairs": [
+    "v2/franka_hand/diag_s030_h050_m0100_f080/r1/down_5n",
+    "v2/franka_hand/diag_s030_h050_m0100_f080/r1/down_2n5",
+    "v2/franka_hand/diag_s030_h050_m0100_f080/r1/down_10n",
+    "v2/franka_hand/diag_s030_h050_m0100_f080/r1/lateral_2n5",
+    "v2/franka_hand/diag_s030_h050_m0100_f080/r2/down_5n",
+    "v2/franka_hand/diag_s030_h050_m0100_f080/r2/down_2n5",
+    "v2/franka_hand/diag_s030_h050_m0100_f080/r2/down_10n",
+    "v2/franka_hand/diag_s030_h050_m0100_f080/r2/lateral_2n5"
+   ]
+  },
+  {
+   "condition": "E1",
+   "gripper": "franka_hand",
+   "object": "sph_s040_h040_m0100_f080",
+   "policies": [
+    "conventional",
+    "adaptive",
+    "adaptive_matched_fixed",
+    "memory_aware"
+   ],
+   "pairs": [
+    "v2/franka_hand/sph_s040_h040_m0100_f080/r1/down_5n",
+    "v2/franka_hand/sph_s040_h040_m0100_f080/r1/down_2n5",
+    "v2/franka_hand/sph_s040_h040_m0100_f080/r1/down_10n",
+    "v2/franka_hand/sph_s040_h040_m0100_f080/r1/lateral_2n5",
+    "v2/franka_hand/sph_s040_h040_m0100_f080/r2/down_5n",
+    "v2/franka_hand/sph_s040_h040_m0100_f080/r2/down_2n5",
+    "v2/franka_hand/sph_s040_h040_m0100_f080/r2/down_10n",
+    "v2/franka_hand/sph_s040_h040_m0100_f080/r2/lateral_2n5"
+   ]
+  },
+  {
+   "condition": "E1",
+   "gripper": "franka_hand",
+   "object": "tall_s035_h070_m0150_f070",
+   "policies": [
+    "conventional",
+    "adaptive",
+    "adaptive_matched_fixed",
+    "memory_aware"
+   ],
+   "pairs": [
+    "v2/franka_hand/tall_s035_h070_m0150_f070/r1/down_5n",
+    "v2/franka_hand/tall_s035_h070_m0150_f070/r1/down_2n5",
+    "v2/franka_hand/tall_s035_h070_m0150_f070/r1/down_10n",
+    "v2/franka_hand/tall_s035_h070_m0150_f070/r1/lateral_2n5",
+    "v2/franka_hand/tall_s035_h070_m0150_f070/r2/down_5n",
+    "v2/franka_hand/tall_s035_h070_m0150_f070/r2/down_2n5",
+    "v2/franka_hand/tall_s035_h070_m0150_f070/r2/down_10n",
+    "v2/franka_hand/tall_s035_h070_m0150_f070/r2/lateral_2n5"
+   ]
+  },
+  {
+   "condition": "E1",
+   "gripper": "robotiq_2f85",
+   "object": "box_s030_h050_m0080_f100",
+   "policies": [
+    "conventional",
+    "adaptive",
+    "adaptive_matched_fixed",
+    "memory_aware"
+   ],
+   "pairs": [
+    "v2/robotiq_2f85/box_s030_h050_m0080_f100/r1/down_5n",
+    "v2/robotiq_2f85/box_s030_h050_m0080_f100/r1/down_2n5",
+    "v2/robotiq_2f85/box_s030_h050_m0080_f100/r1/down_10n",
+    "v2/robotiq_2f85/box_s030_h050_m0080_f100/r1/lateral_2n5",
+    "v2/robotiq_2f85/box_s030_h050_m0080_f100/r2/down_5n",
+    "v2/robotiq_2f85/box_s030_h050_m0080_f100/r2/down_2n5",
+    "v2/robotiq_2f85/box_s030_h050_m0080_f100/r2/down_10n",
+    "v2/robotiq_2f85/box_s030_h050_m0080_f100/r2/lateral_2n5"
+   ]
+  },
+  {
+   "condition": "E1",
+   "gripper": "robotiq_2f85",
+   "object": "box_s030_h050_m0300_f050",
+   "policies": [
+    "conventional",
+    "adaptive",
+    "adaptive_matched_fixed",
+    "memory_aware"
+   ],
+   "pairs": [
+    "v2/robotiq_2f85/box_s030_h050_m0300_f050/r1/down_5n",
+    "v2/robotiq_2f85/box_s030_h050_m0300_f050/r1/down_2n5",
+    "v2/robotiq_2f85/box_s030_h050_m0300_f050/r1/down_10n",
+    "v2/robotiq_2f85/box_s030_h050_m0300_f050/r1/lateral_2n5",
+    "v2/robotiq_2f85/box_s030_h050_m0300_f050/r2/down_5n",
+    "v2/robotiq_2f85/box_s030_h050_m0300_f050/r2/down_2n5",
+    "v2/robotiq_2f85/box_s030_h050_m0300_f050/r2/down_10n",
+    "v2/robotiq_2f85/box_s030_h050_m0300_f050/r2/lateral_2n5"
+   ]
+  },
+  {
+   "condition": "E1",
+   "gripper": "robotiq_2f85",
+   "object": "box_s030_h050_m0300_f100",
+   "policies": [
+    "conventional",
+    "adaptive",
+    "adaptive_matched_fixed",
+    "memory_aware"
+   ],
+   "pairs": [
+    "v2/robotiq_2f85/box_s030_h050_m0300_f100/r1/down_5n",
+    "v2/robotiq_2f85/box_s030_h050_m0300_f100/r1/down_2n5",
+    "v2/robotiq_2f85/box_s030_h050_m0300_f100/r1/down_10n",
+    "v2/robotiq_2f85/box_s030_h050_m0300_f100/r1/lateral_2n5",
+    "v2/robotiq_2f85/box_s030_h050_m0300_f100/r2/down_5n",
+    "v2/robotiq_2f85/box_s030_h050_m0300_f100/r2/down_2n5",
+    "v2/robotiq_2f85/box_s030_h050_m0300_f100/r2/down_10n",
+    "v2/robotiq_2f85/box_s030_h050_m0300_f100/r2/lateral_2n5"
+   ]
+  },
+  {
+   "condition": "E1",
+   "gripper": "robotiq_2f85",
+   "object": "box_s050_h050_m0080_f050",
+   "policies": [
+    "conventional",
+    "adaptive",
+    "adaptive_matched_fixed",
+    "memory_aware"
+   ],
+   "pairs": [
+    "v2/robotiq_2f85/box_s050_h050_m0080_f050/r1/down_5n",
+    "v2/robotiq_2f85/box_s050_h050_m0080_f050/r1/down_2n5",
+    "v2/robotiq_2f85/box_s050_h050_m0080_f050/r1/down_10n",
+    "v2/robotiq_2f85/box_s050_h050_m0080_f050/r1/lateral_2n5",
+    "v2/robotiq_2f85/box_s050_h050_m0080_f050/r2/down_5n",
+    "v2/robotiq_2f85/box_s050_h050_m0080_f050/r2/down_2n5",
+    "v2/robotiq_2f85/box_s050_h050_m0080_f050/r2/down_10n",
+    "v2/robotiq_2f85/box_s050_h050_m0080_f050/r2/lateral_2n5"
+   ]
+  },
+  {
+   "condition": "E1",
+   "gripper": "robotiq_2f85",
+   "object": "cyl_s025_h060_m0050_f100",
+   "policies": [
+    "conventional",
+    "adaptive",
+    "adaptive_matched_fixed",
+    "memory_aware"
+   ],
+   "pairs": [
+    "v2/robotiq_2f85/cyl_s025_h060_m0050_f100/r1/down_5n",
+    "v2/robotiq_2f85/cyl_s025_h060_m0050_f100/r1/down_2n5",
+    "v2/robotiq_2f85/cyl_s025_h060_m0050_f100/r1/down_10n",
+    "v2/robotiq_2f85/cyl_s025_h060_m0050_f100/r1/lateral_2n5",
+    "v2/robotiq_2f85/cyl_s025_h060_m0050_f100/r2/down_5n",
+    "v2/robotiq_2f85/cyl_s025_h060_m0050_f100/r2/down_2n5",
+    "v2/robotiq_2f85/cyl_s025_h060_m0050_f100/r2/down_10n",
+    "v2/robotiq_2f85/cyl_s025_h060_m0050_f100/r2/lateral_2n5"
+   ]
+  },
+  {
+   "condition": "E1",
+   "gripper": "robotiq_2f85",
+   "object": "cyl_s040_h060_m0050_f050",
+   "policies": [
+    "conventional",
+    "adaptive",
+    "adaptive_matched_fixed",
+    "memory_aware"
+   ],
+   "pairs": [
+    "v2/robotiq_2f85/cyl_s040_h060_m0050_f050/r1/down_5n",
+    "v2/robotiq_2f85/cyl_s040_h060_m0050_f050/r1/down_2n5",
+    "v2/robotiq_2f85/cyl_s040_h060_m0050_f050/r1/down_10n",
+    "v2/robotiq_2f85/cyl_s040_h060_m0050_f050/r1/lateral_2n5",
+    "v2/robotiq_2f85/cyl_s040_h060_m0050_f050/r2/down_5n",
+    "v2/robotiq_2f85/cyl_s040_h060_m0050_f050/r2/down_2n5",
+    "v2/robotiq_2f85/cyl_s040_h060_m0050_f050/r2/down_10n",
+    "v2/robotiq_2f85/cyl_s040_h060_m0050_f050/r2/lateral_2n5"
+   ]
+  },
+  {
+   "condition": "E1",
+   "gripper": "robotiq_2f85",
+   "object": "cyl_s040_h060_m0050_f100",
+   "policies": [
+    "conventional",
+    "adaptive",
+    "adaptive_matched_fixed",
+    "memory_aware"
+   ],
+   "pairs": [
+    "v2/robotiq_2f85/cyl_s040_h060_m0050_f100/r1/down_5n",
+    "v2/robotiq_2f85/cyl_s040_h060_m0050_f100/r1/down_2n5",
+    "v2/robotiq_2f85/cyl_s040_h060_m0050_f100/r1/down_10n",
+    "v2/robotiq_2f85/cyl_s040_h060_m0050_f100/r1/lateral_2n5",
+    "v2/robotiq_2f85/cyl_s040_h060_m0050_f100/r2/down_5n",
+    "v2/robotiq_2f85/cyl_s040_h060_m0050_f100/r2/down_2n5",
+    "v2/robotiq_2f85/cyl_s040_h060_m0050_f100/r2/down_10n",
+    "v2/robotiq_2f85/cyl_s040_h060_m0050_f100/r2/lateral_2n5"
+   ]
+  },
+  {
+   "condition": "E1",
+   "gripper": "robotiq_2f85",
+   "object": "cyl_s040_h060_m0250_f050",
+   "policies": [
+    "conventional",
+    "adaptive",
+    "adaptive_matched_fixed",
+    "memory_aware"
+   ],
+   "pairs": [
+    "v2/robotiq_2f85/cyl_s040_h060_m0250_f050/r1/down_5n",
+    "v2/robotiq_2f85/cyl_s040_h060_m0250_f050/r1/down_2n5",
+    "v2/robotiq_2f85/cyl_s040_h060_m0250_f050/r1/down_10n",
+    "v2/robotiq_2f85/cyl_s040_h060_m0250_f050/r1/lateral_2n5",
+    "v2/robotiq_2f85/cyl_s040_h060_m0250_f050/r2/down_5n",
+    "v2/robotiq_2f85/cyl_s040_h060_m0250_f050/r2/down_2n5",
+    "v2/robotiq_2f85/cyl_s040_h060_m0250_f050/r2/down_10n",
+    "v2/robotiq_2f85/cyl_s040_h060_m0250_f050/r2/lateral_2n5"
+   ]
+  },
+  {
+   "condition": "E1",
+   "gripper": "robotiq_2f85",
+   "object": "cyl_s060_h060_m0050_f100",
+   "policies": [
+    "conventional",
+    "adaptive",
+    "adaptive_matched_fixed",
+    "memory_aware"
+   ],
+   "pairs": [
+    "v2/robotiq_2f85/cyl_s060_h060_m0050_f100/r1/down_5n",
+    "v2/robotiq_2f85/cyl_s060_h060_m0050_f100/r1/down_2n5",
+    "v2/robotiq_2f85/cyl_s060_h060_m0050_f100/r1/down_10n",
+    "v2/robotiq_2f85/cyl_s060_h060_m0050_f100/r1/lateral_2n5",
+    "v2/robotiq_2f85/cyl_s060_h060_m0050_f100/r2/down_5n",
+    "v2/robotiq_2f85/cyl_s060_h060_m0050_f100/r2/down_2n5",
+    "v2/robotiq_2f85/cyl_s060_h060_m0050_f100/r2/down_10n",
+    "v2/robotiq_2f85/cyl_s060_h060_m0050_f100/r2/lateral_2n5"
+   ]
+  },
+  {
+   "condition": "E1",
+   "gripper": "robotiq_2f85",
+   "object": "cyl_s060_h060_m0250_f100",
+   "policies": [
+    "conventional",
+    "adaptive",
+    "adaptive_matched_fixed",
+    "memory_aware"
+   ],
+   "pairs": [
+    "v2/robotiq_2f85/cyl_s060_h060_m0250_f100/r1/down_5n",
+    "v2/robotiq_2f85/cyl_s060_h060_m0250_f100/r1/down_2n5",
+    "v2/robotiq_2f85/cyl_s060_h060_m0250_f100/r1/down_10n",
+    "v2/robotiq_2f85/cyl_s060_h060_m0250_f100/r1/lateral_2n5",
+    "v2/robotiq_2f85/cyl_s060_h060_m0250_f100/r2/down_5n",
+    "v2/robotiq_2f85/cyl_s060_h060_m0250_f100/r2/down_2n5",
+    "v2/robotiq_2f85/cyl_s060_h060_m0250_f100/r2/down_10n",
+    "v2/robotiq_2f85/cyl_s060_h060_m0250_f100/r2/lateral_2n5"
+   ]
+  },
+  {
+   "condition": "E1",
+   "gripper": "robotiq_2f85",
+   "object": "cylinder_d30",
+   "policies": [
+    "conventional",
+    "adaptive",
+    "adaptive_matched_fixed",
+    "memory_aware"
+   ],
+   "pairs": [
+    "v2/robotiq_2f85/cylinder_d30/r1/down_5n",
+    "v2/robotiq_2f85/cylinder_d30/r1/down_2n5",
+    "v2/robotiq_2f85/cylinder_d30/r1/down_10n",
+    "v2/robotiq_2f85/cylinder_d30/r1/lateral_2n5",
+    "v2/robotiq_2f85/cylinder_d30/r2/down_5n",
+    "v2/robotiq_2f85/cylinder_d30/r2/down_2n5",
+    "v2/robotiq_2f85/cylinder_d30/r2/down_10n",
+    "v2/robotiq_2f85/cylinder_d30/r2/lateral_2n5"
+   ]
+  },
+  {
+   "condition": "E1",
+   "gripper": "robotiq_2f85",
+   "object": "cylinder_d70",
+   "policies": [
+    "conventional",
+    "adaptive",
+    "adaptive_matched_fixed",
+    "memory_aware"
+   ],
+   "pairs": [
+    "v2/robotiq_2f85/cylinder_d70/r1/down_5n",
+    "v2/robotiq_2f85/cylinder_d70/r1/down_2n5",
+    "v2/robotiq_2f85/cylinder_d70/r1/down_10n",
+    "v2/robotiq_2f85/cylinder_d70/r1/lateral_2n5",
+    "v2/robotiq_2f85/cylinder_d70/r2/down_5n",
+    "v2/robotiq_2f85/cylinder_d70/r2/down_2n5",
+    "v2/robotiq_2f85/cylinder_d70/r2/down_10n",
+    "v2/robotiq_2f85/cylinder_d70/r2/lateral_2n5"
+   ]
+  },
+  {
+   "condition": "E1",
+   "gripper": "robotiq_2f85",
+   "object": "diag_s030_h050_m0100_f080",
+   "policies": [
+    "conventional",
+    "adaptive",
+    "adaptive_matched_fixed",
+    "memory_aware"
+   ],
+   "pairs": [
+    "v2/robotiq_2f85/diag_s030_h050_m0100_f080/r1/down_5n",
+    "v2/robotiq_2f85/diag_s030_h050_m0100_f080/r1/down_2n5",
+    "v2/robotiq_2f85/diag_s030_h050_m0100_f080/r1/down_10n",
+    "v2/robotiq_2f85/diag_s030_h050_m0100_f080/r1/lateral_2n5",
+    "v2/robotiq_2f85/diag_s030_h050_m0100_f080/r2/down_5n",
+    "v2/robotiq_2f85/diag_s030_h050_m0100_f080/r2/down_2n5",
+    "v2/robotiq_2f85/diag_s030_h050_m0100_f080/r2/down_10n",
+    "v2/robotiq_2f85/diag_s030_h050_m0100_f080/r2/lateral_2n5"
+   ]
+  },
+  {
+   "condition": "E1",
+   "gripper": "robotiq_2f85",
+   "object": "sph_s040_h040_m0100_f080",
+   "policies": [
+    "conventional",
+    "adaptive",
+    "adaptive_matched_fixed",
+    "memory_aware"
+   ],
+   "pairs": [
+    "v2/robotiq_2f85/sph_s040_h040_m0100_f080/r1/down_5n",
+    "v2/robotiq_2f85/sph_s040_h040_m0100_f080/r1/down_2n5",
+    "v2/robotiq_2f85/sph_s040_h040_m0100_f080/r1/down_10n",
+    "v2/robotiq_2f85/sph_s040_h040_m0100_f080/r1/lateral_2n5",
+    "v2/robotiq_2f85/sph_s040_h040_m0100_f080/r2/down_5n",
+    "v2/robotiq_2f85/sph_s040_h040_m0100_f080/r2/down_2n5",
+    "v2/robotiq_2f85/sph_s040_h040_m0100_f080/r2/down_10n",
+    "v2/robotiq_2f85/sph_s040_h040_m0100_f080/r2/lateral_2n5"
+   ]
+  },
+  {
+   "condition": "E1",
+   "gripper": "robotiq_2f85",
+   "object": "tall_s035_h070_m0150_f070",
+   "policies": [
+    "conventional",
+    "adaptive",
+    "adaptive_matched_fixed",
+    "memory_aware"
+   ],
+   "pairs": [
+    "v2/robotiq_2f85/tall_s035_h070_m0150_f070/r1/down_5n",
+    "v2/robotiq_2f85/tall_s035_h070_m0150_f070/r1/down_2n5",
+    "v2/robotiq_2f85/tall_s035_h070_m0150_f070/r1/down_10n",
+    "v2/robotiq_2f85/tall_s035_h070_m0150_f070/r1/lateral_2n5",
+    "v2/robotiq_2f85/tall_s035_h070_m0150_f070/r2/down_5n",
+    "v2/robotiq_2f85/tall_s035_h070_m0150_f070/r2/down_2n5",
+    "v2/robotiq_2f85/tall_s035_h070_m0150_f070/r2/down_10n",
+    "v2/robotiq_2f85/tall_s035_h070_m0150_f070/r2/lateral_2n5"
+   ]
+  }
+ ]
+}

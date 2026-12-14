@@ -22,8 +22,14 @@
 Conversion of application trial records into experiences (C27).
 
 Input: one trial record as grasping_control.application.recording writes
-it (``conventional-grasp-record/2``; the conventional or the adaptive
-policy). Output: an ``Experience``.
+it (``conventional-grasp-record/2`` or ``/3``; the conventional or the
+adaptive policy). Output: an ``Experience``. A ``/3`` record carries the
+task's structured declarations (05A C01, C02): the object and environment
+attributes the task declared (including the expected external load) are
+kept with their source, unit and note; a ``/2`` record has none, so they
+stay unavailable. The experience's execution times are the record's wall
+clock start and finish; its target holding effort is the adaptive policy's
+recorded hold effort (the conventional grasp holds at its grasp effort).
 
 Only the application's own data is read, field by field: the task's
 declarations, the commands as requested and answered, the observations,
@@ -52,6 +58,12 @@ from collections.abc import Mapping, Sequence
 import hashlib
 import statistics
 
+from grasping_control.application.declarations import (
+    DeclarationError,
+    EnvironmentDeclaration,
+    NOT_DECLARED,
+    ObjectDeclaration,
+)
 from grasping_control.memory.context import (
     ContextModel,
     ContextSource,
@@ -76,12 +88,39 @@ from grasping_control.memory.experience import (
     ExperienceError,
     HardwareConfig,
     ObservationSummary,
+    ParameterSelection,
     ParameterSet,
     Provenance,
+    SCHEMA_VERSION,
 )
 
-CONVERTER = 'trial-record-to-experience/1'
-SOURCE_SCHEMAS = ('conventional-grasp-record/2',)
+CONVERTER = 'trial-record-to-experience/2'
+SOURCE_SCHEMAS = ('conventional-grasp-record/2', 'conventional-grasp-record/3')
+# Declared attributes an experience keeps (object-declaration/1,
+# environment-declaration/1 -> context), by the same names.
+DECLARED_OBJECT = (
+    'shape',
+    'width_m',
+    'depth_m',
+    'height_m',
+    'grip_width_m',
+    'mass_kg',
+    'material',
+    'friction',
+)
+DECLARED_ENVIRONMENT = (
+    'support',
+    'orientation',
+    'expected_load_n',
+    'expected_load_direction',
+    'expected_load_duration_s',
+    'measured_load_n',
+)
+SELECTION = {'conventional': 'frozen_profile', 'adaptive': 'adaptive_frozen'}
+# Policies whose execution record is the adaptive controller's: the
+# memory-aware record wraps the adaptive one unchanged (05A C19) and states
+# its own parameter selection.
+ADAPTIVE_KINDS = ('adaptive', 'memory_aware')
 USABLE = ('measured', 'estimated')
 NOT_MEASURED = 'not measured by the application'
 
@@ -166,18 +205,13 @@ def _convert(record: Mapping[str, object], environment: Mapping[str, ContextValu
             tuple(evidence),
             indications,
         )
-    category = _map(record['task_context']).get('object_category') or ''
     objects = object_context(
-        category=ContextValue(ContextSource.DECLARED, str(category), note='declared by the task')
-        if category
-        else unavailable('no category declared'),
-        width_m=unavailable(NOT_MEASURED),
+        category=_category(_map(record['task_context'])),
         contact_aperture_m=contact_aperture,
-        mass_kg=unavailable(NOT_MEASURED),
-        friction=unavailable(NOT_MEASURED),
-        shape=unavailable(NOT_MEASURED),
+        **_declared_object(record),
     )
     started = _map(record['started'])
+    finished = _map(record['finished'])
     return Experience(
         experience_id='exp-' + hashlib.sha256(f'{digest}/{CONVERTER}'.encode()).hexdigest()[:32],
         trial_ref=trial_ref(
@@ -188,11 +222,12 @@ def _convert(record: Mapping[str, object], environment: Mapping[str, ContextValu
         recorded_at=float(str(started['wall'])),
         hardware=hardware,
         object_context=objects,
-        environment_context=_environment(environment),
+        environment_context=_environment(environment, _declared_environment(record)),
         initial_parameters=initial,
         observations=observations,
-        adaptive_actions=_actions(policy) if kind == 'adaptive' else (),
+        adaptive_actions=_actions(policy) if kind in ADAPTIVE_KINDS else (),
         final_parameters=final,
+        parameter_selection=_selection(policy, kind),
         execution=ExecutionSummary(
             policy=kind,
             commands=tuple(
@@ -203,11 +238,101 @@ def _convert(record: Mapping[str, object], environment: Mapping[str, ContextValu
             final_state=None if policy.get('final_state') is None else str(policy['final_state']),
             duration_s=float(str(record['duration_s'])),
             errors=len(_list(record['errors'])),
+            started_at=float(str(started['wall'])),
+            finished_at=float(str(finished['wall'])),
         ),
         outcome=outcome,
         measurement_validity=validity,
         provenance=_provenance(record, kind, digest),
     )
+
+
+def pre_grasp_context(
+    task_context: Mapping[str, object],
+    declarations: Mapping[str, object],
+    environment: Mapping[str, ContextValue] | None = None,
+) -> tuple[ContextModel, ContextModel]:
+    """
+    Return the object and environment contexts of a trial before its grasp (05A C19).
+
+    ``task_context`` and ``declarations`` are the trial's records as the
+    application writes them (``TaskContext.to_record`` and
+    ``declarations``); ``environment`` is the deployment's declaration. The
+    contexts are built exactly as ``convert`` builds a stored experience's,
+    so a query and the experiences it is compared with agree; the in-trial
+    attributes (contact aperture, measured load) are unavailable.
+    """
+    record = {'schema': SOURCE_SCHEMAS[-1], 'declarations': declarations}
+    objects = object_context(
+        category=_category(task_context),
+        contact_aperture_m=unavailable('measured during the grasp'),
+        **_declared_object(record),
+    )
+    task = {
+        name: value
+        for name, value in _declared_environment(record).items()
+        if name not in ('measured_load_n',)  # measured during the trial
+    }
+    return objects, _environment(environment or {}, task)
+
+
+def _category(task_context: Mapping[str, object]) -> ContextValue:
+    category = task_context.get('object_category') or ''
+    if not category:
+        return unavailable('no category declared')
+    return ContextValue(ContextSource.DECLARED, str(category), note='declared by the task')
+
+
+def _declared_object(record: Mapping[str, object]) -> dict[str, ContextValue]:
+    """Return the declared object attributes of a /3 record (else unavailable)."""
+    values = {name: unavailable(NOT_MEASURED) for name in DECLARED_OBJECT}
+    declarations = record.get('declarations')
+    if record['schema'] == SOURCE_SCHEMAS[0] or not declarations:
+        return values
+    declared = _map(declarations).get('object')
+    if declared is None:
+        return values
+    try:
+        attributes = ObjectDeclaration.from_record(_map(declared))
+    except DeclarationError as error:
+        raise ConversionError(f'malformed object declaration: {error}') from error
+    for name in DECLARED_OBJECT:
+        value = attributes.get(name)
+        values[name] = value if value.available else unavailable(value.note or NOT_DECLARED)
+    return values
+
+
+def _selection(policy: Mapping[str, object], kind: str) -> ParameterSelection:
+    """Return where the trial's initial parameters came from."""
+    recorded = policy.get('parameter_selection')
+    if recorded is None:
+        if kind not in SELECTION:
+            raise ConversionError(f'a {kind} trial records its parameter selection')
+        return ParameterSelection(SELECTION[kind])
+    selection = _map(recorded)
+    reference = selection.get('decision_ref')
+    return ParameterSelection(
+        str(selection['source']), None if reference is None else str(reference)
+    )
+
+
+def _declared_environment(record: Mapping[str, object]) -> dict[str, ContextValue]:
+    """Return the environment attributes a /3 record's task declared."""
+    declarations = record.get('declarations')
+    if record['schema'] == SOURCE_SCHEMAS[0] or not declarations:
+        return {}
+    declared = _map(declarations).get('environment')
+    if declared is None:
+        return {}
+    try:
+        environment = EnvironmentDeclaration.from_record(_map(declared))
+    except DeclarationError as error:
+        raise ConversionError(f'malformed environment declaration: {error}') from error
+    return {
+        name: environment.get(name)
+        for name in DECLARED_ENVIRONMENT
+        if environment.get(name).available
+    }
 
 
 def _evidence_item(entry: object) -> EvidenceItem:
@@ -222,11 +347,17 @@ def _evidence_item(entry: object) -> EvidenceItem:
     )
 
 
-def _environment(declared: Mapping[str, ContextValue]) -> ContextModel:
+def _environment(
+    declared: Mapping[str, ContextValue], task: Mapping[str, ContextValue]
+) -> ContextModel:
+    """Return the deployment's declared environment with the task's declarations."""
     for name, value in declared.items():
         if value.source is not ContextSource.DECLARED:
             raise ConversionError(f'environment {name!r} must be declared by the deployment')
-    return environment_context(**declared)
+    both = sorted(set(declared) & set(task))
+    if both:
+        raise ConversionError(f'environment {both} declared by both the deployment and the task')
+    return environment_context(**declared, **task)
 
 
 def _parameters(
@@ -258,12 +389,14 @@ def _parameters(
         speed_unit=str(speed['unit']),
         sensing_calibration=str(provenance.get('sensing_calibration') or 'none'),
     )
-    if policy['kind'] == 'adaptive':
+    if policy['kind'] in ADAPTIVE_KINDS:
         initial = _adaptive_parameters(policy['initial_parameters'], opening, hardware)
         final = _adaptive_parameters(policy['final_parameters'], opening, hardware)
     else:
+        grip = float(str(effort['value']))
+        # The conventional grasp holds at its grasp effort.
         initial = final = ParameterSet(
-            opening, None, None, float(str(speed['value'])), float(str(effort['value']))
+            opening, None, None, float(str(speed['value'])), grip, hold_effort=grip
         )
     return hardware, initial, final
 
@@ -276,12 +409,14 @@ def _adaptive_parameters(
         raise ConversionError('the policy effort unit differs from the command effort unit')
     margin = values.get('approach_until_margin_m')
     effort = values.get('effort')
+    hold = values.get('hold_effort')  # recorded from conventional-grasp-record/3 on
     return ParameterSet(
         opening,
         float(str(values['approach_speed'])),
         None if margin is None else float(str(margin)),
         float(str(values['contact_speed'])),
         None if effort is None else float(str(effort)),
+        hold_effort=None if hold is None else float(str(hold)),
     )
 
 
@@ -306,7 +441,7 @@ def _observations(
         else unavailable('no usable aperture observation after closing')
     )
     window = _window_s(record)
-    if policy['kind'] == 'adaptive':
+    if policy['kind'] in ADAPTIVE_KINDS:
         series = [_map(o) for o in _list(policy['observations'])]
         decisions = [_map(d) for d in _list(policy['decisions'])]
         kinds = [str(d['kind']) for d in decisions]
@@ -420,7 +555,7 @@ def _actions(policy: Mapping[str, object]) -> tuple[AdaptiveAction, ...]:
 def _provenance(record: Mapping[str, object], kind: str, digest: str) -> Provenance:
     run = _map(record.get('run') or {})
     provenance = _map(record['provenance'])
-    if kind == 'adaptive':
+    if kind in ADAPTIVE_KINDS:
         config = (
             provenance.get('config_schema'),
             provenance.get('config_version'),
@@ -446,6 +581,7 @@ def _provenance(record: Mapping[str, object], kind: str, digest: str) -> Provena
         'source_schema': record['schema'],
         'source_sha256': digest,
         'converter': CONVERTER,
+        'schema_lineage': SCHEMA_VERSION,
     }
     return Provenance({k: str(v) if v not in (None, '') else 'unknown' for k, v in values.items()})
 

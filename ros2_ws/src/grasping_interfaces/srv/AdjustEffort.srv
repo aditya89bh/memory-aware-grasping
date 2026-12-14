@@ -28,3 +28,4 @@ float64 max_step
 float64 min_interval        # s between adjustments
 float64 sim_stamp           # s, simulation time of the last joint state when applied
 float64 latency             # s (monotonic) from receipt to the parameter acknowledgment
+float64 actuation_latency   # s (monotonic), of that: the parameter call alone (NaN: not made)

@@ -32,6 +32,12 @@ record and stores it. It cannot influence a decision:
 - it never raises: a record that cannot be converted, a duplicate or a
   database error is reported (``RecordingReport``) and logged, and the
   trial, its record and the next trial are unaffected.
+
+A memory-aware trial names the decision that chose (or declined to
+choose) its initial parameters (05A C20). Once its experience is stored,
+the recorder links the decision to it in the store's audit trail
+(``link_execution``), with the parameter source and the application's
+outcome label. A link that fails is reported, never raised.
 """
 
 from __future__ import annotations
@@ -39,11 +45,21 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 import copy
 from dataclasses import dataclass
+from typing import Protocol, runtime_checkable
 
 from grasping_control.memory.context import ContextValue
 from grasping_control.memory.conversion import convert
-from grasping_control.memory.experience import ExperienceError
+from grasping_control.memory.experience import Experience, ExperienceError
 from grasping_control.memory.store import ExperienceStore, StoreError
+
+
+@runtime_checkable
+class ExecutionLog(Protocol):
+    """A store that links memory decisions to the trials that executed them."""
+
+    def link_execution(self, decision_ref: str, experience: Experience) -> bool:
+        """Record that ``experience`` executed the decision."""
+        ...
 
 
 @dataclass(frozen=True)
@@ -53,6 +69,8 @@ class RecordingReport:
     status: str  # inserted, already_stored or not_recorded
     experience_id: str = ''
     reason: str = ''
+    decision_ref: str = ''  # the memory decision the trial executed, if any
+    decision_linked: bool = False
 
 
 class ExperienceRecorder:
@@ -75,7 +93,9 @@ class ExperienceRecorder:
         try:
             experience = convert(copy.deepcopy(dict(trial_record)), self.environment)
             status = self.store.insert(experience).value
-            report = RecordingReport(status, experience.experience_id)
+            report = self._link(
+                trial_record, RecordingReport(status, experience.experience_id), experience
+            )
         except (ExperienceError, StoreError) as error:
             report = RecordingReport('not_recorded', reason=f'{type(error).__name__}: {error}')
             self._log(f'experience not recorded: {report.reason}')
@@ -84,3 +104,36 @@ class ExperienceRecorder:
             self._log(f'experience not recorded (unexpected): {report.reason}')
         self.reports.append(report)
         return report
+
+    def _link(
+        self, trial_record: Mapping[str, object], report: RecordingReport, experience: Experience
+    ) -> RecordingReport:
+        reference = decision_ref_of(trial_record)
+        if not reference:
+            return report
+        if not isinstance(self.store, ExecutionLog):
+            reason = 'the store keeps no decision audit trail'
+            self._log(f'decision {reference} not linked: {reason}')
+            return RecordingReport(report.status, report.experience_id, reason, reference)
+        try:
+            self.store.link_execution(reference, experience)
+        except StoreError as error:
+            reason = f'decision not linked: {type(error).__name__}: {error}'
+            self._log(reason)
+            return RecordingReport(report.status, report.experience_id, reason, reference)
+        return RecordingReport(report.status, report.experience_id, '', reference, True)
+
+
+def decision_ref_of(trial_record: Mapping[str, object]) -> str:
+    """Return the memory decision a trial record names ('' for none)."""
+    policy = trial_record.get('policy')
+    if not isinstance(policy, Mapping):
+        return ''
+    decision = policy.get('memory_decision')
+    if not isinstance(decision, Mapping):
+        return ''
+    reference = decision.get('decision_ref')
+    nested = decision.get('decision')  # a fallback keeps the advisor's decision
+    if not reference and isinstance(nested, Mapping):
+        reference = nested.get('decision_ref')
+    return str(reference) if reference else ''

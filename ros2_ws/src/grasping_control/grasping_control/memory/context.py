@@ -43,99 +43,78 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from enum import Enum
-import math
 
+# The value types live in grasping_control.attributes (shared with the
+# task declarations); they are re-exported here unchanged.
+from grasping_control.attributes import (
+    ContextError,
+    ContextScalar,
+    ContextSource,
+    ContextValue,
+    UNAVAILABLE,
+    unavailable,
+)
 
-class ContextError(ValueError):
-    """A context value is incomplete or contradicts its source."""
+__all__ = [
+    'ENVIRONMENT_ATTRIBUTES',
+    'ENVIRONMENT_ATTRIBUTES_V1',
+    'OBJECT_ATTRIBUTES',
+    'OBJECT_ATTRIBUTES_V1',
+    'PRE_GRASP_ENVIRONMENT',
+    'PRE_GRASP_OBJECT',
+    'UNAVAILABLE',
+    'ContextError',
+    'ContextModel',
+    'ContextScalar',
+    'ContextSource',
+    'ContextValue',
+    'context_from_dict',
+    'environment_context',
+    'object_context',
+    'unavailable',
+]
 
-
-class ContextSource(Enum):
-    """How a context value is known."""
-
-    DECLARED = 'declared'
-    MEASURED = 'measured'
-    ESTIMATED = 'estimated'
-    UNAVAILABLE = 'unavailable'
-
-
-ContextScalar = str | float | int | bool
-
-
-@dataclass(frozen=True)
-class ContextValue:
-    """One context attribute: a value with its source, unit and note."""
-
-    source: ContextSource
-    value: ContextScalar | None = None
-    unit: str = ''
-    note: str = ''
-
-    def __post_init__(self) -> None:
-        """Require a value exactly when the source provides one."""
-        if self.source is ContextSource.UNAVAILABLE:
-            if self.value is not None:
-                raise ContextError('an unavailable context value has no value')
-            return
-        if self.value is None:
-            raise ContextError(f'a {self.source.value} context value needs a value')
-        if isinstance(self.value, float) and not math.isfinite(self.value):
-            raise ContextError('a context value must be finite')
-
-    @property
-    def available(self) -> bool:
-        """Return whether the value is known (declared, measured or estimated)."""
-        return self.source is not ContextSource.UNAVAILABLE
-
-    def to_dict(self) -> dict[str, object]:
-        """Return the JSON-compatible form."""
-        return {
-            'source': self.source.value,
-            'value': self.value,
-            'unit': self.unit,
-            'note': self.note,
-        }
-
-    @classmethod
-    def from_dict(cls, data: Mapping[str, object]) -> ContextValue:
-        """Return the value of :meth:`to_dict`'s output; raise ContextError if malformed."""
-        if set(data) != {'source', 'value', 'unit', 'note'}:
-            raise ContextError(f'context value fields {sorted(data)} are not the schema')
-        try:
-            source = ContextSource(data['source'])
-        except ValueError as error:
-            raise ContextError(f'unknown context source {data["source"]!r}') from error
-        value = data['value']
-        if value is not None and not isinstance(value, (str, float, int, bool)):
-            raise ContextError('a context value is a string, number or boolean')
-        return cls(source, value, str(data['unit']), str(data['note']))
-
-
-UNAVAILABLE = ContextValue(ContextSource.UNAVAILABLE)
-
-
-def unavailable(note: str = '') -> ContextValue:
-    """Return an unavailable value with ``note`` (why it is not known)."""
-    return ContextValue(ContextSource.UNAVAILABLE, note=note)
-
-
-# The attributes an experience's object and environment contexts have.
-# All are listed in every experience; unknown ones are unavailable, so that
-# "not known" is explicit and never confused with "not recorded".
+# The attributes an experience's object and environment contexts have
+# (grasp-experience/2). All are listed in every experience; unknown ones are
+# unavailable, so that "not known" is explicit and never confused with "not
+# recorded". Except contact_aperture_m (measured during the grasp) and
+# measured_load_n, every attribute is known before the grasp: it is what
+# the task declared (application.declarations).
 OBJECT_ATTRIBUTES = (
     'category',  # declared object category (the task's declaration)
-    'width_m',  # object width
-    'contact_aperture_m',  # finger aperture when the fingers settled on contact
+    'shape',
+    'width_m',  # object dimensions, as declared
+    'depth_m',
+    'height_m',
+    'grip_width_m',  # width between the fingers' contact faces, as declared
+    'mass_kg',
+    'material',
+    'friction',  # coefficient for a stated surface pair
+    'contact_aperture_m',  # finger aperture when the fingers settled (during the grasp)
+)
+ENVIRONMENT_ATTRIBUTES = (
+    'support',  # what supports the object before the grasp
+    'orientation',  # the object's declared orientation
+    'expected_load_n',  # external load the task expects (declared or estimated)
+    'expected_load_direction',
+    'expected_load_duration_s',
+    'measured_load_n',  # a load the application measured (no sensor yet: unavailable)
+    'execution',  # simulation or hardware
+)
+# The attributes are known before the grasp starts (may inform its parameters).
+PRE_GRASP_OBJECT = tuple(n for n in OBJECT_ATTRIBUTES if n != 'contact_aperture_m')
+PRE_GRASP_ENVIRONMENT = tuple(n for n in ENVIRONMENT_ATTRIBUTES if n != 'measured_load_n')
+
+# grasp-experience/1 (kept to read and migrate stored version-1 experiences).
+OBJECT_ATTRIBUTES_V1 = (
+    'category',
+    'width_m',
+    'contact_aperture_m',
     'mass_kg',
     'friction',
     'shape',
 )
-ENVIRONMENT_ATTRIBUTES = (
-    'support',  # what supports the object before the grasp
-    'external_load',  # loads acting on the object during the trial
-    'execution',  # simulation or hardware
-)
+ENVIRONMENT_ATTRIBUTES_V1 = ('support', 'external_load', 'execution')
 
 
 @dataclass(frozen=True)

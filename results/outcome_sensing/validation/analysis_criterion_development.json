@@ -1,0 +1,195 @@
+{
+  "by_gripper": {
+    "franka_hand": {
+      "crosstab": {
+        "invalid_evaluation": {
+          "failure": 2
+        },
+        "invalid_placement": {
+          "unknown": 1
+        },
+        "retained": {
+          "success": 26
+        }
+      },
+      "empty_closures": [
+        {
+          "outcome": "unknown",
+          "reasons": [
+            "reference_insufficient:bench/franka_hand/laser_bottom",
+            "reference_insufficient:bench/franka_hand/laser_side"
+          ],
+          "trial_id": "v2-franka_hand-box_s030_h050_m0300_f100-r0-down_5n-empty"
+        }
+      ],
+      "grasp_confusion": {
+        "TP": 26,
+        "agreement_of_decided": 1.0,
+        "decided": 26,
+        "false_success_share": 0.0,
+        "no_reference_failure": 2,
+        "referenced": 26,
+        "unknown_rate": 0.0
+      },
+      "trials": 29,
+      "unknown_reasons": {}
+    },
+    "robotiq_2f85": {
+      "crosstab": {
+        "invalid_placement": {
+          "unknown": 1
+        },
+        "retained": {
+          "success": 26,
+          "unknown": 2
+        }
+      },
+      "empty_closures": [
+        {
+          "outcome": "unknown",
+          "reasons": [
+            "reference_insufficient:bench/robotiq_2f85/laser_bottom",
+            "reference_insufficient:bench/robotiq_2f85/laser_side"
+          ],
+          "trial_id": "v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_5n-empty"
+        }
+      ],
+      "grasp_confusion": {
+        "TP": 26,
+        "agreement_of_decided": 1.0,
+        "decided": 26,
+        "false_success_share": 0.0,
+        "referenced": 28,
+        "unknown_rate": 0.07142857142857142,
+        "unknown_ref_success": 2
+      },
+      "trials": 29,
+      "unknown_reasons": {
+        "reference_insufficient": 4
+      }
+    }
+  },
+  "disagreements": [
+    {
+      "beams": {
+        "laser_bottom": {
+          "left_path_samples": 0,
+          "max_abs_displacement_m": null,
+          "verdict": "undecided"
+        },
+        "laser_side": {
+          "left_path_samples": 0,
+          "max_abs_displacement_m": null,
+          "verdict": "undecided"
+        }
+      },
+      "bench": "unknown",
+      "bench_reasons": [
+        "reference_insufficient:bench/robotiq_2f85/laser_bottom",
+        "reference_insufficient:bench/robotiq_2f85/laser_side"
+      ],
+      "case": "grasp",
+      "evaluator_max_xyz_m": [
+        -2.2590063861452644e-07,
+        9.067115189533394e-08,
+        -0.0002644347248298151
+      ],
+      "initial_effort": 2.25,
+      "trial_id": "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r0-down_5n",
+      "v2": "retained",
+      "v2_grasp_displacement_m": 2.3772254935844545e-05,
+      "v2_load_displacement_m": 0.00015486016492004254,
+      "v2_reason": "within every tolerance"
+    },
+    {
+      "beams": {
+        "laser_bottom": {
+          "left_path_samples": 0,
+          "max_abs_displacement_m": null,
+          "verdict": "undecided"
+        },
+        "laser_side": {
+          "left_path_samples": 0,
+          "max_abs_displacement_m": null,
+          "verdict": "undecided"
+        }
+      },
+      "bench": "unknown",
+      "bench_reasons": [
+        "reference_insufficient:bench/robotiq_2f85/laser_bottom",
+        "reference_insufficient:bench/robotiq_2f85/laser_side"
+      ],
+      "case": "grasp",
+      "evaluator_max_xyz_m": [
+        5.319150635495379e-08,
+        -4.94168031952014e-07,
+        -0.0006477321029751681
+      ],
+      "initial_effort": 2.75,
+      "trial_id": "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-down_5n",
+      "v2": "retained",
+      "v2_grasp_displacement_m": 1.9571425166233067e-05,
+      "v2_load_displacement_m": 0.00039608395802940286,
+      "v2_reason": "within every tolerance"
+    }
+  ],
+  "grasp_confusion": {
+    "TP": 52,
+    "agreement_of_decided": 1.0,
+    "decided": 52,
+    "false_success_share": 0.0,
+    "no_reference_failure": 2,
+    "referenced": 54,
+    "unknown_rate": 0.037037037037037035,
+    "unknown_ref_success": 2
+  },
+  "invalid_observation_cases": {
+    "cut_at_load_end": {
+      "became_success": [],
+      "transitions": {
+        "failure->failure": 2,
+        "success->unknown": 52,
+        "unknown->unknown": 2
+      }
+    },
+    "one_beam_removed": {
+      "became_success": [],
+      "transitions": {
+        "failure->failure": 2,
+        "success->unknown": 52,
+        "unknown->unknown": 2
+      }
+    },
+    "outage_at_load_start": {
+      "became_success": [],
+      "transitions": {
+        "failure->failure": 2,
+        "success->unknown": 52,
+        "unknown->unknown": 2
+      }
+    }
+  },
+  "latency": {
+    "failure_decision_after_support_removal_s": {
+      "max": 0.009999999999999787,
+      "median": 0.004999999999999893,
+      "min": 0.0,
+      "n": 2
+    },
+    "failure_onset_vs_evaluator_s": {
+      "max": 0.009999999999999787,
+      "median": 0.004999999999999893,
+      "min": 0.0,
+      "n": 2
+    },
+    "max_delivery_delay_per_trial_s": {
+      "max": 0.0600000000000005,
+      "median": 0.022000000000000686,
+      "min": 0.014000000000000234,
+      "n": 58
+    },
+    "success_available": "at trial end plus the delivery delay"
+  },
+  "subset": "criterion_development",
+  "trials": 58
+}

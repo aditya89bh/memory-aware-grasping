@@ -1,0 +1,297 @@
+# Copyright 2026 Aditya Bhatia
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in
+# all copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+# THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+# THE SOFTWARE.
+
+r"""
+Paired, isolated runs of the four policies (05B C16).
+
+**The comparative experiment (E1, E2) is not approved and is refused**
+unless an approval file (``experiment-approval/1``) states
+``status: approved`` for that condition. Without it, only ``plan`` (write
+the pairing plan) and ``--pipeline-check`` (a few development trials to
+check that the pipeline works; not evidence, never analysed as a
+comparison) run.
+
+Design (protocol sections 2 and 5):
+
+- Conditions: E1 = development split, repetitions 1 and 2 (120 scenarios
+  per gripper); E2 = validation split, once (96 per gripper). Repetition 0
+  is the history's and is never an evaluation trial; the reserved split
+  is never run.
+- Launch groups: one gripper and object. In every group the four policies
+  run, **each in its own launch**, on the same scenarios (object,
+  placement, offset, load) in the same order, in the declared policy
+  order ``conventional, adaptive, adaptive_matched_fixed, memory_aware``.
+  The fixed order is the protocol's declaration; separate launches keep
+  every policy's simulation state, nodes and sessions apart, so the order
+  cannot carry state from one policy to the next. Interleaving per group
+  (rather than all trials of one policy first) keeps slow drift of the
+  host's load from coinciding with one policy.
+- Pairs: (condition, gripper, scenario id); every policy runs the same
+  trial id. A pair missing a policy's trial is kept and listed
+  (analysis, C17); it stays in that policy's denominator.
+- Isolation of history and evaluation: the history is the gripper's
+  **frozen** database (``--history gripper=path``; verified, opened
+  read-only by the memory-aware policy and by the matched comparator).
+  The matched comparator's effort is chosen once from it before the
+  first trial (``matched_choice.json``); every group's choice is checked
+  against it. Each policy's evaluation trials go to its own audit
+  database (``evaluation.sqlite``), never read by memory; the history's
+  hash is checked unchanged after every group. Histories are per gripper:
+  a gripper's trials never read another gripper's history.
+
+Output: ``<output>/<condition>/<gripper>/<policy>/<object>/`` holds the
+benchmark's files for one launch group; ``plan.json`` the pairing plan
+in its declared order; ``experiment.json`` the run's record.
+
+    python benchmarks/memory_aware_experiment/experiment.py plan \
+        --condition E1 --output results/memory_aware_experiment/plan
+    ROS_DOMAIN_ID=89 python benchmarks/memory_aware_experiment/experiment.py run \
+        --condition E1 --gripper franka_hand \
+        --history franka_hand=results/.../franka_hand/experience.sqlite \
+        --output results/memory_aware_experiment/check --pipeline-check 2
+"""
+
+from __future__ import annotations
+
+import argparse
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
+import importlib.util
+import json
+from pathlib import Path
+import sys
+from types import ModuleType
+
+from grasping_control.memory.freeze import file_sha256, verify
+from grasping_simulation.experimental_scenarios import load_scenarios, Scenario, V2_FILE
+import yaml
+
+HERE = Path(__file__).resolve().parent
+REPOSITORY = HERE.parents[1]
+EXPERIMENT = 'memory-aware-paired-experiment/1'
+APPROVAL_SCHEMA = 'experiment-approval/1'
+POLICY_ORDER = ('conventional', 'adaptive', 'adaptive_matched_fixed', 'memory_aware')
+HISTORY_POLICIES = ('adaptive_matched_fixed', 'memory_aware')
+CONDITIONS: Mapping[str, tuple[str, tuple[int, ...] | None]] = {
+    'E1': ('development', (1, 2)),
+    'E2': ('validation', None),
+}
+GRIPPERS = ('franka_hand', 'robotiq_2f85')
+TASK_INPUTS = REPOSITORY / 'benchmarks' / 'experience_collection' / 'task_inputs_v1.yaml'
+
+
+def _benchmark() -> ModuleType:
+    path = REPOSITORY / 'benchmarks' / 'adaptive_grasping' / 'benchmark.py'
+    spec = importlib.util.spec_from_file_location('adaptive_benchmark', path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+@dataclass(frozen=True)
+class LaunchGroup:
+    """One gripper and object: the scenarios every policy runs, in order."""
+
+    condition: str
+    gripper: str
+    object_name: str
+    scenarios: tuple[Scenario, ...]
+
+    def to_record(self) -> dict[str, object]:
+        """Return the plan entry."""
+        return {
+            'condition': self.condition,
+            'gripper': self.gripper,
+            'object': self.object_name,
+            'policies': list(POLICY_ORDER),
+            'pairs': [s.scenario_id for s in self.scenarios],
+        }
+
+
+def condition_scenarios(condition: str, gripper: str) -> list[Scenario]:
+    """Return the condition's scenarios for ``gripper``, in file order."""
+    if condition not in CONDITIONS:
+        raise SystemExit(f'unknown condition {condition!r}; choose from {sorted(CONDITIONS)}')
+    split, repetitions = CONDITIONS[condition]
+    chosen = [
+        s
+        for s in load_scenarios(V2_FILE).scenarios(split)
+        if s.gripper == gripper and (repetitions is None or s.repetition in repetitions)
+    ]
+    if any(s.repetition == 0 and split == 'development' for s in chosen):
+        raise AssertionError('history repetition in an evaluation condition')
+    return chosen
+
+
+def plan(condition: str, gripper: str) -> list[LaunchGroup]:
+    """Return the launch groups (one per object, in first-appearance order)."""
+    groups: dict[str, list[Scenario]] = {}
+    for scenario in condition_scenarios(condition, gripper):
+        groups.setdefault(scenario.object_name, []).append(scenario)
+    return [LaunchGroup(condition, gripper, name, tuple(s)) for name, s in groups.items()]
+
+
+def pair_key(condition: str, gripper: str, trial_id: str) -> str:
+    """Return the key that pairs the four policies' trials of one scenario."""
+    return f'{condition}|{gripper}|{trial_id}'
+
+
+def approved(path: Path | None, condition: str) -> bool:
+    """Return whether an approval file approves running ``condition``."""
+    if path is None:
+        return False
+    data = yaml.safe_load(path.read_text(encoding='utf-8'))
+    return (
+        isinstance(data, dict)
+        and data.get('schema') == APPROVAL_SCHEMA
+        and data.get('status') == 'approved'
+        and condition in (data.get('conditions') or ())
+    )
+
+
+def pipeline_subset(groups: Sequence[LaunchGroup], trials: int) -> list[LaunchGroup]:
+    """Return the first launch group with its first ``trials`` scenarios (pipeline check)."""
+    if not 1 <= trials <= 4:
+        raise SystemExit('a pipeline check runs 1 to 4 trials')
+    first = groups[0]
+    return [
+        LaunchGroup(first.condition, first.gripper, first.object_name, first.scenarios[:trials])
+    ]
+
+
+def run(
+    condition: str,
+    gripper: str,
+    history: Path,
+    output: Path,
+    groups: Sequence[LaunchGroup],
+    pipeline_check: bool,
+    log: Callable[[str], object] = print,
+) -> dict[str, object]:
+    """Run every launch group: the four policies, each in its own launch."""
+    bench = _benchmark()
+    manifest = verify(history)
+    if bench._history_gripper(history) != gripper:
+        raise SystemExit('a history serves only its own gripper: no cross-gripper transfer')
+    config = bench.DEFAULT_ADAPTIVE_CONFIG
+    choice = bench.matched_choice(history, config).to_record()  # once, before any trial
+    base = output / condition / gripper
+    base.mkdir(parents=True, exist_ok=True)
+    (base / 'matched_choice.json').write_text(json.dumps(choice, indent=2) + '\n')
+    record: dict[str, object] = {
+        'experiment': EXPERIMENT,
+        'condition': condition,
+        'gripper': gripper,
+        'pipeline_check': pipeline_check,
+        'note': 'pipeline check: not evidence, not a comparison' if pipeline_check else '',
+        'policy_order': list(POLICY_ORDER),
+        'history': {'path': str(history), 'sha256': manifest['sha256']},
+        'matched_choice': choice,
+        'groups': [],
+    }
+    for group in groups:
+        entry: dict[str, object] = {**group.to_record(), 'runs': {}}
+        for policy in POLICY_ORDER:
+            directory = base / policy / group.object_name
+            reads = policy in HISTORY_POLICIES
+            summary = bench.run(
+                policy,
+                list(group.scenarios),
+                directory,
+                config,
+                log=log,
+                experience_db=directory / 'evaluation.sqlite',
+                history=history if reads else None,
+                inputs_path=TASK_INPUTS,
+            )
+            if policy == 'adaptive_matched_fixed' and summary['matched'] != choice:
+                raise SystemExit('the matched choice changed during the run')
+            if file_sha256(history) != manifest['sha256']:
+                raise SystemExit(f'{history} changed during the run')
+            runs = entry['runs']
+            assert isinstance(runs, dict)
+            runs[policy] = {
+                'directory': str(directory),
+                'trials': summary['trials'],
+                'problems': summary['problems'],
+                'relaunches': summary['relaunches'],
+            }
+        groups_record = record['groups']
+        assert isinstance(groups_record, list)
+        groups_record.append(entry)
+    verify(history)
+    (base / 'experiment.json').write_text(json.dumps(record, indent=2, default=str) + '\n')
+    return record
+
+
+def _histories(entries: Sequence[str]) -> dict[str, Path]:
+    histories: dict[str, Path] = {}
+    for entry in entries:
+        gripper, _, path = entry.partition('=')
+        if gripper not in GRIPPERS or not path:
+            raise SystemExit(f'--history wants gripper=path, not {entry!r}')
+        histories[gripper] = Path(path)
+    return histories
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Write the plan or run a condition."""
+    parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
+    commands = parser.add_subparsers(dest='command', required=True)
+    planning = commands.add_parser('plan')
+    planning.add_argument('--condition', choices=sorted(CONDITIONS), required=True)
+    planning.add_argument('--output', type=Path, required=True)
+    running = commands.add_parser('run')
+    running.add_argument('--condition', choices=sorted(CONDITIONS), required=True)
+    running.add_argument('--gripper', choices=GRIPPERS, required=True)
+    running.add_argument('--history', action='append', default=[], required=True)
+    running.add_argument('--output', type=Path, required=True)
+    running.add_argument('--approval', type=Path, default=None)
+    running.add_argument('--pipeline-check', type=int, default=None, metavar='TRIALS')
+    args = parser.parse_args(argv)
+    if args.command == 'plan':
+        args.output.mkdir(parents=True, exist_ok=True)
+        all_groups = [g for gripper in GRIPPERS for g in plan(args.condition, gripper)]
+        entries = [g.to_record() for g in all_groups]
+        path = args.output / f'plan_{args.condition}.json'
+        path.write_text(json.dumps({'experiment': EXPERIMENT, 'groups': entries}, indent=1) + '\n')
+        pairs = sum(len(g.scenarios) for g in all_groups)
+        print(f'{len(entries)} launch groups, {pairs} pairs x {len(POLICY_ORDER)} policies')
+        return 0
+    histories = _histories(args.history)
+    if args.gripper not in histories:
+        raise SystemExit(f'no history for {args.gripper}')
+    groups = plan(args.condition, args.gripper)
+    check = args.pipeline_check is not None
+    if check:
+        groups = pipeline_subset(groups, args.pipeline_check)
+    elif not approved(args.approval, args.condition):
+        raise SystemExit(
+            f'condition {args.condition} is not approved: the comparative experiment '
+            "needs the project owner's approval file"
+        )
+    run(args.condition, args.gripper, histories[args.gripper], args.output, groups, check)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

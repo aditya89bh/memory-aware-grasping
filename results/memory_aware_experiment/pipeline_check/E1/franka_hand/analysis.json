@@ -1,0 +1,360 @@
+{
+  "analysis": "memory-aware-experiment-analysis/1",
+  "condition": "E1",
+  "gripper": "franka_hand",
+  "pipeline_check": true,
+  "note": "pipeline check: not evidence, not a comparison",
+  "history_sha256": "3cfa7f7753ff67a23f5bd02a6d661753b44904641300a85a32cff49a4934f56b",
+  "matched_choice": {
+    "comparator": "adaptive-matched-fixed-comparator/1",
+    "gripper": "franka_hand",
+    "unit": "N",
+    "baseline": 20.0,
+    "effort": 20.0,
+    "history_sha256": "3cfa7f7753ff67a23f5bd02a6d661753b44904641300a85a32cff49a4934f56b",
+    "off_grid_trials": 0,
+    "candidates": [
+      {
+        "effort": 16.0,
+        "trials": 0,
+        "confirmed_successes": 0,
+        "share": 0.0
+      },
+      {
+        "effort": 18.0,
+        "trials": 1,
+        "confirmed_successes": 0,
+        "share": 0.0
+      },
+      {
+        "effort": 20.0,
+        "trials": 1,
+        "confirmed_successes": 0,
+        "share": 0.0
+      },
+      {
+        "effort": 22.0,
+        "trials": 1,
+        "confirmed_successes": 0,
+        "share": 0.0
+      },
+      {
+        "effort": 24.0,
+        "trials": 1,
+        "confirmed_successes": 0,
+        "share": 0.0
+      }
+    ],
+    "rule": "highest confirmed-success share over all history trials (unknown in the denominator); ties: closest to baseline, then lower",
+    "context": "none: one value per gripper"
+  },
+  "planned_pairs": 2,
+  "complete_pairs": 2,
+  "incomplete_pairs": {},
+  "policies": {
+    "conventional": {
+      "trials": 2,
+      "retained": 2,
+      "retention_rate": 1.0,
+      "invalid_evaluation": 0,
+      "classifications": {
+        "retained": 2
+      },
+      "mean_duration_s": 2.649252204500044,
+      "mean_grasp_effort": 20.0,
+      "max_grasp_effort": 20.0,
+      "adjustments": 0,
+      "trials_adjusted": 0,
+      "median_load_displacement_m": 2.1911320410978085e-05,
+      "mean_load_displacement_m": 2.1911320410978085e-05,
+      "execution_failures": 0,
+      "terminations": {
+        "-": 2
+      },
+      "command_statuses": {
+        "grasp:succeeded": 2,
+        "open:succeeded": 2
+      },
+      "planned": 2,
+      "missing": [],
+      "retained_of_planned": 2,
+      "retention_rate_of_planned": 1.0,
+      "retention_wilson95_of_planned": [
+        0.34238022750665303,
+        1.0
+      ],
+      "classifications_of_planned": {
+        "retained": 2,
+        "not_run": 0
+      },
+      "initial_effort": {
+        "n": 2,
+        "mean": 20.0,
+        "median": 20.0,
+        "min": 20.0,
+        "max": 20.0,
+        "distribution": {
+          "20": 2
+        }
+      },
+      "grasp_effort": {
+        "n": 2,
+        "mean": 20.0,
+        "median": 20.0,
+        "min": 20.0,
+        "max": 20.0,
+        "distribution": {
+          "20": 2
+        }
+      }
+    },
+    "adaptive": {
+      "trials": 2,
+      "retained": 2,
+      "retention_rate": 1.0,
+      "invalid_evaluation": 0,
+      "classifications": {
+        "retained": 2
+      },
+      "mean_duration_s": 3.4853599719999693,
+      "mean_grasp_effort": 30.0,
+      "max_grasp_effort": 30.0,
+      "adjustments": 2,
+      "trials_adjusted": 2,
+      "median_load_displacement_m": 2.2300395852263688e-05,
+      "mean_load_displacement_m": 2.2300395852263688e-05,
+      "execution_failures": 0,
+      "terminations": {
+        "window_elapsed": 2
+      },
+      "command_statuses": {
+        "grasp:succeeded": 2,
+        "move:succeeded": 2,
+        "open:succeeded": 2
+      },
+      "planned": 2,
+      "missing": [],
+      "retained_of_planned": 2,
+      "retention_rate_of_planned": 1.0,
+      "retention_wilson95_of_planned": [
+        0.34238022750665303,
+        1.0
+      ],
+      "classifications_of_planned": {
+        "retained": 2,
+        "not_run": 0
+      },
+      "initial_effort": {
+        "n": 2,
+        "mean": 20.0,
+        "median": 20.0,
+        "min": 20.0,
+        "max": 20.0,
+        "distribution": {
+          "20": 2
+        }
+      },
+      "grasp_effort": {
+        "n": 2,
+        "mean": 30.0,
+        "median": 30.0,
+        "min": 30.0,
+        "max": 30.0,
+        "distribution": {
+          "30": 2
+        }
+      }
+    },
+    "adaptive_matched_fixed": {
+      "trials": 2,
+      "retained": 2,
+      "retention_rate": 1.0,
+      "invalid_evaluation": 0,
+      "classifications": {
+        "retained": 2
+      },
+      "mean_duration_s": 3.4370335129999603,
+      "mean_grasp_effort": 30.0,
+      "max_grasp_effort": 30.0,
+      "adjustments": 2,
+      "trials_adjusted": 2,
+      "median_load_displacement_m": 2.218784901369806e-05,
+      "mean_load_displacement_m": 2.218784901369806e-05,
+      "execution_failures": 0,
+      "terminations": {
+        "window_elapsed": 2
+      },
+      "command_statuses": {
+        "grasp:succeeded": 2,
+        "move:succeeded": 2,
+        "open:succeeded": 2
+      },
+      "planned": 2,
+      "missing": [],
+      "retained_of_planned": 2,
+      "retention_rate_of_planned": 1.0,
+      "retention_wilson95_of_planned": [
+        0.34238022750665303,
+        1.0
+      ],
+      "classifications_of_planned": {
+        "retained": 2,
+        "not_run": 0
+      },
+      "initial_effort": {
+        "n": 2,
+        "mean": 20.0,
+        "median": 20.0,
+        "min": 20.0,
+        "max": 20.0,
+        "distribution": {
+          "20": 2
+        }
+      },
+      "grasp_effort": {
+        "n": 2,
+        "mean": 30.0,
+        "median": 30.0,
+        "min": 30.0,
+        "max": 30.0,
+        "distribution": {
+          "30": 2
+        }
+      }
+    },
+    "memory_aware": {
+      "trials": 2,
+      "retained": 2,
+      "retention_rate": 1.0,
+      "invalid_evaluation": 0,
+      "classifications": {
+        "retained": 2
+      },
+      "mean_duration_s": 3.494306571000152,
+      "mean_grasp_effort": 20.0,
+      "max_grasp_effort": 20.0,
+      "adjustments": 2,
+      "trials_adjusted": 2,
+      "median_load_displacement_m": 2.2237550468482402e-05,
+      "mean_load_displacement_m": 2.2237550468482402e-05,
+      "execution_failures": 0,
+      "terminations": {
+        "window_elapsed": 2
+      },
+      "command_statuses": {
+        "grasp:succeeded": 2,
+        "move:succeeded": 2,
+        "open:succeeded": 2
+      },
+      "planned": 2,
+      "missing": [],
+      "retained_of_planned": 2,
+      "retention_rate_of_planned": 1.0,
+      "retention_wilson95_of_planned": [
+        0.34238022750665303,
+        1.0
+      ],
+      "classifications_of_planned": {
+        "retained": 2,
+        "not_run": 0
+      },
+      "initial_effort": {
+        "n": 2,
+        "mean": 20.0,
+        "median": 20.0,
+        "min": 20.0,
+        "max": 20.0,
+        "distribution": {
+          "20": 2
+        }
+      },
+      "grasp_effort": {
+        "n": 2,
+        "mean": 30.0,
+        "median": 30.0,
+        "min": 30.0,
+        "max": 30.0,
+        "distribution": {
+          "30": 2
+        }
+      },
+      "memory": {
+        "activated": 0,
+        "activation_rate": 0.0,
+        "fallbacks": 2,
+        "fallback_rate": 1.0,
+        "fallback_reasons": {
+          "insufficient evidence": 2
+        },
+        "recommended_initial_effort": {
+          "n": 0
+        },
+        "decisions_logged": 2
+      }
+    }
+  },
+  "paired": {
+    "memory_aware_vs_conventional": {
+      "pairs": 2,
+      "both_retained": 2,
+      "neither_retained": 0,
+      "first_only": 0,
+      "second_only": 0,
+      "sign_test_p_descriptive": null
+    },
+    "memory_aware_vs_adaptive": {
+      "pairs": 2,
+      "both_retained": 2,
+      "neither_retained": 0,
+      "first_only": 0,
+      "second_only": 0,
+      "sign_test_p_descriptive": null
+    },
+    "memory_aware_vs_adaptive_matched_fixed": {
+      "pairs": 2,
+      "both_retained": 2,
+      "neither_retained": 0,
+      "first_only": 0,
+      "second_only": 0,
+      "sign_test_p_descriptive": null
+    },
+    "adaptive_vs_adaptive_matched_fixed": {
+      "pairs": 2,
+      "both_retained": 2,
+      "neither_retained": 0,
+      "first_only": 0,
+      "second_only": 0,
+      "sign_test_p_descriptive": null
+    }
+  },
+  "conditional_on_activation": {
+    "descriptive_only": true,
+    "pairs": 0,
+    "paired": {
+      "memory_aware_vs_conventional": {
+        "pairs": 0,
+        "both_retained": 0,
+        "neither_retained": 0,
+        "first_only": 0,
+        "second_only": 0,
+        "sign_test_p_descriptive": null
+      },
+      "memory_aware_vs_adaptive": {
+        "pairs": 0,
+        "both_retained": 0,
+        "neither_retained": 0,
+        "first_only": 0,
+        "second_only": 0,
+        "sign_test_p_descriptive": null
+      },
+      "memory_aware_vs_adaptive_matched_fixed": {
+        "pairs": 0,
+        "both_retained": 0,
+        "neither_retained": 0,
+        "first_only": 0,
+        "second_only": 0,
+        "sign_test_p_descriptive": null
+      }
+    }
+  }
+}

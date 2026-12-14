@@ -23,6 +23,9 @@
 from __future__ import annotations
 
 import copy
+import json
+from pathlib import Path
+import sqlite3
 from typing import Any
 
 from grasping_control.application.recording import run_metadata, trial_record
@@ -73,3 +76,31 @@ def adaptive_experience(
 ) -> Experience:
     """Return the experience of one adaptive trial."""
     return convert(adaptive_record(gripper, category, repetition), SIMULATION)
+
+
+# The experience store the 04C recording run wrote (database schema 2,
+# grasp-experience/1): real historical data, committed as an SQL dump.
+HISTORICAL_DUMP = (
+    Path(__file__).resolve().parents[4]
+    / 'results'
+    / 'experience_memory'
+    / 'recording_run'
+    / 'experiences.sql'
+)
+
+
+def historical_database(path: Path) -> Path:
+    """Restore the historical (version-2, grasp-experience/1) store at ``path``."""
+    assert HISTORICAL_DUMP.is_file(), f'{HISTORICAL_DUMP} is part of the repository'
+    with sqlite3.connect(path) as raw:
+        raw.executescript(HISTORICAL_DUMP.read_text(encoding='utf-8'))
+    return path
+
+
+def historical_payloads() -> list[dict[str, Any]]:
+    """Return the historical grasp-experience/1 payloads, by experience id."""
+    raw = sqlite3.connect(':memory:')
+    raw.executescript(HISTORICAL_DUMP.read_text(encoding='utf-8'))
+    rows = raw.execute('SELECT payload FROM experiences ORDER BY experience_id').fetchall()
+    raw.close()
+    return [json.loads(row[0]) for row in rows]

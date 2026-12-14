@@ -1,0 +1,137 @@
+{
+  "by_gripper": {
+    "franka_hand": {
+      "crosstab": {
+        "excessive_displacement": {
+          "failure": 1
+        },
+        "invalid_placement": {
+          "unknown": 1
+        },
+        "retained": {
+          "success": 31
+        }
+      },
+      "empty_closures": [
+        {
+          "outcome": "unknown",
+          "reasons": [
+            "reference_insufficient:bench/franka_hand/laser_bottom",
+            "reference_insufficient:bench/franka_hand/laser_side"
+          ],
+          "trial_id": "v2-franka_hand-box_s030_h050_m0080_f100-r0-down_5n-empty"
+        }
+      ],
+      "grasp_confusion": {
+        "TN": 1,
+        "TP": 31,
+        "agreement_of_decided": 1.0,
+        "decided": 32,
+        "false_success_share": 0.0,
+        "referenced": 32,
+        "unknown_rate": 0.0
+      },
+      "trials": 33,
+      "unknown_reasons": {}
+    },
+    "robotiq_2f85": {
+      "crosstab": {
+        "excessive_displacement": {
+          "failure": 5
+        },
+        "invalid_evaluation": {
+          "failure": 2
+        },
+        "invalid_placement": {
+          "unknown": 1
+        },
+        "lost_during_grasp": {
+          "failure": 1
+        },
+        "retained": {
+          "success": 24
+        }
+      },
+      "empty_closures": [
+        {
+          "outcome": "unknown",
+          "reasons": [
+            "reference_insufficient:bench/robotiq_2f85/laser_bottom",
+            "reference_insufficient:bench/robotiq_2f85/laser_side"
+          ],
+          "trial_id": "v2-robotiq_2f85-box_s030_h050_m0300_f050-r0-down_5n-empty"
+        }
+      ],
+      "grasp_confusion": {
+        "TN": 6,
+        "TP": 24,
+        "agreement_of_decided": 1.0,
+        "decided": 30,
+        "false_success_share": 0.0,
+        "no_reference_failure": 2,
+        "referenced": 30,
+        "unknown_rate": 0.0
+      },
+      "trials": 33,
+      "unknown_reasons": {}
+    }
+  },
+  "disagreements": [],
+  "grasp_confusion": {
+    "TN": 7,
+    "TP": 55,
+    "agreement_of_decided": 1.0,
+    "decided": 62,
+    "false_success_share": 0.0,
+    "no_reference_failure": 2,
+    "referenced": 62,
+    "unknown_rate": 0.0
+  },
+  "invalid_observation_cases": {
+    "cut_at_load_end": {
+      "became_success": [],
+      "transitions": {
+        "failure->failure": 9,
+        "success->unknown": 55
+      }
+    },
+    "one_beam_removed": {
+      "became_success": [],
+      "transitions": {
+        "failure->failure": 8,
+        "failure->unknown": 1,
+        "success->unknown": 55
+      }
+    },
+    "outage_at_load_start": {
+      "became_success": [],
+      "transitions": {
+        "failure->failure": 9,
+        "success->unknown": 55
+      }
+    }
+  },
+  "latency": {
+    "failure_decision_after_support_removal_s": {
+      "max": 0.11199999999999832,
+      "median": 0.0,
+      "min": 0.0,
+      "n": 9
+    },
+    "failure_onset_vs_evaluator_s": {
+      "max": 0.019999999999999574,
+      "median": 0.0,
+      "min": 0.0,
+      "n": 9
+    },
+    "max_delivery_delay_per_trial_s": {
+      "max": 0.10400000000000098,
+      "median": 0.021000000000001684,
+      "min": 0.013999999999999346,
+      "n": 66
+    },
+    "success_available": "at trial end plus the delivery delay"
+  },
+  "subset": "criterion_validation",
+  "trials": 66
+}

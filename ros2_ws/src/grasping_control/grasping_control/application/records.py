@@ -344,6 +344,9 @@ class GraspRecord:
     retries: int = 0
     errors: tuple[str, ...] = ()
     provenance: Mapping[str, str] = field(default_factory=dict)
+    # Structured task declarations (05A): object (and environment) attributes
+    # with their units and sources, JSON-compatible; declared inputs only.
+    declarations: Mapping[str, object] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         """Check identifiers and that results and outcome belong to this trial."""
