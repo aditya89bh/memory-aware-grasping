@@ -1,0 +1,58 @@
+{
+  "demo": "memory-aware decision (05A C22)",
+  "note": "Synthetic histories are labelled fixtures with synthetic confirmations accepted only by the demo policy; they show the decision logic and are not evidence that any parameter works or that memory improves grasping.",
+  "rows": [
+    {
+      "gripper": "franka_hand",
+      "history": "recorded (UNKNOWN outcomes only)",
+      "experiences_stored": 8,
+      "confirmed_successes_supporting": 0,
+      "source": "adaptive_frozen",
+      "decision_ref": "mdec-16e7b66f0a2b16f9ebc24f9c2f6aa924",
+      "experience_id": null,
+      "baseline_initial_effort": 20.0,
+      "initial_effort": 20.0,
+      "effort_unit": "N",
+      "reason": "insufficient evidence: 0 independent confirmed successful trial(s) passed every gate; 3 needed among the top 5"
+    },
+    {
+      "gripper": "franka_hand",
+      "history": "SYNTHETIC confirmed (labelled fixture)",
+      "experiences_stored": 3,
+      "confirmed_successes_supporting": 3,
+      "source": "memory",
+      "decision_ref": "mdec-86ebf56612359a0d714f327b92681572",
+      "experience_id": "exp-00000000000000000000000000000003",
+      "baseline_initial_effort": 20.0,
+      "initial_effort": 22.0,
+      "effort_unit": "N",
+      "reason": "3 independent confirmed successful trial(s) passed every gate; 3 needed among the top 5"
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "history": "recorded (UNKNOWN outcomes only)",
+      "experiences_stored": 8,
+      "confirmed_successes_supporting": 0,
+      "source": "adaptive_frozen",
+      "decision_ref": "mdec-9210fcdfabca6f1ad8272ec06ecc7608",
+      "experience_id": null,
+      "baseline_initial_effort": 2.5,
+      "initial_effort": 2.5,
+      "effort_unit": "N*m",
+      "reason": "insufficient evidence: 0 independent confirmed successful trial(s) passed every gate; 3 needed among the top 5"
+    },
+    {
+      "gripper": "robotiq_2f85",
+      "history": "SYNTHETIC confirmed (labelled fixture)",
+      "experiences_stored": 3,
+      "confirmed_successes_supporting": 3,
+      "source": "memory",
+      "decision_ref": "mdec-2158e26a8ecab0d1a3f41a8ff2e6f238",
+      "experience_id": "exp-00000000000000000000000000000003",
+      "baseline_initial_effort": 2.5,
+      "initial_effort": 2.75,
+      "effort_unit": "N*m",
+      "reason": "3 independent confirmed successful trial(s) passed every gate; 3 needed among the top 5"
+    }
+  ]
+}
