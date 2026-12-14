@@ -96,7 +96,7 @@ from grasping_simulation.demo import encode_video, write_png
 from grasping_simulation.experimental_scenarios import load_scenarios, Scenario, V2_FILE
 import numpy as np
 from numpy.typing import NDArray
-from PIL import Image, ImageDraw  # type: ignore[import-untyped]
+from PIL import Image, ImageDraw
 import rclpy
 from rclpy.executors import SingleThreadedExecutor
 from sensor_msgs.msg import Image as ImageMessage
