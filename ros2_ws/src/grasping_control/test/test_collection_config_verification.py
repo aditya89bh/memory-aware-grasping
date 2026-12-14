@@ -27,7 +27,7 @@ import json
 from pathlib import Path
 import sys
 
-REPOSITORY = Path(__file__).resolve().parents[1]
+REPOSITORY = Path(__file__).resolve().parents[4]
 _SPEC = importlib.util.spec_from_file_location(
     'test_verify_collection_config',
     REPOSITORY / 'benchmarks' / 'experience_collection' / 'verify_config.py',

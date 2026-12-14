@@ -39,7 +39,7 @@ from types import ModuleType
 
 import pytest
 
-REPOSITORY = Path(__file__).resolve().parents[1]
+REPOSITORY = Path(__file__).resolve().parents[4]
 SENSING = REPOSITORY / 'benchmarks' / 'outcome_sensing'
 GRIPPERS = ('franka_hand', 'robotiq_2f85')
 
