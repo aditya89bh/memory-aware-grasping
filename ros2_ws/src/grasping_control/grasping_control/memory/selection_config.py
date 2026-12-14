@@ -63,6 +63,8 @@ APPROVED_GATES = {
     'initial_effort_band': 0.20,
 }
 
+# The recommendable parameters with an approved bound (05A C17).
+APPROVED_BOUNDED = ('initial_effort',)
 SELECTION_METHODS = ('similarity_weighted_medoid',)
 
 
@@ -105,6 +107,7 @@ class SelectionConfig:
     method: str
     distance_scales: Mapping[str, float]
     conflict_radius: float
+    bounded: tuple[str, ...]
     sha256: str = ''
     source: str = ''
     schema: str = SCHEMA
@@ -141,6 +144,7 @@ def parse_selection_config(data: object) -> SelectionConfig:
             'eligibility',
             'selection',
             'negative_evidence',
+            'constraints',
         },
     )
     if data.get('schema') != SCHEMA:
@@ -198,6 +202,16 @@ def parse_selection_config(data: object) -> SelectionConfig:
     radius = _number(negative.get('conflict_radius'), 'negative_evidence.conflict_radius')
     if radius < 0:
         raise SelectionConfigError('negative_evidence.conflict_radius is not negative')
+    constraints = _mapping(data.get('constraints'), 'constraints', {'bounded'})
+    bounded = constraints.get('bounded')
+    if not isinstance(bounded, list) or not all(isinstance(b, str) for b in bounded):
+        raise SelectionConfigError('constraints.bounded is a list of parameter names')
+    unapproved = sorted(set(bounded) - set(APPROVED_BOUNDED))
+    if unapproved or len(set(bounded)) != len(bounded):
+        raise SelectionConfigError(
+            f'constraints.bounded: {unapproved or bounded} have no approved bound '
+            f'(approved: {list(APPROVED_BOUNDED)})'
+        )
     return SelectionConfig(
         str(data['version']),
         str(data['status']),
@@ -207,6 +221,7 @@ def parse_selection_config(data: object) -> SelectionConfig:
         str(selection['method']),
         distance_scales,
         radius,
+        tuple(str(b) for b in bounded),
     )
 
 

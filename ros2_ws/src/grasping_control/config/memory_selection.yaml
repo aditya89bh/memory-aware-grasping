@@ -59,8 +59,23 @@
 #                    assumed, so they neither block nor steer the choice.
 #   Indirect negative evidence is advisory and recorded only.
 #
+# constraints: what a recommendation may change (05A C17).
+#   bounded          the recommendable parameters with an APPROVED bound.
+#                    Only the initial effort has one: within
+#                    +-initial_effort_band of the frozen baseline and within
+#                    the baseline's effort range, in its native unit. Every
+#                    other parameter (opening aperture, approach speed,
+#                    closing speed, target holding effort, and the
+#                    non-recommendable approach margin) retains the baseline
+#                    value. A selected tuple that differs from the baseline
+#                    in an unbounded parameter, or exceeds a bound, is
+#                    rejected whole (never clipped: a clipped tuple was never
+#                    run), and the decision falls back to the baseline.
+#   Safety limits, adjustment budgets, recovery and deadlines are not
+#   parameters here and are never changed.
+#
 schema: memory-selection-config/1
-version: 0.4.0
+version: 0.5.0
 status: provisional
 
 similarity:
@@ -101,3 +116,6 @@ selection:
 
 negative_evidence:
   conflict_radius: 0.20
+
+constraints:
+  bounded: [initial_effort]
