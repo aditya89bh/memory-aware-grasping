@@ -84,6 +84,7 @@ if(BUILD_TESTING)
   ament_add_pytest_test(test_outcome_resolution test/test_outcome_resolution.py)
   ament_add_pytest_test(test_history_as_of test/test_history_as_of.py)
   ament_add_pytest_test(test_confirmation_audit test/test_confirmation_audit.py)
+  ament_add_pytest_test(test_hardware_compatibility test/test_hardware_compatibility.py)
 
   # ROS 2 launch tests, each in an isolated ROS domain (as in grasping_simulation).
   find_package(ament_cmake_ros REQUIRED)
