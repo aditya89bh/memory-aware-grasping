@@ -68,6 +68,17 @@ it contradicts the same source's standing confirmation without amending
 it. The identical confirmation submitted again changes nothing.
 Contradictions between *different* sources are stored and left for the
 outcome resolution (``outcome``) to report as unresolved.
+
+**Version 5 (05A C20): the memory decision audit trail.**
+``record_decision`` stores every memory-aware decision (``advisor``) before
+its trial runs: the query, the retrieved and rejected experiences with
+similarity, coverage and reliability, the candidate and final parameters,
+the fallback reasons and the configuration versions, as canonical JSON
+with its SHA-256, keyed by the decision reference. ``link_execution``
+records, after the trial, which experience executed the decision and the
+application's outcome label (not a confirmation). Both tables are
+append-only; the same decision recorded again changes nothing, other
+content under the same reference is refused.
 """
 
 from __future__ import annotations
@@ -109,7 +120,7 @@ from grasping_control.memory.store import (
 )
 
 APPLICATION = 'grasping_control.memory'
-DB_SCHEMA_VERSION = 4
+DB_SCHEMA_VERSION = 5
 BUSY_TIMEOUT_MS = 5000
 
 # Version 1: the experiences table and its indexes.
@@ -219,6 +230,36 @@ MIGRATION_V4 = (
     """CREATE TRIGGER confirmations_no_delete BEFORE DELETE ON confirmations
         BEGIN SELECT RAISE(ABORT, 'confirmations are append-only'); END""",
 )
+# Version 5: memory decisions and the trials that executed them (append-only).
+MIGRATION_V5 = (
+    """CREATE TABLE memory_decisions (
+        decision_ref TEXT PRIMARY KEY,
+        trial_id TEXT NOT NULL,
+        decision_time REAL NOT NULL,
+        source TEXT NOT NULL CHECK (source IN ('memory', 'adaptive_frozen')),
+        selection_config_sha256 TEXT NOT NULL,
+        content_sha256 TEXT NOT NULL,
+        payload TEXT NOT NULL,
+        stored_at REAL NOT NULL
+    )""",
+    'CREATE INDEX memory_decisions_trial ON memory_decisions (trial_id, decision_time)',
+    """CREATE TABLE decision_executions (
+        decision_ref TEXT PRIMARY KEY REFERENCES memory_decisions (decision_ref),
+        experience_id TEXT NOT NULL REFERENCES experiences (experience_id),
+        trial_ref TEXT NOT NULL,
+        parameter_source TEXT NOT NULL CHECK (parameter_source IN ('memory', 'adaptive_frozen')),
+        outcome_label TEXT NOT NULL,
+        linked_at REAL NOT NULL
+    )""",
+    """CREATE TRIGGER memory_decisions_no_update BEFORE UPDATE ON memory_decisions
+        BEGIN SELECT RAISE(ABORT, 'memory decisions are append-only'); END""",
+    """CREATE TRIGGER memory_decisions_no_delete BEFORE DELETE ON memory_decisions
+        BEGIN SELECT RAISE(ABORT, 'memory decisions are append-only'); END""",
+    """CREATE TRIGGER decision_executions_no_update BEFORE UPDATE ON decision_executions
+        BEGIN SELECT RAISE(ABORT, 'decision executions are append-only'); END""",
+    """CREATE TRIGGER decision_executions_no_delete BEFORE DELETE ON decision_executions
+        BEGIN SELECT RAISE(ABORT, 'decision executions are append-only'); END""",
+)
 # How far in the future (s) a confirmation's arrival time may be (clock skew).
 CLOCK_TOLERANCE_S = 5.0
 
@@ -297,10 +338,16 @@ def _migrate_v4(connection: sqlite3.Connection, _now: float) -> None:
         connection.execute(statement)
 
 
+def _migrate_v5(connection: sqlite3.Connection, _now: float) -> None:
+    for statement in MIGRATION_V5:
+        connection.execute(statement)
+
+
 MIGRATIONS: dict[int, Callable[[sqlite3.Connection, float], None]] = {
     2: _migrate_v2,
     3: _migrate_v3,
     4: _migrate_v4,
+    5: _migrate_v5,
 }
 
 
@@ -375,6 +422,19 @@ class _RejectedError(Exception):
         super().__init__(detail)
         self.reason = reason
         self.detail = detail
+
+
+@dataclass(frozen=True)
+class StoredDecision:
+    """A recorded memory decision and, once known, the trial that executed it."""
+
+    decision_ref: str
+    trial_id: str
+    decision_time: float
+    source: str
+    record: Mapping[str, object]
+    stored_at: float
+    execution: Mapping[str, object] | None = None  # experience, trial, outcome label
 
 
 @dataclass(frozen=True)
@@ -865,6 +925,146 @@ class SqliteExperienceStore:
             )
             for a, b, c, d, e, f in rows
         ]
+
+    # -- the decision audit trail (05A C20) ------------------------------------------
+
+    def record_decision(self, record: Mapping[str, object]) -> bool:
+        """
+        Store one memory decision's audit record (``advisor``) atomically.
+
+        Return True if stored, False if the identical record was already
+        stored; raise IntegrityError for other content under its reference.
+        """
+        try:
+            reference = str(record['decision_ref'])
+            trial_id = str(record['trial_id'])
+            source = str(record['source'])
+            query = record['query']
+            config = record['config']
+            assert isinstance(query, Mapping) and isinstance(config, Mapping)
+            decision_time = float(str(query['decision_time']))
+            config_sha256 = str(config['sha256'])
+        except (KeyError, TypeError, ValueError, AssertionError) as error:
+            raise StoreError(f'malformed decision record: {error!r}') from error
+        if not reference.startswith('mdec-'):
+            raise StoreError(f'decision reference {reference!r} is not an mdec- reference')
+        payload = canonical_json(dict(record))
+        digest = hashlib.sha256(payload.encode('utf-8')).hexdigest()
+        with self._lock, self._transaction('decision'):
+            row = self._db.execute(
+                'SELECT content_sha256 FROM memory_decisions WHERE decision_ref = ?',
+                (reference,),
+            ).fetchone()
+            if row is not None:
+                if row[0] != digest:
+                    raise IntegrityError(f'{reference} is stored with other content')
+                return False
+            self._db.execute(
+                'INSERT INTO memory_decisions (decision_ref, trial_id, decision_time, source, '
+                'selection_config_sha256, content_sha256, payload, stored_at) '
+                'VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                (
+                    reference,
+                    trial_id,
+                    decision_time,
+                    source,
+                    config_sha256,
+                    digest,
+                    payload,
+                    self._clock(),
+                ),
+            )
+        return True
+
+    def link_execution(self, decision_ref: str, experience: Experience) -> bool:
+        """
+        Record that ``experience`` executed decision ``decision_ref`` (after the trial).
+
+        Return True if linked, False if this link was already recorded; raise
+        StoreError for an unknown decision or experience and IntegrityError
+        for a decision already linked to another experience or a trial
+        whose parameter source contradicts the decision.
+        """
+        selection = experience.parameter_selection
+        with self._lock, self._transaction('link'):
+            decided = self._db.execute(
+                'SELECT source FROM memory_decisions WHERE decision_ref = ?', (decision_ref,)
+            ).fetchone()
+            if decided is None:
+                raise StoreError(f'unknown decision {decision_ref}')
+            stored = self._db.execute(
+                'SELECT 1 FROM experiences WHERE experience_id = ?', (experience.experience_id,)
+            ).fetchone()
+            if stored is None:
+                raise StoreError(f'{experience.experience_id} is not stored')
+            if selection.source == 'memory' and (
+                decided[0] != 'memory' or selection.decision_ref != decision_ref
+            ):
+                raise IntegrityError(
+                    f'{experience.experience_id} took its parameters from another decision'
+                )
+            linked = self._db.execute(
+                'SELECT experience_id FROM decision_executions WHERE decision_ref = ?',
+                (decision_ref,),
+            ).fetchone()
+            if linked is not None:
+                if linked[0] != experience.experience_id:
+                    raise IntegrityError(f'{decision_ref} was executed by {linked[0]}')
+                return False
+            self._db.execute(
+                'INSERT INTO decision_executions (decision_ref, experience_id, trial_ref, '
+                'parameter_source, outcome_label, linked_at) VALUES (?, ?, ?, ?, ?, ?)',
+                (
+                    decision_ref,
+                    experience.experience_id,
+                    experience.trial_ref,
+                    selection.source,
+                    experience.outcome.label.value,
+                    self._clock(),
+                ),
+            )
+        return True
+
+    def decisions(self, trial_id: str | None = None) -> Sequence[StoredDecision]:
+        """Return every recorded decision, verified, oldest first."""
+        where, parameters = ('WHERE d.trial_id = ?', (trial_id,)) if trial_id else ('', ())
+        with self._lock:
+            rows = self._read(
+                'SELECT d.decision_ref, d.trial_id, d.decision_time, d.source, '
+                'd.content_sha256, d.payload, d.stored_at, e.experience_id, e.trial_ref, '
+                'e.parameter_source, e.outcome_label, e.linked_at FROM memory_decisions d '
+                'LEFT JOIN decision_executions e ON e.decision_ref = d.decision_ref '
+                f'{where} ORDER BY d.decision_time, d.rowid',
+                parameters,
+            )
+        decisions = []
+        for ref, trial, at, source, digest, payload, stored, exp, tref, psrc, label, when in rows:
+            text = str(payload)
+            if hashlib.sha256(text.encode('utf-8')).hexdigest() != digest:
+                raise IntegrityError(f'{ref}: the stored decision does not match its hash')
+            execution = (
+                None
+                if exp is None
+                else {
+                    'experience_id': exp,
+                    'trial_ref': tref,
+                    'parameter_source': psrc,
+                    'outcome_label': label,
+                    'linked_at': when,
+                }
+            )
+            decisions.append(
+                StoredDecision(
+                    str(ref),
+                    str(trial),
+                    float(str(at)),
+                    str(source),
+                    json.loads(text),
+                    float(str(stored)),
+                    execution,
+                )
+            )
+        return decisions
 
     def migrations(self) -> Sequence[Migration]:
         """Return the record of migrated experiences (the originals kept), by id."""

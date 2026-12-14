@@ -117,6 +117,10 @@ DECLARED_ENVIRONMENT = (
     'measured_load_n',
 )
 SELECTION = {'conventional': 'frozen_profile', 'adaptive': 'adaptive_frozen'}
+# Policies whose execution record is the adaptive controller's: the
+# memory-aware record wraps the adaptive one unchanged (05A C19) and states
+# its own parameter selection.
+ADAPTIVE_KINDS = ('adaptive', 'memory_aware')
 USABLE = ('measured', 'estimated')
 NOT_MEASURED = 'not measured by the application'
 
@@ -221,7 +225,7 @@ def _convert(record: Mapping[str, object], environment: Mapping[str, ContextValu
         environment_context=_environment(environment, _declared_environment(record)),
         initial_parameters=initial,
         observations=observations,
-        adaptive_actions=_actions(policy) if kind == 'adaptive' else (),
+        adaptive_actions=_actions(policy) if kind in ADAPTIVE_KINDS else (),
         final_parameters=final,
         parameter_selection=_selection(policy, kind),
         execution=ExecutionSummary(
@@ -385,7 +389,7 @@ def _parameters(
         speed_unit=str(speed['unit']),
         sensing_calibration=str(provenance.get('sensing_calibration') or 'none'),
     )
-    if policy['kind'] == 'adaptive':
+    if policy['kind'] in ADAPTIVE_KINDS:
         initial = _adaptive_parameters(policy['initial_parameters'], opening, hardware)
         final = _adaptive_parameters(policy['final_parameters'], opening, hardware)
     else:
@@ -437,7 +441,7 @@ def _observations(
         else unavailable('no usable aperture observation after closing')
     )
     window = _window_s(record)
-    if policy['kind'] == 'adaptive':
+    if policy['kind'] in ADAPTIVE_KINDS:
         series = [_map(o) for o in _list(policy['observations'])]
         decisions = [_map(d) for d in _list(policy['decisions'])]
         kinds = [str(d['kind']) for d in decisions]
@@ -551,7 +555,7 @@ def _actions(policy: Mapping[str, object]) -> tuple[AdaptiveAction, ...]:
 def _provenance(record: Mapping[str, object], kind: str, digest: str) -> Provenance:
     run = _map(record.get('run') or {})
     provenance = _map(record['provenance'])
-    if kind == 'adaptive':
+    if kind in ADAPTIVE_KINDS:
         config = (
             provenance.get('config_schema'),
             provenance.get('config_version'),

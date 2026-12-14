@@ -35,6 +35,12 @@ frozen adaptive configuration's parameters for the declared category.
 Each decision has a reference, ``mdec-`` and the first 32 hex digits of
 the SHA-256 of its canonical record, so the trial and its experience can
 name the decision that chose their initial parameters.
+
+With a decision log (``DecisionLog``; the SQLite store, C20), every
+decision, a fallback included, is recorded *before* the advice is
+returned. If it cannot be recorded the advisor raises, and the
+memory-aware controller falls back to the frozen baseline: no trial runs
+on a memory decision that is not in the audit trail.
 """
 
 from __future__ import annotations
@@ -44,6 +50,7 @@ from dataclasses import dataclass
 import hashlib
 import json
 import time
+from typing import Protocol
 
 from grasping_control.application.selection import TaskContext
 from grasping_control.memory.compatibility import CompatibilityRules
@@ -56,6 +63,14 @@ from grasping_control.memory.scoring import GraspQuery
 from grasping_control.memory.selection_config import SelectionConfig
 
 ADVISOR_VERSION = 'memory-advisor/1'
+
+
+class DecisionLog(Protocol):
+    """Where decisions are recorded (the SQLite store's audit trail)."""
+
+    def record_decision(self, record: Mapping[str, object]) -> bool:
+        """Store a decision's audit record; return whether it was new."""
+        ...
 
 
 @dataclass(frozen=True)
@@ -94,12 +109,14 @@ class MemoryAdvisor:
         environment: Mapping[str, ContextValue] | None = None,
         rules: CompatibilityRules | None = None,
         clock: Callable[[], float] = time.time,
+        log: DecisionLog | None = None,
     ) -> None:
         """
         Bind the history, the configurations and the hardware.
 
         ``environment`` is what the deployment declares (for example
-        ``execution``), as given to the experience recorder.
+        ``execution``), as given to the experience recorder; ``log``
+        records every decision before it is used.
         """
         self.source = source
         self.selection = selection
@@ -108,6 +125,7 @@ class MemoryAdvisor:
         self.environment = dict(environment or {})
         self.rules = rules
         self._clock = clock
+        self.log = log
 
     def advise(self, context: TaskContext) -> MemoryAdvice:
         """Return the recorded recommendation for the trial ``context`` declares."""
@@ -126,7 +144,10 @@ class MemoryAdvisor:
         digest = hashlib.sha256(
             json.dumps(body, sort_keys=True, separators=(',', ':')).encode('utf-8')
         ).hexdigest()
-        return MemoryAdvice(result, context.trial_id, 'mdec-' + digest[:32])
+        advice = MemoryAdvice(result, context.trial_id, 'mdec-' + digest[:32])
+        if self.log is not None:
+            self.log.record_decision(advice.record())
+        return advice
 
 
 def _body(recommendation: Recommendation, trial_id: str) -> dict[str, object]:
