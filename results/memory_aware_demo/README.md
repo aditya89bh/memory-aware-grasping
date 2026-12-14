@@ -45,3 +45,12 @@ each history.
 Reproduce:
 
     python scripts/demo_memory_aware_grasping.py --output <dir>
+
+Regenerated in 05B, after memory selection 1.0.0 was provisionally frozen
+(C13). Only three fields changed:
+- the configuration's version (0.5.0 to 1.0.0);
+- its status (`provisional` to `provisionally_frozen`);
+- its SHA-256.
+
+The decision references, which are content hashes, changed with them.
+Every recommendation, fallback and parameter is identical.
