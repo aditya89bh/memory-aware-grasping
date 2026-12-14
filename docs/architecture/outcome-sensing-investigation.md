@@ -533,6 +533,10 @@ delivery delay.
   Robotiq. No `lost_during_load` case and no Franka grasp loss occurred.
   The failure path is therefore only lightly exercised, and the false
   success rate is bounded only weakly (0 of 9 failures).
+  **Corrected in 05C (section 9):** 124 trials, of which 120 grasp trials
+  and 4 empty closures; 7 reference-valid failures (6 Robotiq, 4 of them
+  the sphere), so 0 false successes in 7. The 9 were bench failure
+  verdicts, 2 of them on invalid evaluations.
 - Agreement with v2 is consistency with a simulator-side reference, not
   physical accuracy: the bench lasers are a simulated sensor model.
 - Retention between 5 mm along an unmeasured axis (the closing axis) or a
@@ -604,3 +608,48 @@ recording ran from a working tree that also held the uncommitted pilot
 harness and operator camera, committed together with the recordings in
 the pilot's commit. The harness now also records whether the tree was
 modified.
+
+## 9. Reconciliation of the C08 counts (05C)
+
+The 05B documents gave the C08 validation as "124 grasp trials" with
+"9 valid failures", while the result tables (section 7.1) show TN 0 and 7
+for the two subsets. `benchmarks/outcome_sensing/reconcile_validation.py`
+recounts every trial once from the raw files (`sensing.jsonl`, the bench
+verdicts; `evaluation_v2.jsonl`, the offline reference) and writes
+`results/outcome_sensing/validation/reconciliation.json`. No recorded file
+changes.
+
+| | development | validation | total |
+|---|---|---|---|
+| trials | 58 | 66 | 124 |
+| grasp trials | 56 | 64 | 120 |
+| empty closures | 2 | 2 | 4 |
+| reference-valid successes | 54 | 55 | 109 |
+| reference-valid failures | 0 | 7 | 7 |
+| invalid evaluations (grasp trials) | 2 | 2 | 4 |
+| bench unknown | 4 | 2 | 6 |
+| TP / TN | 52 / 0 | 55 / 7 | 107 / 7 |
+| false successes / false failures | 0 / 0 | 0 / 0 | 0 / 0 |
+
+Per gripper: Franka 57 valid successes and 1 valid failure; Robotiq 52 and
+6. The bench unknowns are the 4 empty closures and 2 valid successes in
+the development subset (the harness artefact of section 7.1).
+
+**The discrepancy, resolved.**
+
+1. *"9 valid failures"* is the number of bench **failure verdicts** on
+   grasp trials of the validation subset, as the C08 analysis counted them
+   in its failure latency (`n: 9`) and invalid-observation tallies
+   (`failure->failure: 9`). Two of the nine are trials criterion v2 labels
+   `invalid_evaluation` (non-physical simulation), which have no reference.
+   Reference-valid failures: **7** (one Franka `excessive_displacement`;
+   Robotiq: 4 `excessive_displacement` of `sph_s040_h040_m0100_f080`, one
+   `excessive_displacement` and one `lost_during_grasp` of
+   `cyl_s025_h060_m0050_f100`). The false-success bound of C08 is therefore
+   0 of 7, not 0 of 9.
+2. *"124 grasp trials"* counts the 4 empty closures; grasp trials: 120.
+3. *Invalid placements and empty closures* (section 7.1) are the same 4
+   trials: criterion v2 labels an empty closure `invalid_placement`.
+
+The tables of section 7.1 were right; the summary sentences were not. The
+05B results document and the protocol now point here.

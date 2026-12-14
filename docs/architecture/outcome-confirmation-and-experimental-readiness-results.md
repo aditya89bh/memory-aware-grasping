@@ -137,7 +137,9 @@ parameters declared before either subset ran:
 
 **Limitations.**
 - The validation is small: 9 valid failures, 4 of them one Robotiq
-  sphere. There was no `lost_during_load` case and no Franka grasp loss.
+  sphere. (Corrected in 05C: 7 reference-valid failures; the 9 were bench
+  failure verdicts, 2 on invalid evaluations. See
+  `outcome-sensing-investigation.md`, section 9.) There was no `lost_during_load` case and no Franka grasp loss.
 - The false-success rate is therefore only weakly bounded.
 - The closing axis and rotation are not measured.
 - Agreement with v2 is consistency with a simulator-side reference, not
@@ -384,7 +386,7 @@ section 5.
 1. Whether to authorise the bench laser monitor
    (`task:bench_laser_monitor`, `bench-laser-retention/1`) as a
    confirmation source for production memory. If it is authorised:
-   - on what validation, given 9 valid failures;
+   - on what validation, given 9 valid failures (7, corrected in 05C);
    - with what policy entry.
 2. Whether to run the operator pilot with a named annotator, and whether
    to extend it with more failure trials.
