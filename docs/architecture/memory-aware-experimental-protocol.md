@@ -1,9 +1,12 @@
 # Memory-aware grasp controller: experimental protocol
 
 Engineering assignment 05A, task C23. Branch
-`engineering/memory-aware-grasp-controller`.
+`engineering/memory-aware-grasp-controller`. Updated in 05B (C23, branch
+`engineering/outcome-confirmation-and-experimental-readiness`); every
+change and its reason is listed in section 11.
 
-**Status: declared, not run.** This page fixes how the conventional,
+**Status: declared, not run; implemented and pipeline-checked in 05B, not
+approved.** This page fixes how the conventional,
 adaptive and memory-aware policies (and a matched fixed-parameter
 comparator) are to be compared, **before** any history is collected or
 any comparative trial is run. No comparative experiment was run in 05A.
@@ -72,6 +75,22 @@ comparator answers whether a single better initial effort, chosen from
 If memory-aware beats adaptive but not the matched comparator, the result
 is reported as static re-tuning, not as experience-specific benefit.
 
+Implemented in 05B C15 as `adaptive-matched-fixed-comparator/1`
+(`grasping_control.memory.matched`). The rule is unchanged. Two points the
+implementation makes explicit:
+- "confirmed success" is the store's resolution of the confirmations to
+  `CONFIRMED_SUCCESS`;
+- history trials off the grid are counted and reported apart, never as a
+  candidate.
+
+Every policy runs through `benchmarks/adaptive_grasping/benchmark.py`
+(05B C14):
+- the memory-aware and matched policies open only a verified frozen
+  history of their own gripper;
+- the memory-aware policy's decisions go to `memory_decisions.jsonl` and,
+  before use, to the run's evaluation database, where they are linked to
+  their executions (05B C21).
+
 ## 3. History
 
 ### 3.1 Population
@@ -96,6 +115,15 @@ declared **collection** run:
   Evaluator records are written to a separate file and never to this
   database (section 8).
 
+Declared in 05B C10 as `config/experience_collection.yaml`
+(`experience-collection-config/1` 1.0.0, status `declared`). Run by
+`benchmarks/experience_collection/collect.py` (05B C11), which:
+- refuses the full collection unless that status is `approved`;
+- takes the task context of every trial from the explicit task inputs
+  (`task_inputs_v1.yaml`), not from the scenario or the simulator;
+- writes bench sensing candidates, when that experimental option is on, to
+  a file only.
+
 ### 3.2 Ordering
 
 Trials run in scenario-file order; within each scenario, the grid values
@@ -115,6 +143,14 @@ and never support memory. Synthetic confirmations are refused
 confirmation policy authorises exactly the approved source and nothing
 else.
 
+Implemented in 05B C11 as a step separate from collection:
+`collect.py ingest`, using `grasping_control.memory.ingestion`.
+- It requires a policy file (`confirmation-policy-file/1`) naming the
+  authorised sources. The default names none.
+- It refuses `accept_synthetic`, unknown fields and frozen histories.
+- It stamps each confirmation's arrival time.
+- It records every receipt, accepted or refused, in `ingestion.jsonl`.
+
 ### 3.4 Freeze
 
 When collection and confirmation are complete, each database is copied
@@ -122,6 +158,17 @@ read-only, and its SHA-256, row counts (experiences, confirmations,
 rejections) and confirmed-success / failure / unknown counts per grid
 value are recorded. The matched comparator is chosen (section 2.1). Only
 then does any evaluation trial run.
+
+Implemented in 05B C12 (`grasping_control.memory.freeze`,
+`collect.py freeze`).
+- The database is checkpointed and made read-only (mode 0444) in place,
+  not copied.
+- The manifest (`experience-history-freeze/1`) records the hash, the
+  collection configuration, the software revision, the counts per grid
+  value, and the confirmation sources and arrivals.
+- Readers get a verified, read-only view that refuses writes.
+- The matched choice is made once, before the first evaluation trial
+  (05B C16).
 
 ## 4. Confirmation source (research blocker)
 
@@ -169,6 +216,24 @@ authorised by default, and none is authorised in this repository.
 
 None of these was implemented in 05A.
 
+### 4.4 05B outcome
+
+05B investigated optical and load sensing (outcome-sensing-investigation,
+sections 1 to 4). It recommended two bench laser displacement beams and
+built them as an experimental, default-off prototype with its own sensor
+model and criterion, `bench-laser-retention/1`.
+
+The development-only validation:
+- 124 grasp trials;
+- no disagreement with a valid criterion v2 label;
+- only 9 valid failures.
+
+It also prepared an operator pilot, which awaits annotation.
+
+**Neither source is authorised.** The blocker in this section remains: no
+history trial can be confirmed until the project owner approves a source
+(results document, section 13).
+
 ## 5. Evaluation conditions
 
 | Condition | Scenarios | History | Trials per gripper and policy |
@@ -192,6 +257,21 @@ None of these was implemented in 05A.
 - Fixed history: evaluation trials are recorded to a **separate** per-run
   database for audit and are never read by memory during the run. No
   confirmation is accepted into the history database after the freeze.
+
+Implemented in 05B C16 (`benchmarks/memory_aware_experiment/experiment.py`).
+The plans are written for both conditions:
+
+| plan | launch groups | pairs | file |
+|---|---|---|---|
+| E1 | 30 | 240 | `results/memory_aware_experiment/plan/plan_E1.json` |
+| E2 | 16 | 192 | `plan_E2.json` |
+
+- Each policy runs in its own launch, in the declared order.
+- Evaluation databases are per policy and object.
+- The history hash is checked after every group.
+- A run is refused without an approval file (`experiment-approval/1`).
+  `--pipeline-check` (at most 4 development trials, never analysed as a
+  comparison) is the only exception.
 
 An online-learning condition (evaluation trials and their confirmations
 becoming history as they arrive) is a different question and is **not**
@@ -275,11 +355,16 @@ Comparisons:
 
 ## 9. What 05B must implement before running
 
-- `benchmark.py` support for `memory_aware` and `adaptive_matched_fixed`
-  (05A adds the policy to the node, not to the benchmark).
-- A collection mode with the per-trial initial-effort grid.
-- An approved confirmation source and its authorisation entry (section 4).
-- The analysis script for section 7.
+| item | 05B |
+|---|---|
+| `benchmark.py` support for `memory_aware` and `adaptive_matched_fixed` (05A adds the policy to the node, not to the benchmark) | done (C14, C15) |
+| a collection mode with the per-trial initial-effort grid | done (C10, C11, C12) |
+| an approved confirmation source and its authorisation entry (section 4) | **not done**: a candidate (bench lasers) is validated on development trials only, and the operator pilot awaits annotation; neither is approved |
+| the analysis script for section 7 | done (C17) |
+
+All of it was exercised end to end on two development trials per gripper
+(05B C21, `results/memory_aware_experiment/pipeline_check/`). That is a
+pipeline check, not evidence.
 
 ## 10. Approval
 
@@ -287,3 +372,24 @@ Not approved yet. The following need the project owner's decision:
 the confirmation source (section 4.3), the history design and grid
 (section 3.1), freezing memory selection 1.0.0 without tuning (section 6),
 and permission to run E1 and E2.
+
+## 11. Changes in 05B, and why
+
+Nothing below changes a hypothesis, metric, condition, policy or frozen
+value. Each entry implements or records a point the page had declared, or
+makes explicit something the implementation had to decide. No result has
+been seen: no E1 or E2 trial was run.
+
+| section | change | reason |
+|---|---|---|
+| header | status: implemented and pipeline-checked, not approved | 05B built and checked the declared design |
+| 2 | the benchmark implements all four policies; decisions are also stored in the run's evaluation database | C14; C21 found that the execution link needs the decision in the same database |
+| 2.1 | the matched comparator's implementation and its two explicit points (store resolution of confirmations, off-grid trials) | C15: the declared rule had to name how a confirmed success is counted and what happens to off-grid trials |
+| 3.1 | the grid is declared as a configuration file (status `declared`); task context comes from explicit task inputs | C10, C11: the collection must not read the scenario or the simulator for context |
+| 3.3 | ingestion is a separate step with a policy file that names no source by default | C11: confirmations must arrive independently of collection |
+| 3.4 | the freeze makes the database read-only in place, with a manifest, instead of copying it | C12: one file with a recorded hash leaves no second copy that could diverge |
+| 4.4 | the 05B sensing outcome; the blocker stands | C01 to C09 |
+| 5 | the pairing plans and the approval gate | C16 |
+| 6 | memory selection 1.0.0, provisionally frozen, with its hash | C13, already recorded in that commit |
+| 9 | status of each item | 05B |
+

@@ -46,6 +46,18 @@ specifications):
   policy selection, with deterministic fallback to the frozen adaptive
   controller; no comparative experiment (no approved confirmation
   source), assignment 05A.
+- [outcome-confirmation-and-experimental-readiness-results.md](outcome-confirmation-and-experimental-readiness-results.md):
+  outcome sensing investigation and an experimental bench laser
+  mechanism (development-validated, not approved), the operator pilot
+  (awaiting annotation), collection, freeze, benchmark, comparator,
+  pairing and analysis readiness (pipeline-checked, not run), and the CI
+  launch-test root cause and fixes, assignment 05B.
+- [outcome-sensing-investigation.md](outcome-sensing-investigation.md):
+  sensing requirements, optical and load sensing, the recommendation,
+  the prototype, criterion, validation and operator pilot, assignment 05B.
+- [ci-launch-test-root-cause.md](ci-launch-test-root-cause.md): the
+  intermittent CI launch-test failures (CPU starvation of the simulator's
+  services), the fixes and the regression, assignment 05B.
 
 Experimental protocols (declared before any run; not results):
 
