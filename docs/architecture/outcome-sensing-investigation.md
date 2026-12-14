@@ -228,3 +228,83 @@ on Franka; the side beam cannot see a vertical slip). A presence-only
 light barrier cannot establish displacement at all, so it cannot confirm
 retention within a tolerance; it would only corroborate loss. A camera is
 the future alternative when full pose or rotation is required.
+
+## 3. Load-based sensing (C03)
+
+Analysis from the scenes' masses and the scenario loads; no load sensor
+was simulated. Development objects weigh 0.05–0.30 kg (0.49–2.94 N); the
+scenario loads are 2.5, 5 and 10 N downward and 2.5 N lateral; the
+simulated grippers weigh 0.76 kg (Franka hand, 7.5 N) and 1.05 kg
+(Robotiq 2F-85, 10.3 N).
+
+### 3.1 Candidates
+
+| Candidate | What it measures | In simulation |
+|---|---|---|
+| **gripper mount** force/torque (between the bench and the gripper) | the total wrench the gripper transmits: its own weight, the object's weight and any external load on the object, while the gripper holds it | MJCF `force`/`torque` sensors on a site at the gripper root, exposed by mujoco_ros2_control as a ros2_control sensor (`force_torque_sensor_broadcaster`); 03C proposal 5 |
+| **support** load cell (under the support) | the part of the object's weight the support still carries | `force` sensor on the support body |
+| **catch fixture** load cell (a tray under the grasp point) | the weight of whatever lies on the tray | a static tray body with a `force` sensor |
+| **object weight** (bench scale before and after) | the object's mass, once | a declaration or a single measurement |
+
+Load cells of the needed range (a few to tens of newtons) resolve
+milli-newtons; their limitations are drift, temperature, creep, and
+vibration of the structure they are mounted on.
+
+### 3.2 What each can establish
+
+- **Mount force/torque.** With the object held and static, every force
+  on the object reaches the mount through the fingers, so the mount reads
+  gripper weight + object weight + external load. When the object is lost
+  the reading drops by the object's weight (and the load stops acting on
+  the gripper). It therefore shows **presence of a carried load** and
+  **loss**, with a step of 0.5–2.9 N on top of 7.5–10.3 N (5–40 %),
+  easily resolved.
+- **Support load cell.** Before removal it shows whether the grasp took
+  the object's weight off the support (a lift or a weight transfer).
+  After removal it reads nothing, whatever happens.
+- **Catch fixture.** Shows that something of the object's weight landed
+  on the tray, after it landed.
+- **Object weight.** Calibrates the expected steps; establishes nothing
+  about the trial.
+
+### 3.3 Cases a load measurement cannot distinguish
+
+1. **Held but displaced.** A static object held 20 mm lower, rotated, or
+   slid along the pads loads the mount exactly as one held in place: in
+   equilibrium the transmitted force does not depend on where the object
+   sits between the fingers. The Robotiq 25 mm cylinder held after a 56 mm
+   displacement, and the Robotiq 40 mm sphere lifted 21 mm by the fingers,
+   both read as perfectly retained. **Load sensing cannot establish
+   acceptable displacement.**
+2. **Slip during the load.** While the object slides, the friction force
+   still transmits the load; the mount sees at most a transient while the
+   object accelerates. A slow slip is invisible; a fast one is
+   indistinguishable from vibration without a model of the structure.
+3. **Lateral load.** The 2.5 N lateral load is transmitted whether the
+   object is held in place or has rotated against a pad.
+4. **Object resting on the fixture or the floor and on a finger.** A
+   partly fallen object shares its weight between the gripper and the
+   tray (or floor): the mount and the tray each read a fraction, and the
+   split says nothing about where it is.
+5. **Loss that the tray does not catch.** An object ejected sideways or
+   bouncing off the tray reads as "nothing on the tray", which looks like
+   retention.
+6. **Contact between the fingers.** On a closed empty gripper the mount
+   reads only the gripper; the pad-to-pad squeeze is internal and
+   invisible to the mount. This is correct (no object) but must not be
+   mistaken for evidence about the grasp.
+7. **During the load itself.** The external load is applied to the object
+   by the bench, so the mount reads it only while the object is held; a
+   loss during the load and a held object differ, but a held object that
+   moved too far does not.
+
+### 3.4 Relation to retention
+
+Load sensing answers "is the gripper carrying the object (or something
+of its weight)?" That is **presence of a carried load**, the same class
+of evidence the finger positions already give (04A): it can confirm a
+loss, but never a success within a displacement tolerance. It is also
+less independent of the grasp than an optical sensor: the mount is part
+of the gripper's own load path. It is useful as corroboration of loss
+and as the cheapest add-on on real hardware (many arms estimate the
+external wrench at the flange), not as the confirmation of retention.
