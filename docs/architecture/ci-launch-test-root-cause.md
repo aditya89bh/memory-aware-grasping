@@ -215,3 +215,40 @@ The checks are unchanged:
 
 The gateway's `slow step` log (C18) stays as diagnostics for later runs.
 
+## 7. Regression (C20)
+
+Local runs with `scripts/run_launch_test_starved.sh`, after the fixes:
+
+| test | starved (1 core, 3 busy loops) | 4 cores, idle |
+|---|---|---|
+| `test_adjustment_under_load_ros` | 4 of 4 passed | 1 of 1 passed |
+| `test_cancellation_recovery_ros` | 2 of 2 passed | 1 of 1 passed |
+| `test_effort_adjustment_ros` | | 1 of 1 passed |
+
+Before the fixes, the adjustment test failed 2 of 3 starved runs.
+
+Adjustment latencies under starvation, after the fixes (8 adjusted trials):
+
+| measurement | range |
+|---|---|
+| total | 0.18–0.35 s |
+| parameter call | 0.10–0.29 s |
+| the rest | 0.03–0.10 s, against the 0.30 s limit |
+
+The whole launch-test suite also passed twice, locally, on 4 idle cores:
+`colcon test --packages-select grasping_control --ctest-args -R '_ros$'
+--repeat until-fail:2`. All 24 tests passed both repetitions, and
+`colcon test-result` reports 2963 tests, 0 errors, 0 failures.
+
+**CI regression step**
+
+The repeated launch-test job gains a step that runs
+`test_adjustment_under_load_ros` and `test_cancellation_recovery_ros` twice
+each under `scripts/run_launch_test_starved.sh`. The script now exits
+non-zero if any run fails, and its logs are kept with the job's test
+reports.
+
+On the runners the test shares one core with one busy loop, not three: the
+runners are already about four times slower than the development host.
+
+Repeated CI runs are reported in the 05B results document (C22).

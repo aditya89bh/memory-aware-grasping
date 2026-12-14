@@ -94,6 +94,7 @@ jobs:
             ros2_ws/build/*/test_results/
             ros2_ws/build/*/launch_test/
             ros2_ws/log/latest_test/
+            log/starved/
           if-no-files-found: warn
           retention-days: 14
 
@@ -133,6 +134,19 @@ jobs:
           colcon test --packages-select grasping_control \
             --ctest-args -R '_ros$' --repeat until-fail:3
           colcon test-result --verbose
+      - name: Run the timing-sensitive launch tests on a starved CPU
+        # Regression for 05B C18/C19: on a 4-core development host, one core
+        # shared with three busy loops reproduced the adjustment-latency
+        # failure before the fix. The runners are already about four times
+        # slower, so here the test shares one core with one busy loop.
+        shell: bash
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          source .venv/bin/activate
+          source ros2_ws/install/setup.bash
+          for test in test_adjustment_under_load_ros test_cancellation_recovery_ros; do
+            scripts/run_launch_test_starved.sh "${test}" 0 1 2
+          done
       - name: Keep test reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
@@ -141,5 +155,6 @@ jobs:
           path: |
             ros2_ws/build/grasping_control/test_results/
             ros2_ws/log/latest_test/
+            log/starved/
           if-no-files-found: warn
           retention-days: 14

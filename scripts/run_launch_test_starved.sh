@@ -11,7 +11,8 @@
 # intermittently on the GitHub-hosted runners (05B C18): with one core shared
 # with three busy loops each process gets about a quarter of a core, while the
 # simulation keeps to real time. Logs go to log/starved/. Expects the dev
-# virtualenv to be active, ROS 2 Jazzy sourced and ros2_ws built.
+# virtualenv to be active, ROS 2 Jazzy sourced and ros2_ws built. Exits
+# non-zero if any run failed.
 set -euo pipefail
 
 test_name="${1:?usage: $0 TEST [CPUS] [HOGS] [RUNS]}"
@@ -48,3 +49,4 @@ for run in $(seq 1 "${runs}"); do
   grep -hE '^[0-9]+: (FAIL:|AssertionError)|slow step' "${log}" | sed 's/^[0-9]*: /  /' | head -20 || true
 done
 echo "${failures} of ${runs} runs failed"
+[[ "${failures}" -eq 0 ]]
