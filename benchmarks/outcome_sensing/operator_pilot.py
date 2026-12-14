@@ -611,6 +611,82 @@ def _targeted_pilot() -> Path:
     return Path(targeted.PILOT_RESULTS)
 
 
+PACKAGE_KEYS = frozenset({'pilot', 'status', 'trials', 'provenance', 'criterion', 'extension'})
+TRIAL_KEYS = frozenset(
+    {
+        'pilot_id',
+        'gripper',
+        'load',
+        'video',
+        'video_sha256',
+        'contact_sheet',
+        'contact_sheet_sha256',
+        'frames',
+        'fps',
+        'duration_s',
+    }
+)
+SEALED_WORDS = (
+    'retained',
+    'lost_during',
+    'excessive_displacement',
+    'no_contact',
+    'bench success',
+    'bench failure',
+    'initial_effort',
+    'category',
+    'trial_id',
+)
+
+
+def audit_package(output: Path) -> list[str]:
+    """Return what in the operator package could reveal a sealed result (empty: blind)."""
+    package = output / 'package'
+    sealed = json.loads((output / 'sealed' / 'pilot_map.json').read_text(encoding='utf-8'))
+    manifest = json.loads((package / 'manifest.json').read_text(encoding='utf-8'))
+    findings: list[str] = []
+    if set(manifest) - PACKAGE_KEYS:
+        findings.append(f'manifest keys {sorted(set(manifest) - PACKAGE_KEYS)}')
+    ids = [str(t['pilot_id']) for t in manifest['trials']]
+    if sorted(ids) != sorted(str(e['pilot_id']) for e in sealed['map']):
+        findings.append('the manifest and the sealed map list different trials')
+    expected = {'INSTRUCTIONS.md', 'annotations_template.csv', 'manifest.json'}
+    for trial in manifest['trials']:
+        if set(trial) - TRIAL_KEYS:
+            findings.append(f'{trial["pilot_id"]}: keys {sorted(set(trial) - TRIAL_KEYS)}')
+        for name, digest in (
+            (trial['video'], trial['video_sha256']),
+            (trial['contact_sheet'], trial['contact_sheet_sha256']),
+        ):
+            expected.add(name)
+            path = package / name
+            if not path.is_file() or _sha256(path) != digest:
+                findings.append(f'{name}: missing or not the recorded file')
+    extra = sorted({p.name for p in package.iterdir()} - expected)
+    if extra:
+        findings.append(f'unexpected files {extra}')
+    # Sealed values: trial ids, object names, efforts and evaluator labels.
+    secrets = {str(e['trial_id']) for e in sealed['map']}
+    secrets |= {str(e['trial_id']).split('-')[2] for e in sealed['map']}
+    texts = {
+        name: (package / name).read_text(encoding='utf-8')
+        for name in ('INSTRUCTIONS.md', 'annotations_template.csv', 'manifest.json')
+    }
+    for name, text in texts.items():
+        for word in (*sorted(secrets), *SEALED_WORDS):
+            if word in text:
+                findings.append(f'{name} mentions {word!r}')
+    with (package / 'annotations_template.csv').open(encoding='utf-8', newline='') as stream:
+        rows = list(csv.reader(stream))
+    if tuple(rows[0]) != COLUMNS or sorted(r[0] for r in rows[1:]) != sorted(ids):
+        findings.append('the template does not list every trial once')
+    if any(any(cell for cell in r[1:]) for r in rows[1:]):
+        findings.append('the template is not blank')
+    if manifest['status'] != 'awaiting annotation':
+        findings.append(f'status {manifest["status"]!r}')
+    return findings
+
+
 class AnnotationError(ValueError):
     """A completed annotation file that cannot be ingested."""
 
@@ -768,6 +844,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     extending = commands.add_parser('extend')
     extending.add_argument('--output', type=Path, required=True)
     extending.add_argument('--gripper', action='append', default=[])
+    auditing = commands.add_parser('audit')
+    auditing.add_argument('output', type=Path)
     ingesting = commands.add_parser('ingest')
     ingesting.add_argument('output', type=Path)
     ingesting.add_argument('annotations', type=Path)
@@ -782,6 +860,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         trials = manifest['trials']
         count = len(trials) if isinstance(trials, list) else 0
         print(f'{count} pilot trials in the package; awaiting annotation')
+    elif args.command == 'audit':
+        findings = audit_package(args.output)
+        print('\n'.join(findings) if findings else 'the package is blind')
+        return 1 if findings else 0
     else:
         result = ingest(args.output, args.annotations)
         print(json.dumps(result, indent=1))

@@ -31,7 +31,9 @@ from __future__ import annotations
 
 import csv
 import importlib.util
+import json
 from pathlib import Path
+import shutil
 import sys
 from types import ModuleType
 
@@ -129,3 +131,46 @@ def test_annotations_must_cover_the_extension(tmp_path: Path) -> None:
     with pytest.raises(pilot.AnnotationError):
         pilot.read_annotations(path, ids)
 
+
+PILOT_OUTPUT = REPOSITORY / 'results' / 'outcome_sensing' / 'operator_pilot'
+
+
+def _copy(tmp_path: Path) -> Path:
+
+    output = tmp_path / 'pilot'
+    shutil.copytree(PILOT_OUTPUT / 'package', output / 'package')
+    (output / 'sealed').mkdir()
+    shutil.copy(PILOT_OUTPUT / 'sealed' / 'pilot_map.json', output / 'sealed')
+    return output
+
+
+def test_the_recorded_package_is_blind() -> None:
+    assert pilot.audit_package(PILOT_OUTPUT) == []
+
+
+def test_the_audit_finds_a_sealed_value_in_the_package(tmp_path: Path) -> None:
+
+    output = _copy(tmp_path)
+    manifest_path = output / 'package' / 'manifest.json'
+    manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+    sealed = json.loads((output / 'sealed' / 'pilot_map.json').read_text(encoding='utf-8'))
+    manifest['trials'][0]['category'] = 'drop'
+    manifest['trials'][1]['load'] = sealed['map'][0]['trial_id']
+    manifest_path.write_text(json.dumps(manifest), encoding='utf-8')
+    (output / 'package' / 'evaluation_v2.jsonl').write_text('', encoding='utf-8')
+    findings = '\n'.join(pilot.audit_package(output))
+    assert "keys ['category']" in findings
+    assert sealed['map'][0]['trial_id'] in findings
+    assert 'evaluation_v2.jsonl' in findings
+
+
+def test_the_audit_finds_a_changed_recording_or_filled_template(tmp_path: Path) -> None:
+    output = _copy(tmp_path)
+    (output / 'package' / 'P01_contact_sheet.png').write_bytes(b'not the recording')
+    template = output / 'package' / 'annotations_template.csv'
+    lines = template.read_text(encoding='utf-8').splitlines()
+    lines[1] = lines[1].split(',')[0] + ',someone,success,none,high,,'
+    template.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    findings = '\n'.join(pilot.audit_package(output))
+    assert 'P01_contact_sheet.png: missing or not the recorded file' in findings
+    assert 'the template is not blank' in findings
