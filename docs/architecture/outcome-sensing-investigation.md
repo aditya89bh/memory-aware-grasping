@@ -609,6 +609,64 @@ harness and operator camera, committed together with the recordings in
 the pilot's commit. The harness now also records whether the tree was
 modified.
 
+### 8.1 Extension (05C C07 and C08): 32 trials, awaiting annotation
+
+The 16 trials above hold one valid failure, too few to test whether an
+operator sees failures. 05C adds 16 trials, **P17 to P32**, to the same
+package (`operator_pilot.py extend`, seed 5092):
+
+- 8 per gripper, on 8 different development objects per gripper. Objects
+  not yet in the pilot come first; none is repeated within a gripper.
+- Each trial was designed to show one of four categories, two trials per
+  category and gripper:
+  - *retention*: the scenario's reference load;
+  - *drop*: the largest declared downward pull;
+  - *displacement*: the largest declared pushes along the free axis and
+    along the closing axis;
+  - *ambiguous*: the smallest declared tilt and yaw, near the magnitude
+    at which the design pilot began to fail.
+- The loads are the perturbations the targeted validation declared from
+  its lasers-off design pilot (section 10.2). No extension trial was chosen
+  or kept because of its own result.
+- Initial effort: drawn from the collection grid. Each trial ran in its
+  own launch, with the bench lasers and the operator camera as above.
+- Pilot ids P17 to P32 are shuffled, so the order reveals nothing.
+
+**Blindness.** The designed category, the trial id, the object, the effort
+and every evaluator or bench result are in `sealed/pilot_map.json` and
+the sealed records only. The package gives, per trial, the gripper, a
+neutral description of the load ("push 40 N toward one finger") and the
+file checksums. `INSTRUCTIONS.md` now also describes pushes toward a
+finger and twisting loads. `operator_pilot.py audit` checks that the
+package is blind:
+- only the expected files are present, and their checksums match;
+- the manifest has only whitelisted fields;
+- no trial id, object name, effort, designed category or evaluator label
+  appears in any file;
+- the template is blank and lists every trial once;
+- the status is *awaiting annotation*.
+
+The 32-trial package passes the audit. Unlike the first 16, the
+extension's composition by evaluator label is not stated here: it stays
+sealed until annotations are submitted, and is reported with the
+agreement (`agreement.json`) after ingestion.
+
+**Status: awaiting annotation.** No annotator was available in 05C. No
+annotation was made or simulated, and no operator confirmation exists.
+Annotating the package is for the project owner to arrange. An
+annotator receives `package/` only, and `annotations.csv` must list all
+32 trials.
+
+**Provenance.**
+- The extension ran from `d18b044` with the committed harness, unchanged
+  since `e9aa2c8`.
+- The manifest records `tree_modified: true` because `extend` checks the
+  tree after recording, when its own appends to the tracked `sealed/`
+  records already differ from the commit. No source file was modified.
+- Three extension trials ended with the release refused after the object
+  was lost. As every pilot trial has its own launch, this affected no
+  other trial.
+
 ## 9. Reconciliation of the C08 counts (05C)
 
 The 05B documents gave the C08 validation as "124 grasp trials" with

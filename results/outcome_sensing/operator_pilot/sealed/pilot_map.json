@@ -80,6 +80,118 @@
       "pilot_id": "P16",
       "trial_id": "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_2n5",
       "initial_effort": 16.0
+    },
+    {
+      "pilot_id": "P17",
+      "trial_id": "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-yaw_0p5nm-opx",
+      "initial_effort": 2.5,
+      "category": "ambiguous",
+      "part": "operator-confirmation-pilot/1/extension"
+    },
+    {
+      "pilot_id": "P18",
+      "trial_id": "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-closing_40n-opx",
+      "initial_effort": 22.0,
+      "category": "displacement",
+      "part": "operator-confirmation-pilot/1/extension"
+    },
+    {
+      "pilot_id": "P19",
+      "trial_id": "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r0-closing_40n-opx",
+      "initial_effort": 2.75,
+      "category": "displacement",
+      "part": "operator-confirmation-pilot/1/extension"
+    },
+    {
+      "pilot_id": "P20",
+      "trial_id": "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-yaw_0p5nm-opx",
+      "initial_effort": 20.0,
+      "category": "ambiguous",
+      "part": "operator-confirmation-pilot/1/extension"
+    },
+    {
+      "pilot_id": "P21",
+      "trial_id": "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r0-down_5n-opx",
+      "initial_effort": 2.5,
+      "category": "retention",
+      "part": "operator-confirmation-pilot/1/extension"
+    },
+    {
+      "pilot_id": "P22",
+      "trial_id": "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r0-down_5n-opx",
+      "initial_effort": 2.0,
+      "category": "retention",
+      "part": "operator-confirmation-pilot/1/extension"
+    },
+    {
+      "pilot_id": "P23",
+      "trial_id": "v2-franka_hand-sph_s040_h040_m0100_f080-r0-free_40n-opx",
+      "initial_effort": 20.0,
+      "category": "displacement",
+      "part": "operator-confirmation-pilot/1/extension"
+    },
+    {
+      "pilot_id": "P24",
+      "trial_id": "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_20n-opx",
+      "initial_effort": 22.0,
+      "category": "drop",
+      "part": "operator-confirmation-pilot/1/extension"
+    },
+    {
+      "pilot_id": "P25",
+      "trial_id": "v2-robotiq_2f85-box_s030_h050_m0300_f100-r0-tilt_0p5nm-opx",
+      "initial_effort": 2.75,
+      "category": "ambiguous",
+      "part": "operator-confirmation-pilot/1/extension"
+    },
+    {
+      "pilot_id": "P26",
+      "trial_id": "v2-robotiq_2f85-box_s030_h050_m0300_f050-r0-free_40n-opx",
+      "initial_effort": 2.75,
+      "category": "displacement",
+      "part": "operator-confirmation-pilot/1/extension"
+    },
+    {
+      "pilot_id": "P27",
+      "trial_id": "v2-robotiq_2f85-cylinder_d70-r0-down_80n-opx",
+      "initial_effort": 2.5,
+      "category": "drop",
+      "part": "operator-confirmation-pilot/1/extension"
+    },
+    {
+      "pilot_id": "P28",
+      "trial_id": "v2-franka_hand-cylinder_d30-r0-down_5n-opx",
+      "initial_effort": 20.0,
+      "category": "retention",
+      "part": "operator-confirmation-pilot/1/extension"
+    },
+    {
+      "pilot_id": "P29",
+      "trial_id": "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-tilt_0p25nm-opx",
+      "initial_effort": 20.0,
+      "category": "ambiguous",
+      "part": "operator-confirmation-pilot/1/extension"
+    },
+    {
+      "pilot_id": "P30",
+      "trial_id": "v2-franka_hand-box_s030_h050_m0300_f100-r0-down_20n-opx",
+      "initial_effort": 20.0,
+      "category": "drop",
+      "part": "operator-confirmation-pilot/1/extension"
+    },
+    {
+      "pilot_id": "P31",
+      "trial_id": "v2-franka_hand-cylinder_d70-r0-down_5n-opx",
+      "initial_effort": 24.0,
+      "category": "retention",
+      "part": "operator-confirmation-pilot/1/extension"
+    },
+    {
+      "pilot_id": "P32",
+      "trial_id": "v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_80n-opx",
+      "initial_effort": 2.75,
+      "category": "drop",
+      "part": "operator-confirmation-pilot/1/extension"
     }
   ],
   "launches": [
@@ -163,5 +275,130 @@
     "harness": "benchmarks/outcome_sensing/operator_pilot.py",
     "pilot": "operator-confirmation-pilot/1",
     "role": "application"
+  },
+  "extension": {
+    "launches": [
+      {
+        "pilot_id": "P28",
+        "sensing_seed": 2298493675
+      },
+      {
+        "pilot_id": "P31",
+        "sensing_seed": 3922178830
+      },
+      {
+        "pilot_id": "P30",
+        "sensing_seed": 2663416728
+      },
+      {
+        "pilot_id": "P24",
+        "sensing_seed": 2159441600
+      },
+      {
+        "pilot_id": "P23",
+        "sensing_seed": 517137251
+      },
+      {
+        "pilot_id": "P18",
+        "sensing_seed": 2720885032
+      },
+      {
+        "pilot_id": "P29",
+        "sensing_seed": 4261874301
+      },
+      {
+        "pilot_id": "P20",
+        "sensing_seed": 2279322329
+      },
+      {
+        "pilot_id": "P22",
+        "sensing_seed": 1775621109
+      },
+      {
+        "pilot_id": "P21",
+        "sensing_seed": 4040983119
+      },
+      {
+        "pilot_id": "P32",
+        "sensing_seed": 1892606644
+      },
+      {
+        "pilot_id": "P27",
+        "sensing_seed": 431957882
+      },
+      {
+        "pilot_id": "P26",
+        "sensing_seed": 1857558508
+      },
+      {
+        "pilot_id": "P19",
+        "sensing_seed": 3576322494
+      },
+      {
+        "pilot_id": "P25",
+        "sensing_seed": 4155590230
+      },
+      {
+        "pilot_id": "P17",
+        "sensing_seed": 848458937
+      }
+    ],
+    "problems": [
+      "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_20n-opx: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00993843 m is 0.00993843 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00993843 m is 0.00993843 m beyond the joint range (stop tolerance 0.001 m))",
+      "v2-franka_hand-sph_s040_h040_m0100_f080-r0-free_40n-opx: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00992466 m is 0.00992466 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00992466 m is 0.00992466 m beyond the joint range (stop tolerance 0.001 m))",
+      "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-yaw_0p5nm-opx: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0133908 m is 0.0133908 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0133908 m is 0.0133908 m beyond the joint range (stop tolerance 0.001 m))"
+    ],
+    "design": {
+      "franka_hand": {
+        "retention": [
+          "reference",
+          "reference"
+        ],
+        "drop": [
+          "down_20n",
+          "down_20n"
+        ],
+        "displacement": [
+          "free_40n",
+          "closing_40n"
+        ],
+        "ambiguous": [
+          "tilt_0p25nm",
+          "yaw_0p5nm"
+        ]
+      },
+      "robotiq_2f85": {
+        "retention": [
+          "reference",
+          "reference"
+        ],
+        "drop": [
+          "down_80n",
+          "down_80n"
+        ],
+        "displacement": [
+          "free_40n",
+          "closing_40n"
+        ],
+        "ambiguous": [
+          "tilt_0p5nm",
+          "yaw_0p5nm"
+        ]
+      }
+    },
+    "metadata": {
+      "git_commit": "d18b044a5b41f2a451c52d76f470155c7a97c5cf",
+      "python": "3.12.3",
+      "ros_distro": "jazzy",
+      "config_sha256": {
+        "/home/user/maga-mac/ros2_ws/src/grasping_simulation/config/experimental_scenarios_v2.yaml": "da5ca32f54264e1b6a7f32b19bbc407fdbaff16c84fb20ccc658d4bc6bb3237b",
+        "/home/user/maga-mac/ros2_ws/src/grasping_control/config/adaptive_controllers.yaml": "fb8678f0ab15beb6400334c7063a1e15862e1541b36378dba96caeebf8dee6f9",
+        "/home/user/maga-mac/results/outcome_sensing/targeted_validation/design_pilot/pilot.jsonl": "e3a8ce126a02233452ef8b6eade45d28442f14fae910ad665ff901ae7f480d6b"
+      },
+      "seed": 2026,
+      "harness": "benchmarks/outcome_sensing/operator_pilot.py",
+      "pilot": "operator-confirmation-pilot/1/extension",
+      "role": "application"
+    }
   }
 }
