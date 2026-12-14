@@ -115,7 +115,7 @@ def test_the_record_holds_the_whole_decision(tmp_path: Path) -> None:
     assert {'experience_id', 'score', 'coverage', 'evidence', 'compatibility'} <= set(first)
     assert first['evidence']['class'] == 'confirmed_success'  # the reliability
     assert record['config'] == SELECTION.identity()
-    assert record['config']['status'] == 'provisional'
+    assert record['config']['status'] == 'provisionally_frozen'
     selection = record['selection']
     assert isinstance(selection, Mapping) and selection['candidates']
 

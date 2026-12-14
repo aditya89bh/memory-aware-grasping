@@ -61,7 +61,7 @@ def _mass(kg: float) -> dict[str, ContextValue | None]:
 def test_the_selection_section_is_provisional_and_documented() -> None:
     assert SELECTION.method == 'similarity_weighted_medoid'
     assert SELECTION.distance_scales == dict.fromkeys(RECOMMENDABLE, 0.2)
-    assert SELECTION.status == 'provisional'
+    assert SELECTION.status == 'provisionally_frozen'
 
 
 def test_inactive_memory_selects_nothing() -> None:

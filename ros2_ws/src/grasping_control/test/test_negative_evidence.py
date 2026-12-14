@@ -76,8 +76,8 @@ def _failed(
     return past, confirmed(past, FAILURE)
 
 
-def test_the_conflict_radius_is_provisional() -> None:
-    assert SELECTION.conflict_radius == 0.20 and SELECTION.status == 'provisional'
+def test_the_conflict_radius_is_unchanged_and_provisionally_frozen() -> None:
+    assert SELECTION.conflict_radius == 0.20 and SELECTION.status == 'provisionally_frozen'
 
 
 def test_no_negative_evidence_keeps_the_selection() -> None:

@@ -203,9 +203,13 @@ part of this protocol; it needs its own declaration.
 |---|---|---|
 | `config/conventional_profiles.yaml` | 0.3.0, frozen | `75ba576bc44ecbea871866dbff607eb32eb46f94dca1983e360f3d773d49680c` |
 | `config/adaptive_controllers.yaml` | 1.0.0, frozen | `fb8678f0ab15beb6400334c7063a1e15862e1541b36378dba96caeebf8dee6f9` |
-| `config/memory_selection.yaml` | 0.5.0, provisional | `c09cdbe21ab6e980b55c47d0c8c1e46f002f59e30530db839b0a6bd5d8fd3a59` |
+| `config/memory_selection.yaml` | 1.0.0, provisionally frozen pending final experiment approval (05B C13) | `cd1e70bdd7c68ad81d3e787adb2f07a56f16c5867d4cc21866ab67b5c830e3fe` |
+| `config/memory_selection.yaml` (superseded) | 0.5.0, provisional | `c09cdbe21ab6e980b55c47d0c8c1e46f002f59e30530db839b0a6bd5d8fd3a59` |
 
-Memory selection, recommended for freezing as 1.0.0 **without tuning**:
+Memory selection 1.0.0 (05B C13) changes only the header, the version and
+the status (`provisionally_frozen`, a status the loader now accepts) from
+0.5.0: every value is identical, as the comparison of the two files'
+data shows. It is frozen **without tuning**:
 similarity weights and scales as approved and declared, k = 5, similarity
 ≥ 0.75, coverage ≥ 0.70, at least 3 confirmed successes, initial effort
 band ±20 %, medoid distance scales 0.20, conflict radius 0.20, only the

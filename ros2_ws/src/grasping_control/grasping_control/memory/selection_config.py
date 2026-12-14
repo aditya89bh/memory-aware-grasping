@@ -23,7 +23,9 @@ The memory-aware selection configuration (05A C11-C17).
 
 Loaded from ``config/memory_selection.yaml`` (see its header): schema
 ``memory-selection-config/1``, a version, a status (``provisional`` until
-reviewed; nothing in it is tuned) and the file's SHA-256, all recorded
+reviewed; ``provisionally_frozen`` once declared for the experiment and
+pending its final approval; ``frozen`` once approved; nothing in it is
+tuned) and the file's SHA-256, all recorded
 with every memory decision. This module checks the file strictly:
 unknown keys, missing sections, weights not summing to one, non-positive
 scales and attributes the experiences cannot provide are refused.
@@ -43,7 +45,7 @@ import yaml
 
 SCHEMA = 'memory-selection-config/1'
 CONFIG_FILE = 'memory_selection.yaml'
-STATUSES = ('provisional', 'frozen')
+STATUSES = ('provisional', 'provisionally_frozen', 'frozen')
 KINDS = ('numeric', 'categorical', 'expected_load')
 # The approved similarity weights (05A C11); the file must state exactly these.
 APPROVED_WEIGHTS = {

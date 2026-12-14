@@ -1,7 +1,17 @@
 # Memory-aware parameter selection configuration
 # (grasping_control.memory.selection_config; 05A).
 #
-# Declared BEFORE any tuning or comparative experiment. status: provisional.
+# Declared BEFORE any tuning or comparative experiment.
+#
+# Version 1.0.0 (05B C13), status: provisionally_frozen, PENDING FINAL
+# EXPERIMENT APPROVAL. Declared for the memory-aware comparative experiment
+# with NO tuning: every gate, weight, scale, radius and bound below is the
+# 0.5.0 value, unchanged (min_similarity 0.75, min_coverage 0.70,
+# min_confirmed_successes 3, k 5, initial_effort_band +-20 %). The only
+# parameter a recommendation may change remains the initial effort
+# (constraints.bounded). Its SHA-256 is recorded in
+# docs/architecture/memory-aware-experimental-protocol.md; any change to
+# this file needs a new version and the project owner's approval.
 #
 # similarity: the approved structured similarity (05A C11).
 #   weights          approved shares, summing to 1: grip width 25 %, mass 20 %,
@@ -75,8 +85,8 @@
 #   parameters here and are never changed.
 #
 schema: memory-selection-config/1
-version: 0.5.0
-status: provisional
+version: 1.0.0
+status: provisionally_frozen
 
 similarity:
   weights:
