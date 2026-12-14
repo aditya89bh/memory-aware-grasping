@@ -36,13 +36,18 @@ gripper's native units, as a past trial actually ran it (its experience's
 
 Values are never converted: a tuple carries its effort and speed units,
 and tuples in other units are not comparable.
+
+The memory package does not import the controllers: the frozen adaptive
+configuration is read through the structural ``FrozenConfig`` protocol
+(the application's AdaptiveConfig satisfies it), so the baseline is the
+configuration the controller itself runs.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, fields
+from typing import Protocol
 
-from grasping_control.application.adaptive_config import AdaptiveConfig
 from grasping_control.memory.experience import Experience
 
 # The parameters a memory decision may recommend (05A C17).
@@ -53,6 +58,72 @@ RECOMMENDABLE = (
     'initial_effort',
     'hold_effort',
 )
+
+
+class _Native(Protocol):
+    @property
+    def value(self) -> float:
+        """Return the value in native units."""
+
+    @property
+    def unit(self) -> str:
+        """Return the native unit."""
+
+
+class FrozenParameters(Protocol):
+    """The frozen adaptive parameters of one gripper and backend (as configured)."""
+
+    @property
+    def approach_speed(self) -> _Native:
+        """Return the approach speed."""
+
+    @property
+    def approach_until_margin_m(self) -> float | None:
+        """Return the approach margin."""
+
+    @property
+    def contact_speed(self) -> _Native:
+        """Return the closing speed."""
+
+    @property
+    def contact_effort(self) -> _Native:
+        """Return the initial effort."""
+
+    @property
+    def hold_effort(self) -> _Native:
+        """Return the holding effort."""
+
+    @property
+    def effort_min(self) -> float:
+        """Return the lowest effort."""
+
+    @property
+    def effort_max(self) -> float:
+        """Return the highest effort."""
+
+    def open_aperture(self, category: str | None) -> float:
+        """Return the opening for a declared category."""
+        ...
+
+
+class FrozenConfig(Protocol):
+    """The frozen adaptive configuration (the application's AdaptiveConfig)."""
+
+    @property
+    def version(self) -> str:
+        """Return the configuration version."""
+
+    @property
+    def status(self) -> str:
+        """Return the configuration status."""
+
+    @property
+    def sha256(self) -> str:
+        """Return the configuration digest."""
+
+    def parameters(self, gripper: str, backend: str) -> FrozenParameters:
+        """Return the parameters of ``gripper``/``backend``."""
+        ...
 
 
 @dataclass(frozen=True)
@@ -102,7 +173,7 @@ class Baseline:
 
     @classmethod
     def of(
-        cls, config: AdaptiveConfig, gripper: str, backend: str, category: str | None
+        cls, config: FrozenConfig, gripper: str, backend: str, category: str | None
     ) -> Baseline:
         """Return the frozen baseline of ``gripper``/``backend`` for a declared category."""
         parameters = config.parameters(gripper, backend)
