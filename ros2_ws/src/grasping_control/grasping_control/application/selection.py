@@ -27,7 +27,8 @@ state, object properties it did not declare, earlier trials or outcomes.
 (pose, the object's name in the scene, its true mass or friction) cannot
 reach the selection. A task may declare object attributes
 (``declarations.ObjectDeclaration``, with units and sources); they are
-recorded with the trial and play no part in the profile selection. The
+recorded with the trial and play no part in the profile selection; so
+do the declared environment and expected load (``EnvironmentDeclaration``). The
 same inputs always give the same profile.
 
 ==========================  ==================================================
@@ -47,10 +48,13 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
-from grasping_control.application.declarations import ObjectDeclaration
+from grasping_control.application.declarations import (
+    EnvironmentDeclaration,
+    ObjectDeclaration,
+)
 from grasping_control.application.profiles import GraspProfile, ProfileSet
 
-TASK_FIELDS = ('trial_id', 'object_category', 'release_after', 'notes', 'object')
+TASK_FIELDS = ('trial_id', 'object_category', 'release_after', 'notes', 'object', 'environment')
 
 
 class ProfileSelectionError(ValueError):
@@ -68,6 +72,9 @@ class TaskContext:
     # What the task declares about the object (05A C01); recorded, never
     # used by the conventional or adaptive selection.
     declared_object: ObjectDeclaration = field(default_factory=ObjectDeclaration)
+    # What the task declares about the environment and the load it expects
+    # (05A C02); expected conditions, not measurements.
+    declared_environment: EnvironmentDeclaration = field(default_factory=EnvironmentDeclaration)
 
     def __post_init__(self) -> None:
         """Require a trial identifier."""
@@ -89,14 +96,16 @@ class TaskContext:
         if not isinstance(release, bool):
             raise ValueError('release_after must be true or false')
         declared = data.get('object', {})
-        if not isinstance(declared, Mapping):
-            raise ValueError('object must be a mapping of declared attributes')
+        environment = data.get('environment', {})
+        if not isinstance(declared, Mapping) or not isinstance(environment, Mapping):
+            raise ValueError('object and environment must be mappings of declared attributes')
         return cls(
             str(data.get('trial_id', '')),
             category,
             release,
             str(data.get('notes', '')),
             ObjectDeclaration.from_mapping(declared),
+            EnvironmentDeclaration.from_mapping(environment),
         )
 
     def to_record(self) -> dict[str, object]:
@@ -110,7 +119,10 @@ class TaskContext:
 
     def declarations(self) -> dict[str, object]:
         """Return the structured declarations, as recorded with the trial."""
-        return {'object': self.declared_object.to_record()}
+        return {
+            'object': self.declared_object.to_record(),
+            'environment': self.declared_environment.to_record(),
+        }
 
 
 @dataclass(frozen=True)

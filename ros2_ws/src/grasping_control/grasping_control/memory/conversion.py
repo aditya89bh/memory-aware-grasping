@@ -57,6 +57,7 @@ import statistics
 
 from grasping_control.application.declarations import (
     DeclarationError,
+    EnvironmentDeclaration,
     NOT_DECLARED,
     ObjectDeclaration,
 )
@@ -195,7 +196,7 @@ def _convert(record: Mapping[str, object], environment: Mapping[str, ContextValu
         recorded_at=float(str(started['wall'])),
         hardware=hardware,
         object_context=objects,
-        environment_context=_environment(environment),
+        environment_context=_environment(environment, _declared_environment(record)),
         initial_parameters=initial,
         observations=observations,
         adaptive_actions=_actions(policy) if kind == 'adaptive' else (),
@@ -236,6 +237,22 @@ def _declared_object(record: Mapping[str, object]) -> dict[str, ContextValue]:
     return values
 
 
+def _declared_environment(record: Mapping[str, object]) -> dict[str, ContextValue]:
+    """Return the support a /3 record's task declared (expected loads: C03)."""
+    declarations = record.get('declarations')
+    if record['schema'] == SOURCE_SCHEMAS[0] or not declarations:
+        return {}
+    declared = _map(declarations).get('environment')
+    if declared is None:
+        return {}
+    try:
+        environment = EnvironmentDeclaration.from_record(_map(declared))
+    except DeclarationError as error:
+        raise ConversionError(f'malformed environment declaration: {error}') from error
+    support = environment.get('support')
+    return {'support': support} if support.available else {}
+
+
 def _evidence_item(entry: object) -> EvidenceItem:
     item = _map(entry)
     if str(item.get('source')) == 'evaluator':
@@ -248,11 +265,17 @@ def _evidence_item(entry: object) -> EvidenceItem:
     )
 
 
-def _environment(declared: Mapping[str, ContextValue]) -> ContextModel:
+def _environment(
+    declared: Mapping[str, ContextValue], task: Mapping[str, ContextValue]
+) -> ContextModel:
+    """Return the deployment's declared environment with the task's declarations."""
     for name, value in declared.items():
         if value.source is not ContextSource.DECLARED:
             raise ConversionError(f'environment {name!r} must be declared by the deployment')
-    return environment_context(**declared)
+    both = sorted(set(declared) & set(task))
+    if both:
+        raise ConversionError(f'environment {both} declared by both the deployment and the task')
+    return environment_context(**declared, **task)
 
 
 def _parameters(

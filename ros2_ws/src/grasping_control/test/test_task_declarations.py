@@ -17,10 +17,12 @@
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
-"""Declared object context in task inputs, trial records and experiences (05A C01)."""
+"""Declared object and environment context: task inputs, records, experiences (05A C01-C02)."""
 
 from grasping_control.application.declarations import (
     DeclarationError,
+    ENVIRONMENT_FIELDS,
+    EnvironmentDeclaration,
     OBJECT_FIELDS,
     ObjectDeclaration,
 )
@@ -28,12 +30,13 @@ from grasping_control.application.policy import PolicyTrial
 from grasping_control.application.recording import RECORD_SCHEMA, trial_record
 from grasping_control.application.records import GraspCommand
 from grasping_control.application.selection import TaskContext
-from grasping_control.attributes import ContextSource
+from grasping_control.attributes import ContextSource, ContextValue
 from grasping_control.memory.conversion import convert
 import pytest
 from test_adaptive_controller import _adaptive, operations
 from test_grasp_policy import _conventional
 
+SIMULATION = ContextValue(ContextSource.DECLARED, 'simulation')
 OBJECT = {
     'shape': {'value': 'cylinder', 'unit': ''},
     'width_m': {'value': 0.05, 'unit': 'm'},
@@ -153,3 +156,89 @@ def test_declarations_do_not_change_the_conventional_profile() -> None:
     )
     assert plain.selection == declared.selection
     assert _commands(plain) == _commands(declared)
+
+
+ENVIRONMENT = {
+    'orientation': {'value': 'upright', 'unit': ''},
+    'support': {'value': 'removable', 'unit': ''},
+    'expected_load_n': {'value': 5.0, 'unit': 'N'},
+    'expected_load_direction': {'value': 'down', 'unit': ''},
+    'expected_load_duration_s': {'value': 1.5, 'unit': 's'},
+}
+
+
+def test_expected_conditions_are_declared_and_the_measured_load_unavailable() -> None:
+    environment = EnvironmentDeclaration.from_mapping(ENVIRONMENT)
+    assert environment.get('expected_load_n').source is ContextSource.DECLARED
+    assert environment.get('expected_load_n').unit == 'N'
+    measured = environment.get('measured_load_n')
+    assert not measured.available and measured.note == 'not declared by the task'
+    context = TaskContext.from_mapping({'trial_id': 't', 'environment': ENVIRONMENT})
+    assert context.declared_environment == environment
+    record = context.declarations()
+    assert set(record) == {'object', 'environment'}
+    environment_record = record['environment']
+    assert isinstance(environment_record, dict)
+    assert set(environment_record['attributes']) == set(ENVIRONMENT_FIELDS)
+
+
+@pytest.mark.parametrize(
+    'entry',
+    [
+        # An expectation is never a measurement, and a measurement never an expectation.
+        {'expected_load_n': {'value': 5.0, 'unit': 'N', 'source': 'measured', 'note': 'cell'}},
+        {'measured_load_n': {'value': 5.0, 'unit': 'N'}},
+        {'measured_load_n': {'value': 5.0, 'unit': 'N', 'source': 'estimated', 'note': 'm'}},
+        {'expected_load_n': {'value': 500.0, 'unit': 'g'}},
+        {'expected_load_n': {'value': -1.0, 'unit': 'N'}},
+        {'expected_load_direction': {'value': 'sideways', 'unit': ''}},
+        {'expected_load_duration_s': {'value': 0.0, 'unit': 's'}},
+        {'orientation': {'value': 'tilted', 'unit': ''}},
+        {'support': {'value': 'Removable Pedestal', 'unit': ''}},
+        # A zero load has direction 'none' and only a zero load has it.
+        {
+            'expected_load_n': {'value': 0.0, 'unit': 'N'},
+            'expected_load_direction': {'value': 'down', 'unit': ''},
+        },
+        {
+            'expected_load_n': {'value': 5.0, 'unit': 'N'},
+            'expected_load_direction': {'value': 'none', 'unit': ''},
+        },
+    ],
+)
+def test_malformed_environment_declarations_are_refused(entry: dict[str, object]) -> None:
+    with pytest.raises(DeclarationError):
+        EnvironmentDeclaration.from_mapping(entry)
+    with pytest.raises(ValueError):
+        TaskContext.from_mapping({'trial_id': 't', 'environment': entry})
+
+
+def test_no_load_expected_is_a_declared_zero() -> None:
+    environment = EnvironmentDeclaration.from_mapping(
+        {
+            'expected_load_n': {'value': 0.0, 'unit': 'N'},
+            'expected_load_direction': {'value': 'none', 'unit': ''},
+        }
+    )
+    assert environment.get('expected_load_n').value == 0.0
+    assert environment.available() == ('expected_load_n', 'expected_load_direction')
+
+
+def test_the_declared_support_reaches_the_experience() -> None:
+    trial = _adaptive('franka_hand').run(object_category='medium', environment=ENVIRONMENT)
+    record = trial_record(trial)
+    experience = convert(record, {'execution': SIMULATION})
+    support = experience.environment_context.get('support')
+    assert (support.source, support.value) == (ContextSource.DECLARED, 'removable')
+    assert not experience.environment_context.get('external_load').available
+    with pytest.raises(ValueError, match='both the deployment and the task'):
+        convert(record, {'support': ContextValue(ContextSource.DECLARED, 'fixture')})
+
+
+@pytest.mark.parametrize('name', ['franka_hand', 'robotiq_2f85'])
+def test_environment_declarations_do_not_change_adaptive_decisions(name: str) -> None:
+    plain = _adaptive(name).run(object_category='medium')
+    declared = _adaptive(name).run(object_category='medium', environment=ENVIRONMENT)
+    assert _commands(plain) == _commands(declared)
+    assert plain.termination is declared.termination
+    assert plain.final_effort == declared.final_effort
