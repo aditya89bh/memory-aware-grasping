@@ -84,6 +84,7 @@ def _launch_setup(context: LaunchContext) -> list[LaunchDescriptionEntity]:
                     context
                 ),
                 'sensing_seed': LaunchConfiguration('sensing_seed').perform(context),
+                'sensing_occluder': LaunchConfiguration('sensing_occluder').perform(context),
                 'operator_view': LaunchConfiguration('operator_view').perform(context),
             }.items(),
         ),
@@ -163,6 +164,12 @@ def generate_launch_description() -> LaunchDescription:
                 'sensing_seed',
                 default_value='0',
                 description='Seed of the experimental sensor model noise',
+            ),
+            DeclareLaunchArgument(
+                'sensing_occluder',
+                default_value='',
+                description='EXPERIMENTAL fault injection: occlude this bench beam '
+                '(targeted sensor validation only)',
             ),
             DeclareLaunchArgument(
                 'operator_view',

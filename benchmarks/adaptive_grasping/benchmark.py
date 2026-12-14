@@ -395,7 +395,9 @@ def run_scenario(
     before = held
     events['support_removed'] = held.stamp
     evaluator.remove_support()
-    load, start = evaluator.start_load(scenario.load.force_n, criteria.window_s, LOAD_SEGMENT_S)
+    load, start = evaluator.start_load(
+        scenario.load.force_n, criteria.window_s, LOAD_SEGMENT_S, scenario.load.torque_nm
+    )
     events['load_start'] = start.stamp
     record: SegmentedLoadRecord = evaluator.wait_load(load, 60.0)
     events['load_end'] = record.end

@@ -191,6 +191,7 @@ def scene_xml(
     support: str = 'free',
     bench_sensors: bool = False,
     operator_view: bool = False,
+    bench_occluder: str = '',
 ) -> str:
     """
     Return the MJCF text of ``gripper``'s scene with ``object_name`` added.
@@ -203,7 +204,12 @@ def scene_xml(
     which change nothing else in the scene. ``operator_view`` adds the
     EXPERIMENTAL operator camera (``OPERATOR_CAMERA``, 05B C09), a
     world-fixed camera with a resolution, for the operator pilot.
+    ``bench_occluder`` (a beam name, with ``bench_sensors``) adds the
+    EXPERIMENTAL occluder of the targeted sensor validation (05C) across
+    that beam.
     """
+    if bench_occluder and not bench_sensors:
+        raise ValueError('bench_occluder needs bench_sensors')
     if support not in SUPPORTS:
         raise ValueError(f'unknown support {support!r}; choose one of {list(SUPPORTS)}')
     scene_file = gripper_scene_file(gripper, actuation)
@@ -235,6 +241,10 @@ def scene_xml(
 
         sites, sensors = mjcf_elements(gripper)
         sites = f'\n    {sites}'
+        if bench_occluder:
+            from grasping_simulation.retention_sensors import occluder_element
+
+            sites += f'\n    {occluder_element(gripper, bench_occluder)}'
         sensors = f'\n  <sensor>\n    {sensors}\n  </sensor>'
     visual = ''
     if operator_view:
@@ -303,6 +313,7 @@ def write_scene(
     support: str = 'free',
     bench_sensors: bool = False,
     operator_view: bool = False,
+    bench_occluder: str = '',
 ) -> Path:
     """Write the composed scene into ``directory`` and return its path."""
     directory.mkdir(parents=True, exist_ok=True)
@@ -313,6 +324,8 @@ def write_scene(
         suffix += '_bench_sensors'
     if operator_view:
         suffix += '_operator_view'
+    if bench_occluder:
+        suffix += f'_occluded_{bench_occluder}'
     path = directory / f'{gripper}_{object_name}_{actuation}{suffix}.xml'
     text = scene_xml(
         gripper,
@@ -323,6 +336,7 @@ def write_scene(
         support,
         bench_sensors,
         operator_view,
+        bench_occluder,
     )
     path.write_text(text, encoding='utf-8')
     return path

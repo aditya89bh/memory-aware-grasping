@@ -653,3 +653,153 @@ the development subset (the harness artefact of section 7.1).
 
 The tables of section 7.1 were right; the summary sentences were not. The
 05B results document and the protocol now point here.
+
+
+## 10. Targeted failure validation protocol (05C)
+
+Declared before any validation trial ran. Version
+`bench-laser-failure-validation/1`; harness
+`benchmarks/outcome_sensing/targeted_validation.py`, analysis
+`benchmarks/outcome_sensing/analyse_targeted.py`. **Development only:**
+the development objects of scenario set v2 (15 per gripper, the two
+excluded capsules removed); no validation-split or reserved object is run.
+These trials enter no experience history.
+
+### 10.1 What is unchanged
+
+- Criterion `bench-laser-retention/1` and its parameters (digest
+  `b1659e58…`), sensor model `laser-displacement-model/1`, calibration
+  `bench-laser-calibration/1`. Nothing about them changes in 05C, whatever
+  the results.
+- Separation as in C08 (section 7): the criterion sees only the bench's
+  observations and task events; criterion v2 and the evaluator's
+  trajectory summary are written after the verdict, into `offline/`, and
+  compared only by the analysis.
+- The policy: the frozen adaptive controller 1.0.0, with a seeded initial
+  effort of the collection grid (seed 6002), as in C08.
+
+### 10.2 Perturbations (natural failures)
+
+Failures are produced by external loads on the held object, applied by
+the evaluator's wrench plugin like every scenario load. They are
+physically plausible disturbances, not sensor faults:
+
+| family | load (world frame) | failure mode it targets |
+|---|---|---|
+| `down` | force straight down | loss during external loading; excessive vertical displacement |
+| `free` | force along the free axis (the beams' axis) | excessive horizontal displacement, observed axis |
+| `closing` | force along the closing axis | motion along the axis no beam measures |
+| `tilt` | torque about the closing axis, with the 5 N reference load | rotation about the pads' pivot |
+| `yaw` | torque about the vertical, with the 5 N reference load | rotation in the horizontal plane |
+
+`tilt` and `yaw` add the scenario set's reference load (5 N down), so the
+object is twisted while loaded (criterion v2 records a load magnitude).
+The torque support is new and only used here: `SegmentedLoad` and
+`Load` default to zero torque, so every scenario load is unchanged.
+
+**Magnitudes (design pilot).** `design-pilot` ran 15 candidates (`down`
+20/40/80 N, `free` and `closing` 10/20/40 N, `tilt` and `yaw`
+0.25/0.5/1 N*m) on 3 development objects per gripper (seed 6001) **with
+the bench lasers off**: there was no sensor observation and no bench
+verdict, only criterion v2's label. Rule, fixed before the pilot ran
+(`choose_perturbations`): per gripper and family, the *failing* magnitude
+is the smallest candidate with a reference-valid failure on at least 2 of
+the 3 objects (the largest candidate otherwise); the *boundary* magnitude
+is the candidate just below it. Both run on every development object.
+Data: `results/outcome_sensing/targeted_validation/design_pilot/`
+(`pilot.jsonl`, `pilot_summary.json`, `launch.log.gz`). Provenance: the
+pilot ran from a working tree at `a896d52` (the recorded commit) holding
+the uncommitted harness and torque support of this commit; the first
+attempt stopped at its first torque candidate (criterion v2 needs a
+positive load magnitude), which is why `tilt` and `yaw` carry the 5 N
+reference load, and the pilot was rerun from the start.
+
+Pilot results (criterion v2 label per pilot object: R retained, D excessive displacement, L lost during load, I invalid evaluation) and the chosen magnitudes (**failing**, *boundary*):
+
+| family | Franka (cyl_s040, cylinder_d70, diag_s030) | Robotiq (box_s030, diag_s030, sph_s040) |
+|---|---|---|
+| `down` | **20 N: D/R/L**; 40 N: I/L/L; 80 N: L/L/L | 20 N: R/R/D; *40 N: R/R/D*; **80 N: L/L/L** |
+| `free` | 10 N: R/R/R; *20 N: R/R/R*; **40 N: L/L/L** | 10 N: R/R/D; *20 N: R/R/D*; **40 N: D/R/D** |
+| `closing` | 10 N: R/R/R; *20 N: R/R/R*; **40 N: D/D/D** | 10 N: R/R/D; *20 N: R/R/D*; **40 N: R/R/D** |
+| `tilt` | *0.25 N*m: R/R/R*; **0.5 N*m: L/D/R**; 1 N*m: L/L/L | 0.25 N*m: R/R/D; *0.5 N*m: R/R/D*; **1 N*m: R/R/L** |
+| `yaw` | 0.25 N*m: R/R/R; *0.5 N*m: R/R/R*; **1 N*m: L/R/L** | 0.25 N*m: R/R/D; *0.5 N*m: R/R/D*; **1 N*m: R/D/L** |
+
+Chosen: Franka `down_20n`, `free_20n`, `free_40n`, `closing_20n`, `closing_40n`, `tilt_0p25nm`, `tilt_0p5nm`, `yaw_0p5nm`, `yaw_1nm` (9; `down` fails at the smallest candidate, so it has no boundary magnitude); Robotiq `down_40n`, `down_80n`, `free_20n`, `free_40n`, `closing_20n`, `closing_40n`, `tilt_0p5nm`, `tilt_1nm`, `yaw_0p5nm`, `yaw_1nm` (10; `closing` and `tilt` reached no failure on two objects, so their largest candidates were taken). With 15 objects per gripper: 285 natural grasp trials. The Robotiq holds much harder than the Franka at the same loads; only the sphere failed under most candidates.
+
+### 10.3 Other cases
+
+- **Empty closures** (natural): 3 per gripper (objects drawn with seed
+  6002), the object placed outside the grasp volume as in C08. Criterion v2
+  labels these `invalid_placement`; the bench must not confirm success.
+- **Occluder runs** (fault injection, physical): an opaque plate across
+  one beam, 60 mm from its sensor, present from the start of the launch
+  (`sensing_occluder:=<beam>`; no contact, see `retention_sensors`). Per
+  gripper and beam, 3 objects (seed 6002), each with the reference load
+  (expected retained) and the `down` failing perturbation (expected lost).
+  24 trials. These are identified as fault injection and never pooled with
+  the natural trials.
+- **Offline faults** (fault injection, derived from every natural grasp
+  recording; the recorded files are not changed):
+
+| fault | change to the recorded observations |
+|---|---|
+| `bottom_beam_removed`, `side_beam_removed` | every observation of that beam dropped |
+| `outage_at_load_start` | both beams silent for 0.2 s from the load start |
+| `side_outage_at_support_removal` | side beam silent for 0.5 s from support removal |
+| `cut_at_load_end`, `cut_at_support_removal` | the stream ends there |
+| `delayed_delivery` | from the load start, every observation arrives 0.5 s later than recorded; the monitor decides 0.2 s after the trial end, so late ones are missing |
+| `wrong_calibration_side` | the side beam reports calibration `bench-laser-calibration/0` |
+| `uncalibrated_after_support_removal` | both beams report `uncalibrated` (no value) from support removal |
+| `bottom_occluded_during_load`, `side_occluded_during_load` | from the load start, that beam reads the plate (59 mm) |
+
+### 10.4 Beam-path check
+
+`grasping_control.experimental.outcome.beam_path`, `bench-beam-path/1`. A
+beam occluded from before its reference measures the occluder and stays
+"within" whatever the object does; the criterion cannot see this. The
+check compares each beam's reference with the distance the calibrated
+bench geometry predicts for the **declared** object (task inputs: shape,
+depth along the free axis, height, width) and fails beyond 3 mm. It uses
+no simulator state and no evaluator data. Before the validation it was
+checked on the C08 recordings only: all 118 grasp trials with a reference
+pass, with residuals of at most 0.16 mm; the 2 without a reference fail.
+It is evaluated on every validation trial, and the authorisation policy
+(if any) requires it.
+
+### 10.5 Counting and acceptance gates
+
+Reference: criterion v2. A *valid failure* is a natural grasp trial v2
+labels `lost_during_grasp`, `lost_during_support_removal`,
+`lost_during_load` or `excessive_displacement`; a *valid success* one it
+labels `retained`. `invalid_evaluation` and `invalid_placement` have no
+reference: reported separately, never counted as correct or wrong.
+
+So that repeated failures of one object cannot dominate, the gate counts
+at most **4 valid failures per gripper and object** (15 objects: at most 60
+per gripper); every failure is still reported.
+
+The provisional gates of the 05C brief, made operational:
+
+| gate | rule |
+|---|---|
+| G1 failures | at least 60 counted valid failures, at least 20 per gripper |
+| G2 false success | zero natural valid failures confirmed as success |
+| G3 invalid and missing data | no offline fault of the abstaining kind (all but the two occlusions) turns a verdict into success or gives a false success; every occluder run fails the beam-path check; no empty closure is a success; invalid evaluations are reported, not trusted |
+| G4 successes | at least 90 % of valid successes confirmed as success, pooled over this validation's natural trials and C08 (both also reported alone) |
+| G5 systematic misclassification | every disagreement explained physically; none that would confirm success wrongly inside the proposed scope; a cluster (3 or more of one gripper and failure mode) in the unsafe direction fails the gate |
+| G6 leakage | the monitor subscribes only bench topics and the criterion is called with the bench observations and task events alone (code and tests); the bench records hold no evaluator field; the reference files are separate (`offline/`) |
+
+Rates come with exact (Clopper-Pearson) 95 % intervals. The analysis
+(`analyse_targeted.py`, with the offline faults and the beam-path check)
+and the gates (`authorisation_assessment.py`) are committed with this
+protocol, before the validation runs.
+
+**Smoke run.** Before this commit, the harness ran once on one Franka
+object (`cyl_s025_h060_m0050_f100`: its 9 perturbations, an empty closure
+and the 4 occluder runs) into a scratch directory, to check that it and
+the analysis run end to end. Its trials are discarded; nothing in the
+protocol changed after it. The gates are
+experimental acceptance gates for this simulation experiment, not a
+safety certification and not evidence of real-world sensor accuracy. If a
+gate fails, the sensor is not authorised, and nothing is tuned against
+this data to pass it.

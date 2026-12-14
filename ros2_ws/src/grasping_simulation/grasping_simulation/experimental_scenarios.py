@@ -79,6 +79,9 @@ class Load:
     name: str
     force_n: tuple[float, float, float]
     reference: bool  # the retention criterion's own load
+    # About the object's centre of mass, world frame. Zero for every load of
+    # a scenario file; only the targeted sensor validation (05C) sets one.
+    torque_nm: tuple[float, float, float] = (0.0, 0.0, 0.0)
 
 
 @dataclass(frozen=True)

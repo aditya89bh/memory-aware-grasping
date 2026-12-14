@@ -160,6 +160,37 @@ def mjcf_elements(gripper: str) -> tuple[str, str]:
     return '\n    '.join(sites), '\n    '.join(sensors)
 
 
+# EXPERIMENTAL fault injection for the targeted sensor validation (05C):
+# a small opaque plate across one beam, ``OCCLUDER_DISTANCE_M`` from its
+# sensor, in place from the start of the run, as a cable or a tool left in
+# the beam path would be. It has no contact (it occludes light, it does
+# not hold the object) and changes nothing else; no other run has one.
+OCCLUDER_DISTANCE_M = 0.060
+OCCLUDER_HALF_SIZE_M = (0.008, 0.008, 0.001)
+
+
+def occluder_element(gripper: str, beam_name: str) -> str:
+    """Return the MJCF geom of an occluder across ``beam_name`` of ``gripper``'s bench."""
+    beams = {beam.name: beam for beam in BEAMS.get(gripper, ())}
+    if beam_name not in beams:
+        raise ValueError(f'no bench beam {beam_name!r} for {gripper!r}')
+    beam = beams[beam_name]
+    w, x, y, z = beam.quat
+    # The beam is the site's z axis; the plate lies across it.
+    direction = (2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y))
+    centre = ' '.join(
+        f'{p + OCCLUDER_DISTANCE_M * d:.6g}' for p, d in zip(beam.position, direction, strict=True)
+    )
+    size = ' '.join(f'{v:g}' for v in OCCLUDER_HALF_SIZE_M)
+    quat = ' '.join(f'{v:.12g}' for v in beam.quat)
+    # Its own (welded) body: a rangefinder ignores the body of its site, the world.
+    return (
+        f'<body name="bench_occluder_{beam_name}" pos="{centre}" quat="{quat}">'
+        f'<geom name="bench_occluder_{beam_name}" type="box" size="{size}" '
+        f'contype="0" conaffinity="0" rgba="0.1 0.1 0.1 1"/></body>'
+    )
+
+
 @dataclass(frozen=True)
 class Measurement:
     """The model's output for one ray sample."""
