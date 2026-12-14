@@ -249,7 +249,7 @@ CI: the new tests are registered in `CMakeLists.txt`, so the existing
 workflow (`.github/workflows/ci.yml`) runs them, and its repeat job
 (`-R '_ros$'`, three repetitions) includes the new launch test. CI itself
 on the pushed branch: `cc4061d` (C25) passed both jobs. Of the earlier
-05A pushes, 11 of 27 runs failed. One was C14's import-guard violation
+05A pushes, 10 of 27 runs failed. One was C14's import-guard violation
 (fixed in `184b499`); in the failed runs inspected, the others were
 intermittent failures of timing-sensitive gateway launch tests
 (cancellation recovery, deadlines, controller deactivation, session
