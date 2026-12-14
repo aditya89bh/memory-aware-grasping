@@ -858,6 +858,7 @@ class AdaptiveController:
             Stamp.now(),
             errors=tuple(run.errors),
             provenance=provenance,
+            declarations=run.context.declarations(),
         )
         return AdaptiveTrial(
             record,

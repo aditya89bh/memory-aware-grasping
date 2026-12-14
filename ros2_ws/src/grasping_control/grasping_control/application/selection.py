@@ -24,8 +24,11 @@ The conventional controller's parameters depend only on the gripper, the
 backend and the object category the *task declares*: never on simulator
 state, object properties it did not declare, earlier trials or outcomes.
 ``TaskContext`` accepts the declared inputs only, so hidden properties
-(pose, mass, friction, the object's name in the scene) cannot reach the
-selection. The same inputs always give the same profile.
+(pose, the object's name in the scene, its true mass or friction) cannot
+reach the selection. A task may declare object attributes
+(``declarations.ObjectDeclaration``, with units and sources); they are
+recorded with the trial and play no part in the profile selection. The
+same inputs always give the same profile.
 
 ==========================  ==================================================
 Declared category           Profile
@@ -42,11 +45,12 @@ gripper) is rejected: the baseline does not run there.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
+from grasping_control.application.declarations import ObjectDeclaration
 from grasping_control.application.profiles import GraspProfile, ProfileSet
 
-TASK_FIELDS = ('trial_id', 'object_category', 'release_after', 'notes')
+TASK_FIELDS = ('trial_id', 'object_category', 'release_after', 'notes', 'object')
 
 
 class ProfileSelectionError(ValueError):
@@ -61,6 +65,9 @@ class TaskContext:
     object_category: str | None = None  # declared by the task, if at all
     release_after: bool = False  # the task requests a release after the grasp
     notes: str = ''
+    # What the task declares about the object (05A C01); recorded, never
+    # used by the conventional or adaptive selection.
+    declared_object: ObjectDeclaration = field(default_factory=ObjectDeclaration)
 
     def __post_init__(self) -> None:
         """Require a trial identifier."""
@@ -81,7 +88,16 @@ class TaskContext:
         release = data.get('release_after', False)
         if not isinstance(release, bool):
             raise ValueError('release_after must be true or false')
-        return cls(str(data.get('trial_id', '')), category, release, str(data.get('notes', '')))
+        declared = data.get('object', {})
+        if not isinstance(declared, Mapping):
+            raise ValueError('object must be a mapping of declared attributes')
+        return cls(
+            str(data.get('trial_id', '')),
+            category,
+            release,
+            str(data.get('notes', '')),
+            ObjectDeclaration.from_mapping(declared),
+        )
 
     def to_record(self) -> dict[str, object]:
         """Return the context as recorded with the trial."""
@@ -91,6 +107,10 @@ class TaskContext:
             'release_after': self.release_after,
             'notes': self.notes,
         }
+
+    def declarations(self) -> dict[str, object]:
+        """Return the structured declarations, as recorded with the trial."""
+        return {'object': self.declared_object.to_record()}
 
 
 @dataclass(frozen=True)

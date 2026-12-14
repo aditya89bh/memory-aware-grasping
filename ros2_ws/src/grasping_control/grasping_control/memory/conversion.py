@@ -22,8 +22,11 @@
 Conversion of application trial records into experiences (C27).
 
 Input: one trial record as grasping_control.application.recording writes
-it (``conventional-grasp-record/2``; the conventional or the adaptive
-policy). Output: an ``Experience``.
+it (``conventional-grasp-record/2`` or ``/3``; the conventional or the
+adaptive policy). Output: an ``Experience``. A ``/3`` record carries the
+task's structured declarations (05A C01): the object attributes the task
+declared are kept with their source, unit and note; a ``/2`` record has
+none, so they stay unavailable.
 
 Only the application's own data is read, field by field: the task's
 declarations, the commands as requested and answered, the observations,
@@ -52,6 +55,11 @@ from collections.abc import Mapping, Sequence
 import hashlib
 import statistics
 
+from grasping_control.application.declarations import (
+    DeclarationError,
+    NOT_DECLARED,
+    ObjectDeclaration,
+)
 from grasping_control.memory.context import (
     ContextModel,
     ContextSource,
@@ -81,7 +89,9 @@ from grasping_control.memory.experience import (
 )
 
 CONVERTER = 'trial-record-to-experience/1'
-SOURCE_SCHEMAS = ('conventional-grasp-record/2',)
+SOURCE_SCHEMAS = ('conventional-grasp-record/2', 'conventional-grasp-record/3')
+# Declared object attributes an experience keeps (object-declaration/1 -> context).
+DECLARED_OBJECT = ('width_m', 'mass_kg', 'friction', 'shape')
 USABLE = ('measured', 'estimated')
 NOT_MEASURED = 'not measured by the application'
 
@@ -171,11 +181,8 @@ def _convert(record: Mapping[str, object], environment: Mapping[str, ContextValu
         category=ContextValue(ContextSource.DECLARED, str(category), note='declared by the task')
         if category
         else unavailable('no category declared'),
-        width_m=unavailable(NOT_MEASURED),
         contact_aperture_m=contact_aperture,
-        mass_kg=unavailable(NOT_MEASURED),
-        friction=unavailable(NOT_MEASURED),
-        shape=unavailable(NOT_MEASURED),
+        **_declared_object(record),
     )
     started = _map(record['started'])
     return Experience(
@@ -208,6 +215,25 @@ def _convert(record: Mapping[str, object], environment: Mapping[str, ContextValu
         measurement_validity=validity,
         provenance=_provenance(record, kind, digest),
     )
+
+
+def _declared_object(record: Mapping[str, object]) -> dict[str, ContextValue]:
+    """Return the declared object attributes of a /3 record (else unavailable)."""
+    values = {name: unavailable(NOT_MEASURED) for name in DECLARED_OBJECT}
+    declarations = record.get('declarations')
+    if record['schema'] == SOURCE_SCHEMAS[0] or not declarations:
+        return values
+    declared = _map(declarations).get('object')
+    if declared is None:
+        return values
+    try:
+        attributes = ObjectDeclaration.from_record(_map(declared))
+    except DeclarationError as error:
+        raise ConversionError(f'malformed object declaration: {error}') from error
+    for name in DECLARED_OBJECT:
+        value = attributes.get(name)
+        values[name] = value if value.available else unavailable(value.note or NOT_DECLARED)
+    return values
 
 
 def _evidence_item(entry: object) -> EvidenceItem:

@@ -43,82 +43,32 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from enum import Enum
-import math
 
+# The value types live in grasping_control.attributes (shared with the
+# task declarations); they are re-exported here unchanged.
+from grasping_control.attributes import (
+    ContextError,
+    ContextScalar,
+    ContextSource,
+    ContextValue,
+    UNAVAILABLE,
+    unavailable,
+)
 
-class ContextError(ValueError):
-    """A context value is incomplete or contradicts its source."""
-
-
-class ContextSource(Enum):
-    """How a context value is known."""
-
-    DECLARED = 'declared'
-    MEASURED = 'measured'
-    ESTIMATED = 'estimated'
-    UNAVAILABLE = 'unavailable'
-
-
-ContextScalar = str | float | int | bool
-
-
-@dataclass(frozen=True)
-class ContextValue:
-    """One context attribute: a value with its source, unit and note."""
-
-    source: ContextSource
-    value: ContextScalar | None = None
-    unit: str = ''
-    note: str = ''
-
-    def __post_init__(self) -> None:
-        """Require a value exactly when the source provides one."""
-        if self.source is ContextSource.UNAVAILABLE:
-            if self.value is not None:
-                raise ContextError('an unavailable context value has no value')
-            return
-        if self.value is None:
-            raise ContextError(f'a {self.source.value} context value needs a value')
-        if isinstance(self.value, float) and not math.isfinite(self.value):
-            raise ContextError('a context value must be finite')
-
-    @property
-    def available(self) -> bool:
-        """Return whether the value is known (declared, measured or estimated)."""
-        return self.source is not ContextSource.UNAVAILABLE
-
-    def to_dict(self) -> dict[str, object]:
-        """Return the JSON-compatible form."""
-        return {
-            'source': self.source.value,
-            'value': self.value,
-            'unit': self.unit,
-            'note': self.note,
-        }
-
-    @classmethod
-    def from_dict(cls, data: Mapping[str, object]) -> ContextValue:
-        """Return the value of :meth:`to_dict`'s output; raise ContextError if malformed."""
-        if set(data) != {'source', 'value', 'unit', 'note'}:
-            raise ContextError(f'context value fields {sorted(data)} are not the schema')
-        try:
-            source = ContextSource(data['source'])
-        except ValueError as error:
-            raise ContextError(f'unknown context source {data["source"]!r}') from error
-        value = data['value']
-        if value is not None and not isinstance(value, (str, float, int, bool)):
-            raise ContextError('a context value is a string, number or boolean')
-        return cls(source, value, str(data['unit']), str(data['note']))
-
-
-UNAVAILABLE = ContextValue(ContextSource.UNAVAILABLE)
-
-
-def unavailable(note: str = '') -> ContextValue:
-    """Return an unavailable value with ``note`` (why it is not known)."""
-    return ContextValue(ContextSource.UNAVAILABLE, note=note)
-
+__all__ = [
+    'ENVIRONMENT_ATTRIBUTES',
+    'OBJECT_ATTRIBUTES',
+    'UNAVAILABLE',
+    'ContextError',
+    'ContextModel',
+    'ContextScalar',
+    'ContextSource',
+    'ContextValue',
+    'context_from_dict',
+    'environment_context',
+    'object_context',
+    'unavailable',
+]
 
 # The attributes an experience's object and environment contexts have.
 # All are listed in every experience; unknown ones are unavailable, so that
