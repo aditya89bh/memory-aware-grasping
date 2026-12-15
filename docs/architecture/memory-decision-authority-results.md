@@ -269,3 +269,98 @@ The 06A appearance of memory influence on Franka was produced by
 incomplete evidence. Memory now has the authority to set the holding
 effort, the variable that determines the final grip. It still lacks the
 evidence to exercise that authority.
+
+## 5. Configuration versions and hashes (C09)
+
+All paths are under `ros2_ws/src/grasping_control/config/` unless given.
+SHA-256 values are of the files as committed.
+
+**Unchanged by 06B** (verified with `git diff efbe327..HEAD`):
+
+| File | Version | SHA-256 |
+|---|---|---|
+| `memory_selection.yaml` | 1.0.0 (`provisionally_frozen`) | `cd1e70bdd7c68ad81d3e787adb2f07a56f16c5867d4cc21866ab67b5c830e3fe` |
+| `memory_eligibility_sim_supervised.yaml` | `memory-eligibility/2+sim-supervised` (frozen) | `923bc4aecbb18eacdea511887d6cdbf88ca5c062ccb136c0b710bca9330d0d70` |
+| `adaptive_controllers.yaml` | 1.0.0 (frozen) | `fb8678f0ab15beb6400334c7063a1e15862e1541b36378dba96caeebf8dee6f9` |
+| `conventional_profiles.yaml` | conventional baseline | `75ba576bc44ecbea871866dbff607eb32eb46f94dca1983e360f3d773d49680c` |
+| Franka history `experience.sqlite` | frozen | `bd0bae439196ff0b850ea936563746dd7019dc3a28eb5a40b8aef22b132abcf5` |
+| Robotiq history `experience.sqlite` | frozen | `96e0fff4f5f4439d098fcdbfa667109d58fc22d021d76fa00e382acf7cdd5b30` |
+| `results/memory_aware_experiment/E1`, `E2` | 06A results | unchanged |
+
+**Added by 06B:**
+
+| File | Version / status | SHA-256 | Commit |
+|---|---|---|---|
+| `memory_evidence_quality_sim_supervised_v1.json` | `memory-evidence-quality/1`, rule `evidence-quality/1` | `9ba4ec8a85d36e6308f5f75b59d298a6da2eac0e45c9f32658c1a67384b570d6` | `daae288` |
+| `memory_eligibility_evidence_quality.yaml` | `memory-eligibility/3+evidence-quality`, development; pins selection 1.0.0 and 2.0.0 and the index | `b57bb80aa2c73b399cc96f4bed4fe15f7d5f89c7c76159f5e14e8778ea5d27a2` | `daae288`, pin of 2.0.0 in `b9acd31` |
+| `memory_selection_v2.yaml` | 2.0.0, development; `memory-selection-config/2`. Initial effort enabled (Franka [16, 24] N, Robotiq [2.0, 3.0] N·m); holding effort disabled. | `9ad325d734e6eebf2cedc5aeb8e00e65fc34904c966b982547c3a631fc4e5dab` | `b9acd31` |
+| `results/memory_decision_authority/frozen_D06B/experiment_manifest.json` | D06B frozen inputs | file `294168a9fd9dfa08eb384f140bfe32b5e220ac1f41b18be222a0a8ea7ff0930a`, content `0b48e350fa2336465a34ee7e95a8a3c48821fc8f00faa2f655ba0878955b256a` | `f87b4f8` |
+| `results/memory_decision_authority/approval_06B_D06B.yaml` | approval of D06B | `f03d0371eabb098555711034955a54d43c045c89ed41a0cd4a6b87a7b999a349` | `f87b4f8` |
+
+**Versioned rules and record schemas introduced:**
+
+- `evidence-quality/1`;
+- `memory-eligibility/3+evidence-quality`;
+- `memory-selection-config/2`;
+- `memory-parameter-constraints/2`;
+- `memory-aware-execution-record/2` (adds `effort_authority`);
+- `adaptive-matched-fixed-comparator/1` with the qualified-evidence count;
+- `memory-decision-authority-development/1` (the analysis).
+
+## 6. Reproduction
+
+Environment, as for every ROS run in this repository:
+
+```bash
+source .venv/bin/activate && source /opt/ros/jazzy/setup.bash
+cd ros2_ws && colcon build && source install/setup.bash && cd ..
+for g in franka_hand robotiq_2f85; do
+  gunzip -kf results/experience_collection/sim_supervised_v1/$g/experience.sqlite.gz
+  chmod 444 results/experience_collection/sim_supervised_v1/$g/experience.sqlite
+done
+```
+
+The evidence-quality index, the readiness reports and the hold-evidence
+audit are reproduced with the commands in the design document, sections
+2.5 and 3.4.
+
+D06B ran from a detached worktree at `a56325c`. Each gripper ran in its
+own process with its own `ROS_DOMAIN_ID`, both grippers in parallel.
+
+```bash
+python benchmarks/memory_aware_experiment/manifest.py create --condition D06B --development-06b \
+  --output results/memory_decision_authority/frozen_D06B/experiment_manifest.json
+```
+
+```bash
+# per gripper g in franka_hand, robotiq_2f85
+C=ros2_ws/src/grasping_control/config
+python benchmarks/memory_aware_experiment/experiment.py run --condition D06B --gripper $g \
+  --history $g=results/experience_collection/sim_supervised_v1/$g/experience.sqlite \
+  --output results/memory_decision_authority/D06B \
+  --approval results/memory_decision_authority/approval_06B_D06B.yaml \
+  --eligibility-policy $C/memory_eligibility_evidence_quality.yaml \
+  --memory-config $C/memory_selection_v2.yaml \
+  --manifest results/memory_decision_authority/frozen_D06B/experiment_manifest.json
+```
+
+A new manifest carries a new creation time, and therefore a new content
+digest. Verify the committed one with `manifest.py verify --manifest …`
+at `a56325c`.
+
+The analysis is offline: it reads the committed results and runs
+nothing.
+
+```bash
+for g in franka_hand robotiq_2f85; do
+  python benchmarks/memory_decision_authority/development.py \
+    results/memory_decision_authority/D06B/D06B/$g \
+    --output results/memory_decision_authority/D06B/analysis_$g.json \
+    --previous results/memory_aware_experiment/E1/E1/$g/memory_aware
+done
+```
+
+The results directory follows the E1 layout. Large text files are
+gzipped, and the analysis reads them as they are. The per-run evaluator
+databases are not committed; every value they hold is also in
+`evaluation_v2.jsonl`.

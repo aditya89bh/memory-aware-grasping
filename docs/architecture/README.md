@@ -5,6 +5,9 @@ research and architecture workstream and are authoritative for implementation.
 
 - [0005-memory-aware-grasp-controller.md](0005-memory-aware-grasp-controller.md):
   the memory-aware grasp controller.
+- [0006-software-only-simulation-supervised-memory.md](0006-software-only-simulation-supervised-memory.md):
+  software-only scope and simulation-supervised experience memory,
+  assignments 05E–05F.
 
 Results records of engineering work on the architecture (not
 specifications):
@@ -58,6 +61,28 @@ specifications):
 - [ci-launch-test-root-cause.md](ci-launch-test-root-cause.md): the
   intermittent CI launch-test failures (CPU starvation of the simulator's
   services), the fixes and the regression, assignment 05B.
+- [experience-collection-and-validation-results.md](experience-collection-and-validation-results.md):
+  sensor validation, integration and experience collection; stopped at
+  the sensor authorisation gate, assignment 05C.
+- [closing-axis-observability-investigation.md](closing-axis-observability-investigation.md)
+  and [closing-axis-observability-results.md](closing-axis-observability-results.md):
+  closing-axis observability feasibility, prototype and checks,
+  assignment 05D.
+- [software-only-scope-correction.md](software-only-scope-correction.md)
+  and [simulation-supervised-memory-results.md](simulation-supervised-memory-results.md):
+  the software-only scope correction, the 600-trial simulation-supervised
+  history, selection 1.0.0 and memory activation, assignments 05E–05F.
+- [comparative-evaluation-06A.md](comparative-evaluation-06A.md): the
+  paired comparison of the conventional, adaptive, matched fixed-effort
+  and memory-aware policies on E1 and E2, assignment 06A.
+- [memory-decision-authority.md](memory-decision-authority.md): the
+  evidence-quality rule `evidence-quality/1`, the holding-effort
+  evidence audit, selection configuration 2.0.0 (separate initial and
+  holding-effort bounds; holding effort disabled) and memory authority
+  over both efforts in the controller, assignment 06B.
+- [memory-decision-authority-results.md](memory-decision-authority-results.md):
+  the decision and safety tests, the development experiment D06B and
+  the decision analysis (a negative result), assignment 06B.
 
 Experimental protocols (declared before any run; not results):
 
