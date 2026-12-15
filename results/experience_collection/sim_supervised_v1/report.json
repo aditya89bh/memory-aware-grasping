@@ -1,0 +1,220 @@
+{
+ "collection": {
+  "version": "1.0.0",
+  "mode": "simulation-supervised",
+  "sha256": "d7ffd5c5d9862182fa564ef7b6029efdfe6d4222bc241f92b141ea5deb97c131"
+ },
+ "grippers": {
+  "franka_hand": {
+   "gripper": "franka_hand",
+   "planned": 300,
+   "attempted": 301,
+   "recorded": 300,
+   "evaluated": 300,
+   "experiences": 295,
+   "replacements": [
+    "v2-franka_hand-box_s030_h050_m0300_f100-r0-lateral_2n5-e22"
+   ],
+   "run_problems": [
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_5n-e20: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0133697 m is 0.0133697 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0133697 m is 0.0133697 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_2n5-e24: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0099313 m is 0.0099313 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0099313 m is 0.0099313 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_10n-e18: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00993925 m is 0.00993925 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00993925 m is 0.00993925 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-lateral_2n5-e20: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.013371 m is 0.013371 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.013371 m is 0.013371 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-lateral_2n5-e24: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0241212 m is 0.0241212 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0241212 m is 0.0241212 m beyond the joint range (stop tolerance 0.001 m))"
+   ],
+   "labelling": {
+    "invalid_evaluation": 3,
+    "labelled": 292,
+    "rejected": 5
+   },
+   "rejections": {
+    "no stored experience for the trial": 5
+   },
+   "application_outcomes": {
+    "unknown": 295
+   },
+   "supervisory_outcomes": {
+    "failure": 2,
+    "invalid": 3,
+    "success": 290
+   },
+   "classifications": {
+    "excessive_displacement": 2,
+    "invalid_evaluation": 3,
+    "retained": 290
+   },
+   "eligible_experiences": 292,
+   "by_category": {
+    "large": {
+     "success": 20
+    },
+    "medium": {
+     "success": 80
+    },
+    "small": {
+     "failure": 2,
+     "invalid": 3,
+     "success": 190
+    }
+   },
+   "by_condition": {
+    "down_10n": {
+     "failure": 2,
+     "invalid": 1,
+     "success": 71
+    },
+    "down_2n5": {
+     "invalid": 1,
+     "success": 72
+    },
+    "down_5n": {
+     "invalid": 1,
+     "success": 74
+    },
+    "lateral_2n5": {
+     "success": 73
+    }
+   },
+   "by_effort": {
+    "16": {
+     "failure": 1,
+     "success": 59
+    },
+    "18": {
+     "failure": 1,
+     "invalid": 1,
+     "success": 57
+    },
+    "20": {
+     "invalid": 2,
+     "success": 57
+    },
+    "22": {
+     "success": 59
+    },
+    "24": {
+     "success": 58
+    }
+   },
+   "checks": {
+    "sqlite_integrity": true,
+    "labels_verified": true,
+    "no_duplicate_records": true,
+    "only_planned_trials": true,
+    "one_audit_row_per_trial": true,
+    "every_experience_from_a_record": true,
+    "every_experience_audited": true,
+    "labels_name_stored_experiences": true,
+    "one_label_per_experience": true,
+    "no_evaluator_keys_stored": true,
+    "application_outcomes_unchanged": true
+   }
+  },
+  "robotiq_2f85": {
+   "gripper": "robotiq_2f85",
+   "planned": 300,
+   "attempted": 301,
+   "recorded": 300,
+   "evaluated": 300,
+   "experiences": 300,
+   "replacements": [
+    "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_2n5-e2"
+   ],
+   "run_problems": [],
+   "labelling": {
+    "invalid_evaluation": 6,
+    "labelled": 294
+   },
+   "rejections": {},
+   "application_outcomes": {
+    "unknown": 300
+   },
+   "supervisory_outcomes": {
+    "failure": 35,
+    "invalid": 6,
+    "success": 259
+   },
+   "classifications": {
+    "excessive_displacement": 23,
+    "invalid_evaluation": 6,
+    "lost_during_grasp": 10,
+    "lost_during_load": 2,
+    "retained": 259
+   },
+   "eligible_experiences": 294,
+   "by_category": {
+    "large": {
+     "success": 20
+    },
+    "medium": {
+     "success": 80
+    },
+    "small": {
+     "failure": 35,
+     "invalid": 6,
+     "success": 159
+    }
+   },
+   "by_condition": {
+    "down_10n": {
+     "failure": 9,
+     "invalid": 1,
+     "success": 65
+    },
+    "down_2n5": {
+     "failure": 8,
+     "invalid": 2,
+     "success": 65
+    },
+    "down_5n": {
+     "failure": 9,
+     "invalid": 2,
+     "success": 64
+    },
+    "lateral_2n5": {
+     "failure": 9,
+     "invalid": 1,
+     "success": 65
+    }
+   },
+   "by_effort": {
+    "2": {
+     "failure": 8,
+     "success": 52
+    },
+    "2.25": {
+     "failure": 7,
+     "invalid": 1,
+     "success": 52
+    },
+    "2.5": {
+     "failure": 4,
+     "invalid": 4,
+     "success": 52
+    },
+    "2.75": {
+     "failure": 7,
+     "invalid": 1,
+     "success": 52
+    },
+    "3": {
+     "failure": 9,
+     "success": 51
+    }
+   },
+   "checks": {
+    "sqlite_integrity": true,
+    "labels_verified": true,
+    "no_duplicate_records": true,
+    "only_planned_trials": true,
+    "one_audit_row_per_trial": true,
+    "every_experience_from_a_record": true,
+    "every_experience_audited": true,
+    "labels_name_stored_experiences": true,
+    "one_label_per_experience": true,
+    "no_evaluator_keys_stored": true,
+    "application_outcomes_unchanged": true
+   }
+  }
+ }
+}
