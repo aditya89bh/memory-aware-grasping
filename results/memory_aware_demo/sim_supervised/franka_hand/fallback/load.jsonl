@@ -1,0 +1,1 @@
+{"trial_id": "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_10n", "trigger_stamp": 3.733999999, "load_delay_s": 0.2, "force_n": [0.0, 0.0, -10.0], "window_s": 1.0, "segment_s": 0.05, "start": 3.985999999, "end": 5.055999999, "segments": 20, "covered_s": 0.9999999999999998, "max_gap_s": 0.0, "total_gap_s": 0.0, "complete": true, "error": "", "release_problem": ""}

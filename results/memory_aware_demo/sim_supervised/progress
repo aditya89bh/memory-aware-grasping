@@ -1,0 +1,5 @@
+franka_hand retrieval exit 0
+robotiq_2f85 retrieval exit 0
+franka_hand fallback exit 0
+robotiq_2f85 fallback exit 0
+DONE
