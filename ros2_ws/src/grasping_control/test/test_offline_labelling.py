@@ -26,16 +26,18 @@ from pathlib import Path
 from typing import Any
 
 from experience_fixtures import adaptive_record, SIMULATION
-from grasping_control.memory import labelling
 from grasping_control.memory.ingestion import freeze_manifest_path
 from grasping_control.memory.recording import ExperienceRecorder
 from grasping_control.memory.sqlite_store import SqliteExperienceStore
 from grasping_control.memory.store import ExperienceFilter
+from offline_tools import labelling
 import pytest
 
 OBJECT = 'cyl_s040_h060_m0250_f050'
 NOW = 2.0e9
-Run = tuple[Path, list[dict[str, Any]], labelling.Expectation]
+# The expectation is a labelling.Expectation (a module loaded by path).
+Expectation = Any
+Run = tuple[Path, list[dict[str, Any]], Expectation]
 
 
 def evaluation(record: dict[str, Any], classification: str = 'retained') -> dict[str, Any]:
@@ -77,7 +79,7 @@ def _label(
     database: Path,
     records: list[dict[str, Any]],
     evaluations: list[dict[str, Any]],
-    expected: labelling.Expectation,
+    expected: Expectation,
 ) -> dict[str, dict[str, object]]:
     report = labelling.label_trials(database, records, evaluations, expected, lambda: NOW)
     return {str(row['trial_id']): row for row in report.rows}

@@ -21,6 +21,8 @@
 """
 Offline labelling pipeline (05E C04), ``offline-labelling/1``.
 
+Offline tooling, deliberately outside the runtime package
+(``grasping_control``), which no module may use to read evaluator files.
 ADR 0006. After a collection run has finished, this joins the completed
 application records (``application.jsonl``) with the offline evaluator's
 results (``evaluation_v2.jsonl``) on their unique trial ids, verifies each
