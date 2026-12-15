@@ -53,7 +53,10 @@ is matched and stored as a label with no outcome, so it is counted
 separately and is never eligible. Only the outcome, its validity and the
 hashes of the joined rows enter the label: the evaluator's measurements,
 poses, object properties and contact forces stay in the evaluator's file.
-A frozen history is refused before anything is read.
+Labelling again is idempotent: a trial labelled by an earlier run keeps
+its label (``store``: ``already_stored``) when it joins the same record,
+evaluation and class, and is rejected as a conflict otherwise; a label is
+never replaced. A frozen history is refused before anything is read.
 """
 
 from __future__ import annotations
@@ -216,6 +219,7 @@ def label_trials(
         experiences: dict[str, list[Experience]] = {}
         for stored in store.find(ExperienceFilter(gripper_id=expected.gripper)):
             experiences.setdefault(stored.trial_ref, []).append(stored)
+        existing = {s.label.experience_id: s.label for s in store.supervisory_labels()}
         for trial_id in sorted(set(applications) | set(results)):
             row: dict[str, object] = {'pipeline': PIPELINE, 'trial_id': trial_id}
             rows.append(row)
@@ -245,6 +249,19 @@ def label_trials(
                 continue
             classification = str(evaluation['classification'])
             outcome, invalid = outcome_of(classification)
+            earlier = existing.get(experience.experience_id)
+            if earlier is not None:
+                # Labelled by an earlier run: kept if it joined the same pair.
+                joined = (source_sha256(record), sha256_of(evaluation), classification)
+                if (
+                    earlier.trial_record_sha256,
+                    earlier.evaluation_sha256,
+                    earlier.reference_classification,
+                ) != joined:
+                    row.update(status=REJECTED, reason='conflicts with the stored label')
+                    continue
+                row.update(_labelled_row(earlier, experience, 'already_stored'))
+                continue
             try:
                 label = SupervisoryLabel(
                     experience_id=experience.experience_id,
@@ -264,20 +281,27 @@ def label_trials(
             except SupervisionError as error:
                 row.update(status=REJECTED, reason=f'label refused: {error}')
                 continue
-            row.update(
-                status=LABELLED if label.usable else INVALID,
-                reason=invalid,
-                experience_id=experience.experience_id,
-                trial_ref=experience.trial_ref,
-                label_id=label.label_id,
-                store=status.value,
-                application_outcome=label.application_outcome,
-                supervisory_outcome=None if outcome is None else outcome.value,
-                reference_classification=classification,
-            )
+            row.update(_labelled_row(label, experience, status.value))
     finally:
         store.close()
     return LabellingReport(str(database), tuple(rows))
+
+
+def _labelled_row(
+    label: SupervisoryLabel, experience: Experience, store: str
+) -> dict[str, object]:
+    outcome = label.supervisory_outcome
+    return {
+        'status': LABELLED if label.usable else INVALID,
+        'reason': label.invalid_reason,
+        'experience_id': experience.experience_id,
+        'trial_ref': experience.trial_ref,
+        'label_id': label.label_id,
+        'store': store,
+        'application_outcome': label.application_outcome,
+        'supervisory_outcome': None if outcome is None else outcome.value,
+        'reference_classification': label.reference_classification,
+    }
 
 
 def label_files(

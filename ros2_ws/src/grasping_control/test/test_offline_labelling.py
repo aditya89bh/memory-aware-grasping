@@ -115,11 +115,30 @@ def test_matched_trials_are_labelled_and_invalid_ones_counted_apart(run: Run) ->
 def test_labelling_twice_stores_each_label_once(run: Run) -> None:
     database, records, expected = run
     evaluations = [evaluation(r) for r in records]
-    _label(database, records, evaluations, expected)
-    rows = _label(database, records, evaluations, expected)
+    first = _label(database, records, evaluations, expected)
+    # A later run: another generation time, the same joined pairs.
+    later = labelling.label_trials(database, records, evaluations, expected, lambda: NOW + 3600)
+    rows = {str(row['trial_id']): row for row in later.rows}
     assert {row['store'] for row in rows.values()} == {'already_stored'}
+    assert {k: r['label_id'] for k, r in rows.items()} == {
+        k: r['label_id'] for k, r in first.items()
+    }
+    assert {row['status'] for row in rows.values()} == {'labelled'}
     with SqliteExperienceStore(database) as store:
         assert len(store.supervisory_labels()) == 3
+
+
+def test_a_different_evaluation_of_a_labelled_trial_is_a_conflict(run: Run) -> None:
+    database, records, expected = run
+    _label(database, records, [evaluation(r) for r in records], expected)
+    changed = [evaluation(records[0], 'lost_during_grasp')] + [evaluation(r) for r in records[1:]]
+    rows = _label(database, records, changed, expected)
+    target = rows[str(records[0]['trial_id'])]
+    assert (target['status'], target['reason']) == ('rejected', 'conflicts with the stored label')
+    with SqliteExperienceStore(database) as store:
+        assert {s.label.reference_classification for s in store.supervisory_labels()} == {
+            'retained'
+        }
 
 
 @pytest.mark.parametrize(

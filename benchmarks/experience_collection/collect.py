@@ -59,6 +59,23 @@ policy file that names the authorised sources (none by default), stamps
 their arrival time and records every receipt (accepted or refused, with
 the reason) in ``ingestion.jsonl``. It refuses a frozen history.
 
+Simulation-supervised collection (05E C06-C08, ADR 0006): ``--config``
+selects the collection configuration (default: the declared
+experience_collection.yaml); experience_collection_sim_supervised.yaml is
+approved. ``run`` **resumes** deterministically: a trial whose application
+record is already in ``application.jsonl`` is never run again (no
+duplicates, no selective reruns); every trial start is logged in
+``attempts.jsonl`` first, so a trial that started but left no record (an
+interrupted launch) is visible, and running it again is logged as a
+replacement in ``run.json`` and ``runs.jsonl`` (one line per invocation).
+
+``label`` runs the offline labelling process (offline-supervision/1,
+labelling.py) on one gripper's directory once its run is over: it joins
+``application.jsonl`` with ``evaluation_v2.jsonl``, verifies each pair
+against the planned trials and the stored experience, stores the
+supervisory labels and appends one audit row per trial to
+``labelling.jsonl``. Only for a simulation-supervised configuration.
+
 ``freeze`` freezes one gripper's history once collection and ingestion
 are over (grasping_control.memory.freeze, C12): a manifest with the
 database hash, the collection configuration, the software revision, the
@@ -67,6 +84,9 @@ arrival times; the file becomes read-only and receives nothing more.
 
     ROS_DOMAIN_ID=87 python benchmarks/experience_collection/collect.py run \
         --gripper franka_hand --limit 10 --output results/experience_collection/dev
+    python benchmarks/experience_collection/collect.py label \
+        --config ros2_ws/src/grasping_control/config/experience_collection_sim_supervised.yaml \
+        --directory results/.../franka_hand
     python benchmarks/experience_collection/collect.py ingest \
         --database results/.../franka_hand/experience.sqlite \
         --confirmations results/.../franka_hand/confirmations_bench.jsonl \
@@ -90,9 +110,11 @@ import zlib
 from grasping_control.application.adaptive_config import AdaptiveConfig, load_adaptive_config
 from grasping_control.application.collection import (
     check,
+    CollectionConfig,
     CollectionTrial,
     load_collection_config,
     plan,
+    SIM_SUPERVISED,
     with_initial_effort,
 )
 from grasping_control.application.policy import ADAPTIVE
@@ -136,6 +158,7 @@ validate = _module(
 )
 bench = validate.bench
 retention = validate.retention
+labelling = _module('offline_labelling', HERE / 'labelling.py')
 
 RUNNER = 'experience-collection-runner/1'
 BENCH_SOURCE = 'task:bench_laser_monitor'
@@ -203,16 +226,36 @@ def bench_confirmation(
     return confirmation.to_dict()
 
 
+def planned_trials(config: CollectionConfig, gripper: str) -> dict[str, Scenario]:
+    """Return the collection's planned trial ids of ``gripper``, each with its scenario."""
+    scenarios = {s.scenario_id: s for s in development_scenarios(gripper, config.repetitions)}
+    return {
+        trial_id(scenarios[t.scenario_id], t.initial_effort): scenarios[t.scenario_id]
+        for t in plan(config, {gripper: list(scenarios)})
+    }
+
+
+def _trial_ids(path: Path) -> list[str]:
+    if not path.exists():
+        return []
+    return [
+        str(json.loads(line)['trial_id'])
+        for line in path.read_text(encoding='utf-8').splitlines()
+        if line.strip()
+    ]
+
+
 def run(
     gripper: str,
     output: Path,
     limit: int | None,
     bench_sensing: bool,
     log: Callable[[str], object] = print,
+    config_path: Path | None = None,
 ) -> dict[str, object]:
-    """Run the collection (or its first ``limit`` trials) for one gripper."""
+    """Run (or resume) the collection, or its first ``limit`` trials, for one gripper."""
     catalog = load_capabilities()
-    config = load_collection_config()
+    config = load_collection_config(config_path)
     adaptive = load_adaptive_config(catalog, bench.DEFAULT_ADAPTIVE_CONFIG)
     selection = load_selection_config()
     band = float(selection.eligibility['initial_effort_band'])
@@ -233,6 +276,21 @@ def run(
     inputs = task_inputs.load_task_inputs()
     directory = output / gripper
     directory.mkdir(parents=True, exist_ok=True)
+    # Resume: a recorded trial never runs again; a started one without a
+    # record is run again and logged as a replacement.
+    recorded = _trial_ids(directory / 'application.jsonl')
+    duplicates = sorted({t for t in recorded if recorded.count(t) > 1})
+    if duplicates:
+        raise SystemExit(f'duplicate application records already present: {duplicates}')
+    started = set(_trial_ids(directory / 'attempts.jsonl'))
+    identifiers = {t.index: trial_id(scenarios[t.scenario_id], t.initial_effort) for t in trials}
+    skipped = [t for t in trials if identifiers[t.index] in recorded]
+    trials = [t for t in trials if identifiers[t.index] not in recorded]
+    replacements = [identifiers[t.index] for t in trials if identifiers[t.index] in started]
+    if skipped:
+        log(f'resuming: {len(skipped)} trials already recorded, {len(trials)} to run')
+    for identifier in replacements:
+        log(f'{identifier}: started before without a record; running it again (replacement)')
     metadata = run_metadata(
         [Path(V2_FILE), bench.DEFAULT_ADAPTIVE_CONFIG, Path(config.source), Path(inputs.source)],
         seed=config.order_seed,
@@ -292,6 +350,16 @@ def run(
                     try:
                         while pending:
                             planned = pending.pop(0)
+                            _append(
+                                directory / 'attempts.jsonl',
+                                {
+                                    'trial_id': identifiers[planned.index],
+                                    'index': planned.index,
+                                    'started_wall': time.time(),
+                                    'launch': len(launches),
+                                    'replacement': identifiers[planned.index] in replacements,
+                                },
+                            )
                             problem, status = run_trial(
                                 roles,
                                 base,
@@ -328,6 +396,8 @@ def run(
         'metadata': metadata,
         'planned_full': full,
         'trials': len(trials),
+        'already_recorded': len(skipped),
+        'replacements': replacements,
         'limited': limit is not None,
         'bench_sensing': bench_sensing,
         'recording_statuses': dict(statuses),
@@ -336,7 +406,50 @@ def run(
         'database': str(directory / 'experience.sqlite'),
     }
     (directory / 'run.json').write_text(json.dumps(summary, indent=2, default=str) + '\n')
+    _append(directory / 'runs.jsonl', json.loads(json.dumps(summary, default=str)))
     return summary
+
+
+def label(config_path: Path, directory: Path) -> dict[str, object]:
+    """Run the offline labelling process on one gripper's collection directory."""
+    config = load_collection_config(config_path)
+    if config.mode != SIM_SUPERVISED or config.supervision is None:
+        raise SystemExit('labelling needs a simulation-supervised collection configuration')
+    if config.supervision['process'] != labelling.PIPELINE:
+        raise SystemExit(f'the configuration names {config.supervision["process"]}')
+    summary = json.loads((directory / 'run.json').read_text(encoding='utf-8'))
+    gripper = str(summary['gripper'])
+    if summary['collection']['sha256'] != config.sha256:
+        raise SystemExit('the run used another collection configuration')
+    revision = software_revision()
+    expected = labelling.Expectation(
+        gripper=gripper,
+        adaptive_config_sha256=config.configuration_sha256,
+        planned={k: s.object_name for k, s in planned_trials(config, gripper).items()},
+        provenance={
+            'labelling_config_version': f'{config.mode}/{config.version}',
+            'labelling_config_sha256': config.sha256,
+            'collection_config_sha256': config.sha256,
+            'software_revision': str(revision['commit'])
+            + ('+modified' if revision['tree_modified'] else ''),
+        },
+    )
+    try:
+        report = labelling.label_files(
+            directory / 'experience.sqlite',
+            directory / 'application.jsonl',
+            directory / 'evaluation_v2.jsonl',
+            expected,
+            directory / 'labelling.jsonl',
+        )
+    except labelling.LabellingError as error:
+        raise SystemExit(str(error)) from error
+    return {
+        'database': report.database,
+        'process': labelling.PIPELINE,
+        'counts': report.counts,
+        'rejections': report.rejections,
+    }
 
 
 def run_trial(
@@ -443,9 +556,9 @@ def ingest(database: Path, confirmations: Path, policy_file: Path | None) -> dic
     return {'database': report.database, 'policy': report.policy, 'receipts': report.receipts}
 
 
-def freeze_history(database: Path) -> dict[str, object]:
+def freeze_history(database: Path, config_path: Path | None = None) -> dict[str, object]:
     """Freeze a collected history (C12): manifest beside it, file read-only."""
-    config = load_collection_config()
+    config = load_collection_config(config_path)
     try:
         manifest = freeze.freeze(database, config.to_record(), software_revision())
     except freeze.FrozenHistoryError as error:
@@ -466,18 +579,34 @@ def main(argv: Sequence[str] | None = None) -> int:
     running.add_argument('--output', type=Path, required=True)
     running.add_argument('--limit', type=int, default=None)
     running.add_argument('--bench-sensing', action='store_true')
+    running.add_argument('--config', type=Path, default=None)
+    labelling_command = commands.add_parser('label')
+    labelling_command.add_argument('--config', type=Path, required=True)
+    labelling_command.add_argument('--directory', type=Path, required=True)
     ingesting = commands.add_parser('ingest')
     ingesting.add_argument('--database', type=Path, required=True)
     ingesting.add_argument('--confirmations', type=Path, required=True)
     ingesting.add_argument('--policy', type=Path, default=None)
     freezing = commands.add_parser('freeze')
     freezing.add_argument('--database', type=Path, required=True)
+    freezing.add_argument('--config', type=Path, default=None)
     args = parser.parse_args(argv)
     if args.command == 'freeze':
-        print(json.dumps(freeze_history(args.database), indent=1))
+        print(json.dumps(freeze_history(args.database, args.config), indent=1))
     elif args.command == 'run':
-        summary = run(args.gripper, args.output, args.limit, args.bench_sensing)
-        print(json.dumps({k: summary[k] for k in ('trials', 'recording_statuses', 'problems')}))
+        summary = run(
+            args.gripper, args.output, args.limit, args.bench_sensing, config_path=args.config
+        )
+        print(
+            json.dumps(
+                {
+                    k: summary[k]
+                    for k in ('trials', 'already_recorded', 'recording_statuses', 'problems')
+                }
+            )
+        )
+    elif args.command == 'label':
+        print(json.dumps(label(args.config, args.directory), indent=1))
     else:
         print(json.dumps(ingest(args.database, args.confirmations, args.policy)))
     return 0
