@@ -240,3 +240,99 @@ python benchmarks/experience_collection/readiness.py \
 
 The histories are the gunzipped frozen `experience.sqlite.gz`; their
 SHA-256 values must match `experience.sqlite.frozen.json`.
+
+## 3. Holding-effort evidence audit (C03)
+
+### 3.1 What exists
+
+`results/adaptive_grasping/tuning/` holds the 04B C20 predeclared
+tuning. It has 12 conditions, each a 60-trial run on the development
+split (repetition 0, scenario set v2, anchored support, criterion
+`evaluator-retention/2`). Each condition is one hold effort combined
+with one of two contact-speed families:
+
+| Gripper | Hold levels | Family identical to frozen adaptive 1.0.0 except the hold effort | Initial effort | Retained of 60 at each hold level (in that family) |
+|---|---|---|---|---|
+| Franka | 20 / 30 / 40 N | `slow` (approach 0.1 m/s until 0.01 m, contact 0.05 m/s) | 20 N in every trial | 55 / 59 / 57 |
+| Robotiq | 2.5 / 3.5 / 4.5 N·m | `frozen` (1.5 rad/s, no margin) | 2.5 N·m in every trial | 51 / 52 / 52 |
+
+The 600-trial memory history is the reverse design: it varies the
+initial effort with the hold effort fixed at 30 N or 3.5 N·m. It
+provides **no** evidence for selecting a different holding effort, and
+nothing here treats it as if it did.
+
+### 3.2 Audit
+
+`benchmarks/memory_decision_authority/hold_evidence_audit.py` writes
+`results/memory_decision_authority/c03/hold_evidence_audit.json`. It runs
+nothing and changes nothing.
+
+| Check | Finding | Verdict |
+|---|---|---|
+| Gripper compatibility | `franka_hand`/`trajectory` and `robotiq_2f85`/`trajectory`, the frozen configuration's hardware | pass |
+| Object and task-context availability | The records declare only `object_category` and `release_after`. None of the seven weighted similarity attributes is recorded: width, mass, friction, shape, material and expected load (two fields). The trials were run before declared task inputs existed (05A C01). The attributes could be reconstructed from the task-input files by object name, but that is a reconstruction, not recorded provenance. | **fail** |
+| Criterion v2 validity | Every evaluation is `evaluator-retention/2`. There are 1–4 invalid evaluations per condition. | pass |
+| Initial effort consistency | Every commanded grasp is at the baseline initial effort (20 N; 2.5 N·m). | pass |
+| Holding-effort variation | Three levels per gripper, at the baseline initial effort only. There is no joint variation of initial and holding effort. | partial: hold-only |
+| Execution record completeness | 60 application records, 60 evaluations and 60 load records in every condition, with matching trial ids | pass |
+| Trial provenance | Configuration digest per condition, status `seed`, version `0.1.0+tuning.*`. Every condition ran at software revision `f6bf785`. The records are `diagnostic_only` application records. They were never converted to experiences, labelled by the offline supervision pipeline or frozen. | **fail** as memory evidence |
+| Comparability of conditions | The selected family matches frozen adaptive 1.0.0 except in hold effort. The other family differs in approach margin and contact speed. **All 12 conditions predate three controller fixes** that the 600-trial history and the current controller include: `b81415e` (closing starts from fingers at rest), `d17010f` (stall detection armed only after closing-direction motion) and `6532af6` (missing joint states). These fixes change contact detection and the trial endings observed in tuning. | **fail** |
+| Replication | One trial per (context, hold level); 57 Franka and 56 Robotiq contexts have a valid outcome at all three levels | weak |
+
+### 3.3 Conclusion
+
+The tuning runs establish one thing: holding efforts of 20–40 N
+(Franka) and 2.5–4.5 N·m (Robotiq) were executed on every development
+context by an earlier controller revision. They ran through the
+gateway's bounded adjustment, with the retention shown above. They
+**cannot** support per-context memory recommendations of the holding
+effort, for four reasons:
+
+- they are not experiences of the current controller;
+- they carry no similarity attributes;
+- each (context, hold level) has one trial;
+- they vary hold only at the baseline initial effort, so a recommendation
+  that changes both efforts would be an untested combination.
+
+Selection 2.0.0 (section 4) therefore leaves the holding-effort
+recommendation **disabled**.
+
+### 3.4 Proposal: a small development-only factorial experiment
+
+This is a proposal only. It has not been run, it needs approval, and it
+is not the final comparative evaluation.
+
+- **Controller.** The current controller (`adaptive_controllers.yaml`
+  1.0.0) with only the efforts overridden.
+- **Recording and freezing.** Trials are recorded through the existing
+  collection runner, experience recorder and offline supervision
+  pipeline, then frozen as a separate history
+  (`sim_supervised_hold_v1`). The 600-trial histories are not touched.
+- **Scope.** Development split, repetition 0, the 60 contexts per
+  gripper of the 600-trial collection. No validation or reserved
+  scenario.
+- **Stage A, hold only (240 trials).** Baseline initial effort × hold
+  {20, 40} N or {2.5, 4.5} N·m: 60 contexts × 2 levels × 2 grippers. The
+  existing history already has the baseline hold (30 N; 3.5 N·m) at the
+  baseline initial effort. With Stage A, every context then has a
+  complete three-level hold sweep, which the evidence-quality rule can
+  qualify by sweep completeness.
+- **Stage B, both efforts (120 trials).** Initial {16, 24} N or {2.0,
+  3.0} N·m × hold {20, 40} N or {2.5, 4.5} N·m, on 15 contexts per
+  gripper, chosen before the run: each of the 15 development objects at
+  its heaviest load (down_10n). This gives joint evidence for "change both" at
+  the corners.
+- **Total.** 360 trials, fewer than the 600-trial collection.
+- **Bounds.** The tuned ranges above, inside the frozen effort ranges
+  [10, 40] N and [1, 5] N·m. Hold 20 N equals the Franka initial effort,
+  so no adjustment is made.
+- **Decision rule.** Declared before the run. Holding-effort
+  recommendation is enabled only if every hold sweep a decision relies
+  on is complete under `evidence-quality/1`.
+
+Reproduce the audit:
+
+```bash
+python benchmarks/memory_decision_authority/hold_evidence_audit.py \
+  --json results/memory_decision_authority/c03/hold_evidence_audit.json
+```
