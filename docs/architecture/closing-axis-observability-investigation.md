@@ -387,3 +387,142 @@ geometry check.
   evidence; this is not needed once a pair measures the face directly.
 
 Break-beams are **not recommended**.
+
+## 5. An additional laser, comparison and recommendation (C05)
+
+### 5.1 Candidates
+
+All are world-fixed displacement lasers with the 05B sensor class
+(`laser-displacement-model/1`: 50 to 150 mm range, 0.076 mm one-sigma),
+read as ideal rays in the checks (`feasibility.probes`):
+
+| Probe | Beam | Reads |
+|---|---|---|
+| `finger_back_pos/neg` | along the closing axis at the pad height, 120 mm out, inward | the back of a finger: the finger's position, not the object's |
+| `object_low_pos/neg` | along the closing axis **3 mm below the lowest finger point**, 120 mm out, inward | a gripped face where it extends below the fingertips |
+| `oblique` | horizontal at the grasp height, 45 degrees between the closing and free axes | whatever face it meets first |
+| `laser_bottom_mirror` | the bottom beam mirrored across the closing plane (10 mm the other side) | a second point of the bottom face |
+
+### 5.2 Visibility, interference and sensitivity
+
+From the geometry check (object moved alone, fingers fixed) and the
+functional check (dynamic loads):
+
+| Probe | Finger interference | Closing-axis sensitivity | Cross-talk | Rotation |
+|---|---|---|---|---|
+| finger back (one or a pair) | it **is** the finger | 0 in the geometry check (the object moved, the finger did not); in the functional check it follows the object only while the clamp holds | none from the object | Robotiq: the followers pivot, so the reading moves 1 to 2.5 mm with no object motion |
+| object low, single | none on the Franka (fingers slide horizontally, lowest point fixed at 136.8 mm) | **exact**: 2.00, 5.00, 8.00 mm on all six Franka objects | curved faces: 0.36 to 0.86 mm per 5 mm free-axis move; sphere: 3.2 mm per 5 mm drop; diagonal box: 2.9 mm under a 10 degree yaw | tilt about the free axis: 1.1 to 1.3 mm per 5 degrees |
+| **object low, pair (half-difference)** | as single | **exact** for every declared translation, combined poses included (4.00 mm in `combined_4mm_3axes`) | **cancels**: equal on both sides for curvature, free-axis moves, the sphere's drop and yaw, so the midpoint stays at 0 | tilt about the free axis remains (1.1 to 1.3 mm per 5 degrees, both sides the same way); tilt about the closing axis: none |
+| oblique | none | flat faces: **one direction only** (7.07 mm for -5 mm, 0.00 for +5 mm: the face recedes behind the pad); curved: 0.65 to 0.77 mm/mm | equal response to free-axis moves; shape-dependent | small |
+| mirrored bottom | as the bottom beam | none | as the bottom beam | **observes tilt about the closing axis**: the two bottom points move oppositely (-0.97 / +0.78 mm at 5 degrees, -2.15 / +1.38 mm at 10 degrees) |
+
+Functional (dynamic) check, estimator error against the simulator
+(offline):
+
+- **Franka low pair**: at most 0.01 mm on boxes, 0.19 mm on the 40 mm
+  cylinder, 0.31 mm on a 50 mm box rotating under the tilt, while the
+  object moved 20 to 30 mm under 40 N. It read the object in every
+  sample of every held case. During the two losses (70 mm cylinder,
+  diagonal box) it read the falling object with errors up to 3 mm until
+  the face left the beam.
+- **Finger-back pair**: with the clamp intact (|opening| <= 1 mm) the
+  midpoint followed the object to 0.5 mm on the Franka and 1.8 mm on the
+  Robotiq (diagonal box under 40 N, pivoting followers). An apparent
+  opening of up to -4 mm occurred on held Robotiq objects (sphere,
+  diagonal box) from pivoting alone. A one-sided clamp check (opening
+  <= 1 mm) **accepted a lost Franka object** whose fingers had closed by
+  62 mm: a clamp test must be two-sided, and on the Robotiq a two-sided
+  test at the millimetre level rejects good grasps.
+
+### 5.3 Accessible surfaces and applicability
+
+A gripped face is reachable only below the fingertips. With a **fixed**
+bench plane 3 mm below the lowest point the fingers ever reach:
+
+- **Franka**: the fingers slide horizontally; their lowest point is
+  136.8 mm at every aperture, so the plane is at 133.8 mm. All 15
+  development objects reach below it by 9.8 to 24.8 mm when held
+  (`exposure.json`): **15 / 15 observable**.
+- **Robotiq**: the pads swing down as they close, from 139.8 mm open to
+  126.4 mm closed. A plane below their whole range (123.4 mm) lies below
+  the bottom of 14 of 15 development objects held at the grasp height;
+  the 70 mm tall one reaches 0.4 mm below it, less than a laser spot.
+  Even a plane fitted to each grasp (not a
+  fixed bench) reaches only 4 of 15 objects (5.7 to 8.7 mm below the
+  pads). **Not observable** on this bench.
+
+### 5.4 Calibration
+
+- **Pair**: both lasers on one line along the closing axis (a gauge bar
+  of known length between them sets their relative offset); the plane's
+  height verified with a gauge block against the fingertips' lowest
+  point; the per-trial reference on the support before the grasp (as
+  05B). The half-difference needs only the two readings' changes; no
+  object dimension is used.
+- **Mirrored bottom beam**: both beams' free-axis offsets (`±a`) from a
+  gauge; the bottom face's depth below the grasp point
+  `d = grasp_height - (beam origin + reference reading)` follows from the
+  bench geometry and the reference, not from a declared object height.
+
+### 5.5 The four configurations
+
+| | (1) existing optics + joints | (2) + break-beams | (3) + one additional laser | **(4) minimal hybrid** |
+|---|---|---|---|---|
+| sensors per gripper | 2 lasers; joints | 2 lasers + a pair of beams placed per object; joints | 3 lasers (object low, one side); joints | **Franka: 2 + closing-axis pair + mirrored bottom; Robotiq: 2 + mirrored bottom; joints supplementary** |
+| closing-axis centre (Franka) | not established; clamp change → abstain | bound of 5 mm only: no success ever under the combined bound | surface only: curvature, sphere drop and yaw cross-talk up to 3.2 mm | **measured, to 0.3 mm in the checks, cross-talk cancelled** |
+| closing-axis centre (Robotiq) | not established | not reachable | not reachable | **not established**: limitation |
+| combined-axis bound | not possible (closing axis open) | not possible | possible with a surface bound | possible |
+| tilt about the closing axis (05C false failures) | ambiguous | ambiguous | ambiguous | **observed** by the mirrored bottom beam; the vertical centre estimate is corrected |
+| declared object dimensions | none | width (and shape at the beam's height) | none | none |
+| 05C false-success mechanism | abstains (if joints are used) | would trip on 20 to 30 mm moves | detects | detects and measures |
+
+### 5.6 Recommendation
+
+**Configuration (4), the minimal hybrid**, as an experimental candidate:
+
+1. Keep the two 05B lasers.
+2. **Franka**: add a closing-axis laser pair on a fixed plane 3 mm below
+   the fingertips (133.8 mm), 120 mm either side of the grasp axis. Its
+   half-difference is the closing-axis motion of the object's midpoint
+   below the fingers; its half-sum (apparent width change) flags
+   curvature or rotation and widens the bound.
+3. **Both grippers**: add the mirrored bottom beam (10 mm the other side
+   of the closing plane). The two bottom points give the tilt about the
+   closing axis as a **diagnostic** and correct the vertical centre
+   estimate for it, which addresses 05C's false-failure mechanism.
+4. **Joints**: supplementary only, for abstention on a clamp change and
+   for consistency (section 3.4). Never for a success.
+
+Rationale: the pair is the only candidate that measures the closing axis
+directly, needs no object dimension, cancels the cross-talk a single
+surface suffers, is the same sensor class as 05B (one model, one
+calibration procedure) and observed all 15 Franka development objects.
+Break-beams cannot support the combined bound; an oblique laser is blind
+in one direction on flat faces; finger lasers bound the object only
+through a clamp assumption.
+
+**Limitation (Robotiq).** No candidate establishes the Robotiq's
+closing-axis object displacement: the gripped faces are under the pads,
+the fingertips sweep below the objects, the only observed joint cannot
+separate the fingers, and finger lasers are contaminated by the pivoting
+followers at the millimetre level. In these checks the simulated Robotiq
+linkage did not back-drive (0.55 mm at 40 N, every object), and 05C had
+no Robotiq false success, but that is a property of the simulated
+mechanism, **not an observation**. Under section 2 a Robotiq success
+therefore cannot be confirmed; the candidate monitor (C07) abstains on
+it. Whether to accept the Robotiq closing axis as unobserved, investigate
+another modality (a camera or tactile pads), or keep Robotiq out of
+confirmation-based collection is a decision for the owner (results doc,
+decisions).
+
+**Remaining blind spots of the recommendation** (Franka):
+
+- tilt about the **free** axis biases the pair's midpoint by the depth
+  below the centre times `sin(theta)` (1.1 to 1.3 mm per 5 degrees) and
+  is not seen by the width change or the bottom beams; flat pads resist
+  this rotation;
+- an object whose part below the fingertips is not symmetric about its
+  centre (none in the development set) would bias the midpoint;
+- the grasp-phase is covered because the reference is taken on the
+  support, but the fingers must not cross the plane during the grasp
+  (Franka: they never do).
