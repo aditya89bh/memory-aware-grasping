@@ -1,0 +1,141 @@
+[
+ {
+  "gripper": "robotiq_2f85",
+  "experiences": 300,
+  "supervisory_outcomes": {
+   "failure": 35,
+   "invalid": 6,
+   "success": 259
+  },
+  "success_share_of_valid": 0.8809523809523809,
+  "application_outcomes": {
+   "unknown": 300
+  },
+  "by_category": {
+   "large": {
+    "success": 20
+   },
+   "medium": {
+    "success": 80
+   },
+   "small": {
+    "failure": 35,
+    "invalid": 6,
+    "success": 159
+   }
+  },
+  "by_condition": {
+   "down_10n": {
+    "failure": 9,
+    "invalid": 1,
+    "success": 65
+   },
+   "down_2n5": {
+    "failure": 8,
+    "invalid": 2,
+    "success": 65
+   },
+   "down_5n": {
+    "failure": 9,
+    "invalid": 2,
+    "success": 64
+   },
+   "lateral_2n5": {
+    "failure": 9,
+    "invalid": 1,
+    "success": 65
+   }
+  },
+  "by_effort": {
+   "2": {
+    "failure": 8,
+    "success": 52
+   },
+   "2.25": {
+    "failure": 7,
+    "invalid": 1,
+    "success": 52
+   },
+   "2.5": {
+    "failure": 4,
+    "invalid": 4,
+    "success": 52
+   },
+   "2.75": {
+    "failure": 7,
+    "invalid": 1,
+    "success": 52
+   },
+   "3": {
+    "failure": 9,
+    "success": 51
+   }
+  },
+  "coverage": {
+   "objects": 15,
+   "tasks": 60,
+   "experiences_per_task": {
+    "5": 60
+   },
+   "categories": {
+    "small": 200,
+    "medium": 80,
+    "large": 20
+   },
+   "efforts": {
+    "2.75": 60,
+    "3": 60,
+    "2.5": 60,
+    "2.25": 60,
+    "2": 60
+   }
+  },
+  "feature_availability": {
+   "grip_width_m": 1.0,
+   "mass_kg": 1.0,
+   "friction": 0.8666666666666667,
+   "shape": 1.0,
+   "expected_load": 1.0,
+   "material": 0.0,
+   "category": 1.0
+  },
+  "duplicates": {
+   "distinct_feature_vectors": 60,
+   "experiences_per_feature_vector": {
+    "5": 60
+   },
+   "exact_duplicates_feature_and_effort": 0
+  },
+  "within_task_outcome_agreement": {
+   "unanimous_success": 51,
+   "with_invalid": 4,
+   "unanimous_failure": 4,
+   "mixed": 1
+  },
+  "eligibility": {
+   "frozen_baseline_effort": 2.5,
+   "band": 0.2,
+   "inside_band": 300,
+   "valid_observations": 300,
+   "grippers": {
+    "robotiq_2f85": 300
+   },
+   "backends": {
+    "trajectory": 300
+   },
+   "schema_versions": {
+    "grasp-experience/2": 300
+   },
+   "effort_units": {
+    "N*m": 300
+   }
+  },
+  "selection_bias": [
+   "development split only (no validation or reserved objects)",
+   "placement repetition 0 only",
+   "one adaptive configuration; only the initial effort varies (5 grid values)",
+   "outcomes are simulation supervision (MuJoCo, criterion v2), not hardware",
+   "the application outcome is unknown for every trial without an observation"
+  ]
+ }
+]

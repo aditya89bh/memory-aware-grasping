@@ -1,0 +1,136 @@
+[
+ {
+  "gripper": "franka_hand",
+  "experiences": 295,
+  "supervisory_outcomes": {
+   "failure": 2,
+   "invalid": 3,
+   "success": 290
+  },
+  "success_share_of_valid": 0.9931506849315068,
+  "application_outcomes": {
+   "unknown": 295
+  },
+  "by_category": {
+   "large": {
+    "success": 20
+   },
+   "medium": {
+    "success": 80
+   },
+   "small": {
+    "failure": 2,
+    "invalid": 3,
+    "success": 190
+   }
+  },
+  "by_condition": {
+   "down_10n": {
+    "failure": 2,
+    "invalid": 1,
+    "success": 71
+   },
+   "down_2n5": {
+    "invalid": 1,
+    "success": 72
+   },
+   "down_5n": {
+    "invalid": 1,
+    "success": 74
+   },
+   "lateral_2n5": {
+    "success": 73
+   }
+  },
+  "by_effort": {
+   "16": {
+    "failure": 1,
+    "success": 59
+   },
+   "18": {
+    "failure": 1,
+    "invalid": 1,
+    "success": 57
+   },
+   "20": {
+    "invalid": 2,
+    "success": 57
+   },
+   "22": {
+    "success": 59
+   },
+   "24": {
+    "success": 58
+   }
+  },
+  "coverage": {
+   "objects": 15,
+   "tasks": 60,
+   "experiences_per_task": {
+    "5": 56,
+    "4": 3,
+    "3": 1
+   },
+   "categories": {
+    "small": 195,
+    "medium": 80,
+    "large": 20
+   },
+   "efforts": {
+    "24": 58,
+    "20": 59,
+    "18": 59,
+    "22": 59,
+    "16": 60
+   }
+  },
+  "feature_availability": {
+   "grip_width_m": 1.0,
+   "mass_kg": 1.0,
+   "friction": 0.864406779661017,
+   "shape": 1.0,
+   "expected_load": 1.0,
+   "material": 0.0,
+   "category": 1.0
+  },
+  "duplicates": {
+   "distinct_feature_vectors": 60,
+   "experiences_per_feature_vector": {
+    "5": 56,
+    "4": 3,
+    "3": 1
+   },
+   "exact_duplicates_feature_and_effort": 0
+  },
+  "within_task_outcome_agreement": {
+   "unanimous_success": 56,
+   "mixed": 1,
+   "with_invalid": 3
+  },
+  "eligibility": {
+   "frozen_baseline_effort": 20.0,
+   "band": 0.2,
+   "inside_band": 295,
+   "valid_observations": 295,
+   "grippers": {
+    "franka_hand": 295
+   },
+   "backends": {
+    "trajectory": 295
+   },
+   "schema_versions": {
+    "grasp-experience/2": 295
+   },
+   "effort_units": {
+    "N": 295
+   }
+  },
+  "selection_bias": [
+   "development split only (no validation or reserved objects)",
+   "placement repetition 0 only",
+   "one adaptive configuration; only the initial effort varies (5 grid values)",
+   "outcomes are simulation supervision (MuJoCo, criterion v2), not hardware",
+   "the application outcome is unknown for every trial without an observation"
+  ]
+ }
+]
