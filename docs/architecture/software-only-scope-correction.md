@@ -260,21 +260,36 @@ supervised policy. See `results/memory_aware_experiment/matched_comparator/`.
   reproduces `supervised.json` byte for byte. The databases' SHA-256 values
   were unchanged after the C13 to C16 runs. `test_history_freeze` and
   `test_experiment_manifest` cover the mechanism.
-- **GitHub CI, by commit:**
-  - `512fdb7`, `2f97485`, `b0c6212`, `e628a30`, `02f22f2` and `8ca5dc7`
-    succeeded;
-  - `3788022` failed in the "Gripper control launch tests, repeated" job,
-    where 5 of 24 launch tests failed on timing assertions
-    (`test_gateway_ros` speed/duration, `test_cancellation_recovery_ros`
-    controller-lost latency, `test_grasp_cycle_ros`, `test_hold_ros` and
-    `test_session_lifecycle_ros`). The commit touches none of that code.
-    That runner logged 485 slow `set_parameters` round trips (41 over
-    0.3 s), against 0 on the passing run for `8ca5dc7`. I attribute this to
-    host slowness and report it as flakiness of the timing-sensitive
-    launch tests under load. It was not rerun, and no assertion was
-    weakened;
-  - the runs for the later commits are listed in the review summary as they
-    complete.
+- **GitHub CI, by commit (20 runs):**
+  - **Passed (15):** the head `686412e`, `1ddbe3b`, `d9818dd`, `8a15006`,
+    `f21fba3`, `0d728e1`, `9faeca9`, `9171d70`, `85fd07a`, `8ca5dc7`,
+    `02f22f2`, `e628a30`, `b0c6212`, `2f97485` and `512fdb7`.
+  - **Failed (5).** Every failure is a ROS 2 launch test. Lint, type
+    checks, unit tests and the leakage tests passed in every run. Four of
+    the five commits change no code at all, only results or
+    documentation:
+
+    | Commit | Job | Failed launch tests | Slow `set_parameters` steps logged |
+    |---|---|---|---:|
+    | `3788022` | launch tests, repeated | `test_gateway_ros`, `test_cancellation_recovery_ros`, `test_grasp_cycle_ros`, `test_hold_ros`, `test_session_lifecycle_ros` | 485 |
+    | `61c0bb0` (docs) | launch tests, repeated | `test_cancellation_recovery_ros`, `test_grasp_cycle_ros`, `test_adaptive_grasping_ros` | 600 |
+    | `e48020d` (results) | checks | `test_cancellation_recovery_ros`, `test_hold_ros`, `test_adaptive_grasping_ros` | 248 |
+    | `22e0a58` (results) | checks | `test_cancellation_recovery_ros`, `test_memory_aware_grasping_ros` | 270 |
+    | `7176f62` (data) | checks | `test_conventional_grasping_ros` | 0 |
+
+  - **Two failure modes.** The first is timing assertions on slow hosts:
+    controller-lost latency 1.15–1.71 s against a 1.0 s limit, speed and
+    duration, hold drift, and a `communication_failure` where
+    `window_elapsed` was expected. Passing runs log 0 to 6 slow steps;
+    these runs logged 248 to 600. The second, on `7176f62`, is a launch
+    initialisation error: `RCLInvalidROSArgsError` while initialising
+    `joint_state_broadcaster`, after 1.3 s, with no slowness logged. The
+    same tests passed in the other 15 runs and locally.
+  - I report these as flakiness of the timing- and launch-sensitive ROS
+    tests, made worse by pushing about 15 commits within an hour, which put
+    many runs in flight at once. Nothing was rerun, and no assertion or
+    timeout was changed. The flakiness is a pre-existing CI weakness to
+    address separately. It is not caused by 05E–05F.
 
 ### 6.11 Reproduction
 
@@ -316,7 +331,8 @@ demo commands are in `results/memory_aware_demo/sim_supervised/README.md`.
    changed.
 2. **E1 and E2 need an approval file** (`experiment-approval/1`) and
    `--manifest`.
-3. **The timing-sensitive ROS launch tests are flaky on slow CI hosts.**
+3. **The timing- and launch-sensitive ROS tests are flaky in CI.** Five of
+   20 runs failed on them, four of those on commits without code changes.
    See section 6.10.
 
 ### 6.13 E1 and E2 runtime and readiness
