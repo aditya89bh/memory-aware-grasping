@@ -59,6 +59,10 @@ policy file that names the authorised sources (none by default), stamps
 their arrival time and records every receipt (accepted or refused, with
 the reason) in ``ingestion.jsonl``. It refuses a frozen history.
 
+Holding-effort factorial (06B follow-up): with a schema-2 configuration
+(experience_collection_hold_factorial.yaml) each trial sets the initial
+and the holding effort; trial ids end in ``-e<initial>-h<hold>``.
+
 Simulation-supervised collection (05E C06-C08, ADR 0006): ``--config``
 selects the collection configuration (default: the declared
 experience_collection.yaml); experience_collection_sim_supervised.yaml is
@@ -115,6 +119,7 @@ from grasping_control.application.collection import (
     load_collection_config,
     plan,
     SIM_SUPERVISED,
+    with_efforts,
     with_initial_effort,
 )
 from grasping_control.application.policy import ADAPTIVE
@@ -183,9 +188,10 @@ def development_scenarios(gripper: str, repetitions: Sequence[int]) -> list[Scen
     ]
 
 
-def trial_id(scenario: Scenario, effort: float) -> str:
-    """Return the collection trial id: the scenario's and the effort."""
-    return f'{retention.trial_id(scenario)}-e{effort:g}'
+def trial_id(scenario: Scenario, effort: float, hold: float | None = None) -> str:
+    """Return the collection trial id: the scenario's, the effort and any planned hold."""
+    identifier = f'{retention.trial_id(scenario)}-e{effort:g}'
+    return identifier if hold is None else f'{identifier}-h{hold:g}'
 
 
 def software_revision() -> dict[str, object]:
@@ -230,7 +236,9 @@ def planned_trials(config: CollectionConfig, gripper: str) -> dict[str, Scenario
     """Return the collection's planned trial ids of ``gripper``, each with its scenario."""
     scenarios = {s.scenario_id: s for s in development_scenarios(gripper, config.repetitions)}
     return {
-        trial_id(scenarios[t.scenario_id], t.initial_effort): scenarios[t.scenario_id]
+        trial_id(scenarios[t.scenario_id], t.initial_effort, t.hold_effort): scenarios[
+            t.scenario_id
+        ]
         for t in plan(config, {gripper: list(scenarios)})
     }
 
@@ -283,7 +291,10 @@ def run(
     if duplicates:
         raise SystemExit(f'duplicate application records already present: {duplicates}')
     started = set(_trial_ids(directory / 'attempts.jsonl'))
-    identifiers = {t.index: trial_id(scenarios[t.scenario_id], t.initial_effort) for t in trials}
+    identifiers = {
+        t.index: trial_id(scenarios[t.scenario_id], t.initial_effort, t.hold_effort)
+        for t in trials
+    }
     skipped = [t for t in trials if identifiers[t.index] in recorded]
     trials = [t for t in trials if identifiers[t.index] not in recorded]
     replacements = [identifiers[t.index] for t in trials if identifiers[t.index] in started]
@@ -468,11 +479,13 @@ def run_trial(
 ) -> tuple[str, str]:
     """Run one collection trial; return (problem, recording status)."""
     gripper = scenario.gripper
-    effort = planned.initial_effort
+    effort, hold = planned.initial_effort, planned.hold_effort
     roles.policy = base.with_config(  # type: ignore[attr-defined]
         with_initial_effort(adaptive, gripper, effort)
+        if hold is None
+        else with_efforts(adaptive, gripper, effort, hold)
     )
-    identifier = trial_id(scenario, effort)
+    identifier = trial_id(scenario, effort, hold)
     width = scenes.find_object(scenario.object_name).width
     context = inputs.context(  # type: ignore[attr-defined]
         identifier,
@@ -494,7 +507,9 @@ def run_trial(
     if monitor is not None:
         verdict = _bench_verdict(monitor, events, gripper, identifier, line, directory)
     log(
-        f'#{planned.index} {identifier}: effort {effort:g}, recorded {report.status}'
+        f'#{planned.index} {identifier}: effort {effort:g}'
+        + ('' if hold is None else f', hold {hold:g}')
+        + f', recorded {report.status}'
         + (f', bench {verdict}' if verdict else '')
         + (f'; {problem}' if problem else '')
     )
