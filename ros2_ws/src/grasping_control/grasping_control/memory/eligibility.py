@@ -41,6 +41,15 @@ the retrieved top five; otherwise the decision falls back to the frozen
 adaptive baseline. Confirmed failures that pass the similarity, coverage,
 validity and compatibility gates are kept as *negative evidence* (C16).
 
+Under the separately versioned policy ``memory-eligibility/2+sim-supervised``
+(``eligibility_policy``, 05F C11; ADR 0006), and only when a decision names
+it, a comparable trial **without** confirmed evidence counts by its valid
+offline supervisory label: a simulation-supervised success may support, a
+simulation-supervised failure is negative evidence. Every gate, k and the
+minimum number of supporting trials are unchanged; confirmed evidence takes
+precedence, and indirect or conflicting confirmation evidence keeps its
+reason.
+
 These gates decide whether past evidence is sufficient to act on. They
 are not safety guarantees: the adaptive controller's own limits, budgets,
 deadlines and recovery apply unchanged to every trial.
@@ -50,6 +59,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from grasping_control.memory.eligibility_policy import EligibilityPolicy
 from grasping_control.memory.outcome import EvidenceClass
 from grasping_control.memory.parameters import Baseline, ParameterTuple
 from grasping_control.memory.retrieval import RankedExperience, RetrievalResult
@@ -70,10 +80,17 @@ class EligibilityEntry:
     # Passed the similarity, coverage, validity, compatibility and duplicate
     # gates: comparable to the query whatever its outcome (C16 reads this).
     comparable: bool = True
+    # Set only when a simulation-supervised label stood for the outcome.
+    supervised: EvidenceClass | None = None
+
+    @property
+    def evidence(self) -> EvidenceClass:
+        """Return the evidence the entry was judged on."""
+        return self.supervised or self.ranked.trial.resolution.evidence_class
 
     def to_dict(self) -> dict[str, object]:
         """Return the JSON-compatible form."""
-        return {
+        record: dict[str, object] = {
             'experience_id': self.ranked.experience_id,
             'trial_ref': self.ranked.trial.experience.trial_ref,
             'rank': self.ranked.rank,
@@ -82,6 +99,11 @@ class EligibilityEntry:
             'comparable': self.comparable,
             'parameters': self.parameters.to_dict(),
         }
+        if self.supervised is not None:
+            label = self.ranked.trial.supervision
+            record['evidence'] = self.supervised.value
+            record['supervisory_label_id'] = None if label is None else label.label_id
+        return record
 
 
 @dataclass(frozen=True)
@@ -93,6 +115,7 @@ class Eligibility:
     gates: dict[str, float]
     reasons: tuple[str, ...]  # why memory is or is not active
     version: str = ELIGIBILITY_VERSION
+    policy: dict[str, str] | None = None  # the policy file's identity, if any
 
     @property
     def supporting(self) -> tuple[EligibilityEntry, ...]:
@@ -121,13 +144,19 @@ class Eligibility:
             'entries': [e.to_dict() for e in self.entries],
             'reasons': list(self.reasons),
             'note': 'eligibility gates are not safety guarantees',
+            **({'policy': dict(self.policy)} if self.policy is not None else {}),
         }
 
 
 def assess_eligibility(
-    retrieval: RetrievalResult, baseline: Baseline, config: SelectionConfig
+    retrieval: RetrievalResult,
+    baseline: Baseline,
+    config: SelectionConfig,
+    policy: EligibilityPolicy | None = None,
 ) -> Eligibility:
     """Return which retrieved experiences support, caution against or are rejected."""
+    if policy is not None:
+        policy.check(config)
     gates = config.eligibility
     entries = []
     seen_trials: set[str] = set()
@@ -154,43 +183,85 @@ def assess_eligibility(
         seen_trials.add(experience.trial_ref)
         seen_sources.add(source)
         evidence = ranked.trial.resolution.evidence_class
+        supervised = None
+        if (
+            policy is not None
+            and evidence is EvidenceClass.NONE
+            and policy.accepts(ranked.trial.supervision)
+        ):
+            label = ranked.trial.supervision
+            assert label is not None and label.supervisory_outcome is not None
+            supervised = (
+                EvidenceClass.SUPERVISED_SUCCESS
+                if label.supervisory_outcome.value == 'success'
+                else EvidenceClass.SUPERVISED_FAILURE
+            )
+            evidence = supervised
         if comparable:
             entries.append(
                 EligibilityEntry(ranked, parameters, REJECTED, tuple(comparable), False)
             )
             continue
-        if evidence is EvidenceClass.CONFIRMED_FAILURE:
+        if evidence in (EvidenceClass.CONFIRMED_FAILURE, EvidenceClass.SUPERVISED_FAILURE):
+            kind = 'confirmed' if supervised is None else 'simulation-supervised'
             entries.append(
                 EligibilityEntry(
                     ranked,
                     parameters,
                     NEGATIVE,
-                    ('comparable confirmed failure: cautionary evidence (cause not assumed)',),
+                    (f'comparable {kind} failure: cautionary evidence (cause not assumed)',),
+                    supervised=supervised,
                 )
             )
             continue
         reasons = []
-        if evidence is not EvidenceClass.CONFIRMED_SUCCESS:
-            reasons.append(_evidence_reason(evidence))
+        if evidence not in (EvidenceClass.CONFIRMED_SUCCESS, EvidenceClass.SUPERVISED_SUCCESS):
+            reasons.append(_evidence_reason(evidence, policy, ranked))
         reasons.extend(_effort_reasons(parameters, baseline, gates['initial_effort_band']))
         if reasons:
-            entries.append(EligibilityEntry(ranked, parameters, REJECTED, tuple(reasons)))
-        else:
             entries.append(
                 EligibilityEntry(
-                    ranked, parameters, SUPPORTING, ('confirmed success; every gate passed',)
+                    ranked, parameters, REJECTED, tuple(reasons), supervised=supervised
+                )
+            )
+        else:
+            kind = 'confirmed' if supervised is None else 'simulation-supervised'
+            entries.append(
+                EligibilityEntry(
+                    ranked,
+                    parameters,
+                    SUPPORTING,
+                    (f'{kind} success; every gate passed',),
+                    supervised=supervised,
                 )
             )
     supporting = sum(1 for e in entries if e.role == SUPPORTING)
     needed = int(gates['min_confirmed_successes'])
+    if policy is None:
+        summary = (
+            f'{supporting} independent confirmed successful trial(s) passed every gate; '
+            f'{needed} needed among the top {config.k}'
+        )
+        return Eligibility(tuple(entries), baseline, dict(gates), (summary,))
     summary = (
-        f'{supporting} independent confirmed successful trial(s) passed every gate; '
-        f'{needed} needed among the top {config.k}'
+        f'{supporting} independent successful trial(s) (confirmed or simulation-supervised) '
+        f'passed every gate; {needed} needed among the top {config.k}'
     )
-    return Eligibility(tuple(entries), baseline, dict(gates), (summary,))
+    return Eligibility(
+        tuple(entries), baseline, dict(gates), (summary,), policy.version, policy.identity()
+    )
 
 
-def _evidence_reason(evidence: EvidenceClass) -> str:
+def _evidence_reason(
+    evidence: EvidenceClass, policy: EligibilityPolicy | None, ranked: RankedExperience
+) -> str:
+    if policy is not None and evidence is EvidenceClass.NONE:
+        label = ranked.trial.supervision
+        if label is None:
+            return 'no confirmed outcome and no supervisory label as of the decision (unknown)'
+        if not label.usable:
+            return f'invalid evaluation: {label.invalid_reason} (never eligible)'
+        return 'supervisory label not accepted by the policy'
     return {
         EvidenceClass.UNRESOLVED_CONFLICT: 'unresolved conflicting evidence',
         EvidenceClass.INDIRECT_POSITIVE: 'indirect evidence only (advisory)',

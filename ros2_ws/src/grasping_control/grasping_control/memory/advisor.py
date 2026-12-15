@@ -56,6 +56,7 @@ from grasping_control.application.selection import TaskContext
 from grasping_control.memory.compatibility import CompatibilityRules
 from grasping_control.memory.context import ContextValue
 from grasping_control.memory.conversion import pre_grasp_context
+from grasping_control.memory.eligibility_policy import EligibilityPolicy
 from grasping_control.memory.history import HistorySource
 from grasping_control.memory.parameters import Baseline, FrozenConfig, hardware_of, ParameterTuple
 from grasping_control.memory.recommendation import MEMORY, recommend, Recommendation
@@ -110,16 +111,19 @@ class MemoryAdvisor:
         rules: CompatibilityRules | None = None,
         clock: Callable[[], float] = time.time,
         log: DecisionLog | None = None,
+        policy: EligibilityPolicy | None = None,
     ) -> None:
         """
         Bind the history, the configurations and the hardware.
 
         ``environment`` is what the deployment declares (for example
         ``execution``), as given to the experience recorder; ``log``
-        records every decision before it is used.
+        records every decision before it is used; ``policy`` is the eligibility
+        policy when not memory-eligibility/1 (05F C11).
         """
         self.source = source
         self.selection = selection
+        self.policy = policy
         self.frozen = frozen
         self.hardware = hardware_of(frozen, gripper, backend)
         self.environment = dict(environment or {})
@@ -139,7 +143,7 @@ class MemoryAdvisor:
             self.hardware.backend_id,
             context.object_category,
         )
-        result = recommend(self.source, query, baseline, self.selection, self.rules)
+        result = recommend(self.source, query, baseline, self.selection, self.rules, self.policy)
         body = _body(result, context.trial_id)
         digest = hashlib.sha256(
             json.dumps(body, sort_keys=True, separators=(',', ':')).encode('utf-8')

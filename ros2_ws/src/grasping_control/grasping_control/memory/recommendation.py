@@ -48,6 +48,7 @@ from dataclasses import dataclass
 from grasping_control.memory.compatibility import CompatibilityRules
 from grasping_control.memory.constraints import constrain, ConstraintResult
 from grasping_control.memory.eligibility import assess_eligibility, Eligibility
+from grasping_control.memory.eligibility_policy import EligibilityPolicy
 from grasping_control.memory.history import history_as_of, HistorySource
 from grasping_control.memory.medoid import MedoidSelection, select_medoid
 from grasping_control.memory.negative import NegativeReview, review_negative_evidence
@@ -114,8 +115,15 @@ def recommend(
     baseline: Baseline,
     config: SelectionConfig,
     rules: CompatibilityRules | None = None,
+    policy: EligibilityPolicy | None = None,
 ) -> Recommendation:
-    """Return the recommended initial parameters for the trial ``query`` describes."""
+    """
+    Return the recommended initial parameters for the trial ``query`` describes.
+
+    ``policy`` names an eligibility policy other than memory-eligibility/1
+    (``eligibility_policy``); with the simulation-supervised one, the history
+    carries its as-of offline labels.
+    """
     hardware = query.hardware
     if (hardware.gripper_id, hardware.backend_id) != (baseline.gripper, baseline.backend):
         raise ValueError(
@@ -142,11 +150,15 @@ def recommend(
         )
 
     try:
-        history = history_as_of(source, query.decision_time, None, query.trial_ref)
+        if policy is not None:
+            policy.check(config)
+        history = history_as_of(
+            source, query.decision_time, None, query.trial_ref, supervised=policy is not None
+        )
         retrieval = retrieve(query, history, config, rules)
     except Exception as error:
         return fallback(f'memory unavailable: {type(error).__name__}: {error}')
-    eligibility = assess_eligibility(retrieval, baseline, config)
+    eligibility = assess_eligibility(retrieval, baseline, config, policy)
     stages: dict[str, object] = {'retrieval': retrieval, 'eligibility': eligibility}
     if not eligibility.active:
         return fallback('insufficient evidence: ' + '; '.join(eligibility.reasons), **stages)

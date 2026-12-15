@@ -74,6 +74,11 @@ class EvidenceClass(Enum):
     INDIRECT_NEGATIVE = 'indirect_negative'
     UNRESOLVED_CONFLICT = 'unresolved_conflict'
     NONE = 'none'
+    # Offline simulation supervision (ADR 0006): assigned only by the
+    # eligibility policy memory-eligibility/2+sim-supervised, never by
+    # ``resolve``; not admissible under memory-eligibility/1.
+    SUPERVISED_SUCCESS = 'supervised_success'
+    SUPERVISED_FAILURE = 'supervised_failure'
 
 
 ADMISSIBLE = (EvidenceClass.CONFIRMED_SUCCESS, EvidenceClass.CONFIRMED_FAILURE)

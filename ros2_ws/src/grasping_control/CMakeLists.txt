@@ -112,6 +112,7 @@ if(BUILD_TESTING)
   ament_add_pytest_test(test_supervisory_labels test/test_supervisory_labels.py)
   ament_add_pytest_test(test_offline_labelling test/test_offline_labelling.py)
   ament_add_pytest_test(test_supervision_leakage test/test_supervision_leakage.py)
+  ament_add_pytest_test(test_eligibility_sim_supervised test/test_eligibility_sim_supervised.py)
   ament_add_pytest_test(test_matched_comparator test/test_matched_comparator.py)
 
   # ROS 2 launch tests, each in an isolated ROS domain (as in grasping_simulation).
