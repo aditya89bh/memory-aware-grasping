@@ -28,7 +28,7 @@ from pathlib import Path
 from grasping_control.memory import matched
 from grasping_control.memory.confirmation import Confirmation
 from grasping_control.memory.experience import Experience
-from memory_fixtures import confirmed, FAILURE, SUCCESS, trial
+from memory_fixtures import confirmed, FAILURE, SUCCESS, supervisory, trial
 import pytest
 from test_memory_recommendation import _store
 
@@ -129,3 +129,63 @@ def test_the_choice_reads_a_store_as_the_history(tmp_path: Path) -> None:
 def test_no_grid_is_refused() -> None:
     with pytest.raises(ValueError, match='no candidate'):
         matched.choose([], [], 'franka_hand', (), BASELINE, 'N')
+
+
+# Simulation-supervised evidence (05F C15) -------------------------------------
+
+
+def _labelled(plan: Sequence[tuple[float, Sequence[str]]]) -> matched.MatchedChoice:
+    """Choose from unconfirmed trials with supervisory labels (criterion v2 classes)."""
+    experiences, labels = [], []
+    number = 0
+    for effort, classes in plan:
+        for classification in classes:
+            number += 1
+            experience = trial(number, effort=effort)
+            experiences.append(experience)
+            labels.append(supervisory(experience, classification))
+    return matched.choose(experiences, [], 'franka_hand', GRID, BASELINE, 'N', labels=labels)
+
+
+def test_supervised_successes_count_with_unchanged_rule() -> None:
+    choice = _labelled(
+        [
+            (24.0, ['retained', 'retained', 'lost_during_load']),
+            (18.0, ['retained', 'retained']),
+        ]
+    )
+    shares = {c.effort: (c.supervised_successes, c.trials) for c in choice.candidates}
+    assert shares[24.0] == (2, 3) and shares[18.0] == (2, 2)
+    assert choice.effort == 18.0
+    record = choice.to_record()
+    assert record['evidence'] == matched.SUPERVISED_EVIDENCE
+
+
+def test_invalid_evaluations_are_trials_but_never_successes() -> None:
+    choice = _labelled([(22.0, ['retained', 'invalid_evaluation']), (18.0, ['retained'])])
+    shares = {c.effort: (c.supervised_successes, c.trials) for c in choice.candidates}
+    assert shares[22.0] == (1, 2) and choice.effort == 18.0
+
+
+def test_without_labels_the_confirmed_rule_is_unchanged() -> None:
+    experiences = [trial(n, effort=22.0) for n in (1, 2)]
+    choice = matched.choose(experiences, [], 'franka_hand', GRID, BASELINE, 'N')
+    assert choice.effort == BASELINE and 'evidence' not in choice.to_record()
+    candidates = choice.to_record()['candidates']
+    assert isinstance(candidates, list)
+    assert all('supervised_successes' not in c for c in candidates)
+
+
+def test_a_confirmed_outcome_outweighs_a_label() -> None:
+    failed = trial(1, effort=22.0)
+    choice = matched.choose(
+        [failed],
+        list(confirmed(failed, FAILURE)),
+        'franka_hand',
+        GRID,
+        BASELINE,
+        'N',
+        labels=[supervisory(failed, 'retained')],
+    )
+    assert choice.effort == BASELINE
+    assert all(c.supervised_successes == 0 for c in choice.candidates)

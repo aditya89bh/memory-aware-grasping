@@ -589,11 +589,14 @@ def run(
         files.append(Path(memory.selection.source))
         if memory.policy is not None:
             files.append(Path(memory.policy.source))
-    elif eligibility_policy is not None:
-        raise SystemExit('only the memory-aware policy takes an eligibility policy')
+    elif eligibility_policy is not None and policy != MATCHED:
+        raise SystemExit('only the memory-aware and matched policies take an eligibility policy')
     if policy == MATCHED:
         assert history is not None
-        choice = matched_choice(history, config_path)
+        if eligibility_policy is not None:
+            load_eligibility_policy(eligibility_policy)  # refuse a malformed policy
+            files.append(eligibility_policy)
+        choice = matched_choice(history, config_path, supervised=eligibility_policy is not None)
         (output / 'matched_choice.json').write_text(
             json.dumps(choice.to_record(), indent=2) + '\n', encoding='utf-8'
         )
@@ -708,8 +711,15 @@ def _comparator(policy: str) -> str:
     return {CONVENTIONAL: COMPARATOR, MATCHED: matched.COMPARATOR}.get(policy, '')
 
 
-def matched_choice(history: Path, config_path: Path) -> matched.MatchedChoice:
-    """Choose the matched comparator's effort once, from the frozen history."""
+def matched_choice(
+    history: Path, config_path: Path, supervised: bool = False
+) -> matched.MatchedChoice:
+    """
+    Choose the matched comparator's effort once, from the frozen history.
+
+    ``supervised``: count successes as the memory-aware arm does under
+    memory-eligibility/2+sim-supervised (05F C15).
+    """
     gripper = _history_gripper(history)
     collection = load_collection_config()
     grid = collection.grippers[gripper]
@@ -718,7 +728,13 @@ def matched_choice(history: Path, config_path: Path) -> matched.MatchedChoice:
         raise SystemExit('the adaptive baseline is not the collection grid baseline')
     with open_frozen(history) as view:
         return matched.choose_from_history(
-            view, gripper, grid.initial_efforts, grid.baseline, grid.unit, view.sha256
+            view,
+            gripper,
+            grid.initial_efforts,
+            grid.baseline,
+            grid.unit,
+            view.sha256,
+            supervised=supervised,
         )
 
 

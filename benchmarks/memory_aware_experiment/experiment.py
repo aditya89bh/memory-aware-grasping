@@ -191,15 +191,20 @@ def run(
     """
     Run every launch group: the four policies, each in its own launch.
 
-    ``eligibility_policy`` (05F C12) is the memory-aware arm's eligibility
-    policy file (None: memory-eligibility/1).
+    ``eligibility_policy`` (05F C12, C15) is the eligibility policy file of
+    the arms that read the history (None: memory-eligibility/1): the
+    memory-aware arm decides under it, and the matched comparator counts
+    successes as it does.
     """
     bench = _benchmark()
     manifest = verify(history)
     if bench._history_gripper(history) != gripper:
         raise SystemExit('a history serves only its own gripper: no cross-gripper transfer')
     config = bench.DEFAULT_ADAPTIVE_CONFIG
-    choice = bench.matched_choice(history, config).to_record()  # once, before any trial
+    # Once, before any trial; under the supervised policy, successes are
+    # counted as the memory-aware arm counts them (05F C15).
+    supervised = eligibility_policy is not None
+    choice = bench.matched_choice(history, config, supervised).to_record()
     base = output / condition / gripper
     base.mkdir(parents=True, exist_ok=True)
     (base / 'matched_choice.json').write_text(json.dumps(choice, indent=2) + '\n')
@@ -229,7 +234,7 @@ def run(
                 experience_db=directory / 'evaluation.sqlite',
                 history=history if reads else None,
                 inputs_path=TASK_INPUTS,
-                eligibility_policy=eligibility_policy if policy == 'memory_aware' else None,
+                eligibility_policy=eligibility_policy if reads else None,
             )
             if policy == 'adaptive_matched_fixed' and summary['matched'] != choice:
                 raise SystemExit('the matched choice changed during the run')

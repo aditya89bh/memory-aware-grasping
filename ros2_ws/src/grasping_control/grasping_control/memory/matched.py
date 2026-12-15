@@ -37,6 +37,14 @@ environment context. Rule, declared before any evaluation:
 - the highest share wins; ties (within 1e-12) go to the value closest to
   the frozen baseline, then to the lower value.
 
+Under the simulation-supervised policy (05F C15, ADR 0006;
+``evidence=SUPERVISED_EVIDENCE``), a success is counted exactly as the
+memory-aware arm counts one under memory-eligibility/2+sim-supervised: a
+``confirmed_success``, or, for a trial with no confirmed evidence, a valid
+offline supervisory label of success (criterion v2). The rule, the
+denominator and the tie-break are unchanged; the record names the evidence
+and keeps confirmed and supervised successes apart.
+
 Trials at an effort off the grid are not candidates and are counted
 apart. With no history trial at all, every share is 0 and the tie rule
 selects the baseline.
@@ -53,9 +61,12 @@ from grasping_control.memory.experience import Experience
 from grasping_control.memory.history import HistorySource
 from grasping_control.memory.outcome import EvidenceClass, resolve
 from grasping_control.memory.store import ExperienceFilter
+from grasping_control.memory.supervision import SupervisoryLabel
 
 COMPARATOR = 'adaptive-matched-fixed-comparator/1'
 TIE = 1e-12
+CONFIRMED_EVIDENCE = 'confirmed'
+SUPERVISED_EVIDENCE = 'confirmed or simulation-supervised (memory-eligibility/2+sim-supervised)'
 
 
 @dataclass(frozen=True)
@@ -65,11 +76,13 @@ class Candidate:
     effort: float
     trials: int
     confirmed_successes: int
+    supervised_successes: int = 0  # counted only under the supervised evidence
 
     @property
     def share(self) -> float:
-        """Return the confirmed successes over the trials (0 without trials)."""
-        return self.confirmed_successes / self.trials if self.trials else 0.0
+        """Return the successes over the trials (0 without trials)."""
+        successes = self.confirmed_successes + self.supervised_successes
+        return successes / self.trials if self.trials else 0.0
 
 
 @dataclass(frozen=True)
@@ -84,11 +97,14 @@ class MatchedChoice:
     off_grid_trials: int
     history_sha256: str = ''
     comparator: str = COMPARATOR
+    evidence: str = CONFIRMED_EVIDENCE
 
     def to_record(self) -> dict[str, object]:
         """Return the JSON-compatible record of the choice."""
+        supervised = self.evidence != CONFIRMED_EVIDENCE
         return {
             'comparator': self.comparator,
+            **({'evidence': self.evidence} if supervised else {}),
             'gripper': self.gripper,
             'unit': self.unit,
             'baseline': self.baseline,
@@ -100,6 +116,7 @@ class MatchedChoice:
                     'effort': c.effort,
                     'trials': c.trials,
                     'confirmed_successes': c.confirmed_successes,
+                    **({'supervised_successes': c.supervised_successes} if supervised else {}),
                     'share': c.share,
                 }
                 for c in self.candidates
@@ -122,8 +139,14 @@ def choose(
     baseline: float,
     unit: str,
     history_sha256: str = '',
+    labels: Sequence[SupervisoryLabel] | None = None,
 ) -> MatchedChoice:
-    """Return the matched initial effort for ``gripper`` from a history."""
+    """
+    Return the matched initial effort for ``gripper`` from a history.
+
+    With ``labels`` (the history's supervisory labels), successes are counted
+    under the simulation-supervised evidence (module docstring).
+    """
     if not grid:
         raise ValueError('no candidate values')
     by_trial: dict[str, list[Confirmation]] = defaultdict(list)
@@ -131,6 +154,8 @@ def choose(
         by_trial[confirmation.trial_ref].append(confirmation)
     trials = dict.fromkeys(grid, 0)
     successes = dict.fromkeys(grid, 0)
+    supervised = dict.fromkeys(grid, 0)
+    by_experience = {label.experience_id: label for label in labels or ()}
     off_grid = 0
     for experience in experiences:
         if experience.hardware.gripper_id != gripper:
@@ -144,12 +169,29 @@ def choose(
         resolution = resolve(experience, by_trial.get(experience.trial_ref, []))
         if resolution.evidence_class is EvidenceClass.CONFIRMED_SUCCESS:
             successes[value] += 1
-    candidates = tuple(Candidate(g, trials[g], successes[g]) for g in grid)
+        elif labels is not None and resolution.evidence_class is EvidenceClass.NONE:
+            label = by_experience.get(experience.experience_id)
+            if (
+                label is not None
+                and label.trial_ref == experience.trial_ref
+                and label.usable
+                and label.supervisory_outcome is not None
+                and label.supervisory_outcome.value == 'success'
+            ):
+                supervised[value] += 1
+    candidates = tuple(Candidate(g, trials[g], successes[g], supervised[g]) for g in grid)
     best = min(candidates, key=lambda c: _rank(c, baseline))
     tied = [c for c in candidates if abs(c.share - best.share) <= TIE]
     chosen = min(tied, key=lambda c: (abs(c.effort - baseline), c.effort))
     return MatchedChoice(
-        gripper, unit, baseline, chosen.effort, candidates, off_grid, history_sha256
+        gripper,
+        unit,
+        baseline,
+        chosen.effort,
+        candidates,
+        off_grid,
+        history_sha256,
+        evidence=CONFIRMED_EVIDENCE if labels is None else SUPERVISED_EVIDENCE,
     )
 
 
@@ -160,8 +202,15 @@ def choose_from_history(
     baseline: float,
     unit: str,
     history_sha256: str = '',
+    supervised: bool = False,
 ) -> MatchedChoice:
     """Return the matched choice from every experience and confirmation a history holds."""
     found = [e for e, _ in history.find_as_of(ExperienceFilter(gripper_id=gripper), float('inf'))]
     confirmations = [s.confirmation for s in history.confirmations()]
-    return choose(found, confirmations, gripper, grid, baseline, unit, history_sha256)
+    labels = None
+    if supervised:
+        reader = getattr(history, 'supervisory_labels', None)
+        if reader is None:
+            raise ValueError('a supervised choice needs a history with supervisory labels')
+        labels = [stored.label for stored in reader()]
+    return choose(found, confirmations, gripper, grid, baseline, unit, history_sha256, labels)
