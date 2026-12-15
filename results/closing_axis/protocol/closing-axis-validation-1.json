@@ -1,0 +1,459 @@
+{
+ "analysis": {
+  "correlation": "one trial per (gripper, object, load); objects are the unit of correlation: G1 caps failures per object, all rates are also reported per object, and G5 looks for per-object clusters. No repeated trial of the same key",
+  "fault_injection": "occluders and offline faults are identified by run, not mixed with natural trials",
+  "intervals": "exact (Clopper-Pearson) 95 % per gripper, per object and per load family for: false success among valid failures, success among valid successes, failure among valid failures, abstention",
+  "reference": "criterion v2 (evaluation.classify_retention_v2), computed offline only",
+  "reference_invalid": "v2 invalid_evaluation or invalid_placement: no reference; excluded from G1, G2 and G4; listed with the monitor verdict and counted separately",
+  "robotiq": "the candidate abstains on every Robotiq success (closing axis unobserved); G4 for the Robotiq is expected to fail unless the owner decides otherwise before the run",
+  "rotation": "diagnostic only: the monitor tilt and the offline rotation are reported side by side; rotation is never a failure label",
+  "stop_rule": "no change of monitor, sensor, calibration, criterion, gate or trial list after the first trial; any change is a new protocol version and a new run",
+  "unknown": "never correct for G4; never a false success for G2; reported as abstention rate per gripper, object and family with exact intervals"
+ },
+ "design_pilot": {
+  "grid_n": {
+   "franka_hand": [
+    10,
+    60,
+    5
+   ],
+   "robotiq_2f85": [
+    10,
+    80,
+    5
+   ]
+  },
+  "if_no_failure": "pilot_high = grid maximum and the family is reported as not reaching failure for that gripper (expected for the Robotiq, whose linkage did not back-drive)",
+  "objects_per_gripper": 3,
+  "pilot_high": "smallest magnitude at which v2 failed all pilot trials",
+  "pilot_low": "largest magnitude at which v2 retained all pilot trials",
+  "pilot_mid": "the grid magnitude midway between low and high (rounded down); aims at displacements near the 5 mm tolerance, the band 05D C08 did not reach",
+  "sensing": "off (no bench observation, no monitor verdict)"
+ },
+ "effort_grid": {
+  "franka_hand": [
+   16.0,
+   18.0,
+   20.0,
+   22.0,
+   24.0
+  ],
+  "robotiq_2f85": [
+   2.0,
+   2.25,
+   2.5,
+   2.75,
+   3.0
+  ]
+ },
+ "empty_closures_per_gripper": 3,
+ "frozen": {
+  "analysis_sha256": "346f4aae63e27778184e876d3c2672c0970bde094f3cd7dd40fa0fcdd1523979",
+  "criterion_v2": {
+   "load_n": 5.0,
+   "lost_displacement_m": 0.05,
+   "max_grasp_displacement_m": 0.005,
+   "max_joint_excursion": 0.1,
+   "max_load_displacement_m": 0.005,
+   "max_object_speed_m_s": 2.5,
+   "max_placement_error_m": 0.001,
+   "max_placement_tilt_deg": 2.0,
+   "max_removal_displacement_m": 0.005,
+   "max_rest_motion_m": 0.0005,
+   "min_window_fraction": 0.95,
+   "post_load_s": 0.5,
+   "window_s": 1.0
+  },
+  "criterion_v2_sha256": "373642f2d8161988c439626a301c9230fb810fc4468c21139d4e9b9c5bf07d4c",
+  "gates_sha256": "70bf37dd18f76b90528b7ef19ac5db12a438e7906bd88271a7235feb40770b00",
+  "monitor_parameters": {
+   "bin_s": 0.01,
+   "guard": 3.0,
+   "joint_closure_m": 0.005,
+   "max_gap_s": 0.1,
+   "persistence": 2,
+   "reference_asymmetry_m": 0.006,
+   "reference_max_sd_factor": 3.0,
+   "reference_min_samples": 5,
+   "rotation_lever_m": 0.05,
+   "tolerance_m": 0.005,
+   "version": "closing-axis-retention/0.2"
+  },
+  "monitor_parameters_sha256": "74ad50e0f5b625ac7cea22754c1642cfb002278d755a0d796fd58350723857de",
+  "monitor_version": "closing-axis-retention/0.2",
+  "sensor_set_sha256": "83371f8db60838e772f26d5aae36c56c9d8d103f754a18bc6344ca8885042930",
+  "sources_sha256": {
+   "ros2_ws/src/grasping_control/config/adaptive_controllers.yaml": "fb8678f0ab15beb6400334c7063a1e15862e1541b36378dba96caeebf8dee6f9",
+   "ros2_ws/src/grasping_control/config/capabilities.yaml": "fea086770c2300bb1e5da3d4153047dfab2dc2c2221778bdef10774dee1251b2",
+   "ros2_ws/src/grasping_control/config/grippers.yaml": "7d60fcb5759046f39f65902c00b6dc705881af44967730b7003b62f9defb6523",
+   "ros2_ws/src/grasping_control/grasping_control/experimental/outcome/closing_axis.py": "d5e6f5316279d55551684aa72686276658e6717620f557b10ef9c321f0f479fc",
+   "ros2_ws/src/grasping_control/grasping_control/experimental/outcome/criterion.py": "11bdf0b481113d1dec1fc16344303a355e1bc2c53bb0cf08c8561609c3e31219",
+   "ros2_ws/src/grasping_simulation/grasping_simulation/closing_axis_sensors.py": "eaa4aa7350f97c0adbda0ba6ef6a9c4effaf91105ccefeee738e6ceb209f3baf",
+   "ros2_ws/src/grasping_simulation/grasping_simulation/evaluation.py": "e119d8467609be1c2b8785fa4f2e0393877921a62d5275d1d96ab5b6954d4c9c",
+   "ros2_ws/src/grasping_simulation/grasping_simulation/retention_sensors.py": "914be077ce3fccb0702feec6f0bc7742530a0e16e32cdf1216885e82e97e54ab"
+  }
+ },
+ "gates": {
+  "G1_failures": {
+   "cap_per_object": 4,
+   "min_per_gripper": 20,
+   "min_total": 60,
+   "rule": "valid natural failures (v2), capped per object, counted by gripper"
+  },
+  "G2_false_success": {
+   "max": 0,
+   "rule": "no valid natural v2 failure assessed success, per gripper"
+  },
+  "G3_invalid_data": {
+   "max_success": 0,
+   "rule": "every offline fault and occluder run, and every empty closure, is unknown or failure; none is success. Fault runs never enter G1, G2 or G4"
+  },
+  "G4_successes": {
+   "min_rate": 0.9,
+   "pooled_with_earlier_runs": false,
+   "rule": "valid natural v2 successes assessed success, per gripper; unknown counts as not correct"
+  },
+  "G5_systematic": {
+   "cluster": 3,
+   "rule": "no cluster of 3 or more disagreements (in either direction) on one (gripper, object) or (gripper, load family) without a physical explanation recorded before unblinding the next analysis step"
+  },
+  "G6_leakage": {
+   "evaluator_fields": [
+    "classification",
+    "criteria",
+    "evaluator",
+    "measurements",
+    "rule_version",
+    "v2"
+   ],
+   "rule": "no evaluator field in a bench or monitor record; v2 files kept apart (offline/); monitor reads bench topics only"
+  }
+ },
+ "loads": {
+  "closing_+high": {
+   "family": "closing",
+   "force": [
+    "+pilot_high",
+    0,
+    0
+   ],
+   "torque": [
+    0,
+    0,
+    0
+   ]
+  },
+  "closing_+low": {
+   "family": "closing",
+   "force": [
+    "+pilot_low",
+    0,
+    0
+   ],
+   "torque": [
+    0,
+    0,
+    0
+   ]
+  },
+  "closing_+mid": {
+   "family": "closing",
+   "force": [
+    "+pilot_mid",
+    0,
+    0
+   ],
+   "torque": [
+    0,
+    0,
+    0
+   ]
+  },
+  "closing_-high": {
+   "family": "closing",
+   "force": [
+    "-pilot_high",
+    0,
+    0
+   ],
+   "torque": [
+    0,
+    0,
+    0
+   ]
+  },
+  "closing_-low": {
+   "family": "closing",
+   "force": [
+    "-pilot_low",
+    0,
+    0
+   ],
+   "torque": [
+    0,
+    0,
+    0
+   ]
+  },
+  "closing_-mid": {
+   "family": "closing",
+   "force": [
+    "-pilot_mid",
+    0,
+    0
+   ],
+   "torque": [
+    0,
+    0,
+    0
+   ]
+  },
+  "combined_15n": {
+   "family": "combined",
+   "force": [
+    15,
+    15,
+    -15
+   ],
+   "torque": [
+    0,
+    0,
+    0
+   ]
+  },
+  "combined_25n": {
+   "family": "combined",
+   "force": [
+    25,
+    25,
+    -25
+   ],
+   "torque": [
+    0,
+    0,
+    0
+   ]
+  },
+  "down_10n": {
+   "family": "vertical",
+   "force": [
+    0,
+    0,
+    -10
+   ],
+   "torque": [
+    0,
+    0,
+    0
+   ]
+  },
+  "down_40n": {
+   "family": "vertical",
+   "force": [
+    0,
+    0,
+    -40
+   ],
+   "torque": [
+    0,
+    0,
+    0
+   ]
+  },
+  "down_80n": {
+   "family": "vertical",
+   "force": [
+    0,
+    0,
+    -80
+   ],
+   "torque": [
+    0,
+    0,
+    0
+   ]
+  },
+  "free_10n": {
+   "family": "free_axis",
+   "force": [
+    0,
+    10,
+    0
+   ],
+   "torque": [
+    0,
+    0,
+    0
+   ]
+  },
+  "free_25n": {
+   "family": "free_axis",
+   "force": [
+    0,
+    25,
+    0
+   ],
+   "torque": [
+    0,
+    0,
+    0
+   ]
+  },
+  "free_tilt_0p3nm": {
+   "family": "rotation",
+   "force": [
+    0,
+    0,
+    -5
+   ],
+   "torque": [
+    0,
+    0.3,
+    0
+   ]
+  },
+  "none": {
+   "family": "free",
+   "force": [
+    0,
+    0,
+    0
+   ],
+   "torque": [
+    0,
+    0,
+    0
+   ]
+  },
+  "tilt_0p1nm": {
+   "family": "rotation",
+   "force": [
+    0,
+    0,
+    -5
+   ],
+   "torque": [
+    0.1,
+    0,
+    0
+   ]
+  },
+  "tilt_0p2nm_closing_mid": {
+   "family": "rotation_translation",
+   "force": [
+    "+pilot_mid",
+    0,
+    -5
+   ],
+   "torque": [
+    0.2,
+    0,
+    0
+   ]
+  },
+  "tilt_0p3nm": {
+   "family": "rotation",
+   "force": [
+    0,
+    0,
+    -5
+   ],
+   "torque": [
+    0.3,
+    0,
+    0
+   ]
+  },
+  "yaw_0p5nm": {
+   "family": "rotation",
+   "force": [
+    0,
+    0,
+    -5
+   ],
+   "torque": [
+    0,
+    0,
+    0.5
+   ]
+  }
+ },
+ "occluder": {
+  "distance_m": 0.06,
+  "half_size_m": [
+   0.008,
+   0.008,
+   0.001
+  ],
+  "loads": [
+   "none"
+  ],
+  "objects_per_gripper_and_beam": 3
+ },
+ "offline_faults": [
+  "pair_beam_missing",
+  "pair_beam_outage_0p3s",
+  "pair_beam_delayed_0p3s",
+  "pair_calibration_mismatch",
+  "pair_beam_frozen",
+  "mirror_missing",
+  "bottom_missing",
+  "side_missing"
+ ],
+ "preconditions": [
+  "owner review and approval of the sensing design (05D results doc)",
+  "owner decision on the Robotiq closing axis (abstain, another modality, or exclusion from confirmation)",
+  "a ROS 2 bench node for the candidate beams (closing pair, mirror), disabled by default, publishing independent-sensor-observation/1 like the 05B node; implemented and reviewed under its own task (not part of 05D)",
+  "monitor closing-axis-retention/0.2 wired as an experimental, unauthorised assessment (no memory write, no confirmation)",
+  "the design pilot run and its magnitudes recorded before any validation trial"
+ ],
+ "protocol": "closing-axis-validation/1",
+ "protocol_sha256": "bf037dd3ec423fd267a7b860c28f378970ec6b923438cc1864dbafd707d99f29",
+ "scope": {
+  "controller": "frozen adaptive controller configuration (unchanged), seeded initial effort from EFFORT_GRID",
+  "grippers": [
+   "franka_hand",
+   "robotiq_2f85"
+  ],
+  "objects": [
+   "box_s030_h050_m0080_f100",
+   "box_s030_h050_m0300_f050",
+   "box_s030_h050_m0300_f100",
+   "box_s050_h050_m0080_f050",
+   "cyl_s025_h060_m0050_f100",
+   "cyl_s040_h060_m0050_f050",
+   "cyl_s040_h060_m0050_f100",
+   "cyl_s040_h060_m0250_f050",
+   "cyl_s060_h060_m0050_f100",
+   "cyl_s060_h060_m0250_f100",
+   "cylinder_d30",
+   "cylinder_d70",
+   "diag_s030_h050_m0100_f080",
+   "sph_s040_h040_m0100_f080",
+   "tall_s035_h070_m0150_f070"
+  ],
+  "scenarios": "scenario set v2, development split, exclusions removed; the reserved split is never read",
+  "timeline": "as 05C targeted validation: place, rest, grasp, support removal, load window 1 s, 0.5 s after"
+ },
+ "seeds": {
+  "effort": 57002,
+  "excluded_ranges": [
+   "05B C08 seeds",
+   "6001-6003 (05C)",
+   "54000-55169 (05D checks)"
+  ],
+  "pilot": 57001,
+  "selection": 57004,
+  "sensing": 57003
+ },
+ "status": "declared, not run: requires the preconditions and explicit owner approval",
+ "trial_counts": {
+  "empty_closure/franka_hand": 3,
+  "empty_closure/robotiq_2f85": 3,
+  "fault_occluder/franka_hand": 9,
+  "fault_occluder/robotiq_2f85": 3,
+  "natural/franka_hand": 285,
+  "natural/robotiq_2f85": 285
+ },
+ "trials_sha256": "4abb52de05f7f5e1fcb4293d8f4260d0d3173294ddb33c792ccc57a1e96899be"
+}

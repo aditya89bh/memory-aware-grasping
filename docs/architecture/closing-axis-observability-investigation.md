@@ -774,3 +774,94 @@ with 0.1:
     cylinders lying on their side; none are in the development set.
 - **Displacement between 2.3 and 6.9 mm** was not produced by physics in
   either suite (section 6.3).
+
+## 8. Formal validation protocol, declared and not run (C10)
+
+`closing-axis-validation/1` is declared by
+`benchmarks/closing_axis/protocol.py` in
+`results/closing_axis/protocol/closing-axis-validation-1.json`, with the
+trial list in `trials.jsonl`. **No trial has been run.** It needs the
+preconditions below and an explicit approval. `protocol.py --check`
+recomputes the declaration and fails if the code has changed since.
+
+**Preconditions** (none are met in 05D):
+
+1. The owner has reviewed and approved the sensing design.
+2. The owner has decided on the Robotiq closing axis.
+3. A ROS 2 bench node exists for the candidate beams, disabled by default,
+   built and reviewed under its own task. 05D's sensor is headless only.
+4. The monitor is wired as an unauthorised experimental assessment.
+5. The design pilot has run.
+
+**Scope**
+- Scenario set v2, development split, exclusions removed. The reserved
+  split is never read.
+- Both grippers, with the frozen controller configuration (unchanged) and
+  a seeded initial effort from the 05C grid.
+- New seeds (57001 to 57004), distinct from 05B, 05C and the 05D checks.
+
+**Trials**
+- 570 natural trials: 15 objects × 19 loads × 2 grippers.
+  - free and vertical: none, down 10 / 40 / 80 N, free 10 / 25 N;
+  - closing: three magnitudes, low, mid and high, in both directions;
+  - combined: 15 N and 25 N on each axis;
+  - rotation: tilt 0.1 and 0.3 N·m, free-axis tilt 0.3 N·m, yaw 0.5 N·m;
+  - rotation with translation: tilt 0.2 N·m combined with closing mid.
+- 6 empty closures.
+- 12 occluder runs.
+- Eight offline faults derived from the recordings.
+- Fault injections are identified by run and never enter G1, G2 or G4.
+
+**Closing-load magnitudes** are chosen per gripper by a design pilot
+with the candidate sensing **off**, using criterion v2 only. The rule is
+declared in advance:
+- low: the largest magnitude at which v2 retains every pilot trial;
+- high: the smallest magnitude at which v2 fails every pilot trial;
+- mid: between them, aimed at the 2.3 to 6.9 mm band that the C08 checks
+  did not reach.
+
+**Gates** (unchanged in substance from 05C):
+
+| gate | requirement |
+|---|---|
+| G1 | ≥ 60 valid natural failures in total, ≥ 20 per gripper, at most 4 counted per object |
+| G2 | no false success, per gripper |
+| G3 | no success on any fault, occluder or empty closure |
+| G4 | ≥ 90 % of valid successes confirmed, per gripper; unknown counts as not correct; no pooling with earlier runs |
+| G5 | no cluster of 3 or more disagreements per object or load family without a recorded physical explanation |
+| G6 | no evaluator field in bench or monitor records; reference kept apart |
+
+**Analysis rules**
+- **Reference-invalid trials**: excluded from G1, G2 and G4, and listed
+  separately.
+- **Unknown**: never correct and never a false success. The abstention
+  rate is reported.
+- **Correlated repetitions**: there is one trial per key. Objects are the
+  unit of correlation: G1 caps failures per object, and rates are also
+  reported per object.
+- **Uncertainty**: exact Clopper–Pearson 95 % intervals per gripper, per
+  object and per load family, for false success, confirmed success,
+  detected failure and abstention.
+- **Rotation**: reported as a diagnostic only.
+- **Changes**: any change after the first trial is a new protocol
+  version.
+
+**Expected outcome, stated before any run.**
+- The Robotiq fails G4 by design, because every Robotiq success is
+  `unknown`.
+- The Franka G4 margin is narrow: the largest confirmed bound in C09 was
+  4.86 mm, and rotation and noise widening reduce confirmations.
+
+**Frozen hashes** (sha256 of canonical JSON or of file bytes):
+
+| item | sha256 |
+|---|---|
+| protocol | `bf037dd3ec423fd267a7b860c28f378970ec6b923438cc1864dbafd707d99f29` |
+| monitor parameters (`closing-axis-retention/0.2`) | `74ad50e0f5b625ac7cea22754c1642cfb002278d755a0d796fd58350723857de` |
+| sensor set and calibration | `83371f8db60838e772f26d5aae36c56c9d8d103f754a18bc6344ca8885042930` |
+| criterion v2 thresholds | `373642f2d8161988c439626a301c9230fb810fc4468c21139d4e9b9c5bf07d4c` |
+| gates | `70bf37dd18f76b90528b7ef19ac5db12a438e7906bd88271a7235feb40770b00` |
+| analysis rules | `346f4aae63e27778184e876d3c2672c0970bde094f3cd7dd40fa0fcdd1523979` |
+
+The declaration also lists the sha256 of the monitor, criterion, sensor,
+evaluation and controller-configuration sources.
