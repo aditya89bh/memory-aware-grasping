@@ -408,3 +408,51 @@ holding effort stays disabled.
 | `memory_eligibility_evidence_quality.yaml` | `memory-eligibility/3+evidence-quality` (development; pins 1.0.0 and 2.0.0) | `b57bb80aa2c73b399cc96f4bed4fe15f7d5f89c7c76159f5e14e8778ea5d27a2` |
 | `memory_evidence_quality_sim_supervised_v1.json` | `evidence-quality/1` | `9ba4ec8a85d36e6308f5f75b59d298a6da2eac0e45c9f32658c1a67384b570d6` |
 | `memory_selection.yaml` | 1.0.0 (unchanged) | `cd1e70bdd7c68ad81d3e787adb2f07a56f16c5867d4cc21866ab67b5c830e3fe` |
+
+## 5. Controller integration (C05)
+
+The C01 audit found that the controller already applies a recommended
+holding effort. So the integration changes only what is required:
+
+| Change | Where |
+|---|---|
+| Memory may recommend a holding effort when the selection configuration enables its bound. 1.0.0 never does; 2.0.0 does not while the bound is disabled. | `memory.constraints`, `memory.eligibility` (C04) |
+| The execution record states the authority over each effort. `effort_authority` gives, for the initial and the holding effort, the frozen baseline value, the value the trial ran, the native unit and the source (`memory` or `baseline`). The record schema is now `memory-aware-execution-record/2`; the change is additive and nothing else in the record changes. | `application.memory_aware` |
+
+**How a recommended tuple runs.** It replaces the closing command's
+effort limit (the initial effort). Its holding effort becomes the target
+of the adaptive controller's existing contact-confirmed hold rule
+(`_effort_rule`). The holding effort is reached only through that rule:
+
+- after contact is confirmed and the fingers have settled;
+- through the gateway's effort-adjustment service, bound to the owning
+  grasp goal;
+- at most `max_step` per adjustment (10 N; 1 N·m);
+- at least `min_interval_s` apart (0.1 s);
+- at most `max_adjustments` times (4);
+- each adjustment within `adjustment_deadline_s` (0.5 s);
+- inside the frozen effort range.
+
+**Unchanged.** Everything else comes from the frozen adaptive
+configuration (`with_config`; tested field by field):
+
+- gateway command authority and validation;
+- sensing, contact detection and the state machine;
+- the execution deadlines;
+- recovery (`report_unresolved`).
+
+A refused adjustment stops the rule, and the trial continues at the
+current limit. An unanswered adjustment ends the trial as a
+communication failure that needs recovery. Nothing is retried, released
+or re-grasped automatically.
+
+**When the holding effort equals the initial effort.** No adjustment is
+made: the rule does not apply.
+
+**Defence in depth.** The controller still refuses a tuple outside the
+frozen effort range or in another unit, and falls back to the frozen
+adaptive controller.
+
+The ROS 2 node and its parameters are unchanged. Development
+experiments select the configuration and policy through the benchmark
+harness (section 7 of the results document).
