@@ -117,6 +117,7 @@ if(BUILD_TESTING)
   ament_add_pytest_test(test_eligibility_sim_supervised test/test_eligibility_sim_supervised.py)
   ament_add_pytest_test(test_evidence_quality test/test_evidence_quality.py)
   ament_add_pytest_test(test_selection_config_v2 test/test_selection_config_v2.py)
+  ament_add_pytest_test(test_memory_decision_authority test/test_memory_decision_authority.py)
   ament_add_pytest_test(test_memory_activation_sim_supervised test/test_memory_activation_sim_supervised.py)
   ament_add_pytest_test(test_matched_comparator test/test_matched_comparator.py)
 
