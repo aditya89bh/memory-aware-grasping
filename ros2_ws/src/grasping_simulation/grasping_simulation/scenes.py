@@ -192,6 +192,7 @@ def scene_xml(
     bench_sensors: bool = False,
     operator_view: bool = False,
     bench_occluder: str = '',
+    closing_sensors: bool = False,
 ) -> str:
     """
     Return the MJCF text of ``gripper``'s scene with ``object_name`` added.
@@ -206,10 +207,14 @@ def scene_xml(
     world-fixed camera with a resolution, for the operator pilot.
     ``bench_occluder`` (a beam name, with ``bench_sensors``) adds the
     EXPERIMENTAL occluder of the targeted sensor validation (05C) across
-    that beam.
+    that beam. ``closing_sensors`` (with ``bench_sensors``) adds the
+    EXPERIMENTAL closing-axis candidate beams (``closing_axis_sensors``,
+    05D C06).
     """
     if bench_occluder and not bench_sensors:
         raise ValueError('bench_occluder needs bench_sensors')
+    if closing_sensors and not bench_sensors:
+        raise ValueError('closing_sensors needs bench_sensors')
     if support not in SUPPORTS:
         raise ValueError(f'unknown support {support!r}; choose one of {list(SUPPORTS)}')
     scene_file = gripper_scene_file(gripper, actuation)
@@ -245,6 +250,12 @@ def scene_xml(
             from grasping_simulation.retention_sensors import occluder_element
 
             sites += f'\n    {occluder_element(gripper, bench_occluder)}'
+        if closing_sensors:
+            from grasping_simulation import closing_axis_sensors
+
+            extra_sites, extra_sensors = closing_axis_sensors.mjcf_elements(gripper)
+            sites += f'\n    {extra_sites}'
+            sensors += f'\n    {extra_sensors}'
         sensors = f'\n  <sensor>\n    {sensors}\n  </sensor>'
     visual = ''
     if operator_view:
@@ -314,6 +325,7 @@ def write_scene(
     bench_sensors: bool = False,
     operator_view: bool = False,
     bench_occluder: str = '',
+    closing_sensors: bool = False,
 ) -> Path:
     """Write the composed scene into ``directory`` and return its path."""
     directory.mkdir(parents=True, exist_ok=True)
@@ -326,6 +338,8 @@ def write_scene(
         suffix += '_operator_view'
     if bench_occluder:
         suffix += f'_occluded_{bench_occluder}'
+    if closing_sensors:
+        suffix += '_closing_sensors'
     path = directory / f'{gripper}_{object_name}_{actuation}{suffix}.xml'
     text = scene_xml(
         gripper,
@@ -337,6 +351,7 @@ def write_scene(
         bench_sensors,
         operator_view,
         bench_occluder,
+        closing_sensors,
     )
     path.write_text(text, encoding='utf-8')
     return path

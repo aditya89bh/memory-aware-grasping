@@ -42,6 +42,7 @@ if(BUILD_TESTING)
   ament_add_pytest_test(test_parameter_demo test/test_parameter_demo.py TIMEOUT 300 ENV MUJOCO_GL=egl)
   ament_add_pytest_test(test_headless test/test_headless.py TIMEOUT 120 ENV MUJOCO_GL=egl)
   ament_add_pytest_test(test_retention_sensors test/test_retention_sensors.py TIMEOUT 120)
+  ament_add_pytest_test(test_closing_axis_sensors test/test_closing_axis_sensors.py TIMEOUT 120)
   ament_add_pytest_test(test_load_torque test/test_load_torque.py)
 
   # Tests that start a simulation run on their own ROS domain (picked by
