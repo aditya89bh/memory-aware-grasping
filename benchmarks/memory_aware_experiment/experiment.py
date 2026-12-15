@@ -186,8 +186,14 @@ def run(
     groups: Sequence[LaunchGroup],
     pipeline_check: bool,
     log: Callable[[str], object] = print,
+    eligibility_policy: Path | None = None,
 ) -> dict[str, object]:
-    """Run every launch group: the four policies, each in its own launch."""
+    """
+    Run every launch group: the four policies, each in its own launch.
+
+    ``eligibility_policy`` (05F C12) is the memory-aware arm's eligibility
+    policy file (None: memory-eligibility/1).
+    """
     bench = _benchmark()
     manifest = verify(history)
     if bench._history_gripper(history) != gripper:
@@ -205,6 +211,7 @@ def run(
         'note': 'pipeline check: not evidence, not a comparison' if pipeline_check else '',
         'policy_order': list(POLICY_ORDER),
         'history': {'path': str(history), 'sha256': manifest['sha256']},
+        'eligibility_policy': None if eligibility_policy is None else str(eligibility_policy),
         'matched_choice': choice,
         'groups': [],
     }
@@ -222,6 +229,7 @@ def run(
                 experience_db=directory / 'evaluation.sqlite',
                 history=history if reads else None,
                 inputs_path=TASK_INPUTS,
+                eligibility_policy=eligibility_policy if policy == 'memory_aware' else None,
             )
             if policy == 'adaptive_matched_fixed' and summary['matched'] != choice:
                 raise SystemExit('the matched choice changed during the run')
@@ -267,6 +275,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     running.add_argument('--output', type=Path, required=True)
     running.add_argument('--approval', type=Path, default=None)
     running.add_argument('--pipeline-check', type=int, default=None, metavar='TRIALS')
+    running.add_argument('--eligibility-policy', type=Path, default=None)
     args = parser.parse_args(argv)
     if args.command == 'plan':
         args.output.mkdir(parents=True, exist_ok=True)
@@ -289,7 +298,15 @@ def main(argv: Sequence[str] | None = None) -> int:
             f'condition {args.condition} is not approved: the comparative experiment '
             "needs the project owner's approval file"
         )
-    run(args.condition, args.gripper, histories[args.gripper], args.output, groups, check)
+    run(
+        args.condition,
+        args.gripper,
+        histories[args.gripper],
+        args.output,
+        groups,
+        check,
+        eligibility_policy=args.eligibility_policy,
+    )
     return 0
 
 

@@ -42,7 +42,12 @@ gripper session over the gateway:
   (``--memory-config``, default memory_selection.yaml). Its decisions are
   recorded in ``memory_decisions.jsonl``, never in the history. It needs
   explicit task inputs (``--task-inputs``): the declared object and
-  environment the advisor compares, never the simulator's.
+  environment the advisor compares, never the simulator's. With
+  ``--eligibility-policy`` (05F C12) the advisor decides under that
+  versioned policy (memory_eligibility_sim_supervised.yaml:
+  memory-eligibility/2+sim-supervised, which also counts the history's
+  valid offline supervisory labels of past trials); without it, under
+  memory-eligibility/1.
 
 - ``adaptive_matched_fixed`` (05B C15): the frozen adaptive controller
   with one initial effort per gripper, chosen once before any trial from
@@ -118,6 +123,7 @@ from grasping_control.capabilities import load_capabilities
 from grasping_control.memory import matched
 from grasping_control.memory.advisor import MemoryAdvisor
 from grasping_control.memory.context import ContextSource, ContextValue
+from grasping_control.memory.eligibility_policy import EligibilityPolicy, load_eligibility_policy
 from grasping_control.memory.freeze import FrozenHistory, open_frozen
 from grasping_control.memory.recording import ExperienceRecorder
 from grasping_control.memory.selection_config import load_selection_config, SelectionConfig
@@ -208,6 +214,7 @@ class Memory:
     history: FrozenHistory
     selection: SelectionConfig
     decisions: JsonlDecisionLog
+    policy: EligibilityPolicy | None = None  # None: memory-eligibility/1
 
     @classmethod
     def open(
@@ -216,12 +223,18 @@ class Memory:
         selection: Path | None,
         decisions: Path,
         audit: SqliteExperienceStore | None = None,
+        policy: Path | None = None,
     ) -> Memory:
         """Verify and open ``history`` read-only; refuse an unfrozen one."""
+        config = load_selection_config(selection)
+        eligibility = None if policy is None else load_eligibility_policy(policy)
+        if eligibility is not None:
+            eligibility.check(config)  # the policy pins its selection configuration
         return cls(
             open_frozen(history),
-            load_selection_config(selection),
+            config,
             JsonlDecisionLog(decisions, audit),
+            eligibility,
         )
 
     def record(self) -> dict[str, object]:
@@ -233,6 +246,11 @@ class Memory:
                 for k in ('schema', 'database', 'collection', 'software_revision', 'frozen_at')
             },
             'selection': self.selection.identity(),
+            'eligibility_policy': (
+                {'version': 'memory-eligibility/1'}
+                if self.policy is None
+                else self.policy.identity()
+            ),
             'decisions': str(self.decisions.path),
         }
 
@@ -296,6 +314,7 @@ def start_roles(
                 BACKEND,
                 DEPLOYMENT,
                 log=memory.decisions,
+                policy=memory.policy,
             )
             controller = MemoryAwareController(controller, advisor)
     else:
@@ -527,6 +546,7 @@ def run(
     history: Path | None = None,
     memory_config: Path | None = None,
     inputs_path: Path | None = None,
+    eligibility_policy: Path | None = None,
 ) -> dict[str, object]:
     """
     Run ``chosen`` with ``policy`` (one launch per gripper and object).
@@ -560,9 +580,17 @@ def run(
         if inputs_path is None:
             raise SystemExit('the memory-aware policy needs --task-inputs')
         memory = Memory.open(
-            history, memory_config, output / 'memory_decisions.jsonl', evaluation_store
+            history,
+            memory_config,
+            output / 'memory_decisions.jsonl',
+            evaluation_store,
+            eligibility_policy,
         )
         files.append(Path(memory.selection.source))
+        if memory.policy is not None:
+            files.append(Path(memory.policy.source))
+    elif eligibility_policy is not None:
+        raise SystemExit('only the memory-aware policy takes an eligibility policy')
     if policy == MATCHED:
         assert history is not None
         choice = matched_choice(history, config_path)
@@ -732,6 +760,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument('--history', type=Path, default=None, help='frozen history (memory_aware)')
     parser.add_argument('--memory-config', type=Path, default=None)
+    parser.add_argument('--eligibility-policy', type=Path, default=None)
     parser.add_argument('--task-inputs', type=Path, default=None)
     arguments = parser.parse_args(argv)
     if os.environ.get('ROS_DOMAIN_ID', '0') in ('', '0'):
@@ -754,6 +783,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         experience_db=arguments.experience_db,
         history=arguments.history,
         memory_config=arguments.memory_config,
+        eligibility_policy=arguments.eligibility_policy,
         inputs_path=arguments.task_inputs,
     )
     print(json.dumps({k: v for k, v in summary.items() if k != 'description'}))
