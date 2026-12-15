@@ -364,3 +364,116 @@ The results directory follows the E1 layout. Large text files are
 gzipped, and the analysis reads them as they are. The per-run evaluator
 databases are not committed; every value they hold is also in
 `evaluation_v2.jsonl`.
+
+## 7. Regression and CI (C10)
+
+### 7.1 Local checks
+
+All local checks ran at `3ab9a74` (all code as at `f87b4f8`).
+
+| Check | Result |
+|---|---|
+| Lint, format and type checks (ruff, ruff format, mypy strict, flake8) | Pass |
+| Repository tests (`tests/`) | 90 passed |
+| `grasping_control` package (memory unit tests, controller integration tests, ROS 2 launch tests, gateway safety tests) | 1946 passed, 2 failed in the full run. Both failures pass 3 of 3 in isolation (below). |
+| `grasping_simulation` package | 495 passed. 6 rendering tests failed or errored because `MUJOCO_GL` was unset in this container. With `MUJOCO_GL=egl` all 17 rendering tests pass. 06B does not change this package. |
+| Frozen histories (`freeze.verify`) | Both verify. Franka `bd0bae43…`, Robotiq `96e0fff4…`. |
+| D06B manifest | Verifies, with no problems. |
+| E1 and E2 manifests | Every frozen input verifies. Only the code-tree check fails, for the four trees 06B changes, as expected. |
+| Conventional baseline, `adaptive.py`, `adaptive_controllers.yaml`, selection 1.0.0, policy 2, E1 and E2 results | Byte-identical to `efbe327`. |
+
+The two package failures in the full run were:
+
+- `test_gateway_ros`: an aperture difference of 0.6 mm against a 0.1 mm
+  tolerance.
+- `test_memory_aware_grasping_ros`: "gateway action server not
+  available" at start-up.
+
+Both are timing-bound launch tests run under load. Each passed 3 of 3
+times when re-run alone.
+
+### 7.2 GitHub CI
+
+Each push runs two jobs: lint, type check and tests; and the launch
+tests repeated three times.
+
+| Commit | Task | Result |
+|---|---|---|
+| `efbe327` | 06A base | Success |
+| `73e0455` | C01 | No separate run (pushed with C02) |
+| `daae288` | C02 | Success |
+| `89186ed` | C03 | Failure: `test_adjustment_under_load_ros` (0.44 s, limit 0.3 s) in the first job. The repeated job passed. |
+| `b9acd31` | C04 | Success |
+| `e3145e4` | C05 | No separate run (pushed with C06) |
+| `e397a3e` | C06 | Failure in the first job: `test_cancellation_recovery_ros` (2.05 s, limit 1.0 s) and `test_memory_aware_grasping_ros` (`communication_failure`: an adjustment deadline expired). The repeated job passed. |
+| `a56325c` | C07 harness | Success |
+| `f87b4f8` | C07 results | Failure in the repeated job only. Five timing-bound tests failed, each once in three repetitions: `test_cancellation_recovery_ros`, `test_grasp_cycle_ros`, `test_session_lifecycle_ros`, `test_adaptive_grasping_ros` and `test_memory_aware_grasping_ros` (the last two: adjustment deadline). |
+| `691624f` | C08 | Success |
+| `3ab9a74` | C09 | Success |
+
+These CI failures are intermittent. The evidence:
+
+- `89186ed` and `f87b4f8` change no code that any launch test executes.
+  `89186ed` adds an offline audit script and a document; `f87b4f8` adds
+  results and an offline analysis script.
+- Every failing test is a timing-bound assertion (latency limits,
+  deadlines, simulated motion within a time window), the class traced to
+  CPU starvation in [ci-launch-test-root-cause.md](ci-launch-test-root-cause.md).
+- Each failing test passed in the other job of the same run or in later
+  runs.
+- `a56325c`, `691624f` and `3ab9a74` contain all of the 06B code, and
+  passed both jobs.
+
+Up to six runs of this branch were queued at once while these commits
+were pushed. The failed jobs could not be re-run from this session: the
+token lacks the permission.
+
+## 8. Remaining blockers and recommendation
+
+**Blockers**
+
+1. **No holding-effort evidence.** Memory cannot recommend a holding
+   effort until the history holds trials that vary it under current
+   software, with recorded contexts and qualified, complete sweeps. The
+   proposal is in the design document, section 3.4: a development-only
+   factorial of 360 trials. It has not been run and needs approval. A new
+   or extended history would then need its own freeze and evidence-quality
+   index, and the hold bound of a new selection configuration would be
+   set from that evidence.
+2. **Thin evidence where it matters.** On Robotiq, memory falls back
+   exactly on the objects where the adaptive controller fails
+   (`cyl_s025_h060_m0050_f100`, `sph_s040_h040_m0100_f080`). Only more
+   qualified history for those conditions can change that. Relaxing a
+   gate would not be a substitute.
+3. **Incomplete Franka sweeps.** All sweeps of
+   `cyl_s040_h060_m0050_f050`, and one of `cyl_s040_h060_m0250_f050`, are
+   incomplete. Memory cannot act on them until the missing trials are
+   collected. They will not be fabricated.
+4. **Intermittent launch tests under CI load** (section 7.2). This is
+   pre-existing and not caused by 06B, but it makes single CI runs noisy.
+5. **Development status.** Selection 2.0.0 and policy 3 are
+   `development`. Neither is frozen for an evaluation.
+
+**Recommendation for the final comparative evaluation**
+
+Do not run the final comparative evaluation with the current history
+and configuration 2.0.0. The development result already shows that the
+revised memory arm makes the adaptive controller's decisions in 119 of
+120 pairs. A comparative evaluation would measure the adaptive controller
+twice, and could not answer whether experience improves gripping
+decisions.
+
+If the project wants that answer:
+
+1. Approve and run the small factorial holding-effort collection
+   (design, section 3.4) on development scenarios, and complete the
+   missing Franka sweeps.
+2. Freeze the extended history and its evidence-quality index, and set
+   and freeze a selection configuration with an enabled hold bound
+   derived from that evidence.
+3. Repeat a D06B-style development check.
+
+Only if memory then changes holding decisions in a meaningful share of
+trials should the final evaluation be run, under a new frozen manifest.
+Otherwise the negative result reported here is the answer for this
+history.
