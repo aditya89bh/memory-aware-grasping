@@ -865,3 +865,57 @@ declared in advance:
 
 The declaration also lists the sha256 of the monitor, criterion, sensor,
 evaluation and controller-configuration sources.
+
+## 9. Regression (C11)
+
+**What 05D changes outside new files.**
+- `scenes.scene_xml` and `write_scene` gain an opt-in `closing_sensors`
+  flag. It defaults to off and requires `bench_sensors`.
+- Two test registrations are added.
+- No controller, controller configuration, gripper model, application
+  module or 05B/05C sensing module is modified. `git diff 6d51afa` shows
+  no change to `config/`, the models or `application/`.
+
+**New regression test** (`test_closing_axis_protocol`) covers:
+- the declared protocol matches the code it freezes;
+- the protocol and the checks use development objects only, with their
+  own seeds;
+- four recorded check rows are reproduced exactly by the current monitor
+  and bench (seeded, headless);
+- the candidate beams are absent unless requested.
+
+`test_closing_axis_sensors` (C06) checks that the 05B beams are
+unchanged and that the 05B scene is identical without the flag.
+
+**Local results** (this branch, before C11):
+- `scripts/check.sh --ros` passed: ruff, ruff format, mypy, clang-format,
+  77 repository pytest tests, colcon build, and colcon test with 50
+  `grasping_simulation` tests and 124 `grasping_control` tests, including
+  the ROS 2 integration, observation-boundary and evaluator-isolation
+  tests.
+- After C11: `test_closing_axis_monitor` and `test_closing_axis_protocol`
+  pass under colcon.
+- CI's repeated launch step (`-R '_ros$' --repeat until-fail:3`): 24 of
+  24 tests passed all three repetitions.
+
+**GitHub CI** (the branch's runs; four were queued within 25 minutes and
+ran concurrently):
+
+| commit | lint, types, tests | launch tests, repeated |
+|---|---|---|
+| 0fcb82b (C05) | success | success |
+| bc6813b (C07) | failure: `test_hold_ros` (Robotiq cancel during a loaded grasp, 0.7 mm) | success |
+| a58c288 (C08) | failure: `test_cancellation_recovery_ros` | success |
+| 92baa7b (C09) | success | success |
+| c99152e (C10) | success | failure: `test_cancellation_recovery_ros`, `test_command_rejection_ros` |
+
+**Flakiness, reported as observed.**
+- Every CI failure is a timing-sensitive ROS 2 launch test of the frozen
+  gripper-control path. 05D does not touch that path.
+- None reproduced locally in three repetitions.
+- The same family failed on the unchanged base commit 6d51afa
+  (`test_gateway_ros`, run 49396334700) and passed on its re-run.
+- The failures are pre-existing and load-dependent, not caused by 05D.
+  They are **not fixed here**, because fixing them would change frozen
+  controller behaviour or its tests, which is outside the 05D scope.
+- Re-running workflows from this environment is refused (HTTP 403).
