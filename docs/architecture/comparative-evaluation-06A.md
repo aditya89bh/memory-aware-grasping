@@ -415,8 +415,9 @@ The script reproduces the frozen shares exactly for both grippers.
 |---|---|---|---|
 | `9c59d8e` | 49507092120 | launch tests failed | `test_speed_response_ros`: no goal result. Gateway reported "gripper not ready: no recent answer from controller_manager" and slow steps up to 1.5 s. Known slow-host launch timing (05F class). The same commit passed in 49496653442. |
 | `249bd36` | 49508050848 | tests failed | `test_the_database_holds_no_evaluator_or_scenario_information`: leak token `f050` found **inside a SHA-256 digest** (`…934f050e63…`) of a timestamped record. Not a leak and not a timing issue: a fragile substring test that fails when a random digest contains a 4-hex-character token. Not fixed here (outside 06A scope); proposed as a separate task. |
-| `a9cc87d`, `03a097c` | 49509469332, 49509708279 | passed | |
-| later commits | | see the branch's Actions page | |
+| `a9cc87d`, `03a097c`, `ce74e26` | 49509469332, 49509708279, 49516674838 | passed | |
+| `dda8297` | 49516951879 | launch tests failed | `test_cancellation_recovery_ros` (aborted instead of cancelled), `test_session_lifecycle_ros`, `test_adaptive_grasping_ros`, each amid "gripper not ready" (controller status unknown, joint states stale). The commit touches only `comparative.py` and a root-level test, no ROS code; `6edcae1`, with identical code, passed both jobs. Slow-host launch timing. |
+| `6edcae1`, `b8f40af` | 49517023767, 49523039452 | passed | |
 
 No functional regression was found.
 
