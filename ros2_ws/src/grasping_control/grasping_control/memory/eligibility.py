@@ -67,6 +67,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from grasping_control.memory.constraints import ranged
 from grasping_control.memory.eligibility_policy import EligibilityPolicy
 from grasping_control.memory.outcome import EvidenceClass
 from grasping_control.memory.parameters import Baseline, ParameterTuple
@@ -229,7 +230,10 @@ def assess_eligibility(
             qualification = policy.quality.qualify(ranked.experience_id)
             if not qualification.qualified:
                 reasons.append(qualification.reason)
-        reasons.extend(_effort_reasons(parameters, baseline, gates['initial_effort_band']))
+        if config.bounds:
+            reasons.extend(_bound_reasons(parameters, baseline, config))
+        else:
+            reasons.extend(_effort_reasons(parameters, baseline, gates['initial_effort_band']))
         if reasons:
             entries.append(
                 EligibilityEntry(
@@ -281,6 +285,31 @@ def _evidence_reason(
         EvidenceClass.INDIRECT_NEGATIVE: 'indirect evidence only (advisory)',
         EvidenceClass.NONE: 'no confirmed outcome (unknown)',
     }[evidence]
+
+
+def _bound_reasons(
+    parameters: ParameterTuple, baseline: Baseline, config: SelectionConfig
+) -> list[str]:
+    """Return why an experience's efforts are outside the schema 2 bounds (none if inside)."""
+    if parameters.effort_unit != baseline.parameters.effort_unit:
+        return [f'effort unit {parameters.effort_unit} is not {baseline.parameters.effort_unit}']
+    reasons = []
+    for name, bound in config.bounds.items():
+        expected, actual = getattr(baseline.parameters, name), getattr(parameters, name)
+        if bound.enabled:
+            check = ranged(name, expected, actual, bound, baseline)
+            if not check.ok:
+                reasons.append(f'{name.replace("_", " ")}: {check.reason}')
+        elif (
+            actual is None
+            or expected is None
+            or abs(actual - expected) > 1e-9 * max(1.0, abs(expected))
+        ):
+            reasons.append(
+                f'{name.replace("_", " ")} {actual!r} is not the baseline {expected!r} '
+                f'and its bound is disabled ({bound.evidence})'
+            )
+    return reasons
 
 
 def _effort_reasons(parameters: ParameterTuple, baseline: Baseline, band: float) -> list[str]:

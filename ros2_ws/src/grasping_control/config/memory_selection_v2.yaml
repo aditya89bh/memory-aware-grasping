@@ -1,0 +1,96 @@
+# Memory selection configuration 2.0.0 (06B C04), memory-selection-config/2.
+# Loaded by grasping_control.memory.selection_config.
+#
+# Development status: used in 06B development experiments only, with the
+# eligibility policy memory-eligibility/3+evidence-quality. It does NOT
+# replace memory_selection.yaml 1.0.0, which is unchanged and stays the
+# configuration of every earlier experiment.
+#
+# Unchanged from 1.0.0: the similarity weights and attributes, k, the
+# similarity, coverage and minimum-support gates, the similarity-weighted
+# medoid (an observed tuple is selected, never a mixed or averaged one),
+# its distance scales, the negative-evidence conflict radius and the
+# conservative fallback to the frozen adaptive baseline.
+#
+# Changed: the relative initial_effort_band (+/-20 % of the baseline) is
+# replaced by SEPARATE, EXPLICIT bounds for the initial effort and the
+# target holding effort, per gripper, in native units. Each bound is
+# intersected with the frozen effort range at run time and names the
+# evidence it rests on. The gateway's effort ranges ([10, 40] N and
+# [1, 5] N*m) are safety limits, not validated recommendation ranges,
+# and are not used as bounds.
+#
+# - initial_effort: the efforts every development context was executed
+#   at and labelled under criterion v2 in the frozen 600-trial
+#   collection (16-24 N; 2.0-3.0 N*m). Numerically the same as the 1.0.0
+#   band; now stated in native units.
+# - hold_effort: DISABLED. No validated development evidence exists for
+#   choosing a holding effort other than the baseline (06B C03): the
+#   memory histories hold it fixed, and the adaptive tuning runs predate
+#   three contact-detection fixes, declare no similarity attributes and
+#   have one trial per context and level. The baseline holding effort is
+#   retained; a past trial with another holding effort never supports.
+#   See docs/architecture/memory-decision-authority.md, section 3.4, for
+#   the experiment that would provide the evidence.
+#
+# Every other recommendable parameter (opening aperture, approach speed,
+# closing speed) keeps the baseline value, as in 1.0.0.
+
+schema: memory-selection-config/2
+version: 2.0.0
+status: development
+
+similarity:
+  weights:
+    grip_width_m: 0.25
+    mass_kg: 0.20
+    friction: 0.20
+    shape: 0.15
+    expected_load: 0.10
+    material: 0.05
+    category: 0.05
+  attributes:
+    grip_width_m: {kind: numeric, context: object, unit: m, scale: 0.04}
+    mass_kg: {kind: numeric, context: object, unit: kg, scale: 0.2}
+    friction: {kind: numeric, context: object, unit: '1', scale: 0.6}
+    shape: {kind: categorical, context: object}
+    expected_load: {kind: expected_load, context: environment, unit: N, scale: 10.0}
+    material: {kind: categorical, context: object}
+    category: {kind: categorical, context: object}
+
+retrieval:
+  k: 5
+
+eligibility:
+  min_similarity: 0.75
+  min_coverage: 0.70
+  min_confirmed_successes: 3
+
+selection:
+  method: similarity_weighted_medoid
+  distance_scales:
+    open_aperture_m: 0.20
+    approach_speed: 0.20
+    contact_speed: 0.20
+    initial_effort: 0.20
+    hold_effort: 0.20
+
+negative_evidence:
+  conflict_radius: 0.20
+
+constraints:
+  initial_effort:
+    enabled: true
+    evidence: >-
+      frozen simulation-supervised development collection
+      (experience_collection_sim_supervised.yaml 1.0.0): every development
+      context executed at these initial efforts and labelled under
+      evaluator-retention/2
+    ranges:
+      franka_hand: {unit: N, min: 16.0, max: 24.0}
+      robotiq_2f85: {unit: N*m, min: 2.0, max: 3.0}
+  hold_effort:
+    enabled: false
+    evidence: >-
+      no validated development evidence for a holding effort other than
+      the baseline (06B C03)

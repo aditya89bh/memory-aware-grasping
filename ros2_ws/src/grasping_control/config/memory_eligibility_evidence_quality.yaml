@@ -20,7 +20,8 @@
 # unchanged.
 #
 # Status development: used in 06B development experiments only. The
-# selection configurations it applies to are pinned by version and digest;
+# selection configurations it applies to (1.0.0 and, from 06B C04, the
+# development configuration 2.0.0) are pinned by version and digest;
 # memory_selection.yaml 1.0.0 is unchanged. memory-eligibility/1 and
 # memory-eligibility/2+sim-supervised are unchanged and stay available.
 
@@ -32,6 +33,9 @@ selections:
   - file: memory_selection.yaml
     version: 1.0.0
     sha256: cd1e70bdd7c68ad81d3e787adb2f07a56f16c5867d4cc21866ab67b5c830e3fe
+  - file: memory_selection_v2.yaml
+    version: 2.0.0
+    sha256: 9ad325d734e6eebf2cedc5aeb8e00e65fc34904c966b982547c3a631fc4e5dab
 
 evidence:
   confirmed: true

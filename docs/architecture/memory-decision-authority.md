@@ -171,7 +171,7 @@ by SHA-256. Schema 2 differs from schema 1 in two ways:
 | File | Identity |
 |---|---|
 | `memory_evidence_quality_sim_supervised_v1.json` | `9ba4ec8a85d36e6308f5f75b59d298a6da2eac0e45c9f32658c1a67384b570d6` |
-| `memory_eligibility_evidence_quality.yaml` (as of C02, pins 1.0.0 only) | see section 4.4 for the final digest |
+| `memory_eligibility_evidence_quality.yaml` | see section 4.4 (pins 1.0.0 from C02; 2.0.0 added in C04) |
 
 ### 2.4 Index contents
 
@@ -336,3 +336,75 @@ Reproduce the audit:
 python benchmarks/memory_decision_authority/hold_evidence_audit.py \
   --json results/memory_decision_authority/c03/hold_evidence_audit.json
 ```
+
+## 4. Selection policy 2.0.0 (C04)
+
+### 4.1 The configuration
+
+`config/memory_selection_v2.yaml` uses schema `memory-selection-config/2`,
+version **2.0.0** and status `development`. It is a separate file:
+`memory_selection.yaml` 1.0.0 is unchanged (SHA-256 `cd1e70bd…`,
+checked by a test), and schema 1 files load and behave as before.
+
+| | 1.0.0 | 2.0.0 |
+|---|---|---|
+| Similarity weights, attributes, k = 5 | approved values | unchanged |
+| Gates: similarity 0.75, coverage 0.70, ≥ 3 supporting | yes | unchanged |
+| Initial-effort bound | ±20 % of the baseline (`initial_effort_band`) | explicit range per gripper, native units: Franka [16, 24] N, Robotiq [2.0, 3.0] N·m |
+| Holding-effort bound | none: baseline retained | separate entry, **disabled**: baseline retained; the missing evidence is stated |
+| Opening aperture, approach and closing speed | baseline retained | unchanged |
+| Medoid of observed tuples; distance scales 0.20 | yes | unchanged |
+| Negative evidence, conflict radius 0.20 | yes | unchanged |
+| Fallback to the frozen adaptive baseline | yes | unchanged |
+
+### 4.2 Where the bounds come from
+
+**Initial effort.** In the frozen 600-trial collection, every development
+context was executed and labelled at these efforts. This is the
+validated development evidence. The range is numerically the same as
+the 1.0.0 band, now stated in native units. It is not the gateway's
+effort range: the gateway's [10, 40] N and [1, 5] N·m are safety limits,
+not validated recommendation ranges. The explicit ranges are intersected
+with them at run time.
+
+**Holding effort.** No validated evidence exists (section 3). The entry
+is disabled, and its `evidence` field states why. While disabled, the
+bound keeps the baseline holding effort, and a past trial with another
+holding effort is rejected at eligibility. It cannot support, so it
+cannot become the medoid. The schema already accepts an enabled
+holding-effort range per gripper. Enabling it needs a new configuration
+version backed by the evidence proposed in section 3.4.
+
+### 4.3 Rules (`memory-parameter-constraints/2`)
+
+- Each effort is checked against its own range for the baseline's
+  gripper, in the baseline's unit. The range is intersected with the
+  frozen effort range. A range in another unit, or a gripper without a
+  range, is a violation.
+- A disabled bound and every other parameter must equal the baseline.
+- A tuple that fails any check is rejected whole and never clipped. The
+  decision then falls back.
+- Eligibility applies the same bounds to past trials. Only experiences
+  inside every bound can support, so the medoid only selects tuples
+  that pass the constraints. The medoid only selects observed tuples,
+  so an untested combination of initial and holding effort cannot be
+  produced.
+
+### 4.4 Effect and identities
+
+On the development queries with policy 3, selection 2.0.0 makes the
+same decision as 1.0.0 for every query
+(`results/memory_decision_authority/c04/`):
+
+- Franka: memory 54, fallback 6, all at 20 N;
+- Robotiq: memory 52, fallback 8, one at 2.25 N·m.
+
+This is expected. The initial ranges equal the old band, and the
+holding effort stays disabled.
+
+| File | Version | SHA-256 |
+|---|---|---|
+| `memory_selection_v2.yaml` | 2.0.0 (development) | `9ad325d734e6eebf2cedc5aeb8e00e65fc34904c966b982547c3a631fc4e5dab` |
+| `memory_eligibility_evidence_quality.yaml` | `memory-eligibility/3+evidence-quality` (development; pins 1.0.0 and 2.0.0) | `b57bb80aa2c73b399cc96f4bed4fe15f7d5f89c7c76159f5e14e8778ea5d27a2` |
+| `memory_evidence_quality_sim_supervised_v1.json` | `evidence-quality/1` | `9ba4ec8a85d36e6308f5f75b59d298a6da2eac0e45c9f32658c1a67384b570d6` |
+| `memory_selection.yaml` | 1.0.0 (unchanged) | `cd1e70bdd7c68ad81d3e787adb2f07a56f16c5867d4cc21866ab67b5c830e3fe` |
