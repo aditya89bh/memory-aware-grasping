@@ -33,6 +33,7 @@ from grasping_control.memory.history import finished_by
 from grasping_control.memory.recording import ExperienceRecorder
 from grasping_control.memory.sqlite_store import SqliteExperienceStore
 from grasping_control.memory.store import ExperienceFilter
+from memory_fixtures import supervisory
 import pytest
 
 COLLECTION = {'schema': 'experience-collection-config/1', 'version': '1.0.0', 'sha256': 'abc'}
@@ -180,3 +181,31 @@ def test_a_frozen_history_serves_the_advisor_and_stays_unchanged(tmp_path: Path)
     assert advice.parameters.initial_effort == effort
     assert len(decisions.records) == 1
     assert freeze.verify(path)['sha256'] == manifest['sha256']
+
+
+def test_a_history_without_labels_has_no_supervision_summary(database: Path) -> None:
+    summary = _frozen(database)['summary']
+    assert isinstance(summary, dict) and 'supervision' not in summary
+    (cell,) = summary['cells']['franka_hand'].values()
+    assert not any(k.startswith('supervised:') for k in cell)
+
+
+def test_the_manifest_summarises_supervisory_labels(database: Path) -> None:
+    with SqliteExperienceStore(database) as store:
+        experiences = list(store.find(ExperienceFilter()))
+        for experience, classification in zip(
+            experiences, ('retained', 'invalid_evaluation'), strict=False
+        ):
+            store.submit_supervisory_label(supervisory(experience, classification))
+    manifest = _frozen(database)
+    summary = manifest['summary']
+    assert isinstance(summary, dict)
+    supervision = summary['supervision']
+    assert supervision['labels'] == 2 and supervision['usable'] == 1
+    assert supervision['hardware_observations'] == 0
+    assert supervision['criterion_versions'] == ['evaluator-retention/2']
+    (cell,) = summary['cells']['franka_hand'].values()
+    assert (cell['supervised:success'], cell['supervised:invalid']) == (1, 1)
+    assert cell['supervised:unlabelled'] == 1
+    with freeze.open_frozen(database) as view:
+        assert len(view.supervisory_labels()) == 2
