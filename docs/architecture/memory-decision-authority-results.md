@@ -1,0 +1,271 @@
+# Memory decision authority: results (06B)
+
+This document reports the tests, the development experiment D06B and the
+decision analysis of assignment 06B. The design is described in
+[memory-decision-authority.md](memory-decision-authority.md): the audit,
+the evidence-quality rule, the holding-effort evidence audit, selection
+configuration 2.0.0 and the controller integration.
+
+Everything here uses development scenarios only. No validation (E2) or
+reserved scenario was run, read for tuning, or used to choose any
+parameter. The E1 and E2 results and the frozen histories are unchanged.
+
+## 1. Summary
+
+- **Evidence quality works as intended.** Under `evidence-quality/1`, no
+  invalid evaluation, missing trial or incomplete effort sweep supports a
+  recommendation. The four Franka initial-effort changes that 06A E1 made
+  on repetition 1 all came from incomplete sweeps, and all four are gone.
+  The matched fixed-effort comparator counts evidence the same way; its
+  Franka choice moves from 22 N to the 20 N baseline.
+- **Memory now has authority over the holding effort, but does not use
+  it.** The controller and the selection configuration can carry a
+  memory-selected holding effort, and the tests show it running through
+  the gateway in bounded steps. The existing evidence cannot support a
+  holding-effort recommendation (C03), so the `hold_effort` bound of 2.0.0
+  is disabled. Memory changed the holding effort in **0 of 120** D06B
+  trials.
+- **Memory hardly changes initial effort.** Memory changed the initial
+  effort in **1 of 120** trials: one Robotiq trial at 2.25 N·m instead of
+  2.5 N·m, retained, as in the adaptive arm. Every Franka recommendation
+  was the 20 N baseline.
+- **Negative result.** In D06B the revised memory-aware controller made
+  the same effort decisions as the adaptive controller in 119 of 120
+  pairs. It does not reduce effort escalation and does not improve
+  retention. The single retention difference (Franka, 60 against 59 of
+  60) comes from a trial in which both arms ran identical parameters. It
+  is run-to-run variation, not a memory effect.
+
+## 2. Decision and safety tests (C06)
+
+`ros2_ws/src/grasping_control/test/test_memory_decision_authority.py`
+tests the decision layer, the controller and the gateway path together.
+Every case named in the assignment is covered:
+
+| Case | What the test asserts |
+|---|---|
+| Initial effort only | Three successes at (22 N, 30 N) give a memory recommendation (22 N, 30 N). It grasps at 22 N, then adjusts once to 30 N. `effort_authority` gives initial `memory` and hold `baseline`. |
+| Holding effort only | (20 N, 40 N) under an enabled hold bound of [20, 40] N grasps at 20 N, then adjusts to 30 N and then 40 N. |
+| Both | (24 N, 40 N) grasps at 24 N, then requests 34 N and 40 N. (16 N, 40 N) needs three of the four allowed steps: 26, 36 and 40 N. |
+| Native units | A Robotiq recommendation (2.5 N·m, 4.5 N·m) is made and checked in N·m. |
+| Insufficient evidence | Fewer than 3 qualified supporting trials fall back to `adaptive_frozen`. |
+| Invalid records | An invalid evaluation never supports and never counts as a failure. |
+| Incomplete sweeps | Successes of an incomplete sweep are rejected. A selection that the incomplete sweep would have moved falls back. |
+| Conflicting negative evidence | A failure within the conflict radius of the selection falls back. |
+| Unsupported combinations | Every recommendation is an observed tuple. Hold outside its range, or a hold change while the bound is disabled, falls back. 1.0.0 refuses any hold change. |
+| Execution through the gateway | Hold changes are effort adjustments bound to the owning grasp goal. Exactly one grasp is sent, and no release. |
+| Bounded convergence | At most `max_step` per step, at least `min_interval_s` apart, at most `max_adjustments` steps, all within the frozen range. |
+| Gateway failure | A refused adjustment is never resent and stops the rule. An unanswered adjustment ends the trial with no further command. |
+| Different from before | Three successes at (20 N, 40 N): 1.0.0 falls back and the trial ends at 30 N. The revised layer with an enabled hold bound recommends the tuple, and the trial ends at 40 N. |
+
+`test_matched_comparator.py` adds the qualified matched count, and
+`tests/test_memory_decision_development.py` adds the D06B analysis. Test
+counts and the full regression are in section 7.
+
+## 3. Development experiment D06B (C07)
+
+### 3.1 Design
+
+| Item | Value |
+|---|---|
+| Scenarios | Development split, repetition 1 only: 15 objects × 4 loads = 60 per gripper. Repetition 0 is the history's. No validation or reserved scenario was run. |
+| Arms | `conventional` (fixed effort, unchanged), `adaptive` (frozen 1.0.0), `adaptive_matched_fixed` (frozen adaptive at the comparator's initial effort), `memory_aware` (revised). Each arm runs in its own launch, on the same scenarios in the same order. |
+| Revised memory arm | Selection configuration 2.0.0 and policy `memory-eligibility/3+evidence-quality` (index `evidence-quality/1`), over the frozen 600-trial histories. |
+| Matched comparator | Chosen once before the first trial from the frozen history, counting only qualified trials. Franka 20 N (06A: 22 N), Robotiq 2.5 N·m (06A: 2.5 N·m); 20 trials of incomplete sweeps set apart per gripper. |
+| Frozen inputs | Manifest `results/memory_decision_authority/frozen_D06B/experiment_manifest.json` (content SHA-256 `0b48e350fa2336465a34ee7e95a8a3c48821fc8f00faa2f655ba0878955b256a`), checked before the first trial and after the last. |
+| Approval | `results/memory_decision_authority/approval_06B_D06B.yaml` (06B C07). |
+| Code | Detached worktree at `a56325c`. |
+| Trials | 480 (60 pairs × 4 arms × 2 grippers). All pairs are complete, with no recorded problem and no relaunch. Both processes exited 0. |
+
+Nothing was tuned on these results. The selection configuration, the
+policy and the index were frozen in commits `daae288` and `b9acd31`,
+before the run.
+
+### 3.2 Results per arm
+
+The arms are conventional / adaptive / matched / memory-aware, 60 trials
+each.
+
+**Franka Hand** (efforts in N)
+
+| Measure | Conventional | Adaptive | Matched fixed | Memory-aware |
+|---|---:|---:|---:|---:|
+| Initial effort | 20 (all) | 20 (all) | 20 (all) | 20 (all) |
+| Target holding effort | 20 | 30 (all) | 30 (all) | 30 (all) |
+| Final effort limit | 20 | 30 (all) | 30 (all) | 30 (all) |
+| Adjustments (trials adjusted) | 0 | 60 (60) | 60 (60) | 60 (60) |
+| Escalated (final > initial) | 0 | 60 | 60 | 60 |
+| Retained | 55 | 59 | 60 | 60 |
+| Physical failures | 5 (4 lost during load, 1 excessive displacement) | 1 (excessive displacement) | 0 | 0 |
+| Invalid evaluations | 0 | 0 | 0 | 0 |
+| Duration, mean / median s | 2.64 / 2.64 | 3.48 / 3.50 | 3.47 / 3.48 | 3.48 / 3.49 |
+| Recovery required | 0 | 0 | 0 | 0 |
+| Memory recommendations / fallbacks | | | | 54 / 6 |
+
+**Robotiq 2F-85** (efforts in N·m)
+
+| Measure | Conventional | Adaptive | Matched fixed | Memory-aware |
+|---|---:|---:|---:|---:|
+| Initial effort | 2.5 (all) | 2.5 (all) | 2.5 (all) | 2.5 (59), 2.25 (1) |
+| Target holding effort | 2.5 | 3.5 (all) | 3.5 (all) | 3.5 (all) |
+| Final effort limit | 2.5 | 3.5 (59), 2.5 (1) | 3.5 (59), 2.5 (1) | 3.5 (58), 2.5 (2) |
+| Adjustments (trials adjusted) | 0 | 59 (59) | 60 (60) | 60 (59) |
+| Escalated (final > initial) | 0 | 59 | 59 | 58 |
+| Retained | 54 | 53 | 53 | 53 |
+| Physical failures (all excessive displacement) | 6 | 7 | 7 | 7 |
+| Invalid evaluations | 0 | 0 | 0 | 0 |
+| Duration, mean / median s | 2.80 / 2.79 | 2.87 / 2.88 | 2.90 / 2.89 | 2.88 / 2.90 |
+| Recovery required (`potential_loss`) | 0 | 2 | 1 | 2 |
+| Memory recommendations / fallbacks | | | | 52 / 8 |
+
+Retention 95 % Wilson intervals, of 60:
+
+- Franka: conventional [0.82, 0.96], adaptive [0.91, 1.00], matched and
+  memory-aware [0.94, 1.00].
+- Robotiq: conventional [0.80, 0.95], each adaptive arm [0.78, 0.94].
+
+**Paired, memory-aware against adaptive** (60 pairs each)
+
+| | Franka | Robotiq |
+|---|---:|---:|
+| Initial effort differs | 0 | 1 |
+| Target holding effort differs | 0 | 0 |
+| Final effort limit differs | 0 | 1 |
+| Mean final-effort difference | 0 N | −0.017 N·m |
+| Mean adjustment difference | 0 | +0.017 |
+| Mean duration difference | +0.0005 s | +0.011 s |
+| Retained by memory only / adaptive only | 1 / 0 | 0 / 0 |
+
+### 3.3 Where memory fell back
+
+| Gripper | Object | Fallbacks | Reason |
+|---|---|---:|---|
+| Franka | `cyl_s040_h060_m0050_f050` | 4 | insufficient evidence. All its sweeps are incomplete (C02). |
+| Franka | `cyl_s040_h060_m0250_f050` | 1 | insufficient evidence (its `down_2n5` sweep is incomplete) |
+| Franka | `box_s030_h050_m0300_f050` | 1 | conflicting negative evidence |
+| Robotiq | `cyl_s025_h060_m0050_f100` | 4 | insufficient evidence |
+| Robotiq | `sph_s040_h040_m0100_f080` | 4 | insufficient evidence |
+
+On Robotiq, the 8 fallbacks are exactly the two objects on which every
+adaptive arm loses retention. All 7 Robotiq physical failures of every
+adaptive arm, and all recovery cases, are on these objects. The history
+holds too few qualified successes there to support any recommendation.
+Memory therefore defers to the baseline precisely where a better decision
+would matter.
+
+### 3.4 The revised controller against the previous one
+
+`development.py --previous` compares the D06B memory arm with the 06A E1
+memory arm on the same 60 repetition-1 scenarios per gripper. It only
+reads E1. The two are separate executions, so this comparison is
+descriptive.
+
+| | Franka | Robotiq |
+|---|---:|---:|
+| Memory used, previous / revised | 59 / 54 | 52 / 52 |
+| Effort differs | 4 | 0 |
+| Retained, previous / revised | 60 / 60 | 53 / 53 |
+
+The four Franka differences are all on `cyl_s040_h060_m0050_f050`:
+
+| Load | E1 initial effort | D06B initial effort |
+|---|---:|---:|
+| `down_2n5` | 18 N | 20 N (fallback) |
+| `down_5n` | 18 N | 20 N (fallback) |
+| `down_10n` | 22 N | 20 N (fallback) |
+| `lateral_2n5` | 22 N | 20 N (fallback) |
+
+Every pair was retained in both runs. The revised controller therefore
+behaves differently from the previous one exactly where 06A found biased
+evidence. It does not differ elsewhere. At the controller level, the C06
+tests show it also behaves differently on hold, once a hold bound is
+enabled.
+
+## 4. Decision analysis (C08)
+
+**Does memory change initial effort?** Barely. It changed the initial
+effort in 1 of 120 D06B trials (Robotiq, 2.25 N·m). The evidence-quality
+rule removed the four Franka changes of E1 repetition 1. Every remaining
+Franka recommendation selects a 20 N tuple: once incomplete sweeps are
+excluded, the qualified history shows no effort that beats the baseline
+in context.
+
+**Does memory change holding effort?** No. The mechanism exists and is
+tested (sections 2 and 5 of the design), but selection 2.0.0 keeps the
+hold bound disabled. No existing evidence varies the holding effort under
+current software with recorded contexts (C03). Changing that requires the
+factorial experiment proposed in the design, section 3.4, which was not
+run.
+
+**Does it reduce unnecessary effort escalation?** No. Every adaptive arm
+escalates to the frozen holding effort in 58–60 of 60 trials, and memory
+does too. Only a memory-selected holding effort could change that, and it
+is disabled.
+
+**Does it improve retention?** No.
+
+- Franka: 60 against adaptive 59. The one discordant pair
+  (`box_s030_h050_m0300_f050`, `down_10n`) ran identical parameters in
+  both arms, since memory fell back there. In E1 repetition 1 the
+  adaptive arm retained all 60, so this is run-to-run variation.
+- Robotiq: 53 against 53, with no discordant pair.
+
+**Does it increase execution time?**
+
+- The mean paired difference is +0.0005 s (Franka) and +0.011 s
+  (Robotiq), within the spread of the arms (the matched arm, with no
+  memory, differs from adaptive by a similar amount).
+- The one Robotiq trial that memory changed made two adjustments instead
+  of one and finished 0.06 s faster than its adaptive pair.
+- Every adaptive arm takes about 0.85 s (Franka) and 0.07 s (Robotiq)
+  longer than conventional, because of the hold rule.
+
+**Does it introduce additional recovery problems?** No.
+
+- Memory-aware had 2 recovery cases, adaptive 2 and matched fixed 1. All
+  are Robotiq `potential_loss` terminations on
+  `sph_s040_h040_m0100_f080`, on differing loads.
+- In both memory-aware cases memory had fallen back. The trial ran the
+  frozen adaptive parameters, so these cases are not attributable to
+  memory.
+- Neither run had any gateway, release or communication problem.
+
+**Which gripper benefits?** Neither, measurably.
+
+- Robotiq is the only gripper on which memory still changes an effort.
+  The change was harmless but made no difference to the outcome.
+- Franka gains nothing from memory. Its only E1 deviations came from
+  biased evidence.
+
+**Which conditions still require fallback?**
+
+- Objects whose history is too thin or incomplete: Franka
+  `cyl_s040_h060_m0050_f050` (all sweeps incomplete), Robotiq
+  `cyl_s025_h060_m0050_f100` and `sph_s040_h040_m0100_f080` (too few
+  qualified successes).
+- Franka `box_s030_h050_m0300_f050` at `down_10n` (conflicting negative
+  evidence).
+- Every holding-effort decision: the bound is disabled for want of
+  evidence.
+
+The Robotiq objects that require fallback are the ones on which the
+adaptive controller fails. They are the conditions a memory would most
+need to help with.
+
+**Is the effect genuinely attributable to memory?**
+
+- The changes in effort decisions are attributable to memory: the
+  records give `effort_authority` per trial, and the paired arms differ
+  only by them.
+- The changes from 06A (four Franka changes removed, matched comparator
+  22 → 20 N) are attributable to the evidence-quality rule.
+- No outcome difference is attributable to memory. The only retention
+  discordance occurred with identical parameters, and recovery occurred
+  only where memory had fallen back.
+
+**Conclusion.** With qualified evidence, persistent experience does not
+improve the actual gripping decisions in these development scenarios.
+The 06A appearance of memory influence on Franka was produced by
+incomplete evidence. Memory now has the authority to set the holding
+effort, the variable that determines the final grip. It still lacks the
+evidence to exercise that authority.
