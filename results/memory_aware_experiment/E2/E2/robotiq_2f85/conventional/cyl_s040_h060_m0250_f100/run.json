@@ -1,0 +1,34 @@
+{
+  "benchmark": "adaptive-grasping-benchmark/1",
+  "policy": "conventional",
+  "comparator": "conventional-concurrent-load-comparator/1",
+  "description": {
+    "kind": "conventional",
+    "config_schema": "conventional-grasp-profiles/1",
+    "config_version": "0.3.0",
+    "config_status": "frozen",
+    "config_sha256": "75ba576bc44ecbea871866dbff607eb32eb46f94dca1983e360f3d773d49680c",
+    "adapts_within_trial": false,
+    "uses_memory": false
+  },
+  "scenario_set": "v2",
+  "support": "anchored",
+  "retention_rule": "evaluator-retention/2",
+  "load_delay_s": 0.2,
+  "load_segment_s": 0.05,
+  "trials": 12,
+  "problems": [],
+  "relaunches": 0,
+  "memory": null,
+  "matched": null,
+  "task_inputs": {
+    "version": "2.0.0",
+    "sha256": "20388373c3a29aa8580dfbd003efa25ff4e699ef28e0d88f29726d57883ff2f5"
+  },
+  "experiences": {
+    "database": "results/memory_aware_experiment/E2/E2/robotiq_2f85/conventional/cyl_s040_h060_m0250_f100/evaluation.sqlite",
+    "statuses": {
+      "inserted": 12
+    }
+  }
+}
