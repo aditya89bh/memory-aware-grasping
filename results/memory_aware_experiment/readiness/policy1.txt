@@ -1,0 +1,138 @@
+{
+ "history": "results/experience_collection/sim_supervised_v1/franka_hand/experience.sqlite",
+ "history_sha256": "bd0bae439196ff0b850ea936563746dd7019dc3a28eb5a40b8aef22b132abcf5",
+ "gripper": "franka_hand",
+ "policy": "memory-eligibility/1",
+ "selection": {
+  "schema": "memory-selection-config/1",
+  "version": "1.0.0",
+  "status": "provisionally_frozen",
+  "sha256": "cd1e70bdd7c68ad81d3e787adb2f07a56f16c5867d4cc21866ab67b5c830e3fe"
+ },
+ "queries": 60,
+ "retrieving_eligible": 0,
+ "recommending": 0,
+ "falling_back": 60,
+ "differing_from_frozen": 0,
+ "shares": {
+  "retrieving_eligible": 0.0,
+  "recommending": 0.0,
+  "falling_back": 1.0,
+  "differing_from_frozen": 0.0
+ },
+ "recommended_efforts": {},
+ "fallback_reasons": {
+  "insufficient evidence": 60
+ },
+ "similarity_top_k": {
+  "n": 300,
+  "min": 0.75,
+  "median": 0.9500000000000001,
+  "max": 0.9500000000000001,
+  "mean": 0.9223333333333334
+ },
+ "coverage_top_k": {
+  "n": 300,
+  "min": 0.75,
+  "median": 0.9500000000000001,
+  "max": 0.9500000000000001,
+  "mean": 0.9233333333333333
+ },
+ "best_similarity": {
+  "n": 60,
+  "min": 0.75,
+  "median": 0.9500000000000001,
+  "max": 0.9500000000000001,
+  "mean": 0.9233333333333335
+ },
+ "eligibility_roles": {
+  "rejected": 300
+ },
+ "rejection_reasons": {
+  "no confirmed outcome (unknown)": 296,
+  "indirect evidence only (advisory)": 4
+ },
+ "by_category": {
+  "large": {
+   "queries": 4,
+   "recommending": 0
+  },
+  "medium": {
+   "queries": 16,
+   "recommending": 0
+  },
+  "small": {
+   "queries": 40,
+   "recommending": 0
+  }
+ }
+}
+{
+ "history": "results/experience_collection/sim_supervised_v1/robotiq_2f85/experience.sqlite",
+ "history_sha256": "96e0fff4f5f4439d098fcdbfa667109d58fc22d021d76fa00e382acf7cdd5b30",
+ "gripper": "robotiq_2f85",
+ "policy": "memory-eligibility/1",
+ "selection": {
+  "schema": "memory-selection-config/1",
+  "version": "1.0.0",
+  "status": "provisionally_frozen",
+  "sha256": "cd1e70bdd7c68ad81d3e787adb2f07a56f16c5867d4cc21866ab67b5c830e3fe"
+ },
+ "queries": 60,
+ "retrieving_eligible": 0,
+ "recommending": 0,
+ "falling_back": 60,
+ "differing_from_frozen": 0,
+ "shares": {
+  "retrieving_eligible": 0.0,
+  "recommending": 0.0,
+  "falling_back": 1.0,
+  "differing_from_frozen": 0.0
+ },
+ "recommended_efforts": {},
+ "fallback_reasons": {
+  "insufficient evidence": 60
+ },
+ "similarity_top_k": {
+  "n": 300,
+  "min": 0.75,
+  "median": 0.9500000000000001,
+  "max": 0.9500000000000001,
+  "mean": 0.9233333333333333
+ },
+ "coverage_top_k": {
+  "n": 300,
+  "min": 0.75,
+  "median": 0.9500000000000001,
+  "max": 0.9500000000000001,
+  "mean": 0.9233333333333333
+ },
+ "best_similarity": {
+  "n": 60,
+  "min": 0.75,
+  "median": 0.9500000000000001,
+  "max": 0.9500000000000001,
+  "mean": 0.9233333333333335
+ },
+ "eligibility_roles": {
+  "rejected": 300
+ },
+ "rejection_reasons": {
+  "no confirmed outcome (unknown)": 276,
+  "indirect evidence only (advisory)": 24
+ },
+ "by_category": {
+  "large": {
+   "queries": 4,
+   "recommending": 0
+  },
+  "medium": {
+   "queries": 16,
+   "recommending": 0
+  },
+  "small": {
+   "queries": 40,
+   "recommending": 0
+  }
+ }
+}
