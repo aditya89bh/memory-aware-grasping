@@ -124,6 +124,7 @@ from grasping_control.memory import matched
 from grasping_control.memory.advisor import MemoryAdvisor
 from grasping_control.memory.context import ContextSource, ContextValue
 from grasping_control.memory.eligibility_policy import EligibilityPolicy, load_eligibility_policy
+from grasping_control.memory.evidence_quality import EvidenceQualityIndex
 from grasping_control.memory.freeze import FrozenHistory, open_frozen
 from grasping_control.memory.recording import ExperienceRecorder
 from grasping_control.memory.selection_config import load_selection_config, SelectionConfig
@@ -593,10 +594,14 @@ def run(
         raise SystemExit('only the memory-aware and matched policies take an eligibility policy')
     if policy == MATCHED:
         assert history is not None
+        quality = None
         if eligibility_policy is not None:
-            load_eligibility_policy(eligibility_policy)  # refuse a malformed policy
+            # refuse a malformed policy; count its evidence as the memory arm does
+            quality = load_eligibility_policy(eligibility_policy).quality
             files.append(eligibility_policy)
-        choice = matched_choice(history, config_path, supervised=eligibility_policy is not None)
+        choice = matched_choice(
+            history, config_path, supervised=eligibility_policy is not None, quality=quality
+        )
         (output / 'matched_choice.json').write_text(
             json.dumps(choice.to_record(), indent=2) + '\n', encoding='utf-8'
         )
@@ -712,13 +717,17 @@ def _comparator(policy: str) -> str:
 
 
 def matched_choice(
-    history: Path, config_path: Path, supervised: bool = False
+    history: Path,
+    config_path: Path,
+    supervised: bool = False,
+    quality: EvidenceQualityIndex | None = None,
 ) -> matched.MatchedChoice:
     """
     Choose the matched comparator's effort once, from the frozen history.
 
     ``supervised``: count successes as the memory-aware arm does under
-    memory-eligibility/2+sim-supervised (05F C15).
+    memory-eligibility/2+sim-supervised (05F C15); ``quality``: and only
+    qualified trials, as under memory-eligibility/3+evidence-quality (06B).
     """
     gripper = _history_gripper(history)
     collection = load_collection_config()
@@ -735,6 +744,7 @@ def matched_choice(
             grid.unit,
             view.sha256,
             supervised=supervised,
+            quality=quality,
         )
 
 

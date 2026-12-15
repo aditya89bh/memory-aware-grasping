@@ -33,7 +33,10 @@ Design (protocol sections 2 and 5):
 - Conditions: E1 = development split, repetitions 1 and 2 (120 scenarios
   per gripper); E2 = validation split, once (96 per gripper). Repetition 0
   is the history's and is never an evaluation trial; the reserved split
-  is never run.
+  is never run. D06B (06B C07) = development split, repetition 1 (60 per
+  gripper): the development experiment of the revised memory-aware
+  controller, run with ``--memory-config`` (selection 2.0.0) and the
+  evidence-quality policy; not a comparative evaluation.
 - Launch groups: one gripper and object. In every group the four policies
   run, **each in its own launch**, on the same scenarios (object,
   placement, offset, load) in the same order, in the declared policy
@@ -85,6 +88,7 @@ import json
 from pathlib import Path
 import sys
 from types import ModuleType
+from typing import Any
 
 from grasping_control.memory.freeze import file_sha256, verify
 from grasping_simulation.experimental_scenarios import load_scenarios, Scenario, V2_FILE
@@ -99,6 +103,7 @@ HISTORY_POLICIES = ('adaptive_matched_fixed', 'memory_aware')
 CONDITIONS: Mapping[str, tuple[str, tuple[int, ...] | None]] = {
     'E1': ('development', (1, 2)),
     'E2': ('validation', None),
+    'D06B': ('development', (1,)),
 }
 GRIPPERS = ('franka_hand', 'robotiq_2f85')
 TASK_INPUTS = REPOSITORY / 'benchmarks' / 'experience_collection' / 'task_inputs_v1.yaml'
@@ -205,6 +210,7 @@ def run(
     eligibility_policy: Path | None = None,
     frozen_inputs: Path | None = None,
     task_inputs: Path = TASK_INPUTS,
+    memory_config: Path | None = None,
 ) -> dict[str, object]:
     """
     Run every launch group: the four policies, each in its own launch.
@@ -217,13 +223,25 @@ def run(
     trial and again after the last, and the run is refused on any
     difference. ``task_inputs`` (06A) is the declared task-inputs file of
     the condition (version 2.0.0 for E2, which adds the validation
-    objects); with a manifest it must be the frozen one.
+    objects); with a manifest it must be the frozen one. ``memory_config``
+    (06B) is the memory-aware arm's selection configuration (None: 1.0.0);
+    with a manifest it must be a frozen one.
     """
+    if condition == 'D06B' and (memory_config is None or eligibility_policy is None):
+        raise SystemExit(
+            'D06B runs the revised arm: give --memory-config and --eligibility-policy'
+        )
     bench = _benchmark()
     inputs = None
     if frozen_inputs is not None:
         inputs = _manifest().check(
-            frozen_inputs, history, gripper, eligibility_policy, task_inputs, condition
+            frozen_inputs,
+            history,
+            gripper,
+            eligibility_policy,
+            task_inputs,
+            condition,
+            memory_config,
         )
     manifest = verify(history)
     if bench._history_gripper(history) != gripper:
@@ -232,7 +250,10 @@ def run(
     # Once, before any trial; under the supervised policy, successes are
     # counted as the memory-aware arm counts them (05F C15).
     supervised = eligibility_policy is not None
-    choice = bench.matched_choice(history, config, supervised).to_record()
+    quality = None
+    if eligibility_policy is not None:
+        quality = _policy(eligibility_policy).quality  # the matched arm counts as memory does
+    choice = bench.matched_choice(history, config, supervised, quality).to_record()
     base = output / condition / gripper
     base.mkdir(parents=True, exist_ok=True)
     (base / 'matched_choice.json').write_text(json.dumps(choice, indent=2) + '\n')
@@ -245,6 +266,7 @@ def run(
         'policy_order': list(POLICY_ORDER),
         'history': {'path': str(history), 'sha256': manifest['sha256']},
         'eligibility_policy': None if eligibility_policy is None else str(eligibility_policy),
+        'memory_config': None if memory_config is None else str(memory_config),
         'task_inputs': {'path': str(task_inputs), 'sha256': file_sha256(task_inputs)},
         'experiment_manifest': None
         if frozen_inputs is None
@@ -267,6 +289,7 @@ def run(
                 history=history if reads else None,
                 inputs_path=task_inputs,
                 eligibility_policy=eligibility_policy if reads else None,
+                memory_config=memory_config if policy == 'memory_aware' else None,
             )
             if policy == 'adaptive_matched_fixed' and summary['matched'] != choice:
                 raise SystemExit('the matched choice changed during the run')
@@ -286,10 +309,22 @@ def run(
     verify(history)
     if frozen_inputs is not None:
         _manifest().check(
-            frozen_inputs, history, gripper, eligibility_policy, task_inputs, condition
+            frozen_inputs,
+            history,
+            gripper,
+            eligibility_policy,
+            task_inputs,
+            condition,
+            memory_config,
         )
     (base / 'experiment.json').write_text(json.dumps(record, indent=2, default=str) + '\n')
     return record
+
+
+def _policy(path: Path) -> Any:  # noqa: ANN401 (an EligibilityPolicy)
+    from grasping_control.memory.eligibility_policy import load_eligibility_policy
+
+    return load_eligibility_policy(path)
 
 
 def _histories(entries: Sequence[str]) -> dict[str, Path]:
@@ -319,6 +354,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     running.add_argument('--eligibility-policy', type=Path, default=None)
     running.add_argument('--manifest', type=Path, default=None)
     running.add_argument('--task-inputs', type=Path, default=TASK_INPUTS)
+    running.add_argument('--memory-config', type=Path, default=None)
     args = parser.parse_args(argv)
     if args.command == 'plan':
         args.output.mkdir(parents=True, exist_ok=True)
@@ -353,6 +389,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         eligibility_policy=args.eligibility_policy,
         frozen_inputs=args.manifest,
         task_inputs=args.task_inputs,
+        memory_config=args.memory_config,
     )
     return 0
 

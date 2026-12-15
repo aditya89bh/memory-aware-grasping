@@ -76,6 +76,13 @@ CONFIGURATION: Mapping[str, Path] = {
     'labelling_code': Path('benchmarks/experience_collection/labelling.py'),
     'collection_code': Path('benchmarks/experience_collection/collect.py'),
 }
+# 06B (development experiment D06B): the revised memory-aware arm's inputs,
+# added to a manifest created with ``--development-06b``.
+DEVELOPMENT_06B: Mapping[str, Path] = {
+    'memory_selection_config': CONTROL_CONFIG / 'memory_selection_v2.yaml',
+    'eligibility_policy': CONTROL_CONFIG / 'memory_eligibility_evidence_quality.yaml',
+    'evidence_quality_index': CONTROL_CONFIG / 'memory_evidence_quality_sim_supervised_v1.json',
+}
 RAW_RECORDS = (
     'application.jsonl.gz',
     'evaluation_v2.jsonl',
@@ -130,6 +137,7 @@ def create(
     clock: Callable[[], float] = time.time,
     task_inputs: Path = CONFIGURATION['task_inputs'],
     conditions: Sequence[str] = ('E1', 'E2'),
+    development_06b: bool = False,
 ) -> dict[str, Any]:
     """
     Return the manifest of the frozen inputs; refuse a modified tree.
@@ -143,6 +151,8 @@ def create(
     commit = _git(repository, 'rev-parse', 'HEAD')
     configuration = {**CONFIGURATION, 'task_inputs': task_inputs}
     files = [_entry(repository, role, path) for role, path in configuration.items()]
+    if development_06b:
+        files += [_entry(repository, role, path) for role, path in DEVELOPMENT_06B.items()]
     histories: dict[str, object] = {}
     for gripper in GRIPPERS:
         directory = collection / gripper
@@ -245,6 +255,7 @@ def check(
     eligibility_policy: Path | None,
     task_inputs: Path | None = None,
     condition: str | None = None,
+    memory_config: Path | None = None,
 ) -> str:
     """Refuse an experiment run that would read anything but the frozen inputs."""
     found = problems(manifest_path, REPOSITORY)
@@ -265,6 +276,12 @@ def check(
         policies = {e['sha256'] for e in manifest['files'] if e['role'] == 'eligibility_policy'}
         if file_sha256(eligibility_policy) not in policies:
             found.append(f'{eligibility_policy} is not the frozen eligibility policy')
+    if memory_config is not None:
+        configs = {
+            e['sha256'] for e in manifest['files'] if e['role'] == 'memory_selection_config'
+        }
+        if file_sha256(memory_config) not in configs:
+            found.append(f'{memory_config} is not a frozen memory selection configuration')
     if found:
         raise SystemExit('the frozen experiment inputs do not verify:\n  ' + '\n  '.join(found))
     return str(manifest['content_sha256'])
@@ -278,12 +295,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     creating.add_argument('--output', type=Path, required=True)
     creating.add_argument('--task-inputs', type=Path, default=CONFIGURATION['task_inputs'])
     creating.add_argument('--condition', action='append', default=None)
+    creating.add_argument('--development-06b', action='store_true')
     verifying = commands.add_parser('verify')
     verifying.add_argument('--manifest', type=Path, required=True)
     args = parser.parse_args(argv)
     if args.command == 'create':
         manifest = create(
-            task_inputs=args.task_inputs, conditions=tuple(args.condition or ('E1', 'E2'))
+            task_inputs=args.task_inputs,
+            conditions=tuple(args.condition or ('E1', 'E2')),
+            development_06b=args.development_06b,
         )
         write(manifest, args.output)
         print(json.dumps({'manifest': str(args.output), 'sha256': manifest['content_sha256']}))

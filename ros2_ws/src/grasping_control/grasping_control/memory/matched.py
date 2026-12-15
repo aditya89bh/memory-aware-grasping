@@ -45,6 +45,13 @@ offline supervisory label of success (criterion v2). The rule, the
 denominator and the tie-break are unchanged; the record names the evidence
 and keeps confirmed and supervised successes apart.
 
+With an evidence-quality index (06B C07; ``evidence_quality``,
+``evidence-quality/1``), only qualified trials count, in the numerator and
+the denominator alike: a trial whose own label is invalid or whose
+five-effort sweep is incomplete is set apart (``unqualified_trials``), as
+the memory-aware arm sets it apart under
+memory-eligibility/3+evidence-quality. Nothing else changes.
+
 Trials at an effort off the grid are not candidates and are counted
 apart. With no history trial at all, every share is 0 and the tie rule
 selects the baseline.
@@ -57,6 +64,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from grasping_control.memory.confirmation import Confirmation
+from grasping_control.memory.evidence_quality import EvidenceQualityIndex
 from grasping_control.memory.experience import Experience
 from grasping_control.memory.history import HistorySource
 from grasping_control.memory.outcome import EvidenceClass, resolve
@@ -67,6 +75,10 @@ COMPARATOR = 'adaptive-matched-fixed-comparator/1'
 TIE = 1e-12
 CONFIRMED_EVIDENCE = 'confirmed'
 SUPERVISED_EVIDENCE = 'confirmed or simulation-supervised (memory-eligibility/2+sim-supervised)'
+QUALIFIED_EVIDENCE = (
+    'confirmed or simulation-supervised, qualified trials only '
+    '(memory-eligibility/3+evidence-quality)'
+)
 
 
 @dataclass(frozen=True)
@@ -98,6 +110,7 @@ class MatchedChoice:
     history_sha256: str = ''
     comparator: str = COMPARATOR
     evidence: str = CONFIRMED_EVIDENCE
+    unqualified_trials: int = 0  # set apart by the evidence-quality rule, if applied
 
     def to_record(self) -> dict[str, object]:
         """Return the JSON-compatible record of the choice."""
@@ -111,6 +124,11 @@ class MatchedChoice:
             'effort': self.effort,
             'history_sha256': self.history_sha256,
             'off_grid_trials': self.off_grid_trials,
+            **(
+                {'unqualified_trials': self.unqualified_trials}
+                if self.evidence == QUALIFIED_EVIDENCE
+                else {}
+            ),
             'candidates': [
                 {
                     'effort': c.effort,
@@ -140,13 +158,17 @@ def choose(
     unit: str,
     history_sha256: str = '',
     labels: Sequence[SupervisoryLabel] | None = None,
+    quality: EvidenceQualityIndex | None = None,
 ) -> MatchedChoice:
     """
     Return the matched initial effort for ``gripper`` from a history.
 
     With ``labels`` (the history's supervisory labels), successes are counted
-    under the simulation-supervised evidence (module docstring).
+    under the simulation-supervised evidence; with ``quality`` as well, only
+    qualified trials count (module docstring).
     """
+    if quality is not None and labels is None:
+        raise ValueError('the evidence-quality rule applies to the supervised evidence')
     if not grid:
         raise ValueError('no candidate values')
     by_trial: dict[str, list[Confirmation]] = defaultdict(list)
@@ -156,9 +178,12 @@ def choose(
     successes = dict.fromkeys(grid, 0)
     supervised = dict.fromkeys(grid, 0)
     by_experience = {label.experience_id: label for label in labels or ()}
-    off_grid = 0
+    off_grid = unqualified = 0
     for experience in experiences:
         if experience.hardware.gripper_id != gripper:
+            continue
+        if quality is not None and not quality.qualify(experience.experience_id).qualified:
+            unqualified += 1
             continue
         effort = experience.initial_parameters.effort
         value = next((g for g in grid if effort is not None and abs(g - effort) <= 1e-9), None)
@@ -191,7 +216,14 @@ def choose(
         candidates,
         off_grid,
         history_sha256,
-        evidence=CONFIRMED_EVIDENCE if labels is None else SUPERVISED_EVIDENCE,
+        evidence=(
+            CONFIRMED_EVIDENCE
+            if labels is None
+            else SUPERVISED_EVIDENCE
+            if quality is None
+            else QUALIFIED_EVIDENCE
+        ),
+        unqualified_trials=unqualified,
     )
 
 
@@ -203,6 +235,7 @@ def choose_from_history(
     unit: str,
     history_sha256: str = '',
     supervised: bool = False,
+    quality: EvidenceQualityIndex | None = None,
 ) -> MatchedChoice:
     """Return the matched choice from every experience and confirmation a history holds."""
     found = [e for e, _ in history.find_as_of(ExperienceFilter(gripper_id=gripper), float('inf'))]
@@ -213,4 +246,6 @@ def choose_from_history(
         if reader is None:
             raise ValueError('a supervised choice needs a history with supervisory labels')
         labels = [stored.label for stored in reader()]
-    return choose(found, confirmations, gripper, grid, baseline, unit, history_sha256, labels)
+    return choose(
+        found, confirmations, gripper, grid, baseline, unit, history_sha256, labels, quality
+    )

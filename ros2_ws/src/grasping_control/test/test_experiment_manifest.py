@@ -224,3 +224,34 @@ def test_a_condition_manifest_serves_only_its_conditions_and_task_inputs(
     version_1 = repository / manifest.CONFIGURATION['task_inputs']
     with pytest.raises(SystemExit, match='not the frozen task inputs'):
         manifest.check(output, franka, 'franka_hand', policy, version_1, 'E2')
+
+
+def test_a_06b_manifest_pins_the_revised_memory_inputs(
+    repository: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for path in manifest.DEVELOPMENT_06B.values():
+        (repository / path).write_text(f'{path.name}: 2\n')
+    _commit(repository, '06B inputs')
+    data = manifest.create(
+        repository, clock=lambda: 2.0e9, conditions=('D06B',), development_06b=True
+    )
+    roles = {e['role'] for e in data['files']}
+    assert set(manifest.DEVELOPMENT_06B) <= roles
+    output = repository / 'frozen_D06B' / 'experiment_manifest.json'
+    manifest.write(data, output)
+    monkeypatch.setattr(manifest, 'REPOSITORY', repository)
+    franka = repository / manifest.COLLECTION / 'franka_hand' / 'experience.sqlite'
+    revised = repository / manifest.DEVELOPMENT_06B['eligibility_policy']
+    selection = repository / manifest.DEVELOPMENT_06B['memory_selection_config']
+    task_inputs = repository / manifest.CONFIGURATION['task_inputs']
+    args = (output, franka, 'franka_hand', revised, task_inputs, 'D06B')
+    manifest.check(*args, selection)
+    other = repository / 'other_selection.yaml'
+    other.write_text('other\n')
+    with pytest.raises(SystemExit, match='not a frozen memory selection configuration'):
+        manifest.check(*args, other)
+
+
+def test_d06b_runs_only_the_revised_memory_arm(tmp_path: Path) -> None:
+    with pytest.raises(SystemExit, match='give --memory-config and --eligibility-policy'):
+        experiment.run('D06B', 'franka_hand', tmp_path / 'h.sqlite', tmp_path / 'out', [], False)

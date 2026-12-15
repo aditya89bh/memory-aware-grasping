@@ -27,6 +27,7 @@ from pathlib import Path
 
 from grasping_control.memory import matched
 from grasping_control.memory.confirmation import Confirmation
+from grasping_control.memory.evidence_quality import EvidenceQualityIndex, load_evidence_quality
 from grasping_control.memory.experience import Experience
 from memory_fixtures import confirmed, FAILURE, SUCCESS, supervisory, trial
 import pytest
@@ -189,3 +190,49 @@ def test_a_confirmed_outcome_outweighs_a_label() -> None:
     )
     assert choice.effort == BASELINE
     assert all(c.supervised_successes == 0 for c in choice.candidates)
+
+
+# Qualified evidence only (06B C07) ---------------------------------------------
+
+
+def test_incomplete_sweeps_do_not_move_the_matched_choice(tmp_path: Path) -> None:
+    """A sweep with stored evidence missing counts neither as success nor as trial."""
+    from test_evidence_quality import _index, _sweep
+
+    statuses = {
+        'complete_24': ['failure', 'failure', 'failure', 'failure', 'success'],
+        'complete_18': ['failure', 'success', 'failure', 'failure', 'failure'],
+        'incomplete_24': ['not_stored'] * 4 + ['success'],
+    }
+    sweeps = [_sweep(100 * (n + 1), s, GRID) for n, s in enumerate(statuses.values())]
+    classes = {'success': 'retained', 'failure': 'lost_during_load'}
+    experiences = [e for sweep in sweeps for e, _ in sweep if e is not None]
+    labels = [
+        supervisory(e, classes[status]) for sweep in sweeps for e, status in sweep if e is not None
+    ]
+    path = tmp_path / 'quality.json'
+    quality = load_evidence_quality(path, _index(path, sweeps))
+
+    def choose(index: EvidenceQualityIndex | None) -> matched.MatchedChoice:
+        return matched.choose(
+            experiences, [], 'franka_hand', GRID, BASELINE, 'N', labels=labels, quality=index
+        )
+
+    unqualified = choose(None)
+    assert unqualified.effort == 24.0  # 2/3 at 24 N outweighs 1/2 at 18 N
+    qualified = choose(quality)
+    shares = {c.effort: (c.supervised_successes, c.trials) for c in qualified.candidates}
+    assert shares[24.0] == (1, 2) and shares[18.0] == (1, 2)
+    assert qualified.effort == 18.0 and qualified.unqualified_trials == 1
+    record = qualified.to_record()
+    assert record['evidence'] == matched.QUALIFIED_EVIDENCE and record['unqualified_trials'] == 1
+    assert 'unqualified_trials' not in unqualified.to_record()
+
+
+def test_the_quality_rule_needs_supervisory_labels(tmp_path: Path) -> None:
+    from test_evidence_quality import _index
+
+    path = tmp_path / 'quality.json'
+    quality = load_evidence_quality(path, _index(path, []))
+    with pytest.raises(ValueError, match='supervised evidence'):
+        matched.choose([], [], 'franka_hand', GRID, BASELINE, 'N', quality=quality)
