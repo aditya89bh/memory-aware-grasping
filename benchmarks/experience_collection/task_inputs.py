@@ -43,6 +43,20 @@ Where the declarations come from (the task's knowledge, stated once):
 
     python benchmarks/experience_collection/task_inputs.py \
         --output benchmarks/experience_collection/task_inputs_v1.yaml
+
+**Version 2.0.0** (06A, for E2): the same declarations, by the same rules
+and from the same catalogue, for the development **and validation**
+objects. Every version 1.0.0 entry is carried over unchanged; the eight
+validation objects are added. Each object's ``provenance`` names where its
+declaration comes from (the catalogue it was taken from, the split it
+serves, the version that introduced it). These are externally supplied
+task information, given to the controller before the grasp, exactly as
+for the development objects: nothing is measured, nothing comes from the
+simulator at run time, and nothing is read from an evaluation. The
+reserved split is never declared.
+
+    python benchmarks/experience_collection/task_inputs.py --version 2 \
+        --output benchmarks/experience_collection/task_inputs_v2.yaml
 """
 
 from __future__ import annotations
@@ -57,13 +71,21 @@ import sys
 
 from grasping_control.application.selection import TaskContext
 from grasping_simulation import scenes
-from grasping_simulation.experimental_scenarios import load_scenarios, V2_FILE
+from grasping_simulation.experimental_scenarios import load_scenarios
+from grasping_simulation.experimental_scenarios import V2_FILE as V2_SCENARIOS
 from grasping_simulation.object_library import load_library
 import yaml
 
 SCHEMA = 'collection-task-inputs/1'
 HERE = Path(__file__).resolve().parent
 DEFAULT_FILE = HERE / 'task_inputs_v1.yaml'
+V2_FILE = HERE / 'task_inputs_v2.yaml'
+# version -> (version string, splits declared)
+VERSIONS: Mapping[int, tuple[str, tuple[str, ...]]] = {
+    1: ('1.0.0', ('development',)),
+    2: ('2.0.0', ('development', 'validation')),
+}
+INTRODUCED = {'development': '1.0.0', 'validation': '2.0.0'}
 # Category widths a task declares (benchmarks/ros_retention, the 03 profiles).
 SHAPES = {
     'cylinder': 'cylinder',
@@ -128,18 +150,43 @@ def environment_declaration(force_n: Sequence[float]) -> dict[str, object]:
     }
 
 
-def build() -> dict[str, object]:
-    """Return the task inputs of every development object and load of scenario set v2."""
-    scenarios = load_scenarios(V2_FILE).scenarios('development')
-    objects = sorted({s.object_name for s in scenarios})
-    loads = {s.load.name: s.load.force_n for s in scenarios}
+def object_provenance(name: str, split: str) -> dict[str, str]:
+    """Return where the declaration of object ``name`` comes from."""
+    catalogue = (
+        'shared objects (published dimensions and mass; no friction)'
+        if name in scenes.OBJECTS
+        else 'object library v1 (grasping_simulation/config/object_library.yaml)'
+    )
     return {
+        'catalogue': catalogue,
+        'split': split,
+        'introduced_in': INTRODUCED[split],
+        'kind': 'externally supplied task information, declared before the grasp',
+    }
+
+
+def build(version: int = 1) -> dict[str, object]:
+    """Return the task inputs of every object and load of the version's splits (scenarios v2)."""
+    number, splits = VERSIONS[version]
+    scenario_set = load_scenarios(V2_SCENARIOS)
+    split_of: dict[str, str] = {}
+    loads: dict[str, Sequence[float]] = {}
+    for split in splits:
+        for scenario in scenario_set.scenarios(split):
+            split_of.setdefault(scenario.object_name, split)
+            loads[scenario.load.name] = scenario.load.force_n
+    data: dict[str, object] = {
         'schema': SCHEMA,
-        'version': '1.0.0',
+        'version': number,
         'source': 'object catalogue (object library v1, shared objects) and the bench plan',
-        'objects': {name: object_declaration(name) for name in objects},
+        'objects': {name: object_declaration(name) for name in sorted(split_of)},
         'loads': {name: environment_declaration(force) for name, force in sorted(loads.items())},
     }
+    if version > 1:
+        data['provenance'] = {
+            name: object_provenance(name, split_of[name]) for name in sorted(split_of)
+        }
+    return data
 
 
 @dataclass(frozen=True)
@@ -194,6 +241,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     """Write the task inputs file."""
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     parser.add_argument('--output', type=Path, default=DEFAULT_FILE)
+    parser.add_argument('--version', type=int, choices=sorted(VERSIONS), default=1)
     args = parser.parse_args(argv)
     header = (
         '# Task inputs of the experience collection (05B C11), written by task_inputs.py\n'
@@ -201,7 +249,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         '# declared, estimated or unavailable, and why. Reviewed input: regenerate,\n'
         '# never hand-edit.\n'
     )
-    text = yaml.safe_dump(build(), sort_keys=True)
+    if args.version > 1:
+        header += (
+            '# Version 2.0.0 (06A): version 1.0.0 unchanged plus the validation objects,\n'
+            '# for E2; see provenance. The reserved split is never declared.\n'
+        )
+    text = yaml.safe_dump(build(args.version), sort_keys=True)
     args.output.write_text(header + text, encoding='utf-8')
     load_task_inputs(args.output)
     print(f'wrote {args.output}')

@@ -53,3 +53,7 @@ experiment = _load(
     'memory_aware_experiment',
     REPOSITORY / 'benchmarks' / 'memory_aware_experiment' / 'experiment.py',
 )
+task_inputs = _load(
+    'collection_task_inputs_offline',
+    REPOSITORY / 'benchmarks' / 'experience_collection' / 'task_inputs.py',
+)
