@@ -1,0 +1,11 @@
+#0 v2-franka_hand-box_s030_h050_m0080_f100-r0-down_5n-e24: effort 24, recorded inserted
+#1 v2-franka_hand-box_s030_h050_m0080_f100-r0-down_5n-e20: effort 20, recorded inserted
+#2 v2-franka_hand-box_s030_h050_m0080_f100-r0-down_5n-e18: effort 18, recorded inserted
+#3 v2-franka_hand-box_s030_h050_m0080_f100-r0-down_5n-e22: effort 22, recorded inserted
+#4 v2-franka_hand-box_s030_h050_m0080_f100-r0-down_5n-e16: effort 16, recorded inserted
+#5 v2-franka_hand-box_s030_h050_m0080_f100-r0-down_2n5-e16: effort 16, recorded inserted
+#6 v2-franka_hand-box_s030_h050_m0080_f100-r0-down_2n5-e20: effort 20, recorded inserted
+#7 v2-franka_hand-box_s030_h050_m0080_f100-r0-down_2n5-e22: effort 22, recorded inserted
+#8 v2-franka_hand-box_s030_h050_m0080_f100-r0-down_2n5-e24: effort 24, recorded inserted
+#9 v2-franka_hand-box_s030_h050_m0080_f100-r0-down_2n5-e18: effort 18, recorded inserted
+{"trials": 10, "already_recorded": 0, "recording_statuses": {"inserted": 10}, "problems": []}

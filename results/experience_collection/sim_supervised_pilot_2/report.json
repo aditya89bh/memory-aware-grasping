@@ -1,0 +1,143 @@
+{
+ "collection": {
+  "version": "1.0.0",
+  "mode": "simulation-supervised",
+  "sha256": "d7ffd5c5d9862182fa564ef7b6029efdfe6d4222bc241f92b141ea5deb97c131"
+ },
+ "grippers": {
+  "franka_hand": {
+   "gripper": "franka_hand",
+   "planned": 300,
+   "attempted": 10,
+   "recorded": 10,
+   "evaluated": 10,
+   "experiences": 10,
+   "replacements": [],
+   "run_problems": [],
+   "labelling": {
+    "labelled": 10
+   },
+   "rejections": {},
+   "application_outcomes": {
+    "unknown": 10
+   },
+   "supervisory_outcomes": {
+    "success": 10
+   },
+   "classifications": {
+    "retained": 10
+   },
+   "eligible_experiences": 10,
+   "by_category": {
+    "small": {
+     "success": 10
+    }
+   },
+   "by_condition": {
+    "down_2n5": {
+     "success": 5
+    },
+    "down_5n": {
+     "success": 5
+    }
+   },
+   "by_effort": {
+    "16": {
+     "success": 2
+    },
+    "18": {
+     "success": 2
+    },
+    "20": {
+     "success": 2
+    },
+    "22": {
+     "success": 2
+    },
+    "24": {
+     "success": 2
+    }
+   },
+   "checks": {
+    "sqlite_integrity": true,
+    "labels_verified": true,
+    "no_duplicate_records": true,
+    "only_planned_trials": true,
+    "one_audit_row_per_trial": true,
+    "every_experience_from_a_record": true,
+    "every_experience_audited": true,
+    "labels_name_stored_experiences": true,
+    "one_label_per_experience": true,
+    "no_evaluator_keys_stored": true,
+    "application_outcomes_unchanged": true
+   }
+  },
+  "robotiq_2f85": {
+   "gripper": "robotiq_2f85",
+   "planned": 300,
+   "attempted": 10,
+   "recorded": 10,
+   "evaluated": 10,
+   "experiences": 10,
+   "replacements": [],
+   "run_problems": [],
+   "labelling": {
+    "labelled": 10
+   },
+   "rejections": {},
+   "application_outcomes": {
+    "unknown": 10
+   },
+   "supervisory_outcomes": {
+    "success": 10
+   },
+   "classifications": {
+    "retained": 10
+   },
+   "eligible_experiences": 10,
+   "by_category": {
+    "small": {
+     "success": 10
+    }
+   },
+   "by_condition": {
+    "down_2n5": {
+     "success": 5
+    },
+    "down_5n": {
+     "success": 5
+    }
+   },
+   "by_effort": {
+    "2": {
+     "success": 2
+    },
+    "2.25": {
+     "success": 2
+    },
+    "2.5": {
+     "success": 2
+    },
+    "2.75": {
+     "success": 2
+    },
+    "3": {
+     "success": 2
+    }
+   },
+   "checks": {
+    "sqlite_integrity": true,
+    "labels_verified": true,
+    "no_duplicate_records": true,
+    "only_planned_trials": true,
+    "one_audit_row_per_trial": true,
+    "every_experience_from_a_record": true,
+    "every_experience_audited": true,
+    "labels_name_stored_experiences": true,
+    "one_label_per_experience": true,
+    "no_evaluator_keys_stored": true,
+    "application_outcomes_unchanged": true
+   }
+  }
+ }
+}

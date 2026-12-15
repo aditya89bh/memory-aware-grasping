@@ -1,0 +1,105 @@
+{
+  "runner": "experience-collection-runner/1",
+  "gripper": "franka_hand",
+  "collection": {
+    "schema": "experience-collection-config/1",
+    "version": "1.0.0",
+    "status": "approved",
+    "sha256": "d7ffd5c5d9862182fa564ef7b6029efdfe6d4222bc241f92b141ea5deb97c131",
+    "configuration": "adaptive_controllers.yaml",
+    "configuration_version": "1.0.0",
+    "configuration_sha256": "fb8678f0ab15beb6400334c7063a1e15862e1541b36378dba96caeebf8dee6f9",
+    "scenario_set": "experimental_scenarios_v2.yaml",
+    "split": "development",
+    "repetitions": [
+      0
+    ],
+    "order_seed": 2026,
+    "grippers": {
+      "franka_hand": {
+        "unit": "N",
+        "quantity": "actuator_tendon_force_limit",
+        "baseline": 20.0,
+        "initial_efforts": [
+          16.0,
+          18.0,
+          20.0,
+          22.0,
+          24.0
+        ]
+      },
+      "robotiq_2f85": {
+        "unit": "N*m",
+        "quantity": "driver_torque_limit",
+        "baseline": 2.5,
+        "initial_efforts": [
+          2.0,
+          2.25,
+          2.5,
+          2.75,
+          3.0
+        ]
+      }
+    },
+    "expected_trials": 600,
+    "mode": "simulation-supervised",
+    "supervision": {
+      "process": "offline-supervision/1",
+      "label_schema": "offline-supervisory-label/1",
+      "label_source": "offline-mujoco-evaluator",
+      "criterion_version": "evaluator-retention/2"
+    },
+    "approval": {
+      "reference": "assignment 05E-05F, tasks C06 and C08",
+      "scope": "development split only; no validation or reserved scenarios"
+    }
+  },
+  "adaptive": {
+    "version": "1.0.0",
+    "sha256": "fb8678f0ab15beb6400334c7063a1e15862e1541b36378dba96caeebf8dee6f9"
+  },
+  "memory_selection": {
+    "version": "1.0.0",
+    "sha256": "cd1e70bdd7c68ad81d3e787adb2f07a56f16c5867d4cc21866ab67b5c830e3fe"
+  },
+  "task_inputs": {
+    "version": "1.0.0",
+    "sha256": "8629d5a831b2d61c3b29aad244f68bd5849fe0a9dd7424b0fcca0cede7f9598d"
+  },
+  "software": {
+    "commit": "b0c6212055bba100038e2ebba56b9ffa69ee60ed",
+    "tree_modified": false
+  },
+  "metadata": {
+    "git_commit": "b0c6212055bba100038e2ebba56b9ffa69ee60ed",
+    "python": "3.12.3",
+    "ros_distro": "jazzy",
+    "config_sha256": {
+      "/home/user/maga-mac/ros2_ws/src/grasping_simulation/config/experimental_scenarios_v2.yaml": "da5ca32f54264e1b6a7f32b19bbc407fdbaff16c84fb20ccc658d4bc6bb3237b",
+      "/home/user/maga-mac/ros2_ws/src/grasping_control/config/adaptive_controllers.yaml": "fb8678f0ab15beb6400334c7063a1e15862e1541b36378dba96caeebf8dee6f9",
+      "ros2_ws/src/grasping_control/config/experience_collection_sim_supervised.yaml": "d7ffd5c5d9862182fa564ef7b6029efdfe6d4222bc241f92b141ea5deb97c131",
+      "/home/user/maga-mac/benchmarks/experience_collection/task_inputs_v1.yaml": "8629d5a831b2d61c3b29aad244f68bd5849fe0a9dd7424b0fcca0cede7f9598d"
+    },
+    "seed": 2026,
+    "harness": "benchmarks/experience_collection/collect.py",
+    "runner": "experience-collection-runner/1",
+    "role": "application"
+  },
+  "planned_full": 300,
+  "trials": 10,
+  "already_recorded": 0,
+  "replacements": [],
+  "limited": true,
+  "bench_sensing": false,
+  "recording_statuses": {
+    "inserted": 10
+  },
+  "launches": [
+    {
+      "object": "box_s030_h050_m0080_f100",
+      "sensing_seed": null
+    }
+  ],
+  "problems": [],
+  "database": "results/experience_collection/sim_supervised_pilot_2/franka_hand/experience.sqlite"
+}
