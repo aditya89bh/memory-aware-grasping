@@ -41,7 +41,8 @@ candidate beams, ``closing_axis_sensors``):
 
 The bench samples every beam at 100 Hz through the sensor model
 (``HeadlessBench``: rays only). The candidate monitor
-(``closing-axis-retention/0.1``) gets only those observations, the task
+(``closing_axis.MONITOR_VERSION``, recorded in every summary: 0.1 for
+C08, then 0.2) gets only those observations, the task
 events and, as supplementary evidence, the aperture the application
 observes (Franka: the sum of the finger joints; Robotiq: the driver
 joint). For comparison ``bench-laser-retention/1`` (05B/05C) gets the two

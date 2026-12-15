@@ -82,10 +82,24 @@ closed by more than ``joint_closure_m`` after support removal (the fingers
 closing on nothing) while the lasers report the object within tolerance.
 They never confirm and never fail a trial.
 
-**Rotation** is a diagnostic (``rotation``), never an input to the
-verdict: the tilt about the closing axis from the bottom pair,
+**Rotation** is a diagnostic (``rotation``), never failure evidence: the
+tilt about the closing axis from the bottom pair,
 ``atan((d_bottom - d_mirror) / (a_bottom - a_mirror))``, which assumes a
-flat bottom face and is reported with that assumption.
+flat bottom face and is reported with that assumption. Since 0.2 (05D
+C09) the observed tilt only **widens** the single-surface estimates
+(vertical and free axis) by ``2 r sin(theta / 2)``, the largest movement
+of a surface point relative to the centre for ``r <= rotation_lever_m``:
+the first-order cancellation of the bottom pair does not hold at large
+angles (a 70 mm cylinder tilted 30 degrees: centre 4.2 mm, bound 6.5 mm in
+0.1). Widening can turn a success or a failure into ``unknown``, never
+the reverse. Rotations the bench does not observe (about the free and
+vertical axes) are not corrected: declared blind spots.
+
+**Obstruction** (0.2): the two references of a symmetric pair (the closing
+pair; the bottom beam and its mirror) must agree within
+``reference_asymmetry_m``; otherwise ``reference_asymmetric:<beam>`` and no
+success (an obstruction in one beam leaves the pair's bounds conservative,
+so its failure evidence is kept).
 """
 
 from __future__ import annotations
@@ -107,7 +121,7 @@ from grasping_control.experimental.outcome.criterion import (
 )
 from grasping_control.experimental.outcome.observation import SensorObservation
 
-MONITOR_VERSION = 'closing-axis-retention/0.1'
+MONITOR_VERSION = 'closing-axis-retention/0.2'
 AXES = ('vertical', 'free', 'closing')
 
 
@@ -123,6 +137,13 @@ class MonitorParameters:
     reference_max_sd_factor: float = 3.0
     bin_s: float = 0.01
     joint_closure_m: float = 0.005
+    # The bench envelope: every accepted object fits a sphere of this radius
+    # about its centre (development library: at most 46.1 mm, cylinder_d70).
+    rotation_lever_m: float = 0.050
+    # Largest difference between the two references of a symmetric pair that
+    # placement allows (pair: 2 x 1 mm placement error; bottom pair: 20 mm x
+    # tan 2 deg = 0.7 mm), with margin. A larger one is an obstruction.
+    reference_asymmetry_m: float = 0.006
     version: str = MONITOR_VERSION
 
     def __post_init__(self) -> None:
@@ -131,6 +152,8 @@ class MonitorParameters:
             raise ValueError('tolerance, max_gap and bin must be positive')
         if self.guard < 0 or self.persistence < 1 or self.joint_closure_m <= 0:
             raise ValueError('guard >= 0, persistence >= 1, joint_closure > 0 required')
+        if self.rotation_lever_m < 0 or self.reference_asymmetry_m <= 0:
+            raise ValueError('rotation_lever >= 0 and reference_asymmetry > 0 required')
 
     def reference_parameters(self) -> CriterionParameters:
         """Return the reference checks shared with bench-laser-retention/1."""
@@ -289,6 +312,11 @@ def assess(
         reasons.extend(f'{reason}:{name}' for reason in summary.reasons)
         if track is not None:
             tracks[name] = track
+    for first, second in (layout.bottom, *((layout.pair,) if layout.pair else ())):
+        if first in tracks and second in tracks:
+            difference = abs(tracks[first].reference - tracks[second].reference)
+            if difference > parameters.reference_asymmetry_m:
+                reasons.append(f'reference_asymmetric:{first}')
     return _decide(layout, tracks, tuple(summaries), reasons, events, parameters, joints)
 
 
@@ -389,11 +417,11 @@ def _decide(
             for name, value in latest.items()
             if value is not None and end - value.stamp <= parameters.max_gap_s
         }
-        intervals = _intervals(layout, usable, guard)
         tilt = _tilt(layout, usable)
+        intervals = _intervals(layout, usable, guard, _lever_error(tilt, parameters))
         if tilt is not None:
             rotation_bins += 1
-            rotation_max = max(rotation_max, abs(tilt))
+            rotation_max = max(rotation_max, abs(tilt[0]))
         for axis in AXES:
             interval = intervals.get(axis)
             if interval is None:
@@ -454,7 +482,7 @@ def _decide(
         and upper_max <= tolerance
         and not sensor_problems
         and not joint_record.get('inconsistent')
-        and not any(r.startswith('unexpected_sensor') for r in reasons)
+        and not any(r.startswith(('unexpected_sensor', 'reference_asymmetric')) for r in reasons)
         and len(tracks) == len(layout.required())
     ):
         return verdict(Outcome.SUCCESS, events.trial_end)
@@ -472,22 +500,38 @@ def _distance(lo: float, hi: float) -> float:
     return min(abs(lo), abs(hi))
 
 
+def _lever_error(tilt: tuple[float, float] | None, parameters: MonitorParameters) -> float:
+    """
+    Return how far the observed rotation can move a surface point relative to the centre.
+
+    A point at distance ``r <= rotation_lever_m`` from the centre moves by
+    ``2 r sin(theta / 2)`` relative to it under a rotation ``theta``; theta
+    is the observed tilt plus its guard band. The rotation only widens the
+    single-surface estimates (it is never failure evidence).
+    """
+    if tilt is None:
+        return 0.0
+    angle, sigma = tilt
+    theta = min(abs(angle) + parameters.guard * sigma, math.pi)
+    return 2.0 * parameters.rotation_lever_m * math.sin(theta / 2.0)
+
+
 def _intervals(
-    layout: BenchLayout, usable: Mapping[str, _Latest], guard: float
+    layout: BenchLayout, usable: Mapping[str, _Latest], guard: float, lever: float = 0.0
 ) -> dict[str, tuple[float, float]]:
     """Return the centre-displacement interval of every axis that is bounded now."""
     intervals: dict[str, tuple[float, float]] = {}
     first, second = layout.bottom
     if first in usable and second in usable:
         a, b = usable[first], usable[second]
-        margin = guard * max(a.sigma, b.sigma)
+        margin = guard * max(a.sigma, b.sigma) + lever
         intervals['vertical'] = (
             min(a.displacement, b.displacement) - margin,
             max(a.displacement, b.displacement) + margin,
         )
     if layout.side in usable:
         side = usable[layout.side]
-        margin = guard * side.sigma
+        margin = guard * side.sigma + lever
         intervals['free'] = (-side.displacement - margin, -side.displacement + margin)
     if layout.pair is not None:
         towards_minus, towards_plus = layout.pair
@@ -500,14 +544,16 @@ def _intervals(
     return intervals
 
 
-def _tilt(layout: BenchLayout, usable: Mapping[str, _Latest]) -> float | None:
-    """Return the tilt about the closing axis (rad) from the bottom pair, diagnostic only."""
+def _tilt(layout: BenchLayout, usable: Mapping[str, _Latest]) -> tuple[float, float] | None:
+    """Return the tilt about the closing axis and its sigma (rad) from the bottom pair."""
     first, second = layout.bottom
     if first not in usable or second not in usable:
         return None
     a_first, a_second = layout.bottom_offsets_m
     rise = usable[first].displacement - usable[second].displacement
-    return math.atan2(rise, a_first - a_second)
+    span = a_first - a_second
+    sigma = math.hypot(usable[first].sigma, usable[second].sigma) / abs(span)
+    return math.atan2(rise, span), sigma
 
 
 def _joints(

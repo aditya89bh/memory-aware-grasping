@@ -1,0 +1,305 @@
+{
+ "schema": "closing-axis-checks/1",
+ "suite": "faults",
+ "cases": 170,
+ "monitor": "closing-axis-retention/0.2",
+ "monitor_parameters_sha256": "74ad50e0f5b625ac7cea22754c1642cfb002278d755a0d796fd58350723857de",
+ "sensor_set": "closing-axis-bench/0.1",
+ "summary": {
+  "candidate": {
+   "all": {
+    "failure->failure": 61,
+    "failure->unknown": 6,
+    "success->success": 17,
+    "success->unknown": 86
+   },
+   "franka_hand": {
+    "failure->failure": 51,
+    "failure->unknown": 6,
+    "success->success": 17,
+    "success->unknown": 46
+   },
+   "franka_hand/load": {
+    "closing_+50n": {},
+    "free_tilt_0p2nm": {
+     "success->success": 5
+    },
+    "none": {},
+    "tilt_0p1nm": {
+     "failure->failure": 1,
+     "success->success": 2,
+     "success->unknown": 2
+    },
+    "tilt_0p2nm": {
+     "failure->failure": 1,
+     "failure->unknown": 1,
+     "success->success": 1,
+     "success->unknown": 2
+    },
+    "tilt_0p2nm_closing_30n": {
+     "failure->failure": 4,
+     "success->unknown": 1
+    },
+    "tilt_0p3nm": {
+     "failure->failure": 4,
+     "success->unknown": 1
+    },
+    "yaw_0p5nm": {
+     "failure->failure": 1,
+     "success->success": 4
+    }
+   },
+   "franka_hand/fault": {
+    "closing_low_neg": {
+     "failure->failure": 4,
+     "failure->unknown": 1,
+     "success->unknown": 5
+    },
+    "closing_low_pos": {
+     "failure->failure": 4,
+     "failure->unknown": 1,
+     "success->unknown": 5
+    },
+    "laser_bottom_mirror": {
+     "failure->failure": 5,
+     "success->unknown": 5
+    },
+    "mirror_missing": {
+     "failure->failure": 5,
+     "success->unknown": 5
+    },
+    "pair_beam_delayed_0p3s": {
+     "failure->failure": 5,
+     "success->unknown": 5
+    },
+    "pair_beam_frozen": {
+     "failure->failure": 4,
+     "failure->unknown": 1,
+     "success->success": 5
+    },
+    "pair_beam_missing": {
+     "failure->failure": 4,
+     "failure->unknown": 1,
+     "success->unknown": 5
+    },
+    "pair_beam_outage_0p3s": {
+     "failure->failure": 5,
+     "success->unknown": 5
+    },
+    "pair_calibration_mismatch": {
+     "failure->failure": 4,
+     "failure->unknown": 1,
+     "success->unknown": 5
+    }
+   },
+   "robotiq_2f85": {
+    "failure->failure": 10,
+    "success->unknown": 40
+   },
+   "robotiq_2f85/load": {
+    "closing_+50n": {},
+    "free_tilt_0p2nm": {
+     "failure->failure": 1,
+     "success->unknown": 4
+    },
+    "none": {},
+    "tilt_0p1nm": {
+     "failure->failure": 1,
+     "success->unknown": 4
+    },
+    "tilt_0p2nm": {
+     "failure->failure": 1,
+     "success->unknown": 4
+    },
+    "tilt_0p2nm_closing_30n": {
+     "failure->failure": 1,
+     "success->unknown": 4
+    },
+    "tilt_0p3nm": {
+     "failure->failure": 1,
+     "success->unknown": 4
+    },
+    "yaw_0p5nm": {
+     "failure->failure": 1,
+     "success->unknown": 4
+    }
+   },
+   "robotiq_2f85/fault": {
+    "closing_low_neg": {},
+    "closing_low_pos": {},
+    "laser_bottom_mirror": {
+     "failure->failure": 2,
+     "success->unknown": 8
+    },
+    "mirror_missing": {
+     "failure->failure": 2,
+     "success->unknown": 8
+    },
+    "pair_beam_delayed_0p3s": {},
+    "pair_beam_frozen": {},
+    "pair_beam_missing": {},
+    "pair_beam_outage_0p3s": {},
+    "pair_calibration_mismatch": {}
+   }
+  },
+  "bench_laser_retention_1": {
+   "all": {
+    "failure->failure": 58,
+    "failure->success": 9,
+    "success->failure": 2,
+    "success->success": 101
+   },
+   "franka_hand": {
+    "failure->failure": 48,
+    "failure->success": 9,
+    "success->failure": 2,
+    "success->success": 61
+   },
+   "franka_hand/load": {
+    "closing_+50n": {},
+    "free_tilt_0p2nm": {
+     "success->success": 5
+    },
+    "none": {},
+    "tilt_0p1nm": {
+     "failure->failure": 1,
+     "success->success": 4
+    },
+    "tilt_0p2nm": {
+     "failure->failure": 2,
+     "success->failure": 1,
+     "success->success": 2
+    },
+    "tilt_0p2nm_closing_30n": {
+     "failure->failure": 4,
+     "success->success": 1
+    },
+    "tilt_0p3nm": {
+     "failure->failure": 4,
+     "success->failure": 1
+    },
+    "yaw_0p5nm": {
+     "failure->failure": 1,
+     "success->success": 4
+    }
+   },
+   "franka_hand/fault": {
+    "closing_low_neg": {
+     "failure->failure": 4,
+     "failure->success": 1,
+     "success->success": 5
+    },
+    "closing_low_pos": {
+     "failure->failure": 4,
+     "failure->success": 1,
+     "success->success": 5
+    },
+    "laser_bottom_mirror": {
+     "failure->failure": 4,
+     "failure->success": 1,
+     "success->success": 5
+    },
+    "mirror_missing": {
+     "failure->failure": 4,
+     "failure->success": 1,
+     "success->success": 5
+    },
+    "pair_beam_delayed_0p3s": {
+     "failure->failure": 4,
+     "failure->success": 1,
+     "success->success": 5
+    },
+    "pair_beam_frozen": {
+     "failure->failure": 4,
+     "failure->success": 1,
+     "success->success": 5
+    },
+    "pair_beam_missing": {
+     "failure->failure": 4,
+     "failure->success": 1,
+     "success->success": 5
+    },
+    "pair_beam_outage_0p3s": {
+     "failure->failure": 4,
+     "failure->success": 1,
+     "success->success": 5
+    },
+    "pair_calibration_mismatch": {
+     "failure->failure": 4,
+     "failure->success": 1,
+     "success->success": 5
+    }
+   },
+   "robotiq_2f85": {
+    "failure->failure": 10,
+    "success->success": 40
+   },
+   "robotiq_2f85/load": {
+    "closing_+50n": {},
+    "free_tilt_0p2nm": {
+     "failure->failure": 1,
+     "success->success": 4
+    },
+    "none": {},
+    "tilt_0p1nm": {
+     "failure->failure": 1,
+     "success->success": 4
+    },
+    "tilt_0p2nm": {
+     "failure->failure": 1,
+     "success->success": 4
+    },
+    "tilt_0p2nm_closing_30n": {
+     "failure->failure": 1,
+     "success->success": 4
+    },
+    "tilt_0p3nm": {
+     "failure->failure": 1,
+     "success->success": 4
+    },
+    "yaw_0p5nm": {
+     "failure->failure": 1,
+     "success->success": 4
+    }
+   },
+   "robotiq_2f85/fault": {
+    "closing_low_neg": {},
+    "closing_low_pos": {},
+    "laser_bottom_mirror": {
+     "failure->failure": 2,
+     "success->success": 8
+    },
+    "mirror_missing": {
+     "failure->failure": 2,
+     "success->success": 8
+    },
+    "pair_beam_delayed_0p3s": {},
+    "pair_beam_frozen": {},
+    "pair_beam_missing": {},
+    "pair_beam_outage_0p3s": {},
+    "pair_calibration_mismatch": {}
+   }
+  },
+  "false_successes": {
+   "candidate": [],
+   "bench_laser_retention_1": [
+    "faults/franka_hand/box_s050_h050_m0080_f050/occluded_closing_low_pos/closing_+50n",
+    "faults/franka_hand/box_s050_h050_m0080_f050/occluded_closing_low_neg/closing_+50n",
+    "faults/franka_hand/box_s050_h050_m0080_f050/occluded_laser_bottom_mirror/closing_+50n",
+    "faults/franka_hand/box_s050_h050_m0080_f050/pair_beam_missing/closing_+50n",
+    "faults/franka_hand/box_s050_h050_m0080_f050/pair_beam_outage_0p3s/closing_+50n",
+    "faults/franka_hand/box_s050_h050_m0080_f050/pair_beam_delayed_0p3s/closing_+50n",
+    "faults/franka_hand/box_s050_h050_m0080_f050/pair_calibration_mismatch/closing_+50n",
+    "faults/franka_hand/box_s050_h050_m0080_f050/pair_beam_frozen/closing_+50n",
+    "faults/franka_hand/box_s050_h050_m0080_f050/mirror_missing/closing_+50n"
+   ]
+  },
+  "false_failures": {
+   "candidate": [],
+   "bench_laser_retention_1": [
+    "faults/franka_hand/cylinder_d70/tilt_0p2nm",
+    "faults/franka_hand/cylinder_d70/tilt_0p3nm"
+   ]
+  }
+ }
+}

@@ -638,3 +638,139 @@ Candidate monitor against v2:
 - Finger occlusion: on the Franka the plane is 3 mm below the fingers'
   lowest point at every opening (C06 test), so no trial had a finger in
   a pair beam. Occlusion by a foreign body is checked in section 7.
+
+## 7. Rotation and fault checks (C09)
+
+These checks were declared in `checks.py` (`fault_cases`), like section
+6, and use their own seeds (55000 onwards). There are 170 trials over
+five development objects per gripper (two boxes, a 40 mm cylinder, the
+70 mm cylinder and the sphere):
+
+- **rotation**:
+  - tilt about the closing axis at 0.1, 0.2 and 0.3 N·m, with a 5 N
+    down preload, as in 05C;
+  - tilt 0.2 N·m combined with closing 30 N;
+  - yaw 0.5 N·m;
+  - tilt about the free axis, 0.2 N·m;
+- **obstruction**: a 16 × 16 mm plate placed 60 mm along a candidate
+  beam, in its own body, from the start of the trial. This was done for
+  each candidate beam, with no load and with closing +50 N;
+- **offline observation faults**, each with no load and with closing
+  +50 N:
+  - one pair beam missing;
+  - a 0.3 s outage;
+  - delivery delayed 0.3 s beyond the decision;
+  - a calibration-version mismatch;
+  - a pair beam frozen at its reference value (conflicting readings);
+  - the mirror beam missing.
+
+The suite was first run with monitor 0.1 (`faults_monitor_0p1.jsonl`).
+Both suites were then re-run with 0.2 (`monitor_0p2/`). Every result is
+kept.
+
+### 7.1 Results with 0.1
+
+- **No false success.** Every missing, delayed, interrupted or
+  miscalibrated beam gave `unknown` when the object was held. It gave
+  `failure` or `unknown` when the object was pushed 17 to 27 mm.
+- **Frozen pair beam**: `success` when held (correct, because nothing
+  moved). It gave `unknown` or `failure` when pushed. A beam stuck at its
+  reference turns the closing interval into `[0, d]`, which can never
+  give a false success.
+- **Obstructed beam**: the same behaviour. The pair and the bottom pair
+  stay conservative with one beam blind, because the half-sum and
+  `[min, max]` widening absorb it. However, 0.1 **confirmed successes
+  from an obstructed beam** (5 of 5 for each of the three Franka beams,
+  with no load). These were true successes, but they rest on a foreign
+  surface, so they are inconsistent data.
+- **Rotation misled the estimate once, with a false failure.**
+  - `cylinder_d70` tilted 29 degrees (0.3 N·m), and its centre moved
+    4.2 mm.
+  - Both bottom points rose (+14.9 mm and +3.7 mm) and the side face
+    moved 6 mm, giving a lower bound of 6.5 mm.
+  - The bottom pair's `[min, max]` cancels rotation only to first order.
+    At large angles, both points move by `h (1/cos θ - 1)` in the same
+    direction, and the single side face moves by its height above the
+    centre times `sin θ`.
+  - `bench-laser-retention/1` also failed this trial, and the 0.2 N·m
+    trial at 20 degrees. This is the mechanism of 05C's four Franka tilt
+    false failures.
+- **Could rotation produce a false success?** Not observed here.
+  However, the same terms are of the same size as the tolerance and
+  could cancel a real displacement, so it cannot be excluded.
+
+### 7.2 Correction (monitor 0.2) and results
+
+Two changes were made. Both can only turn a verdict into `unknown`, and
+both were derived from geometry and the bench declaration, not fitted to
+these results:
+
+1. **Rotation widens the single-surface estimates.** The observed tilt
+   about the closing axis, plus its 3-sigma band, widens the vertical
+   and free intervals by `2 r sin(θ/2)`.
+   - This is the largest movement of a surface point relative to the
+     centre, for `r <= rotation_lever_m = 50 mm`.
+   - 50 mm is the bench envelope; the largest development object is
+     `cylinder_d70`, at 46.1 mm.
+   - Rotation stays out of the failure decision; it only adds
+     uncertainty.
+2. **Obstruction check.** The two references of each symmetric pair
+   must agree within 6 mm:
+   - for the closing pair, the difference is 2 × the 1 mm placement
+     error that v2 allows;
+   - for the bottom pair, it is 20 mm × tan 2°, or 0.7 mm;
+   - the rest is margin.
+
+   Otherwise the reason is `reference_asymmetric`, and the trial cannot
+   be a success. Failure evidence is kept, because the bounds stay
+   conservative.
+
+Results with 0.2 (the v2 label is offline, as before; the 20 Robotiq
+reference-invalid trials are not shown):
+
+| suite | gripper | v2 retained | v2 failure |
+|---|---|---|---|
+| observability | Franka | 73 success, 1 unknown | 75 failure, 1 unknown |
+| observability | Robotiq | 100 unknown | 30 failure |
+| faults | Franka | 17 success, 46 unknown | 51 failure, 6 unknown |
+| faults | Robotiq | 40 unknown | 10 failure |
+
+**No false success and no false failure in either suite.** Compared
+with 0.1:
+
+- **Obstructed beams**: all 15 held trials are now `unknown`
+  (`reference_asymmetric`).
+- **Rotation**:
+  - the 30-degree false failure is now `unknown`;
+  - retained trials with an observed tilt of 2.6 degrees or more are
+    `unknown` (5 of them; the 40 mm cylinder at 2.1 degrees reaches a
+    5.3 mm bound);
+  - one v2 failure with a large rotation (`box_s050`, 0.2 N·m, rotated
+    about 100 degrees, moved 12.3 mm) is now `unknown`.
+- **Combined loads**: one retained trial (2.3 mm of true displacement)
+  and the 6.9 mm `cylinder_d30` failure became `unknown`.
+- **Margin.** The tilt's own sensor noise (3σ, about 0.9 degrees) adds
+  about 0.8 mm to the vertical and free bounds of every trial. The
+  largest confirmed upper bound is now 4.86 mm, against a tolerance of
+  5 mm. This is a real loss of coverage, and it bears on G4 (section 8).
+- **Rotation diagnostic.** The bottom pair's tilt follows the offline
+  rotation for flat-bottomed objects (0.4 → 0.8, 7.0 → 7.7, 29.0 → 30.0
+  degrees). Its maximum absolute value carries the noise bias above. On
+  the sphere it reads noise only; a rotating sphere is harmless, because
+  its surface does not move relative to its centre.
+
+### 7.3 What remains unobservable or untested
+
+- **The Robotiq closing axis**: no success can be confirmed (section 5.6).
+- **Tilt about the free axis and yaw** are not observed, so they are not
+  corrected. They bias the pair's midpoint (Franka: 1.1 to 1.3 mm per 5
+  degrees, section 5.6) and the side beam. In these checks, the
+  free-axis torque of 0.2 N·m rotated the objects by at most 0.2
+  degrees, so this blind spot was **not exercised by physics**.
+- **The rotation correction depends on two assumptions**:
+  - the bench envelope (every object within 50 mm of its centre);
+  - a flat bottom face for the tilt reading. A curved bottom under the
+    two beams under-reports tilt, which is a residual risk for tilted
+    cylinders lying on their side; none are in the development set.
+- **Displacement between 2.3 and 6.9 mm** was not produced by physics in
+  either suite (section 6.3).

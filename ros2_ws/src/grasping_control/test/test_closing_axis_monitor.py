@@ -114,7 +114,8 @@ def test_steady_object_is_success() -> None:
     """Nothing moves: every axis bounded near zero."""
     result = closing_axis.assess(observations(), EVENTS, layout())
     assert result.outcome is Outcome.SUCCESS, result.reasons
-    assert result.max_upper_bound_m is not None and result.max_upper_bound_m < 0.001
+    # 0.2: the tilt's own noise (3 sigma, about 0.9 deg) widens vertical and free by 0.8 mm
+    assert result.max_upper_bound_m is not None and result.max_upper_bound_m < 0.002
 
 
 def test_without_a_pair_the_closing_axis_is_unobserved() -> None:
@@ -174,11 +175,53 @@ def test_rotation_is_not_a_failure() -> None:
 
 def test_small_rotation_is_a_success_with_the_diagnostic() -> None:
     """A small tilt keeps the bound within tolerance; it is reported, not judged."""
+    motions = {'laser_bottom': after(2.6, -0.0002), 'laser_bottom_mirror': after(2.6, 0.0002)}
+    result = closing_axis.assess(observations(motions), EVENTS, layout())
+    assert result.outcome is Outcome.SUCCESS, result.reasons
+    assert result.rotation['max_abs_deg'] == pytest.approx(1.15, abs=0.05)
+    assert 'rotation' in result.to_record()['diagnostic_only']  # type: ignore[operator]
+
+
+def test_rotation_widens_the_single_surface_estimates() -> None:
+    """A tilt of 11 degrees cannot be confirmed: surfaces move up to 2 r sin(theta/2)."""
     motions = {'laser_bottom': after(2.6, -0.002), 'laser_bottom_mirror': after(2.6, 0.002)}
     result = closing_axis.assess(observations(motions), EVENTS, layout())
-    assert result.outcome is Outcome.SUCCESS
-    assert result.rotation['max_abs_deg'] == pytest.approx(11.3, abs=0.5)
-    assert 'rotation' in result.to_record()['diagnostic_only']  # type: ignore[operator]
+    assert result.outcome is Outcome.UNKNOWN
+    assert 'bound_above_tolerance' in result.reasons
+    narrow = MonitorParameters(rotation_lever_m=0.0)
+    assert closing_axis.assess(observations(motions), EVENTS, layout(), narrow).outcome is (
+        Outcome.SUCCESS
+    )
+
+
+def test_large_rotation_is_not_a_failure() -> None:
+    """
+    05D C09: a 70 mm cylinder tilted 30 degrees, centre moved 4.2 mm.
+
+    Both bottom points rose (+14.9, +3.7 mm) and the side face moved 6 mm:
+    0.1 reported failure (lower bound 6.5 mm); the rotation now widens it.
+    """
+    motions = {
+        'laser_bottom': after(2.6, 0.0149),
+        'laser_bottom_mirror': after(2.6, 0.0037),
+        'laser_side': after(2.6, 0.0060),
+    }
+    result = closing_axis.assess(observations(motions), EVENTS, layout())
+    assert result.outcome is Outcome.UNKNOWN, result.reasons
+    rigid = MonitorParameters(rotation_lever_m=0.0)
+    assert closing_axis.assess(observations(motions), EVENTS, layout(), rigid).outcome is (
+        Outcome.FAILURE
+    )
+
+
+def test_obstructed_beam_is_never_a_success() -> None:
+    """A foreign surface in one beam of a symmetric pair: asymmetric references."""
+    for name in ('closing_low_pos', 'laser_bottom_mirror'):
+        motions = {name: after(0.0, -0.020)}
+        result = closing_axis.assess(observations(motions), EVENTS, layout())
+        assert result.outcome is Outcome.UNKNOWN
+        first = 'laser_bottom' if 'bottom' in name else name
+        assert f'reference_asymmetric:bench/franka_hand/{first}' in result.reasons
 
 
 def test_apparent_width_change_widens_the_bound() -> None:
@@ -268,7 +311,7 @@ def test_joints_only_downgrade() -> None:
 def test_parameters_are_versioned() -> None:
     """The candidate is separately versioned from bench-laser-retention/1."""
     parameters = MonitorParameters()
-    assert parameters.version == 'closing-axis-retention/0.1'
+    assert parameters.version == 'closing-axis-retention/0.2'
     assert len(parameters.digest()) == 64
     with pytest.raises(ValueError):
         MonitorParameters(persistence=0)
