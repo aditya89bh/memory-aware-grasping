@@ -332,3 +332,58 @@ controller's own loop and cannot establish a success (05B section 1.4;
 They would have turned 05C's four false successes into abstentions, not
 into failures: the joints do not show that the object moved more than
 5 mm, only that it was free to.
+
+## 4. Break-beam sensing (C04)
+
+### 4.1 Candidate and placement
+
+A break-beam (through-beam) is an emitter and a receiver: it reports only
+**blocked** or **clear**. To see closing-axis motion it must cross the
+object's path along the closing axis, so it runs along the free axis
+(clear of the bench lasers) at a closing-axis offset just outside a
+gripped face. The checks place a pair at `±(w/2 + 5 mm)`, `w` the
+object's **declared width**, 3 mm below the lowest finger point, so that
+a face moving 5 mm towards a beam blocks it. A light curtain (one beam
+per millimetre over ±60 mm, 121 beams) was evaluated alongside it in the
+geometry check.
+
+### 4.2 Results
+
+| Question | Finding |
+|---|---|
+| **finger occlusion** | the gripped faces carry the pads, so a beam at the grasp height would sit inside a finger. Only below the fingertips is the closing-axis path clear. Franka: the fingers slide horizontally and never cross the plane. Robotiq: the fingertips reach below the object for 11 of 15 development objects (section 5.3), so there is no clear plane at all for those |
+| **static obstructions** | the support lies under the object, below the plane; nothing blocks either beam at rest (0 of 60 functional cases blocked at the reference) |
+| **sensitivity, magnitude** | none: a beam says only whether the face passed its offset. At exactly 5 mm, the Franka beams tripped on 3 of 10 declared poses (one direction for some objects, the other for others): the trip point is the declared width plus the contact geometry, not a measured edge. At 8 mm, 5 of 6 objects tripped on the side moved towards |
+| **object geometry** | the sphere **never** trips, even at 8 mm: below the fingertips its cross-section is narrower than its declared width, so the face never reaches `w/2 + 5 mm` at that height. A curved or tapered object needs a placement from its shape at the beam's height, not its width |
+| **translation and rotation** | free-axis and vertical translation and all declared rotations left both beams clear; a rotation large enough to swing an edge past the offset would trip it, as a translation would |
+| **dynamic loads** | Franka 40 N: the beam on the side the object moved to was blocked for 99 to 101 of 150 samples when held at 20 to 30 mm, 11 to 20 samples while a lost object fell through; never on the other side; never at 20 N or under the tilt. Robotiq: never blocked (no exposure, and 0.55 mm of motion at most) |
+| **resolution** | one bit per beam at its offset; a curtain resolves the edges to its pitch (1 mm): its edge midpoint followed every closing translation exactly (2, 5, 8 mm and the combined poses) and was 0 for free-axis and vertical moves of a box; 1 to 2 mm for a 5 degree tilt about the free axis |
+| **missing or invalid observations** | "clear" is also what a dead emitter, a misaligned receiver or a missing object gives. A clear beam is evidence of nothing unless its health is monitored separately (a reference blocking or a second, always-blocked check beam) |
+
+### 4.3 Can break-beams establish what section 2 requires?
+
+**No, not as a pair.**
+
+- **Bound too loose to combine.** A clear pair bounds the closing-axis
+  displacement only by the offset, 5 mm. With the combined-axis
+  requirement (2.2), `U = sqrt(5^2 + f^2 + z^2) > 5 mm` whenever the
+  other axes moved at all, so a pair can **never** support a success. Moving
+  the beams closer (1 mm) puts them inside the placement and contact
+  variation of a nominal width, so they would trip on good grasps.
+- **Hidden-state dependence.** Placement depends on the declared width
+  and, for curved objects, on the shape at the beam's height. A real
+  application would need these from the task declaration (05A's object
+  context declares no dimensions today) or from a measurement; the
+  aperture at grasp is a joint reading and cannot be the sole basis. A
+  beam pair re-positioned per object is a mechanical set-up step per
+  task, with its own calibration.
+- **A light curtain** avoids the declared width and gives edges at 1 mm
+  resolution, but it observes exactly what a closing-axis laser pair at
+  the same height observes (section 5), with 60 times the beams, a coarser
+  resolution (1 mm against 0.01 mm) and the same accessibility limit. It
+  adds nothing the pair does not, except binary robustness.
+- **Useful as a fault indicator only.** A beam that stays blocked while
+  the lasers claim the object is within tolerance is inconsistent
+  evidence; this is not needed once a pair measures the face directly.
+
+Break-beams are **not recommended**.
