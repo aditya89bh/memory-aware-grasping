@@ -1,0 +1,125 @@
+{
+  "collection": {
+    "approval": {
+      "reference": "assignment 05E-05F, tasks C06 and C08",
+      "scope": "development split only; no validation or reserved scenarios"
+    },
+    "configuration": "adaptive_controllers.yaml",
+    "configuration_sha256": "fb8678f0ab15beb6400334c7063a1e15862e1541b36378dba96caeebf8dee6f9",
+    "configuration_version": "1.0.0",
+    "expected_trials": 600,
+    "grippers": {
+      "franka_hand": {
+        "baseline": 20.0,
+        "initial_efforts": [
+          16.0,
+          18.0,
+          20.0,
+          22.0,
+          24.0
+        ],
+        "quantity": "actuator_tendon_force_limit",
+        "unit": "N"
+      },
+      "robotiq_2f85": {
+        "baseline": 2.5,
+        "initial_efforts": [
+          2.0,
+          2.25,
+          2.5,
+          2.75,
+          3.0
+        ],
+        "quantity": "driver_torque_limit",
+        "unit": "N*m"
+      }
+    },
+    "mode": "simulation-supervised",
+    "order_seed": 2026,
+    "repetitions": [
+      0
+    ],
+    "scenario_set": "experimental_scenarios_v2.yaml",
+    "schema": "experience-collection-config/1",
+    "sha256": "d7ffd5c5d9862182fa564ef7b6029efdfe6d4222bc241f92b141ea5deb97c131",
+    "split": "development",
+    "status": "approved",
+    "supervision": {
+      "criterion_version": "evaluator-retention/2",
+      "label_schema": "offline-supervisory-label/1",
+      "label_source": "offline-mujoco-evaluator",
+      "process": "offline-supervision/1"
+    },
+    "version": "1.0.0"
+  },
+  "confirmation_refusals": 0,
+  "database": "experience.sqlite",
+  "db_schema_version": 6,
+  "evaluation_outcomes": "none: a frozen history receives nothing",
+  "frozen_at": 1797319171.159836,
+  "schema": "experience-history-freeze/1",
+  "sha256": "bd0bae439196ff0b850ea936563746dd7019dc3a28eb5a40b8aef22b132abcf5",
+  "size_bytes": 2662400,
+  "software_revision": {
+    "commit": "61c0bb052af0b6c7c1ade6da0e2a79e5b1771ac1",
+    "tree_modified": false
+  },
+  "summary": {
+    "cells": {
+      "franka_hand": {
+        "16": {
+          "class:none": 60,
+          "experiences": 60,
+          "label:unknown": 60,
+          "supervised:failure": 1,
+          "supervised:success": 59
+        },
+        "18": {
+          "class:indirect_negative": 1,
+          "class:none": 58,
+          "experiences": 59,
+          "label:unknown": 59,
+          "supervised:failure": 1,
+          "supervised:invalid": 1,
+          "supervised:success": 57
+        },
+        "20": {
+          "class:indirect_negative": 1,
+          "class:none": 58,
+          "experiences": 59,
+          "label:unknown": 59,
+          "supervised:invalid": 2,
+          "supervised:success": 57
+        },
+        "22": {
+          "class:none": 59,
+          "experiences": 59,
+          "label:unknown": 59,
+          "supervised:success": 59
+        },
+        "24": {
+          "class:none": 58,
+          "experiences": 58,
+          "label:unknown": 58,
+          "supervised:success": 58
+        }
+      }
+    },
+    "confirmation_sources": {},
+    "confirmations": 0,
+    "experiences": 295,
+    "supervision": {
+      "criterion_versions": [
+        "evaluator-retention/2"
+      ],
+      "hardware_observations": 0,
+      "label_ids_sha256": "f2a15d157cdc8795049a72ed05fd3741f0bd46e077123e9f5eb4a0f01da10cec",
+      "label_sources": [
+        "offline-mujoco-evaluator"
+      ],
+      "labels": 295,
+      "last_stored_at": 1797319033.9977238,
+      "usable": 292
+    }
+  }
+}

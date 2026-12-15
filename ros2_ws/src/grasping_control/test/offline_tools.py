@@ -46,3 +46,10 @@ def _load(name: str, path: Path) -> ModuleType:
 labelling = _load(
     'offline_labelling', REPOSITORY / 'benchmarks' / 'experience_collection' / 'labelling.py'
 )
+experiment_manifest = _load(
+    'experiment_manifest', REPOSITORY / 'benchmarks' / 'memory_aware_experiment' / 'manifest.py'
+)
+experiment = _load(
+    'memory_aware_experiment',
+    REPOSITORY / 'benchmarks' / 'memory_aware_experiment' / 'experiment.py',
+)

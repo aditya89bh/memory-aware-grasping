@@ -55,6 +55,11 @@ Design (protocol sections 2 and 5):
   database (``evaluation.sqlite``), never read by memory; the history's
   hash is checked unchanged after every group. Histories are per gripper:
   a gripper's trials never read another gripper's history.
+- Frozen inputs (05F C14): an approved run needs ``--manifest``, the
+  experiment manifest (``manifest.py``). The history, the eligibility
+  policy, the configurations, the scenarios, the task inputs and the code
+  are verified against it before the first trial and after the last; any
+  difference refuses the run.
 
 Output: ``<output>/<condition>/<gripper>/<policy>/<object>/`` holds the
 benchmark's files for one launch group; ``plan.json`` the pairing plan
@@ -97,14 +102,23 @@ GRIPPERS = ('franka_hand', 'robotiq_2f85')
 TASK_INPUTS = REPOSITORY / 'benchmarks' / 'experience_collection' / 'task_inputs_v1.yaml'
 
 
-def _benchmark() -> ModuleType:
-    path = REPOSITORY / 'benchmarks' / 'adaptive_grasping' / 'benchmark.py'
-    spec = importlib.util.spec_from_file_location('adaptive_benchmark', path)
+def _load(name: str, path: Path) -> ModuleType:
+    spec = importlib.util.spec_from_file_location(name, path)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     return module
+
+
+def _benchmark() -> ModuleType:
+    return _load(
+        'adaptive_benchmark', REPOSITORY / 'benchmarks' / 'adaptive_grasping' / 'benchmark.py'
+    )
+
+
+def _manifest() -> ModuleType:
+    return _load('experiment_manifest', HERE / 'manifest.py')
 
 
 @dataclass(frozen=True)
@@ -187,6 +201,7 @@ def run(
     pipeline_check: bool,
     log: Callable[[str], object] = print,
     eligibility_policy: Path | None = None,
+    frozen_inputs: Path | None = None,
 ) -> dict[str, object]:
     """
     Run every launch group: the four policies, each in its own launch.
@@ -194,9 +209,15 @@ def run(
     ``eligibility_policy`` (05F C12, C15) is the eligibility policy file of
     the arms that read the history (None: memory-eligibility/1): the
     memory-aware arm decides under it, and the matched comparator counts
-    successes as it does.
+    successes as it does. ``frozen_inputs`` (05F C14) is the experiment
+    manifest: every frozen input is verified against it before the first
+    trial and again after the last, and the run is refused on any
+    difference.
     """
     bench = _benchmark()
+    inputs = None
+    if frozen_inputs is not None:
+        inputs = _manifest().check(frozen_inputs, history, gripper, eligibility_policy)
     manifest = verify(history)
     if bench._history_gripper(history) != gripper:
         raise SystemExit('a history serves only its own gripper: no cross-gripper transfer')
@@ -217,6 +238,9 @@ def run(
         'policy_order': list(POLICY_ORDER),
         'history': {'path': str(history), 'sha256': manifest['sha256']},
         'eligibility_policy': None if eligibility_policy is None else str(eligibility_policy),
+        'experiment_manifest': None
+        if frozen_inputs is None
+        else {'path': str(frozen_inputs), 'content_sha256': inputs},
         'matched_choice': choice,
         'groups': [],
     }
@@ -252,6 +276,8 @@ def run(
         assert isinstance(groups_record, list)
         groups_record.append(entry)
     verify(history)
+    if frozen_inputs is not None:
+        _manifest().check(frozen_inputs, history, gripper, eligibility_policy)
     (base / 'experiment.json').write_text(json.dumps(record, indent=2, default=str) + '\n')
     return record
 
@@ -281,6 +307,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     running.add_argument('--approval', type=Path, default=None)
     running.add_argument('--pipeline-check', type=int, default=None, metavar='TRIALS')
     running.add_argument('--eligibility-policy', type=Path, default=None)
+    running.add_argument('--manifest', type=Path, default=None)
     args = parser.parse_args(argv)
     if args.command == 'plan':
         args.output.mkdir(parents=True, exist_ok=True)
@@ -303,6 +330,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             f'condition {args.condition} is not approved: the comparative experiment '
             "needs the project owner's approval file"
         )
+    elif args.manifest is None:
+        raise SystemExit('an approved run reads only frozen inputs: give --manifest')
     run(
         args.condition,
         args.gripper,
@@ -311,6 +340,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         groups,
         check,
         eligibility_policy=args.eligibility_policy,
+        frozen_inputs=args.manifest,
     )
     return 0
 
