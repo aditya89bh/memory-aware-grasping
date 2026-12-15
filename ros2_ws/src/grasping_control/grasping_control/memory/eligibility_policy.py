@@ -28,6 +28,15 @@ past trial **without** confirmed evidence count by its valid offline
 supervisory label. The policy pins the selection configuration it
 applies to by version and SHA-256 (``check``): its gates, k, band,
 medoid selection and fallback are not changed by the policy.
+
+``memory-eligibility/3+evidence-quality``
+(``config/memory_eligibility_evidence_quality.yaml``, schema
+``memory-eligibility-policy/2``, 06B C02) keeps everything of policy 2 and
+adds the evidence-quality rule (``evidence_quality``): a success may
+support only if its effort sweep is complete in the pinned index. A
+schema 2 policy may pin more than one selection configuration (each by
+version and SHA-256) and may have the status ``development``: it is then
+used in development experiments only, never in a frozen evaluation.
 """
 
 from __future__ import annotations
@@ -36,6 +45,13 @@ from dataclasses import dataclass
 import hashlib
 from pathlib import Path
 
+from grasping_control.memory.evidence_quality import (
+    EvidenceQualityIndex,
+    load_evidence_quality,
+)
+from grasping_control.memory.evidence_quality import (
+    RULE as QUALITY_RULE,
+)
 from grasping_control.memory.selection_config import SelectionConfig
 from grasping_control.memory.supervision import (
     CRITERION_VERSIONS,
@@ -46,8 +62,11 @@ from grasping_control.memory.supervision import (
 import yaml
 
 SCHEMA = 'memory-eligibility-policy/1'
+SCHEMA_2 = 'memory-eligibility-policy/2'
 SIM_SUPERVISED_VERSION = 'memory-eligibility/2+sim-supervised'
+EVIDENCE_QUALITY_VERSION = 'memory-eligibility/3+evidence-quality'
 POLICY_FILE = 'memory_eligibility_sim_supervised.yaml'
+EVIDENCE_QUALITY_FILE = 'memory_eligibility_evidence_quality.yaml'
 
 
 class EligibilityPolicyError(ValueError):
@@ -66,6 +85,15 @@ class EligibilityPolicy:
     sha256: str = ''
     source: str = ''
     schema: str = SCHEMA
+    # Schema 2: further pinned selection configurations and the
+    # evidence-quality index (None: no evidence-quality rule).
+    other_selections: tuple[tuple[str, str], ...] = ()
+    quality: EvidenceQualityIndex | None = None
+
+    @property
+    def selections(self) -> tuple[tuple[str, str], ...]:
+        """Return every (version, SHA-256) of a selection configuration the policy pins."""
+        return ((self.selection_version, self.selection_sha256), *self.other_selections)
 
     def accepts(self, label: SupervisoryLabel | None) -> bool:
         """Return whether ``label`` may stand for a trial's outcome under this policy."""
@@ -80,34 +108,35 @@ class EligibilityPolicy:
 
     def check(self, selection: SelectionConfig) -> None:
         """Raise unless ``selection`` is the configuration the policy pins."""
-        if (selection.version, selection.sha256) != (
-            self.selection_version,
-            self.selection_sha256,
-        ):
+        if (selection.version, selection.sha256) not in self.selections:
+            pinned = ', '.join(f'{v} ({h[:12]})' for v, h in self.selections)
             raise EligibilityPolicyError(
-                f'{self.version} applies to selection {self.selection_version} '
-                f'({self.selection_sha256[:12]}), not {selection.version} '
+                f'{self.version} applies to selection {pinned}, not {selection.version} '
                 f'({selection.sha256[:12]})'
             )
 
     def identity(self) -> dict[str, str]:
         """Return what a decision records about the policy."""
-        return {
+        identity = {
             'schema': self.schema,
             'version': self.version,
             'status': self.status,
             'sha256': self.sha256,
         }
+        if self.quality is not None:
+            identity['evidence_quality_rule'] = self.quality.rule
+            identity['evidence_quality_sha256'] = self.quality.sha256
+        return identity
 
 
-def default_path() -> Path:
-    """Return the installed policy file (the source tree's when not installed)."""
+def default_path(name: str = POLICY_FILE) -> Path:
+    """Return an installed policy file (the source tree's when not installed)."""
     try:
         from ament_index_python.packages import get_package_share_directory
 
-        return Path(get_package_share_directory('grasping_control')) / 'config' / POLICY_FILE
+        return Path(get_package_share_directory('grasping_control')) / 'config' / name
     except (ImportError, LookupError):
-        return Path(__file__).resolve().parents[2] / 'config' / POLICY_FILE
+        return Path(__file__).resolve().parents[2] / 'config' / name
 
 
 def load_eligibility_policy(path: Path | None = None) -> EligibilityPolicy:
@@ -115,8 +144,10 @@ def load_eligibility_policy(path: Path | None = None) -> EligibilityPolicy:
     path = path or default_path()
     raw = path.read_bytes()
     data = yaml.safe_load(raw)
+    if isinstance(data, dict) and data.get('schema') == SCHEMA_2:
+        return _load_schema_2(path, raw, data)
     if not isinstance(data, dict) or data.get('schema') != SCHEMA:
-        raise EligibilityPolicyError(f'{path}: schema must be {SCHEMA}')
+        raise EligibilityPolicyError(f'{path}: schema must be {SCHEMA} or {SCHEMA_2}')
     if set(data) != {'schema', 'version', 'status', 'selection', 'evidence'}:
         raise EligibilityPolicyError(f'{path}: unexpected or missing fields')
     if data['version'] != SIM_SUPERVISED_VERSION:
@@ -131,7 +162,23 @@ def load_eligibility_policy(path: Path | None = None) -> EligibilityPolicy:
         raise EligibilityPolicyError(
             f'{path}: confirmed evidence stays admissible; supervision is described'
         )
-    criteria = tuple(str(c) for c in supervised.get('criterion_versions', ()))
+    criteria = _criteria(path, supervised)
+    return EligibilityPolicy(
+        version=str(data['version']),
+        status=str(data['status']),
+        selection_version=str(selection['version']),
+        selection_sha256=str(selection['sha256']),
+        criterion_versions=criteria,
+        sha256=hashlib.sha256(raw).hexdigest(),
+        source=str(path),
+    )
+
+
+def _criteria(path: Path, supervised: dict[str, object]) -> tuple[str, ...]:
+    versions = supervised.get('criterion_versions', ())
+    if not isinstance(versions, (list, tuple)):
+        raise EligibilityPolicyError(f'{path}: criterion_versions is a list')
+    criteria = tuple(str(c) for c in versions)
     if (
         supervised.get('label_schema') != LABEL_SCHEMA
         or supervised.get('label_source') != LABEL_SOURCE
@@ -141,12 +188,58 @@ def load_eligibility_policy(path: Path | None = None) -> EligibilityPolicy:
         raise EligibilityPolicyError(
             f'{path}: supervision is {LABEL_SCHEMA} from {LABEL_SOURCE} under criterion v2'
         )
+    return criteria
+
+
+def _load_schema_2(path: Path, raw: bytes, data: dict[str, object]) -> EligibilityPolicy:
+    """Load a ``memory-eligibility-policy/2`` file (the evidence-quality policy)."""
+    if set(data) != {'schema', 'version', 'status', 'selections', 'evidence'}:
+        raise EligibilityPolicyError(f'{path}: unexpected or missing fields')
+    if data['version'] != EVIDENCE_QUALITY_VERSION:
+        raise EligibilityPolicyError(f'{path}: unknown policy {data["version"]!r}')
+    if data['status'] not in ('development', 'frozen'):
+        raise EligibilityPolicyError(f'{path}: status is development or frozen')
+    selections, evidence = data['selections'], data['evidence']
+    if (
+        not isinstance(selections, list)
+        or not selections
+        or not all(isinstance(s, dict) and {'version', 'sha256'} <= set(s) for s in selections)
+    ):
+        raise EligibilityPolicyError(f'{path}: selections lists pinned versions and digests')
+    pins = tuple((str(s['version']), str(s['sha256'])) for s in selections)
+    if len(set(pins)) != len(pins):
+        raise EligibilityPolicyError(f'{path}: a selection is pinned twice')
+    if not isinstance(evidence, dict) or set(evidence) != {
+        'confirmed',
+        'simulation_supervised',
+        'quality',
+    }:
+        raise EligibilityPolicyError(f'{path}: evidence states confirmed, supervision, quality')
+    supervised, quality = evidence['simulation_supervised'], evidence['quality']
+    if evidence['confirmed'] is not True or not isinstance(supervised, dict):
+        raise EligibilityPolicyError(
+            f'{path}: confirmed evidence stays admissible; supervision is described'
+        )
+    if (
+        not isinstance(quality, dict)
+        or quality.get('rule') != QUALITY_RULE
+        or not isinstance(quality.get('index'), str)
+        or not isinstance(quality.get('sha256'), str)
+    ):
+        raise EligibilityPolicyError(f'{path}: quality names the {QUALITY_RULE} index and digest')
+    try:
+        index = load_evidence_quality(path.parent / quality['index'], quality['sha256'])
+    except (OSError, ValueError) as error:
+        raise EligibilityPolicyError(f'{path}: evidence-quality index: {error}') from error
     return EligibilityPolicy(
         version=str(data['version']),
         status=str(data['status']),
-        selection_version=str(selection['version']),
-        selection_sha256=str(selection['sha256']),
-        criterion_versions=criteria,
+        selection_version=pins[0][0],
+        selection_sha256=pins[0][1],
+        criterion_versions=_criteria(path, supervised),
         sha256=hashlib.sha256(raw).hexdigest(),
         source=str(path),
+        schema=SCHEMA_2,
+        other_selections=pins[1:],
+        quality=index,
     )

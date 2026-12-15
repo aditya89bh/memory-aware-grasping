@@ -1,0 +1,45 @@
+# Eligibility policy memory-eligibility/3+evidence-quality (06B C02),
+# memory-eligibility-policy/2. Loaded by
+# grasping_control.memory.eligibility_policy.
+#
+# Everything of memory-eligibility/2+sim-supervised (a comparable trial
+# without confirmed evidence counts by its valid offline supervisory label
+# under criterion v2), plus ONE rule, evidence-quality/1
+# (grasping_control.memory.evidence_quality): a success may support a
+# recommendation only if its five-effort sweep is complete in the pinned
+# index, i.e. every planned initial effort of the same task has a stored
+# experience with a valid label. Successes of incomplete sweeps (invalid
+# evaluations or trials never stored) are rejected and kept for audit;
+# missing trials are never represented; valid failures stay comparable
+# negative evidence; an experience absent from the index never supports.
+#
+# The index is generated offline from the collection plan, the attempt
+# records and the labelling records
+# (benchmarks/experience_collection/evidence_quality.py); it names no
+# scenario and is pinned below by its SHA-256. The frozen histories are
+# unchanged.
+#
+# Status development: used in 06B development experiments only. The
+# selection configurations it applies to are pinned by version and digest;
+# memory_selection.yaml 1.0.0 is unchanged. memory-eligibility/1 and
+# memory-eligibility/2+sim-supervised are unchanged and stay available.
+
+schema: memory-eligibility-policy/2
+version: memory-eligibility/3+evidence-quality
+status: development
+
+selections:
+  - file: memory_selection.yaml
+    version: 1.0.0
+    sha256: cd1e70bdd7c68ad81d3e787adb2f07a56f16c5867d4cc21866ab67b5c830e3fe
+
+evidence:
+  confirmed: true
+  simulation_supervised:
+    label_schema: offline-supervisory-label/1
+    label_source: offline-mujoco-evaluator
+    criterion_versions: [evaluator-retention/2]
+  quality:
+    rule: evidence-quality/1
+    index: memory_evidence_quality_sim_supervised_v1.json
+    sha256: 9ba4ec8a85d36e6308f5f75b59d298a6da2eac0e45c9f32658c1a67384b570d6

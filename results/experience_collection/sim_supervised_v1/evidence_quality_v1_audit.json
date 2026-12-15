@@ -1,0 +1,380 @@
+{
+ "rule": "evidence-quality/1",
+ "grippers": {
+  "franka_hand": {
+   "planned_trials": 300,
+   "planned_sweeps": 60,
+   "complete_sweeps": 55,
+   "incomplete_sweeps": 5,
+   "trial_statuses": {
+    "failure": 2,
+    "invalid_evaluation": 3,
+    "not_stored": 5,
+    "success": 290
+   },
+   "stored_experiences": 295,
+   "qualified_experiences": 275,
+   "qualified_successes": 273,
+   "excluded_successes_incomplete_sweep": 17,
+   "incomplete": [
+    {
+     "sweep": "sweep-00c976689a33e8cff3a7",
+     "scenario": "v2/franka_hand/cyl_s040_h060_m0050_f050/r0/down_10n",
+     "statuses": {
+      "16": "success",
+      "18": "not_stored",
+      "20": "invalid_evaluation",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_10n-e16",
+      "18": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_10n-e18",
+      "20": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_10n-e20",
+      "22": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_10n-e22",
+      "24": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_10n-e24"
+     }
+    },
+    {
+     "sweep": "sweep-500bf8bf658146e3a08c",
+     "scenario": "v2/franka_hand/cyl_s040_h060_m0050_f050/r0/down_2n5",
+     "statuses": {
+      "16": "success",
+      "18": "success",
+      "20": "success",
+      "22": "success",
+      "24": "not_stored"
+     },
+     "trials": {
+      "16": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_2n5-e16",
+      "18": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_2n5-e18",
+      "20": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_2n5-e20",
+      "22": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_2n5-e22",
+      "24": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_2n5-e24"
+     }
+    },
+    {
+     "sweep": "sweep-9ff7485f89f74c43ec3b",
+     "scenario": "v2/franka_hand/cyl_s040_h060_m0050_f050/r0/down_5n",
+     "statuses": {
+      "16": "success",
+      "18": "success",
+      "20": "invalid_evaluation",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_5n-e16",
+      "18": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_5n-e18",
+      "20": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_5n-e20",
+      "22": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_5n-e22",
+      "24": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_5n-e24"
+     }
+    },
+    {
+     "sweep": "sweep-4795c47d8554866008c9",
+     "scenario": "v2/franka_hand/cyl_s040_h060_m0050_f050/r0/lateral_2n5",
+     "statuses": {
+      "16": "success",
+      "18": "success",
+      "20": "not_stored",
+      "22": "success",
+      "24": "not_stored"
+     },
+     "trials": {
+      "16": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-lateral_2n5-e16",
+      "18": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-lateral_2n5-e18",
+      "20": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-lateral_2n5-e20",
+      "22": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-lateral_2n5-e22",
+      "24": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-lateral_2n5-e24"
+     }
+    },
+    {
+     "sweep": "sweep-7b2d29be0c7aeca36c49",
+     "scenario": "v2/franka_hand/cyl_s040_h060_m0250_f050/r0/down_2n5",
+     "statuses": {
+      "16": "success",
+      "18": "invalid_evaluation",
+      "20": "success",
+      "22": "not_stored",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_2n5-e16",
+      "18": "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_2n5-e18",
+      "20": "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_2n5-e20",
+      "22": "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_2n5-e22",
+      "24": "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_2n5-e24"
+     }
+    }
+   ]
+  },
+  "robotiq_2f85": {
+   "planned_trials": 300,
+   "planned_sweeps": 60,
+   "complete_sweeps": 56,
+   "incomplete_sweeps": 4,
+   "trial_statuses": {
+    "failure": 35,
+    "invalid_evaluation": 6,
+    "success": 259
+   },
+   "stored_experiences": 300,
+   "qualified_experiences": 280,
+   "qualified_successes": 259,
+   "excluded_successes_incomplete_sweep": 0,
+   "incomplete": [
+    {
+     "sweep": "sweep-a30e0dd1f7862a4f4e64",
+     "scenario": "v2/robotiq_2f85/cyl_s025_h060_m0050_f100/r0/down_10n",
+     "statuses": {
+      "2": "failure",
+      "2.25": "failure",
+      "2.5": "invalid_evaluation",
+      "2.75": "failure",
+      "3": "failure"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_10n-e2",
+      "2.25": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_10n-e2.25",
+      "2.5": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_10n-e2.5",
+      "2.75": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_10n-e2.75",
+      "3": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_10n-e3"
+     }
+    },
+    {
+     "sweep": "sweep-682b536d008e5cf3841b",
+     "scenario": "v2/robotiq_2f85/cyl_s025_h060_m0050_f100/r0/down_2n5",
+     "statuses": {
+      "2": "failure",
+      "2.25": "invalid_evaluation",
+      "2.5": "invalid_evaluation",
+      "2.75": "failure",
+      "3": "failure"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_2n5-e2",
+      "2.25": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_2n5-e2.25",
+      "2.5": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_2n5-e2.5",
+      "2.75": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_2n5-e2.75",
+      "3": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_2n5-e3"
+     }
+    },
+    {
+     "sweep": "sweep-92e19cb060e692487518",
+     "scenario": "v2/robotiq_2f85/cyl_s025_h060_m0050_f100/r0/down_5n",
+     "statuses": {
+      "2": "failure",
+      "2.25": "failure",
+      "2.5": "invalid_evaluation",
+      "2.75": "invalid_evaluation",
+      "3": "failure"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_5n-e2",
+      "2.25": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_5n-e2.25",
+      "2.5": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_5n-e2.5",
+      "2.75": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_5n-e2.75",
+      "3": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_5n-e3"
+     }
+    },
+    {
+     "sweep": "sweep-deb8e80fa8a9f222c3cf",
+     "scenario": "v2/robotiq_2f85/cyl_s025_h060_m0050_f100/r0/lateral_2n5",
+     "statuses": {
+      "2": "failure",
+      "2.25": "failure",
+      "2.5": "invalid_evaluation",
+      "2.75": "failure",
+      "3": "failure"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-lateral_2n5-e2",
+      "2.25": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-lateral_2n5-e2.25",
+      "2.5": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-lateral_2n5-e2.5",
+      "2.75": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-lateral_2n5-e2.75",
+      "3": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-lateral_2n5-e3"
+     }
+    }
+   ]
+  }
+ },
+ "traces": {
+  "results/memory_aware_experiment/E1/comparative.json": [
+   {
+    "gripper": "franka_hand",
+    "trial": "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-down_5n",
+    "origin": "missing_or_invalid_history_trials",
+    "recommended_initial_effort": 18.0,
+    "supporting": 4,
+    "qualified_supporting": 0,
+    "under_evidence_quality_1": "fallback"
+   },
+   {
+    "gripper": "franka_hand",
+    "trial": "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-down_2n5",
+    "origin": "missing_or_invalid_history_trials",
+    "recommended_initial_effort": 18.0,
+    "supporting": 4,
+    "qualified_supporting": 0,
+    "under_evidence_quality_1": "fallback"
+   },
+   {
+    "gripper": "franka_hand",
+    "trial": "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-down_10n",
+    "origin": "missing_or_invalid_history_trials",
+    "recommended_initial_effort": 22.0,
+    "supporting": 3,
+    "qualified_supporting": 0,
+    "under_evidence_quality_1": "fallback"
+   },
+   {
+    "gripper": "franka_hand",
+    "trial": "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-lateral_2n5",
+    "origin": "missing_or_invalid_history_trials",
+    "recommended_initial_effort": 22.0,
+    "supporting": 5,
+    "qualified_supporting": 0,
+    "under_evidence_quality_1": "fallback"
+   },
+   {
+    "gripper": "franka_hand",
+    "trial": "v2-franka_hand-cyl_s040_h060_m0050_f050-r2-down_5n",
+    "origin": "missing_or_invalid_history_trials",
+    "recommended_initial_effort": 18.0,
+    "supporting": 4,
+    "qualified_supporting": 0,
+    "under_evidence_quality_1": "fallback"
+   },
+   {
+    "gripper": "franka_hand",
+    "trial": "v2-franka_hand-cyl_s040_h060_m0050_f050-r2-down_2n5",
+    "origin": "missing_or_invalid_history_trials",
+    "recommended_initial_effort": 18.0,
+    "supporting": 4,
+    "qualified_supporting": 0,
+    "under_evidence_quality_1": "fallback"
+   },
+   {
+    "gripper": "franka_hand",
+    "trial": "v2-franka_hand-cyl_s040_h060_m0050_f050-r2-down_10n",
+    "origin": "missing_or_invalid_history_trials",
+    "recommended_initial_effort": 22.0,
+    "supporting": 3,
+    "qualified_supporting": 0,
+    "under_evidence_quality_1": "fallback"
+   },
+   {
+    "gripper": "franka_hand",
+    "trial": "v2-franka_hand-cyl_s040_h060_m0050_f050-r2-lateral_2n5",
+    "origin": "missing_or_invalid_history_trials",
+    "recommended_initial_effort": 22.0,
+    "supporting": 5,
+    "qualified_supporting": 0,
+    "under_evidence_quality_1": "fallback"
+   },
+   {
+    "gripper": "robotiq_2f85",
+    "trial": "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r1-down_5n",
+    "origin": "comparable_failure_evidence",
+    "recommended_initial_effort": 2.25,
+    "supporting": 4,
+    "qualified_supporting": 4,
+    "under_evidence_quality_1": "memory"
+   },
+   {
+    "gripper": "robotiq_2f85",
+    "trial": "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r2-down_5n",
+    "origin": "comparable_failure_evidence",
+    "recommended_initial_effort": 2.25,
+    "supporting": 4,
+    "qualified_supporting": 4,
+    "under_evidence_quality_1": "memory"
+   }
+  ],
+  "results/memory_aware_experiment/E2/comparative.json": [
+   {
+    "gripper": "franka_hand",
+    "trial": "v2-franka_hand-cyl_s025_h060_m0050_f050-r0-down_5n",
+    "origin": "missing_or_invalid_history_trials",
+    "recommended_initial_effort": 18.0,
+    "supporting": 4,
+    "qualified_supporting": 0,
+    "under_evidence_quality_1": "fallback"
+   },
+   {
+    "gripper": "franka_hand",
+    "trial": "v2-franka_hand-cyl_s025_h060_m0050_f050-r0-down_2n5",
+    "origin": "missing_or_invalid_history_trials",
+    "recommended_initial_effort": 18.0,
+    "supporting": 4,
+    "qualified_supporting": 0,
+    "under_evidence_quality_1": "fallback"
+   },
+   {
+    "gripper": "franka_hand",
+    "trial": "v2-franka_hand-cyl_s025_h060_m0050_f050-r0-down_10n",
+    "origin": "missing_or_invalid_history_trials",
+    "recommended_initial_effort": 22.0,
+    "supporting": 3,
+    "qualified_supporting": 0,
+    "under_evidence_quality_1": "fallback"
+   },
+   {
+    "gripper": "franka_hand",
+    "trial": "v2-franka_hand-cyl_s025_h060_m0050_f050-r1-down_5n",
+    "origin": "missing_or_invalid_history_trials",
+    "recommended_initial_effort": 18.0,
+    "supporting": 4,
+    "qualified_supporting": 0,
+    "under_evidence_quality_1": "fallback"
+   },
+   {
+    "gripper": "franka_hand",
+    "trial": "v2-franka_hand-cyl_s025_h060_m0050_f050-r1-down_2n5",
+    "origin": "missing_or_invalid_history_trials",
+    "recommended_initial_effort": 18.0,
+    "supporting": 4,
+    "qualified_supporting": 0,
+    "under_evidence_quality_1": "fallback"
+   },
+   {
+    "gripper": "franka_hand",
+    "trial": "v2-franka_hand-cyl_s025_h060_m0050_f050-r1-down_10n",
+    "origin": "missing_or_invalid_history_trials",
+    "recommended_initial_effort": 22.0,
+    "supporting": 3,
+    "qualified_supporting": 0,
+    "under_evidence_quality_1": "fallback"
+   },
+   {
+    "gripper": "franka_hand",
+    "trial": "v2-franka_hand-cyl_s025_h060_m0050_f050-r2-down_5n",
+    "origin": "missing_or_invalid_history_trials",
+    "recommended_initial_effort": 18.0,
+    "supporting": 4,
+    "qualified_supporting": 0,
+    "under_evidence_quality_1": "fallback"
+   },
+   {
+    "gripper": "franka_hand",
+    "trial": "v2-franka_hand-cyl_s025_h060_m0050_f050-r2-down_2n5",
+    "origin": "missing_or_invalid_history_trials",
+    "recommended_initial_effort": 18.0,
+    "supporting": 4,
+    "qualified_supporting": 0,
+    "under_evidence_quality_1": "fallback"
+   },
+   {
+    "gripper": "franka_hand",
+    "trial": "v2-franka_hand-cyl_s025_h060_m0050_f050-r2-down_10n",
+    "origin": "missing_or_invalid_history_trials",
+    "recommended_initial_effort": 22.0,
+    "supporting": 3,
+    "qualified_supporting": 0,
+    "under_evidence_quality_1": "fallback"
+   }
+  ]
+ },
+ "index_sha256": "9ba4ec8a85d36e6308f5f75b59d298a6da2eac0e45c9f32658c1a67384b570d6"
+}

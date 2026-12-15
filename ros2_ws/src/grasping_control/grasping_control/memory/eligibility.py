@@ -50,6 +50,14 @@ minimum number of supporting trials are unchanged; confirmed evidence takes
 precedence, and indirect or conflicting confirmation evidence keeps its
 reason.
 
+Under ``memory-eligibility/3+evidence-quality`` (06B C02), additionally,
+a success may support only if the policy's evidence-quality index
+qualifies it: its own label is valid and its five-effort sweep is
+complete (``evidence_quality``). A success from an incomplete sweep, or
+one absent from the index, is rejected and kept for audit with its
+reason. Invalid evaluations and missing trials never count as success or
+failure; valid failures stay comparable negative evidence.
+
 These gates decide whether past evidence is sufficient to act on. They
 are not safety guarantees: the adaptive controller's own limits, budgets,
 deadlines and recovery apply unchanged to every trial.
@@ -217,6 +225,10 @@ def assess_eligibility(
         reasons = []
         if evidence not in (EvidenceClass.CONFIRMED_SUCCESS, EvidenceClass.SUPERVISED_SUCCESS):
             reasons.append(_evidence_reason(evidence, policy, ranked))
+        elif policy is not None and policy.quality is not None:
+            qualification = policy.quality.qualify(ranked.experience_id)
+            if not qualification.qualified:
+                reasons.append(qualification.reason)
         reasons.extend(_effort_reasons(parameters, baseline, gates['initial_effort_band']))
         if reasons:
             entries.append(
@@ -243,9 +255,10 @@ def assess_eligibility(
             f'{needed} needed among the top {config.k}'
         )
         return Eligibility(tuple(entries), baseline, dict(gates), (summary,))
+    qualified = '' if policy.quality is None else f', {policy.quality.rule}'
     summary = (
-        f'{supporting} independent successful trial(s) (confirmed or simulation-supervised) '
-        f'passed every gate; {needed} needed among the top {config.k}'
+        f'{supporting} independent successful trial(s) (confirmed or simulation-supervised'
+        f'{qualified}) passed every gate; {needed} needed among the top {config.k}'
     )
     return Eligibility(
         tuple(entries), baseline, dict(gates), (summary,), policy.version, policy.identity()

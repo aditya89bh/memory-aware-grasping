@@ -78,3 +78,165 @@ effort, whatever the constraints allow.
 | Robotiq history | frozen | `96e0fff4f5f4439d098fcdbfa667109d58fc22d021d76fa00e382acf7cdd5b30` |
 
 None of these files is modified by 06B.
+
+## 2. Historical evidence quality (C02)
+
+### 2.1 The 17 Franka recommendations of 06A
+
+Every one of the 17 Franka effort changes in 06A came from one of two
+cases. In E1 (8 changes) the query was a `cyl_s040_h060_m0050_f050` task.
+In E2 (9 changes) it was a `cyl_s025_h060_m0050_f050` task that retrieved
+the same `cyl_s040_h060_m0050_f050` sweeps. In each case the supporting
+experiences were the successes of a sweep that had lost efforts:
+
+| Sweep (Franka, repetition 0) | 16 N | 18 N | 20 N | 22 N | 24 N |
+|---|---|---|---|---|---|
+| cyl_s040_h060_m0050_f050 down_10n | success | not stored | invalid evaluation | success | success |
+| cyl_s040_h060_m0050_f050 down_2n5 | success | success | success | success | not stored |
+| cyl_s040_h060_m0050_f050 down_5n | success | success | invalid evaluation | success | success |
+| cyl_s040_h060_m0050_f050 lateral_2n5 | success | success | not stored | success | not stored |
+| cyl_s040_h060_m0250_f050 down_2n5 | success | invalid evaluation | success | not stored | success |
+
+The cases differ by sweep:
+
+- **down_5n.** Without the 20 N trial, four successes are symmetric about
+  the missing baseline, and the tie-breaking picks 18 N.
+- **down_10n and lateral_2n5.** The lost efforts leave the medoid at 22 N.
+
+A "not stored" trial was attempted: its execution record exists, but
+the application stored no experience for it (`labelling.jsonl`: "no
+stored experience for the trial").
+
+The Robotiq history has four incomplete sweeps. All four are
+`cyl_s025_h060_m0050_f100` tasks whose efforts are failures or invalid
+evaluations. They contain no success, so they never supported a
+recommendation. The two Robotiq changes of 06A (`tall_s035…` down_5n,
+2.25 N·m) come from a complete sweep with a genuine failure at 3.0 N·m.
+They are not affected by the rule.
+
+### 2.2 The rule: `evidence-quality/1`
+
+`grasping_control.memory.evidence_quality`, index schema
+`memory-evidence-quality/1`:
+
+- Each planned trial of a sweep has exactly one status:
+  - `success` or `failure`: a valid criterion v2 supervisory label of a
+    stored experience;
+  - `invalid_evaluation`: stored, but its evaluation is invalid;
+  - `not_stored`: attempted, but there is no experience;
+  - `not_attempted`.
+- A sweep is **complete** when every planned effort is `success` or
+  `failure`.
+- An experience may **support** a recommendation only if its own status
+  is valid **and** its sweep is complete.
+- Invalid evaluations never count as success or failure. This was
+  already true; the index now states it explicitly as well.
+- Missing trials are not represented. Nothing is fabricated for them.
+- A valid **failure** stays comparable negative evidence whatever its
+  sweep. It can only make a decision fall back; it never moves the
+  medoid.
+- An experience absent from the index never supports.
+- Unqualified experiences stay in the history and appear in every
+  decision record with their reason, for audit.
+
+**The index.** `benchmarks/experience_collection/evidence_quality.py`
+generates it offline. Its inputs are:
+
+- the collection plan: `experience_collection_sim_supervised.yaml` 1.0.0
+  and the development scenarios;
+- `attempts.jsonl`;
+- `labelling.jsonl`;
+- the frozen history, opened read-only to check that every stored
+  experience is planned and accounted for.
+
+The index names no scenario: sweeps are opaque digests (a test checks
+this). The audit report, which names scenarios for people, is a separate
+file that no decision reads.
+
+### 2.3 The policy: `memory-eligibility/3+evidence-quality`
+
+`config/memory_eligibility_evidence_quality.yaml` uses schema
+`memory-eligibility-policy/2` and has status `development`. It is policy
+2 (simulation-supervised labels) plus the rule above, and pins the index
+by SHA-256. Schema 2 differs from schema 1 in two ways:
+
+- it may pin several selection configurations, each by version and
+  SHA-256;
+- it may have the status `development`, which means it is used in
+  development experiments only.
+
+`memory_selection.yaml` 1.0.0, `memory-eligibility/1` and
+`memory-eligibility/2+sim-supervised` are unchanged.
+
+| File | Identity |
+|---|---|
+| `memory_evidence_quality_sim_supervised_v1.json` | `9ba4ec8a85d36e6308f5f75b59d298a6da2eac0e45c9f32658c1a67384b570d6` |
+| `memory_eligibility_evidence_quality.yaml` (as of C02, pins 1.0.0 only) | see section 4.4 for the final digest |
+
+### 2.4 Index contents
+
+| | Franka | Robotiq |
+|---|---|---|
+| Planned trials | 300 | 300 |
+| Planned sweeps | 60 | 60 |
+| Complete sweeps | 55 | 56 |
+| Trial statuses | 290 success, 2 failure, 3 invalid, 5 not stored | 259 success, 35 failure, 6 invalid |
+| Stored experiences indexed | 295 | 300 |
+| Successes excluded (incomplete sweep) | **17** | 0 |
+| Failures kept as negative evidence | 2 | 35 |
+
+### 2.5 Effect on activation and fallback
+
+These figures are readiness statistics: no trial is run. Each gripper
+has 60 distinct development (object, load) queries, as in 05F C13. The
+queries use `benchmarks/experience_collection/readiness.py` and
+selection 1.0.0. Results are in `results/memory_decision_authority/c02/`.
+
+| Gripper | Policy | Memory | Fallback | Effort ≠ baseline | Fallback reasons |
+|---|---|---|---|---|---|
+| Franka | 2 (06A) | 59 | 1 | 4 (18 N ×2, 22 N ×2) | conflicting negative evidence 1 |
+| Franka | 3 | 54 | 6 | 0 | conflicting negative evidence 1, insufficient evidence 5 |
+| Robotiq | 2 (06A) | 52 | 8 | 1 (2.25 N·m) | insufficient evidence 8 |
+| Robotiq | 3 | 52 | 8 | 1 (2.25 N·m) | insufficient evidence 8 |
+
+**Franka activation.** Activation falls from 59/60 to 54/60. The five
+new fallbacks are the five incomplete-sweep tasks. With the rule, memory
+recommends the baseline effort for every Franka task it is active on.
+
+**Trace of the recorded 06A decisions.** The trace reads only the
+supporting experiences recorded in `comparative.json`. It reads no
+outcome and re-runs nothing. Under the rule:
+
+- **Franka:** all 17 recorded effort changes (E1 8, E2 9) would fall
+  back. Each had 0 qualified supporting experiences, and 3 are needed.
+- **Robotiq:** the 2 changes stay, with 4 of 4 qualified.
+
+The E2 records were used for this attribution only. The rule was
+defined from the collection plan and the labelling records, and nothing
+was tuned against E2.
+
+The rule removes the evidence artefact. It does not create a
+recommendation: with the 600-trial history, memory now only confirms
+the baseline initial effort on Franka.
+
+Reproduce:
+
+```bash
+python benchmarks/experience_collection/evidence_quality.py \
+  results/experience_collection/sim_supervised_v1 \
+  --index ros2_ws/src/grasping_control/config/memory_evidence_quality_sim_supervised_v1.json \
+  --audit results/experience_collection/sim_supervised_v1/evidence_quality_v1_audit.json \
+  --trace results/memory_aware_experiment/E1/comparative.json \
+  --trace results/memory_aware_experiment/E2/comparative.json
+```
+
+```bash
+python benchmarks/experience_collection/readiness.py \
+  --history results/experience_collection/sim_supervised_v1/franka_hand/experience.sqlite \
+  --history results/experience_collection/sim_supervised_v1/robotiq_2f85/experience.sqlite \
+  --eligibility-policy ros2_ws/src/grasping_control/config/memory_eligibility_evidence_quality.yaml \
+  --json results/memory_decision_authority/c02/readiness_policy3.json
+```
+
+The histories are the gunzipped frozen `experience.sqlite.gz`; their
+SHA-256 values must match `experience.sqlite.frozen.json`.
