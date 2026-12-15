@@ -196,3 +196,139 @@ Joint positions are the controller's own sensors and part of the policy's
 loop. They may add evidence (a consistency check, a reason to abstain, or
 supporting evidence of a failure seen by an independent sensor) but **can
 never establish a success on their own** (section 3).
+
+## 3. Joint-position sensing (C03)
+
+### 3.1 The checks
+
+`benchmarks/closing_axis/feasibility.py` (`closing-axis-feasibility/1`)
+holds every check of sections 3 to 5. They were declared before they were
+run, on six development objects per gripper (boxes of 30 and 50 mm, a
+diagonal box, cylinders of 30/40/70 mm, a sphere; no reserved object):
+
+- **geometry**: the object grasped headless, then moved alone (fingers
+  unchanged) through 14 declared poses: ±2, ±5 and 8 mm along the closing
+  axis, 5 mm along the free axis and down, two combined three-axis
+  translations (3 and 4 mm per axis), tilts of 5 and 10 degrees about the
+  closing and free axes, a 10 degree yaw, and a tilt with a closing
+  translation. Every candidate probe is read per pose (ideal rays, no
+  noise): the change is its sensitivity.
+- **functional**: grasp, remove the support's collisions, load the
+  object's centre of mass for 1 s with a declared wrench, release for
+  0.5 s. Loads: none; closing +20 N, +40 N and -40 N; a 0.25 N m tilt
+  about the closing axis with 5 N down (the 05C perturbation families and
+  magnitudes, applied the same way).
+- **exposure**: how far each of the 15 development objects reaches below
+  the fingertips when held (needed by section 5).
+
+Headless approximation, declared: the force actuator (`force_pid`
+scene) is driven by a stiff position loop saturated at the frozen adaptive
+controller's hold effort (Franka 30 N tendon force, Robotiq 3.5 N m
+driver torque); the ROS 2 trajectory backend reaches the same limit with
+different transients. Results: `results/closing_axis/feasibility/`
+(`geometry.json`, `functional.json`, `exposure.json`). Ground truth (object
+pose, pad positions, unobserved joints) is recorded under `offline` for
+analysis only; no probe reads it.
+
+The headless Franka reproduces the 05C mechanism: 20 N along the closing
+axis is held (0.12 to 0.31 mm), 40 N drives the object 20 to 30 mm or out
+of the grasp.
+
+### 3.2 Franka: what the joints show
+
+The Franka hand has two slide joints, one per finger, coupled by a soft
+equality constraint and driven together through one tendon (the
+actuator acts on their mean). The application observes **both** joints
+(`adapters/franka.py`: `finger_joint1`, `finger_joint2`).
+
+| Load (6 objects) | Object closing displacement | Half the joint asymmetry | Aperture change (sum of joints) |
+|---|---|---|---|
+| none | 0.00 to 0.01 mm | 0.00 mm | 0.00 mm |
+| closing 20 N | 0.12 to 0.31 mm | 0.11 mm | 0.00 to 0.14 mm |
+| closing 40 N, held | 20.0 to 30.2 mm | 0.18 mm | **+39.6 to +60.1 mm** |
+| closing 40 N, lost (2 objects) | object gone | 0.18 mm | +50 mm, or **-62 to -64 mm** after the fingers closed on nothing |
+| tilt 0.25 N m | 0.00 to 0.47 mm | 0.00 to 0.04 mm | -2.4 to +1.7 mm |
+
+Findings:
+
+- **Common-direction movement is tiny.** While the object is clamped, both
+  fingers move together by at most 0.18 mm (the soft equality's
+  compliance). Half the joint asymmetry follows the object to within
+  0.2 mm, but the object barely moves.
+- **The closing-axis failure mechanism is the fingers being back-driven
+  open, not a common-mode shift.** Under 40 N the load on one pad exceeds
+  what the hold effort resists; the equality opens the other finger with
+  it, so the aperture grows by about twice the object's displacement and
+  the object travels with the opening finger. The asymmetry stays below
+  0.4 mm throughout.
+- 05C's records explain its false successes the same way (mechanism only):
+  in every one of the 15 Franka `closing_40n` trials the observed aperture
+  went from 24.5 to 69.2 mm before the load to 85.5 to 95.5 mm during it
+  (both fingers at their limits), while every `closing_20n` aperture
+  stayed within 0.2 mm.
+- **What the joints establish:** finger movement, measured. An aperture
+  change says the clamp changed. It does not say where the object is:
+  with the aperture open the object may lie anywhere between the pads
+  (it travelled 20 to 30 mm here; it could stay put), and with the
+  aperture shrinking the object may be gone (-63 mm). Object movement is
+  *estimated* from the joints only while the clamp is intact, as the
+  pads' common mode, and then it is below 0.4 mm here.
+- Whether the real hand back-drives like this is not established. The
+  simulated coupling is a soft constraint; the real hand's fingers are
+  driven by one motor through a mechanical transmission. No hardware
+  claim is made.
+
+### 3.3 Robotiq: what the joints show
+
+The 2F-85 is a coupled linkage: one actuated driver joint per side tied
+by an equality (right = left), four-bar followers (`connect` equalities)
+and **passive follower joints**, so the pads pivot. The application
+observes only `left_driver_joint` (as the real gripper reports one
+position); the right driver and both followers are simulator state.
+
+| Load (6 objects) | Object closing displacement | Observed driver change | Unobserved: follower pivots |
+|---|---|---|---|
+| none | 0.00 to 0.04 mm | 0 to 9.6 mrad (sphere settling) | up to 45 mrad (sphere) |
+| closing ±20 N | 0.11 to 0.37 mm | -1.5 to +13.7 mrad | antisymmetric, up to 14 / 59 mrad |
+| closing ±40 N | 0.19 to 0.55 mm | -4.0 to +18.2 mrad | antisymmetric, up to 22 / 68 mrad |
+| tilt 0.25 N m | 0.00 to 0.01 mm held; one loss (30 mm cylinder) | 0.06 to 1.0 mrad; 253 mrad at the loss | symmetric |
+
+Findings:
+
+- In this model the linkage **does not back-drive** under 40 N along the
+  closing axis: the object moves at most 0.55 mm. A closing load shows up
+  as an antisymmetric pivot of the followers, which the application
+  cannot observe.
+- The single observed driver joint cannot separate the fingers: both
+  drivers move together by construction, so **finger asymmetry and
+  common-mode movement are unobservable from the joints**. The driver
+  responds to the clamp closing further (253 mrad when the cylinder was
+  lost) and to settling, not to where the object is along the closing
+  axis.
+- Independent object displacement **cannot be inferred** from the
+  Robotiq joints.
+
+### 3.4 Conclusion for joint positions
+
+| | Franka | Robotiq |
+|---|---|---|
+| measured finger movement | both fingers | the driver only |
+| estimated object movement | the pads' common mode, only while the clamp is intact | none |
+| unobservable | the object's position once the aperture changes | finger asymmetry, common mode, object position |
+
+Joint positions are **supplementary evidence only**: they come from the
+controller's own loop and cannot establish a success (05B section 1.4;
+05D requirement). Two supplementary uses are defensible:
+
+1. **Abstention**: a clamp change during the assessment interval (Franka
+   aperture change, Robotiq driver change beyond the declared settling)
+   means the clamp no longer constrains the object; a success then needs
+   a direct independent observation of the closing axis, otherwise
+   `unknown`.
+2. **Consistency**: a large closure (fingers closing onto nothing) that
+   the independent sensors do not reflect is inconsistent evidence, so
+   `unknown`.
+
+They would have turned 05C's four false successes into abstentions, not
+into failures: the joints do not show that the object moved more than
+5 mm, only that it was free to.
