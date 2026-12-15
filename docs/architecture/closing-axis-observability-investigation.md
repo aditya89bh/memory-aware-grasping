@@ -526,3 +526,115 @@ decisions).
 - the grasp-phase is covered because the reference is taken on the
   support, but the fingers must not cross the plane during the grasp
   (Franka: they never do).
+
+## 6. Closing-axis observability checks (C08)
+
+**Development-only design checks, not acceptance.** The cases were
+declared in `benchmarks/closing_axis/checks.py` (`observability_cases`)
+before they were run, and every result is recorded in
+`results/closing_axis/checks/observability.jsonl`, with a summary in
+`observability_summary.json`. Nothing was tuned to them. They use their
+own sensor-noise seeds (54000 onwards), distinct from 05B, from 05C and
+from the formal protocol (section 8).
+
+### 6.1 What was run
+
+The suite has 304 headless trials:
+
+- both grippers;
+- all 15 development objects (scenario set v2, development split,
+  exclusions removed);
+- ten loads, each applied for 1 s at the object's centre of mass after
+  support removal:
+  - none;
+  - closing ±10, ±30 and ±50 N, in both directions;
+  - combined closing + free + down at 15 N and at 25 N per axis;
+  - down 80 N (object loss);
+- two empty closures per gripper.
+
+Each trial uses the `force_pid` scene with the 05B bench and the
+candidate beams, and `feasibility.Hold` at the frozen hold effort. The
+bench samples every beam at 100 Hz through the sensor model. Three
+assessments are made of each trial:
+
+- the candidate monitor `closing-axis-retention/0.1` (C07), with the
+  application's aperture as supplementary evidence;
+- the 05B/05C monitor `bench-laser-retention/1`, which uses the two 05B
+  beams;
+- **offline only**, criterion v2 computed from the simulator's object
+  poses.
+
+### 6.2 Results
+
+Candidate monitor against v2:
+
+| gripper | v2 retained | v2 failure | v2 invalid (reference) | empty closure |
+|---|---|---|---|---|
+| Franka | 74 success | 76 failure | 0 | 2 unknown |
+| Robotiq | 100 unknown | 30 failure | 20 failure | 2 unknown |
+
+`bench-laser-retention/1` on the same trials:
+
+| gripper | v2 retained | v2 failure | v2 invalid | empty closure |
+|---|---|---|---|---|
+| Franka | 74 success | 72 failure, **3 success**, 1 unknown | 0 | 2 unknown |
+| Robotiq | 100 success | 30 failure | 20 failure | 2 unknown |
+
+- **Candidate monitor:**
+  - **No false success and no false failure** on either gripper.
+  - Every Franka trial in which v2 failed was detected.
+  - Every Franka retained trial was confirmed: the largest upper bound
+    was 3.7 mm, on `cyl_s040_h060_m0050_f100` under the combined 15 N
+    load, with 2.3 mm of true displacement.
+- **05C's false-success mechanism is reproduced, and it is closed.**
+  - `bench-laser-retention/1` confirmed three Franka trials in which the
+    object was pushed 12 to 17 mm along the closing axis:
+    `box_s050_h050_m0080_f050` at closing ±50 N, and
+    `cyl_s060_h060_m0250_f100` at closing +50 N.
+  - On a wide object pushed along the closing axis the two 05B beams see
+    nothing, because the bottom and side faces move within their own
+    planes.
+  - The candidate's low pair measured the displacement directly, and the
+    lower bound alone exceeded the tolerance.
+  - The other closing-axis failures were detected by both monitors,
+    because the object also left a 05B beam's path.
+- **Robotiq: abstention by design** (section 5.6). Every retained Robotiq
+  trial is `unknown` (`closing_axis_unobserved`). The 05B monitor's 100
+  Robotiq confirmations are not supported by any closing-axis
+  observation.
+- **Empty closure**: both monitors abstain (`reference_insufficient`,
+  because nothing is on the support).
+- **Reference-invalid trials**:
+  - Two Robotiq objects (`cyl_s025_h060_m0050_f100` and
+    `cyl_s040_h060_m0250_f050`) were ejected at the grasp, at a peak speed
+    of 5.9 m/s, in all ten of their trials. v2 marks these trials
+    non-physical (`invalid_evaluation`).
+  - The ejection is attributed to the stiff saturated loop of the
+    headless `Hold` approximation. These checks do not establish whether
+    the frozen controller would eject them.
+  - Both monitors report `failure`, because the object did leave the
+    bench. Under the protocol, these trials are excluded from the
+    confusion counts and reported separately (section 8).
+- The Robotiq sphere slipped 21 mm during the grasp in nine of its ten
+  trials (`excessive_displacement` before any load). Both monitors
+  reported `failure`.
+
+### 6.3 Limits of these checks
+
+- **No trial landed between 2.3 mm and 6.9 mm of displacement.**
+  - Under these loads the Franka either holds (at most 0.3 mm at 30 N
+    along the closing axis) or is back-driven by more than 12 mm.
+  - The tolerance region is therefore exercised only by the monitor's
+    unit tests (C07: 4.9 mm gives unknown) and not by physics.
+  - A finer load sweep belongs to the formal protocol, not to these
+    checks.
+- These are headless approximations of the frozen controllers.
+  Absolute load thresholds (for example, where back-driving starts) are
+  not a ROS 2 result.
+- Some lost objects keep accelerating under the constant applied
+  wrench, which produces the very large displacements in the records.
+  This does not change any classification: the object left the bench
+  either way.
+- Finger occlusion: on the Franka the plane is 3 mm below the fingers'
+  lowest point at every opening (C06 test), so no trial had a finger in
+  a pair beam. Occlusion by a foreign body is checked in section 7.
