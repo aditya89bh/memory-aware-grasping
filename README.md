@@ -4,17 +4,22 @@ A ROS 2-native, hardware-independent adaptive grasping framework that uses
 persistent experience memory to improve the reliability of existing robotic
 grippers.
 
-> **Status: P01 (repository setup) complete; simulation foundation
-> implemented, awaiting review.** The Franka hand and the Robotiq 2F-85 run in
-> MuJoCo behind ros2_control with standard controllers; what was verified, and
-> what is unavailable, is recorded in
-> [docs/simulation/validation-results.md](docs/simulation/validation-results.md).
-> Gripper command hardening (validation, deadlines, configurable speed and
-> effort), awaiting review:
-> [docs/simulation/control-hardening-results.md](docs/simulation/control-hardening-results.md).
-> No grasping policies, memory algorithms or experimental results exist yet.
-> Nothing in this repository should be read as a performance claim about the
-> real grippers.
+> **Status (05E–05F, awaiting review): software-only, simulation-supervised
+> experience memory.** The Franka Hand and the Robotiq 2F-85 run in MuJoCo
+> behind ros2_control. Conventional, adaptive and memory-aware controllers
+> exist, and none of them uses an added sensor. After each trial, an offline
+> MuJoCo evaluator labels it under retention criterion v2. These labels are
+> historical supervision for memory. They are never available to a running
+> controller. This is simulation-supervised experience learning, not
+> autonomous physical-world experience collection. A 300-trial development
+> history per gripper (600 trials) is collected, labelled and frozen. The comparative
+> experiments (E1, E2) have not been run. See
+> [docs/architecture/simulation-supervised-memory-results.md](docs/architecture/simulation-supervised-memory-results.md)
+> and [ADR 0006](docs/architecture/0006-software-only-simulation-supervised-memory.md).
+> Earlier phases are documented in `docs/simulation/` and
+> `docs/architecture/`. The external-sensing work (lasers, break-beam) is
+> discontinued but preserved. Nothing in this repository should be read as a
+> performance claim about the real grippers.
 
 ## Research objective
 
