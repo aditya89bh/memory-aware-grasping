@@ -63,6 +63,7 @@ from grasping_control.memory.ingestion import freeze_manifest_path
 from grasping_control.memory.outcome import resolve
 from grasping_control.memory.sqlite_store import SqliteExperienceStore, StoredConfirmation
 from grasping_control.memory.store import ExperienceFilter
+from grasping_control.memory.supervision import StoredLabel
 
 SCHEMA = 'experience-history-freeze/1'
 
@@ -257,6 +258,14 @@ class FrozenHistory:
     ) -> Sequence[StoredConfirmation]:
         """Return the stored confirmations."""
         return self._store.confirmations(trial_ref, stored_by)
+
+    def supervisory_labels(self, stored_by: float | None = None) -> Sequence[StoredLabel]:
+        """Return the stored offline supervisory labels (read-only)."""
+        return self._store.supervisory_labels(stored_by)
+
+    def submit_supervisory_label(self, label: object) -> None:
+        """Refuse: a frozen history receives no label."""
+        raise FrozenHistoryError('a frozen history receives no supervisory label')
 
     def insert(self, experience: Experience) -> None:
         """Refuse: a frozen history receives no experience."""
