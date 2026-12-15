@@ -392,11 +392,32 @@ def origin(trial: str, decision: Mapping[str, Any], history: Mapping[str, Any]) 
     supporting = [described(e) for e in entries if e.get('role') == 'supporting']
     negative = [described(e) for e in entries if e.get('role') == 'negative']
     findings = (decision.get('negative_evidence') or {}).get('findings') or []
+    # Every non-supporting item the decision saw (negative and rejected entries,
+    # negative-evidence findings), resolved through the labelled history: an
+    # advisory "indirect negative" finding may be a supervised failure or an
+    # invalid evaluation, and only the former is evidence of failure.
+    seen: dict[str, dict[str, Any]] = {}
+    for item in [*(e for e in entries if e.get('role') != 'supporting'), *findings]:
+        experience = str(item.get('experience_id'))
+        known = experiences.get(experience, {})
+        seen.setdefault(
+            experience,
+            {
+                'experience_id': experience,
+                'role': item.get('role') or f'finding ({item.get("verdict", "")})',
+                'effort': known.get('effort', _entry_effort(item)),
+                'task': f'{known.get("object")}/{known.get("load")}' if known else None,
+                'state': known.get('state', 'not in the labelled history'),
+            },
+        )
+    non_supporting = sorted(seen.values(), key=lambda x: (x['effort'] is None, x['effort'] or 0))
+    failures = [x for x in non_supporting if x['state'] == 'failure']
+    invalid = [x for x in non_supporting if x['state'] == INVALID]
     incomplete = {f'{k:g}': v for k, v in sorted(grid.items()) if v in (INVALID, 'not_stored')}
     failed = {f'{k:g}': v for k, v in sorted(grid.items()) if v == 'failure'}
-    if negative or findings:
+    if failures:
         kind = FAILURE_EVIDENCE
-    elif incomplete:
+    elif incomplete or invalid:
         kind = INCOMPLETE
     else:
         kind = SUCCESSES
@@ -406,6 +427,9 @@ def origin(trial: str, decision: Mapping[str, Any], history: Mapping[str, Any]) 
         'supporting': supporting,
         'negative': negative,
         'negative_findings': len(findings),
+        'non_supporting': non_supporting,
+        'failure_evidence': failures,
+        'invalid_evidence': invalid,
         'same_task_history': {f'{k:g}': v for k, v in sorted(grid.items())},
         'same_task_incomplete': incomplete,
         'same_task_failures': failed,
@@ -804,7 +828,7 @@ def render_gripper(report: Mapping[str, Any]) -> list[str]:
                 'Outcome',
                 'Origin',
                 'Supporting efforts',
-                'Negative efforts',
+                'Non-supporting evidence (effort: labelled state)',
                 'Same-task history',
             ),
             (
@@ -817,13 +841,18 @@ def render_gripper(report: Mapping[str, Any]) -> list[str]:
                         f'{s["effort"]:g}' + ('' if s['same_task'] else '*')
                         for s in o['supporting']
                     ),
-                    ', '.join(f'{s["effort"]:g}' for s in o['negative']) or '-',
+                    ', '.join(
+                        f'{_num(x["effort"])}: {x["state"]}'
+                        + ('' if x['task'] == '/'.join(trial_parts(o['trial'])[::2]) else '*')
+                        for x in o['non_supporting']
+                    )
+                    or '-',
                     ', '.join(f'{k}:{v}' for k, v in o['same_task_history'].items()),
                 )
                 for o in memory['origins']
             ),
         )
-        out.append('`*` supporting experience of another task.')
+        out.append('`*` experience of another task.')
         out.append('')
     for key, title in (('by_category', 'category'), ('by_object', 'object')):
         out.append(f'### Retention by {title} (retained / pairs, invalid in brackets)')

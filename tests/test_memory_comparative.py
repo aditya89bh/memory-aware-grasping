@@ -78,18 +78,22 @@ def _decision(trial: str, n: int) -> dict[str, object]:
     if n == 1:
         entries.append(
             {
-                'experience_id': 'exp-f16',
+                'experience_id': 'exp-down_10n-16',
                 'role': 'negative',
                 'parameters': {'initial_effort': 16.0},
             }
         )
+    # An advisory finding that is the history's invalid evaluation, not a failure.
+    findings: list[dict[str, object]] = (
+        [{'experience_id': 'exp-lateral_2n5-18', 'verdict': 'advisory'}] if n == 2 else []
+    )
     return {
         'trial_id': trial,
         'source': source,
         'baseline': {'category': 'small', 'parameters': {'initial_effort': 20.0}},
         'query': {'object_context': {'category': {'value': 'small'}}},
         'eligibility': {'entries': entries},
-        'negative_evidence': {'findings': []},
+        'negative_evidence': {'findings': findings},
         'parameters': {'initial_effort': effort},
     }
 
@@ -228,6 +232,9 @@ def test_memory_rates_effort_changes_and_their_origin(run: tuple[Path, Path]) ->
     incomplete = origins[_id(PAIRS[2])]
     assert incomplete['origin'] == comparative.INCOMPLETE
     assert incomplete['same_task_incomplete'] == {'18': 'invalid_evaluation', '20': 'not_stored'}
+    assert [x['state'] for x in incomplete['non_supporting']] == ['invalid_evaluation']
+    assert incomplete['failure_evidence'] == []
+    assert origins[_id(PAIRS[1])]['failure_evidence'][0]['effort'] == 16.0
 
 
 def test_improves_and_worsens_cases(run: tuple[Path, Path]) -> None:
