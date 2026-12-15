@@ -59,7 +59,9 @@ Design (protocol sections 2 and 5):
   experiment manifest (``manifest.py``). The history, the eligibility
   policy, the configurations, the scenarios, the task inputs and the code
   are verified against it before the first trial and after the last; any
-  difference refuses the run.
+  difference refuses the run. ``--task-inputs`` (06A) names the condition's
+  declared task inputs (default version 1.0.0; E2 needs 2.0.0, which adds
+  the validation objects); it must be the manifest's.
 
 Output: ``<output>/<condition>/<gripper>/<policy>/<object>/`` holds the
 benchmark's files for one launch group; ``plan.json`` the pairing plan
@@ -202,6 +204,7 @@ def run(
     log: Callable[[str], object] = print,
     eligibility_policy: Path | None = None,
     frozen_inputs: Path | None = None,
+    task_inputs: Path = TASK_INPUTS,
 ) -> dict[str, object]:
     """
     Run every launch group: the four policies, each in its own launch.
@@ -212,12 +215,16 @@ def run(
     successes as it does. ``frozen_inputs`` (05F C14) is the experiment
     manifest: every frozen input is verified against it before the first
     trial and again after the last, and the run is refused on any
-    difference.
+    difference. ``task_inputs`` (06A) is the declared task-inputs file of
+    the condition (version 2.0.0 for E2, which adds the validation
+    objects); with a manifest it must be the frozen one.
     """
     bench = _benchmark()
     inputs = None
     if frozen_inputs is not None:
-        inputs = _manifest().check(frozen_inputs, history, gripper, eligibility_policy)
+        inputs = _manifest().check(
+            frozen_inputs, history, gripper, eligibility_policy, task_inputs, condition
+        )
     manifest = verify(history)
     if bench._history_gripper(history) != gripper:
         raise SystemExit('a history serves only its own gripper: no cross-gripper transfer')
@@ -238,6 +245,7 @@ def run(
         'policy_order': list(POLICY_ORDER),
         'history': {'path': str(history), 'sha256': manifest['sha256']},
         'eligibility_policy': None if eligibility_policy is None else str(eligibility_policy),
+        'task_inputs': {'path': str(task_inputs), 'sha256': file_sha256(task_inputs)},
         'experiment_manifest': None
         if frozen_inputs is None
         else {'path': str(frozen_inputs), 'content_sha256': inputs},
@@ -257,7 +265,7 @@ def run(
                 log=log,
                 experience_db=directory / 'evaluation.sqlite',
                 history=history if reads else None,
-                inputs_path=TASK_INPUTS,
+                inputs_path=task_inputs,
                 eligibility_policy=eligibility_policy if reads else None,
             )
             if policy == 'adaptive_matched_fixed' and summary['matched'] != choice:
@@ -277,7 +285,9 @@ def run(
         groups_record.append(entry)
     verify(history)
     if frozen_inputs is not None:
-        _manifest().check(frozen_inputs, history, gripper, eligibility_policy)
+        _manifest().check(
+            frozen_inputs, history, gripper, eligibility_policy, task_inputs, condition
+        )
     (base / 'experiment.json').write_text(json.dumps(record, indent=2, default=str) + '\n')
     return record
 
@@ -308,6 +318,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     running.add_argument('--pipeline-check', type=int, default=None, metavar='TRIALS')
     running.add_argument('--eligibility-policy', type=Path, default=None)
     running.add_argument('--manifest', type=Path, default=None)
+    running.add_argument('--task-inputs', type=Path, default=TASK_INPUTS)
     args = parser.parse_args(argv)
     if args.command == 'plan':
         args.output.mkdir(parents=True, exist_ok=True)
@@ -341,6 +352,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         check,
         eligibility_policy=args.eligibility_policy,
         frozen_inputs=args.manifest,
+        task_inputs=args.task_inputs,
     )
     return 0
 

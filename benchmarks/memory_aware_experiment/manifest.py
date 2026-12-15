@@ -128,12 +128,21 @@ def create(
     repository: Path = REPOSITORY,
     collection: Path = COLLECTION,
     clock: Callable[[], float] = time.time,
+    task_inputs: Path = CONFIGURATION['task_inputs'],
+    conditions: Sequence[str] = ('E1', 'E2'),
 ) -> dict[str, Any]:
-    """Return the manifest of the frozen inputs; refuse a modified tree."""
+    """
+    Return the manifest of the frozen inputs; refuse a modified tree.
+
+    ``task_inputs`` is the repository-relative task-inputs file the
+    conditions read (06A: version 2.0.0 for E2); ``conditions`` are the
+    conditions the manifest may serve.
+    """
     if _git(repository, 'status', '--porcelain', '--untracked-files=no'):
         raise SystemExit('the working tree has tracked changes: commit them before freezing')
     commit = _git(repository, 'rev-parse', 'HEAD')
-    files = [_entry(repository, role, path) for role, path in CONFIGURATION.items()]
+    configuration = {**CONFIGURATION, 'task_inputs': task_inputs}
+    files = [_entry(repository, role, path) for role, path in configuration.items()]
     histories: dict[str, object] = {}
     for gripper in GRIPPERS:
         directory = collection / gripper
@@ -161,7 +170,10 @@ def create(
         }
     manifest: dict[str, Any] = {
         'schema': SCHEMA,
-        'purpose': 'frozen inputs of the comparative experiment (E1, E2); read-only',
+        'purpose': (
+            f'frozen inputs of the comparative experiment ({", ".join(conditions)}); read-only'
+        ),
+        'conditions': list(conditions),
         'created_at': clock(),
         'software_revision': {'commit': commit, 'tree_modified': False},
         'code_trees': {p: _git(repository, 'rev-parse', f'{commit}:{p}') for p in CODE_TREES},
@@ -227,11 +239,23 @@ def problems(manifest_path: Path, repository: Path = REPOSITORY) -> list[str]:
 
 
 def check(
-    manifest_path: Path, history: Path, gripper: str, eligibility_policy: Path | None
+    manifest_path: Path,
+    history: Path,
+    gripper: str,
+    eligibility_policy: Path | None,
+    task_inputs: Path | None = None,
+    condition: str | None = None,
 ) -> str:
     """Refuse an experiment run that would read anything but the frozen inputs."""
     found = problems(manifest_path, REPOSITORY)
     manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+    served = manifest.get('conditions')  # absent in a manifest made before 06A: any condition
+    if condition is not None and served is not None and condition not in served:
+        found.append(f'the manifest serves {served}, not {condition}')
+    if task_inputs is not None:
+        frozen_inputs = {e['sha256'] for e in manifest['files'] if e['role'] == 'task_inputs'}
+        if file_sha256(task_inputs) not in frozen_inputs:
+            found.append(f'{task_inputs} is not the frozen task inputs')
     frozen = manifest['histories'].get(gripper)
     if frozen is None:
         found.append(f'the manifest has no history for {gripper}')
@@ -252,11 +276,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     commands = parser.add_subparsers(dest='command', required=True)
     creating = commands.add_parser('create')
     creating.add_argument('--output', type=Path, required=True)
+    creating.add_argument('--task-inputs', type=Path, default=CONFIGURATION['task_inputs'])
+    creating.add_argument('--condition', action='append', default=None)
     verifying = commands.add_parser('verify')
     verifying.add_argument('--manifest', type=Path, required=True)
     args = parser.parse_args(argv)
     if args.command == 'create':
-        manifest = create()
+        manifest = create(
+            task_inputs=args.task_inputs, conditions=tuple(args.condition or ('E1', 'E2'))
+        )
         write(manifest, args.output)
         print(json.dumps({'manifest': str(args.output), 'sha256': manifest['content_sha256']}))
         return 0

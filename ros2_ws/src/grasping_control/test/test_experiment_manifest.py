@@ -199,3 +199,28 @@ def test_an_approved_experiment_run_needs_the_manifest(tmp_path: Path) -> None:
     arguments += ['--output', str(tmp_path / 'out'), '--approval', str(approval)]
     with pytest.raises(SystemExit, match='give --manifest'):
         experiment.main(arguments)
+
+
+def test_a_condition_manifest_serves_only_its_conditions_and_task_inputs(
+    repository: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    version_2 = Path('benchmarks/experience_collection/task_inputs_v2.yaml')
+    (repository / version_2).write_text('task_inputs_v2.yaml: 2\n')
+    _commit(repository, 'version 2 task inputs')
+    data = manifest.create(
+        repository, clock=lambda: 2.0e9, task_inputs=version_2, conditions=('E2',)
+    )
+    assert data['conditions'] == ['E2']
+    roles = {e['role']: e['path'] for e in data['files']}
+    assert roles['task_inputs'] == version_2.as_posix()
+    output = repository / 'frozen_E2' / 'experiment_manifest.json'
+    manifest.write(data, output)
+    monkeypatch.setattr(manifest, 'REPOSITORY', repository)
+    franka = repository / manifest.COLLECTION / 'franka_hand' / 'experience.sqlite'
+    policy = repository / manifest.CONFIGURATION['eligibility_policy']
+    manifest.check(output, franka, 'franka_hand', policy, repository / version_2, 'E2')
+    with pytest.raises(SystemExit, match="serves \\['E2'\\], not E1"):
+        manifest.check(output, franka, 'franka_hand', policy, repository / version_2, 'E1')
+    version_1 = repository / manifest.CONFIGURATION['task_inputs']
+    with pytest.raises(SystemExit, match='not the frozen task inputs'):
+        manifest.check(output, franka, 'franka_hand', policy, version_1, 'E2')
