@@ -19,8 +19,10 @@ for the reader, not grounds for redesign.
 | Exact duplicates (features and effort) | 0 | 0 |
 | Within the ±20 % effort band | 295 / 295 | 300 / 300 |
 
-The four Franka tasks with fewer than five experiences are the five trials of
-`cyl_s040_h060_m0050_f050` that were not stored.
+The four Franka tasks with fewer than five experiences are the result of the
+five trials that were not stored: `cyl_s040_h060_m0050_f050` under lateral_2n5
+(3 experiences), down_2n5 and down_10n (4 each), and `cyl_s040_h060_m0250_f050`
+under down_2n5 (4).
 
 **Feature availability.** `grip_width_m`, `mass_kg`, `shape`, `expected_load`
 and `category` are present on every experience. `friction` is present on 86 %
@@ -55,9 +57,9 @@ displacement, LG/LL = lost during grasp/load, I = invalid, `–` = not stored.
 | box_s030_h050_m0300_f050, down_10n | X | X | R | R | R |
 | cyl_s040_h060_m0050_f050, down_10n | R | –(I) | I | R | R |
 | cyl_s040_h060_m0050_f050, down_2n5 | R | R | R | R | –(I) |
-| cyl_s040_h060_m0050_f050, down_5n | R | R | –(I) | R | R |
+| cyl_s040_h060_m0050_f050, down_5n | R | R | I | R | R |
 | cyl_s040_h060_m0050_f050, lateral_2n5 | R | R | –(I) | R | –(I) |
-| cyl_s040_h060_m0250_f050, down_2n5 | R | I | R | I | R |
+| cyl_s040_h060_m0250_f050, down_2n5 | R | I | R | –(I) | R |
 
 **Robotiq 2F-85** (2.0, 2.25, 2.5, 2.75, 3.0 N·m)
 
@@ -88,10 +90,11 @@ Consequences:
    limitation is in the data. It is not a defect to be tuned away, and C13
    measures it directly.
 4. **Invalid evaluations cluster.** The evaluator judges 6 of the 20 trials
-   on `cyl_s040_h060_m0050_f050` (Franka; five of them were also refused at
-   runtime and not stored) and 6 of the 20 on `cyl_s025_h060_m0050_f100`
+   on `cyl_s040_h060_m0050_f050` (Franka; four of them aborted at runtime and
+   were not stored) and 6 of the 20 on `cyl_s025_h060_m0050_f100`
    (Robotiq) non-physical. Both are small 50 g cylinders. The remaining two
-   Franka invalid evaluations are on `cyl_s040_h060_m0250_f050`. Invalid
+   Franka invalid evaluations are on `cyl_s040_h060_m0250_f050`; one of them
+   was not stored. Invalid
    evaluations are stored with an `invalid` label and are never usable or
    eligible.
 

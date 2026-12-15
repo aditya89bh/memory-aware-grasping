@@ -52,24 +52,31 @@ covers exactly that band.
 
 ## Rejections, problems and replacements
 
-**Five Franka trials were not stored (`not_recorded`)**, all on object
-`cyl_s040_h060_m0050_f050`:
+**Five Franka trials were not stored (`not_recorded`).** The experience
+recorder refused each one. The reason is logged in `franka_hand.out`:
 
-| Trial | Application problem | Offline evaluation |
+| Trial | Why the recorder refused it | Offline evaluation |
 |---|---|---|
-| `…-down_5n-e20` | release refused: finger joints 0.0134 m beyond range | invalid: grasp joint excursion 0.48 > 0.1 |
-| `…-down_2n5-e24` | release refused: finger joints 0.0099 m beyond range | invalid: grasp peak speed 3.04 m/s > 2.5 |
-| `…-down_10n-e18` | release refused: finger joints 0.0099 m beyond range | invalid: grasp peak speed 5.10 m/s > 2.5 |
-| `…-lateral_2n5-e20` | release refused: finger joints 0.0134 m beyond range | invalid: grasp peak speed 6.29 m/s > 2.5 |
-| `…-lateral_2n5-e24` | release refused: finger joints 0.0241 m beyond range | invalid: grasp peak speed 3.56 m/s > 2.5 |
+| `cyl_s040_h060_m0050_f050-…-down_2n5-e24` | no resolved grasp command: the grasp aborted on 11 consecutive unusable observations (fingers beyond the joint range) | invalid: grasp peak speed 3.04 m/s > 2.5 |
+| `cyl_s040_h060_m0050_f050-…-down_10n-e18` | same | invalid: grasp peak speed 5.10 m/s > 2.5 |
+| `cyl_s040_h060_m0050_f050-…-lateral_2n5-e20` | same | invalid: grasp peak speed 6.29 m/s > 2.5 |
+| `cyl_s040_h060_m0050_f050-…-lateral_2n5-e24` | same | invalid: grasp peak speed 3.56 m/s > 2.5 |
+| `cyl_s040_h060_m0250_f050-…-down_2n5-e22` | malformed record: the application classified a failure (fingers fully closed, "nothing is between them") from aperture evidence alone, and the experience contract requires a direct, measured retention measurement for a recorded failure | invalid: grasp peak speed 3.96 m/s > 2.5 |
 
 The labelling step rejected each of these with the reason `no stored
-experience for the trial`. The application's own observation-validity check
-refused to act on a physically impossible aperture, and the evaluator
-independently judged all five simulations non-physical. They are kept
-unchanged and were not rerun. The remaining Franka invalid evaluations on the
-same object (`down_10n-e20`) and on `cyl_s040_h060_m0250_f050` (`down_2n5-e18`,
-`-e22`) were stored as experiences with an `invalid` label.
+experience for the trial`. The evaluator independently judged all five
+simulations non-physical. The four aborted trials and one stored trial
+(`cyl_s040_h060_m0050_f050-…-down_5n-e20`, stored with an `invalid` label)
+also reported "release refused: no current aperture observation" as a run
+problem. The release was refused because the finger joints were reported
+beyond their range. The fifth refusal shows the recording contract working as
+designed: an application-observed failure that rests on indirect evidence is
+not remembered. These trials are kept unchanged and were not rerun.
+
+In total, the evaluator marks 8 Franka trials invalid. Five of them were not
+stored, and three were stored with an `invalid` label:
+`cyl_s040_h060_m0050_f050` `down_5n-e20` and `down_10n-e20`, and
+`cyl_s040_h060_m0250_f050` `down_2n5-e18`.
 
 **Robotiq invalid evaluations (6, stored with an `invalid` label):** all six are on
 `cyl_s025_h060_m0050_f100`. None of them was refused at runtime.

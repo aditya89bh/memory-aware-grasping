@@ -74,11 +74,12 @@ These points are reported as they stand. No threshold was changed.
    almost every task succeeds at every effort in the band, so the medoid of
    the successful efforts is the baseline.
 3. **The Franka changes come from missing trials, not from a failure at the
-   baseline.** All four concern `cyl_s040_h060_m0050_f050`. There, the 20 N
-   (and some other) trials were invalid evaluations or were not stored. That
-   removes them from the successes and moves the medoid. No retrieved
-   experience shows that 20 N failed on this object. The evaluator judged
-   those trials non-physical.
+   baseline.** All four concern `cyl_s040_h060_m0050_f050`. There, one or two
+   efforts per task were invalid evaluations or were not stored, which
+   removes them from the successes and moves the medoid. For example, under
+   down_2n5 the 24 N trial is missing, and the medoid of the four successes
+   (16–22 N) is 18 N. No retrieved experience shows a failure on this
+   object. The evaluator judged the missing trials non-physical.
 4. **The one task with effort-dependent outcomes leads to a fallback.**
    Franka `box_s030_h050_m0300_f050` under 10 N fails at 16 and 18 N and
    retains at 20 N and above. The two failures are comparable negative
