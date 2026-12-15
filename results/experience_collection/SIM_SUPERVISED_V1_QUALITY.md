@@ -87,10 +87,13 @@ Consequences:
    baseline, or abstain. It will rarely change the commanded effort. This
    limitation is in the data. It is not a defect to be tuned away, and C13
    measures it directly.
-4. **Invalid evaluations cluster.** The evaluator judges `cyl_s040_h060_m0050_f050`
-   (Franka) and `cyl_s025_h060_m0050_f100` (Robotiq) non-physical in about
-   half their trials. Both are small, light cylinders. The invalid
-   evaluations stay unlabelled and are never eligible.
+4. **Invalid evaluations cluster.** The evaluator judges 6 of the 20 trials
+   on `cyl_s040_h060_m0050_f050` (Franka; five of them were also refused at
+   runtime and not stored) and 6 of the 20 on `cyl_s025_h060_m0050_f100`
+   (Robotiq) non-physical. Both are small 50 g cylinders. The remaining two
+   Franka invalid evaluations are on `cyl_s040_h060_m0250_f050`. Invalid
+   evaluations are stored with an `invalid` label and are never usable or
+   eligible.
 
 ## Selection bias
 

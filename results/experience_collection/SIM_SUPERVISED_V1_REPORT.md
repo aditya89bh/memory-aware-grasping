@@ -35,16 +35,18 @@ does not change it (check `application_outcomes_unchanged`).
 | Application records | 300 | 300 | 600 |
 | Offline evaluations | 300 | 300 | 600 |
 | Stored experiences | 295 | 300 | 595 |
-| Supervisory labels stored | 292 | 294 | 586 |
+| Supervisory labels stored (one per experience) | 295 | 300 | 595 |
+| Usable labels (valid evaluation) | 292 | 294 | 586 |
 | Supervised success (retained) | 290 | 259 | 549 |
 | Supervised failure | 2 | 35 | 37 |
-| Invalid evaluation (never labelled) | 3 | 6 | 9 |
+| Invalid evaluation (label `invalid`, never usable) | 3 | 6 | 9 |
 | Application outcome `unknown` | 295 | 300 | 595 |
-| Eligible (valid, labelled, within the ±20 % band) | 292 | 294 | 586 |
+| Eligible (usable label, within the ±20 % band) | 292 | 294 | 586 |
 | Labelling rejections | 5 | 0 | 5 |
 
-Each experience is counted once. Invalid evaluations are not labelled and can
-never be eligible. All 595 stored experiences lie within the ±20 % band
+Each experience is counted once. Invalid evaluations are stored as labels with
+outcome `invalid` (`evaluation_valid` false) so that the record is complete.
+They are never usable and never eligible. All 595 stored experiences lie within the ±20 % band
 around the frozen baseline effort (20 N and 2.5 N·m), because the effort grid
 covers exactly that band.
 
@@ -67,9 +69,9 @@ refused to act on a physically impossible aperture, and the evaluator
 independently judged all five simulations non-physical. They are kept
 unchanged and were not rerun. The remaining Franka invalid evaluations on the
 same object (`down_10n-e20`) and on `cyl_s040_h060_m0250_f050` (`down_2n5-e18`,
-`-e22`) were stored as experiences but not labelled.
+`-e22`) were stored as experiences with an `invalid` label.
 
-**Robotiq invalid evaluations (6, stored and not labelled):** all six are on
+**Robotiq invalid evaluations (6, stored with an `invalid` label):** all six are on
 `cyl_s025_h060_m0050_f100`. None of them was refused at runtime.
 
 **Replacements.** A worker restart interrupted one trial per gripper. On
