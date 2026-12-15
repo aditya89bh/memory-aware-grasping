@@ -1,0 +1,290 @@
+{
+  "runner": "experience-collection-runner/1",
+  "gripper": "franka_hand",
+  "collection": {
+    "schema": "experience-collection-config/2",
+    "version": "1.0.0",
+    "status": "approved",
+    "sha256": "bf0efa29a91ced7dca4f4e3952988d3bdd5c7f23d22d91b00ea37ae23233fb27",
+    "configuration": "adaptive_controllers.yaml",
+    "configuration_version": "1.0.0",
+    "configuration_sha256": "fb8678f0ab15beb6400334c7063a1e15862e1541b36378dba96caeebf8dee6f9",
+    "scenario_set": "experimental_scenarios_v2.yaml",
+    "split": "development",
+    "repetitions": [
+      0
+    ],
+    "order_seed": 2026,
+    "grippers": {
+      "franka_hand": {
+        "unit": "N",
+        "quantity": "actuator_tendon_force_limit",
+        "baseline": 20.0,
+        "initial_efforts": [
+          16.0,
+          20.0,
+          24.0
+        ],
+        "hold_baseline": 30.0,
+        "cells": [
+          {
+            "stage": "A",
+            "loads": null,
+            "initial_efforts": [
+              20.0
+            ],
+            "hold_efforts": [
+              20.0,
+              40.0
+            ]
+          },
+          {
+            "stage": "B",
+            "loads": [
+              "down_10n"
+            ],
+            "initial_efforts": [
+              16.0,
+              24.0
+            ],
+            "hold_efforts": [
+              20.0,
+              40.0
+            ]
+          }
+        ]
+      },
+      "robotiq_2f85": {
+        "unit": "N*m",
+        "quantity": "driver_torque_limit",
+        "baseline": 2.5,
+        "initial_efforts": [
+          2.0,
+          2.5,
+          3.0
+        ],
+        "hold_baseline": 3.5,
+        "cells": [
+          {
+            "stage": "A",
+            "loads": null,
+            "initial_efforts": [
+              2.5
+            ],
+            "hold_efforts": [
+              2.5,
+              4.5
+            ]
+          },
+          {
+            "stage": "B",
+            "loads": [
+              "down_10n"
+            ],
+            "initial_efforts": [
+              2.0,
+              3.0
+            ],
+            "hold_efforts": [
+              2.5,
+              4.5
+            ]
+          }
+        ]
+      }
+    },
+    "expected_trials": 360,
+    "mode": "simulation-supervised",
+    "supervision": {
+      "process": "offline-supervision/1",
+      "label_schema": "offline-supervisory-label/1",
+      "label_source": "offline-mujoco-evaluator",
+      "criterion_version": "evaluator-retention/2"
+    },
+    "approval": {
+      "reference": "project owner approval of the 06B factorial proposal (memory-decision-authority.md section 3.4), 2026-12-15",
+      "scope": "development split only; repetition 0; no validation or reserved scenarios"
+    }
+  },
+  "adaptive": {
+    "version": "1.0.0",
+    "sha256": "fb8678f0ab15beb6400334c7063a1e15862e1541b36378dba96caeebf8dee6f9"
+  },
+  "memory_selection": {
+    "version": "1.0.0",
+    "sha256": "cd1e70bdd7c68ad81d3e787adb2f07a56f16c5867d4cc21866ab67b5c830e3fe"
+  },
+  "task_inputs": {
+    "version": "1.0.0",
+    "sha256": "8629d5a831b2d61c3b29aad244f68bd5849fe0a9dd7424b0fcca0cede7f9598d"
+  },
+  "software": {
+    "commit": "b1f410f79138531f10e8c4e9c6a82890238fa800",
+    "tree_modified": false
+  },
+  "metadata": {
+    "git_commit": "b1f410f79138531f10e8c4e9c6a82890238fa800",
+    "python": "3.12.3",
+    "ros_distro": "jazzy",
+    "config_sha256": {
+      "/home/user/maga-hold/ros2_ws/src/grasping_simulation/config/experimental_scenarios_v2.yaml": "da5ca32f54264e1b6a7f32b19bbc407fdbaff16c84fb20ccc658d4bc6bb3237b",
+      "/home/user/maga-hold/ros2_ws/src/grasping_control/config/adaptive_controllers.yaml": "fb8678f0ab15beb6400334c7063a1e15862e1541b36378dba96caeebf8dee6f9",
+      "ros2_ws/src/grasping_control/config/experience_collection_hold_factorial.yaml": "bf0efa29a91ced7dca4f4e3952988d3bdd5c7f23d22d91b00ea37ae23233fb27",
+      "/home/user/maga-hold/benchmarks/experience_collection/task_inputs_v1.yaml": "8629d5a831b2d61c3b29aad244f68bd5849fe0a9dd7424b0fcca0cede7f9598d"
+    },
+    "seed": 2026,
+    "harness": "benchmarks/experience_collection/collect.py",
+    "runner": "experience-collection-runner/1",
+    "role": "application"
+  },
+  "planned_full": 180,
+  "trials": 180,
+  "already_recorded": 0,
+  "replacements": [],
+  "limited": false,
+  "bench_sensing": false,
+  "recording_statuses": {
+    "inserted": 178,
+    "not_recorded": 2
+  },
+  "launches": [
+    {
+      "object": "box_s030_h050_m0080_f100",
+      "sensing_seed": null
+    },
+    {
+      "object": "box_s030_h050_m0300_f050",
+      "sensing_seed": null
+    },
+    {
+      "object": "box_s030_h050_m0300_f050",
+      "sensing_seed": null
+    },
+    {
+      "object": "box_s030_h050_m0300_f050",
+      "sensing_seed": null
+    },
+    {
+      "object": "box_s030_h050_m0300_f050",
+      "sensing_seed": null
+    },
+    {
+      "object": "box_s030_h050_m0300_f100",
+      "sensing_seed": null
+    },
+    {
+      "object": "box_s050_h050_m0080_f050",
+      "sensing_seed": null
+    },
+    {
+      "object": "box_s050_h050_m0080_f050",
+      "sensing_seed": null
+    },
+    {
+      "object": "box_s050_h050_m0080_f050",
+      "sensing_seed": null
+    },
+    {
+      "object": "box_s050_h050_m0080_f050",
+      "sensing_seed": null
+    },
+    {
+      "object": "cyl_s025_h060_m0050_f100",
+      "sensing_seed": null
+    },
+    {
+      "object": "cyl_s040_h060_m0050_f050",
+      "sensing_seed": null
+    },
+    {
+      "object": "cyl_s040_h060_m0050_f050",
+      "sensing_seed": null
+    },
+    {
+      "object": "cyl_s040_h060_m0050_f050",
+      "sensing_seed": null
+    },
+    {
+      "object": "cyl_s040_h060_m0050_f050",
+      "sensing_seed": null
+    },
+    {
+      "object": "cyl_s040_h060_m0050_f050",
+      "sensing_seed": null
+    },
+    {
+      "object": "cyl_s040_h060_m0050_f050",
+      "sensing_seed": null
+    },
+    {
+      "object": "cyl_s040_h060_m0050_f050",
+      "sensing_seed": null
+    },
+    {
+      "object": "cyl_s040_h060_m0050_f100",
+      "sensing_seed": null
+    },
+    {
+      "object": "cyl_s040_h060_m0250_f050",
+      "sensing_seed": null
+    },
+    {
+      "object": "cyl_s040_h060_m0250_f050",
+      "sensing_seed": null
+    },
+    {
+      "object": "cyl_s040_h060_m0250_f050",
+      "sensing_seed": null
+    },
+    {
+      "object": "cyl_s040_h060_m0250_f050",
+      "sensing_seed": null
+    },
+    {
+      "object": "cyl_s060_h060_m0050_f100",
+      "sensing_seed": null
+    },
+    {
+      "object": "cyl_s060_h060_m0250_f100",
+      "sensing_seed": null
+    },
+    {
+      "object": "cylinder_d30",
+      "sensing_seed": null
+    },
+    {
+      "object": "cylinder_d70",
+      "sensing_seed": null
+    },
+    {
+      "object": "diag_s030_h050_m0100_f080",
+      "sensing_seed": null
+    },
+    {
+      "object": "sph_s040_h040_m0100_f080",
+      "sensing_seed": null
+    },
+    {
+      "object": "tall_s035_h070_m0150_f070",
+      "sensing_seed": null
+    }
+  ],
+  "problems": [
+    "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_10n-e16-h20: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00841615 m is 0.00841615 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00841615 m is 0.00841615 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_10n-e20-h20: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00841615 m is 0.00841615 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00841615 m is 0.00841615 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_10n-e24-h20: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00993687 m is 0.00993687 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00993687 m is 0.00993687 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_10n-e24-h20: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00993687 m is 0.00993687 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00993687 m is 0.00993687 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_10n-e20-h20: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00993687 m is 0.00993687 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00993687 m is 0.00993687 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_10n-e16-h20: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00841615 m is 0.00841615 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00841615 m is 0.00841615 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_2n5-e20-h40: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0133681 m is 0.0133681 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0133681 m is 0.0133681 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_10n-e20-h20: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00993686 m is 0.00993686 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00993686 m is 0.00993686 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_10n-e16-h20: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00841615 m is 0.00841615 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00841615 m is 0.00841615 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_10n-e24-h20: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00993687 m is 0.00993687 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00993687 m is 0.00993687 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_10n-e24-h40: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.0133667 m is 0.0133667 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.0133667 m is 0.0133667 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-lateral_2n5-e20-h40: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00993687 m is 0.00993687 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00993687 m is 0.00993687 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_10n-e16-h20: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00993688 m is 0.00993688 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00993688 m is 0.00993688 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_10n-e24-h20: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00841616 m is 0.00841616 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00841616 m is 0.00841616 m beyond the joint range (stop tolerance 0.001 m))",
+    "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_10n-e20-h20: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00993688 m is 0.00993688 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00993688 m is 0.00993688 m beyond the joint range (stop tolerance 0.001 m))"
+  ],
+  "database": "results/experience_collection/sim_supervised_hold_v1/franka_hand/experience.sqlite"
+}
