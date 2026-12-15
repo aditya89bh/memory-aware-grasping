@@ -1,0 +1,34 @@
+{
+  "benchmark": "adaptive-grasping-benchmark/1",
+  "policy": "adaptive",
+  "comparator": "",
+  "description": {
+    "kind": "adaptive",
+    "config_schema": "adaptive-grasp-config/1",
+    "config_version": "1.0.0",
+    "config_status": "frozen",
+    "config_sha256": "fb8678f0ab15beb6400334c7063a1e15862e1541b36378dba96caeebf8dee6f9",
+    "adapts_within_trial": true,
+    "uses_memory": false
+  },
+  "scenario_set": "v2",
+  "support": "anchored",
+  "retention_rule": "evaluator-retention/2",
+  "load_delay_s": 0.2,
+  "load_segment_s": 0.05,
+  "trials": 4,
+  "problems": [],
+  "relaunches": 0,
+  "memory": null,
+  "matched": null,
+  "task_inputs": {
+    "version": "1.0.0",
+    "sha256": "8629d5a831b2d61c3b29aad244f68bd5849fe0a9dd7424b0fcca0cede7f9598d"
+  },
+  "experiences": {
+    "database": "results/memory_decision_authority/D06B/D06B/franka_hand/adaptive/diag_s030_h050_m0100_f080/evaluation.sqlite",
+    "statuses": {
+      "inserted": 4
+    }
+  }
+}

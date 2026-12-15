@@ -1,0 +1,113 @@
+{
+  "benchmark": "adaptive-grasping-benchmark/1",
+  "policy": "memory_aware",
+  "comparator": "",
+  "description": {
+    "kind": "memory_aware",
+    "config_schema": "adaptive-grasp-config/1",
+    "config_version": "1.0.0",
+    "config_status": "frozen",
+    "config_sha256": "fb8678f0ab15beb6400334c7063a1e15862e1541b36378dba96caeebf8dee6f9",
+    "adapts_within_trial": true,
+    "uses_memory": true
+  },
+  "scenario_set": "v2",
+  "support": "anchored",
+  "retention_rule": "evaluator-retention/2",
+  "load_delay_s": 0.2,
+  "load_segment_s": 0.05,
+  "trials": 4,
+  "problems": [],
+  "relaunches": 0,
+  "memory": {
+    "history_sha256": "96e0fff4f5f4439d098fcdbfa667109d58fc22d021d76fa00e382acf7cdd5b30",
+    "history_manifest": {
+      "schema": "experience-history-freeze/1",
+      "database": "experience.sqlite",
+      "collection": {
+        "approval": {
+          "reference": "assignment 05E-05F, tasks C06 and C08",
+          "scope": "development split only; no validation or reserved scenarios"
+        },
+        "configuration": "adaptive_controllers.yaml",
+        "configuration_sha256": "fb8678f0ab15beb6400334c7063a1e15862e1541b36378dba96caeebf8dee6f9",
+        "configuration_version": "1.0.0",
+        "expected_trials": 600,
+        "grippers": {
+          "franka_hand": {
+            "baseline": 20.0,
+            "initial_efforts": [
+              16.0,
+              18.0,
+              20.0,
+              22.0,
+              24.0
+            ],
+            "quantity": "actuator_tendon_force_limit",
+            "unit": "N"
+          },
+          "robotiq_2f85": {
+            "baseline": 2.5,
+            "initial_efforts": [
+              2.0,
+              2.25,
+              2.5,
+              2.75,
+              3.0
+            ],
+            "quantity": "driver_torque_limit",
+            "unit": "N*m"
+          }
+        },
+        "mode": "simulation-supervised",
+        "order_seed": 2026,
+        "repetitions": [
+          0
+        ],
+        "scenario_set": "experimental_scenarios_v2.yaml",
+        "schema": "experience-collection-config/1",
+        "sha256": "d7ffd5c5d9862182fa564ef7b6029efdfe6d4222bc241f92b141ea5deb97c131",
+        "split": "development",
+        "status": "approved",
+        "supervision": {
+          "criterion_version": "evaluator-retention/2",
+          "label_schema": "offline-supervisory-label/1",
+          "label_source": "offline-mujoco-evaluator",
+          "process": "offline-supervision/1"
+        },
+        "version": "1.0.0"
+      },
+      "software_revision": {
+        "commit": "61c0bb052af0b6c7c1ade6da0e2a79e5b1771ac1",
+        "tree_modified": false
+      },
+      "frozen_at": 1797319171.7531688
+    },
+    "selection": {
+      "schema": "memory-selection-config/2",
+      "version": "2.0.0",
+      "status": "development",
+      "sha256": "9ad325d734e6eebf2cedc5aeb8e00e65fc34904c966b982547c3a631fc4e5dab"
+    },
+    "eligibility_policy": {
+      "schema": "memory-eligibility-policy/2",
+      "version": "memory-eligibility/3+evidence-quality",
+      "status": "development",
+      "sha256": "b57bb80aa2c73b399cc96f4bed4fe15f7d5f89c7c76159f5e14e8778ea5d27a2",
+      "evidence_quality_rule": "evidence-quality/1",
+      "evidence_quality_sha256": "9ba4ec8a85d36e6308f5f75b59d298a6da2eac0e45c9f32658c1a67384b570d6"
+    },
+    "decisions": "results/memory_decision_authority/D06B/D06B/robotiq_2f85/memory_aware/box_s030_h050_m0300_f050/memory_decisions.jsonl"
+  },
+  "matched": null,
+  "task_inputs": {
+    "version": "1.0.0",
+    "sha256": "8629d5a831b2d61c3b29aad244f68bd5849fe0a9dd7424b0fcca0cede7f9598d"
+  },
+  "experiences": {
+    "database": "results/memory_decision_authority/D06B/D06B/robotiq_2f85/memory_aware/box_s030_h050_m0300_f050/evaluation.sqlite",
+    "statuses": {
+      "inserted": 4
+    }
+  }
+}

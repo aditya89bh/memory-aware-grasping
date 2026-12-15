@@ -108,3 +108,14 @@ def test_the_markdown_table_lists_every_arm(run: Path) -> None:  # noqa: F811
     text = development.markdown(development.analyse(run))
     for arm in ('conventional', 'adaptive', 'adaptive_matched_fixed', 'memory_aware'):
         assert f'| {arm} |' in text
+
+
+def test_against_a_previous_memory_arm(run: Path, tmp_path: Path) -> None:  # noqa: F811
+    import shutil
+
+    previous = tmp_path / 'previous'
+    shutil.copytree(run / 'memory_aware', previous)
+    _prepare(run, _trial_id(PAIRS[2]))
+    report = development.against_previous(previous, run / 'memory_aware')
+    assert report['shared_trials'] == 4 and report['effort_differs'] == 4
+    assert report['retained'] == {'previous': 3, 'revised': 3}

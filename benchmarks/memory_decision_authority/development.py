@@ -140,7 +140,11 @@ def arm_metrics(trials: Mapping[str, Mapping[str, Any]], ids: Sequence[str]) -> 
         'physical_failures': sum(1 for r in rows if r['physical_failure']),
         'invalid_evaluations': sum(1 for r in rows if r['invalid']),
         'classifications': dict(sorted(Counter(r['classification'] for r in rows).items())),
-        'duration_s': _summary([r['duration_s'] for r in rows]),
+        'duration_s': {
+            k: v
+            for k, v in _summary([r['duration_s'] for r in rows]).items()
+            if k != 'distribution'
+        },
         'recovery_required': sum(1 for r in rows if r['recovery_required']),
         'terminations': dict(sorted(Counter(r['termination'] for r in rows).items())),
     }
@@ -218,6 +222,46 @@ def paired_with_adaptive(
     }
 
 
+def against_previous(previous: Path, current: Path) -> dict[str, Any]:
+    """
+    Return how the revised memory-aware arm differs from a previous one.
+
+    ``previous`` and ``current`` are memory_aware arm directories (for
+    example 06A E1 and D06B); only the trials both ran (same scenario id)
+    are compared. Descriptive: the runs are separate executions.
+    """
+    old, new = base.load_policy(previous), base.load_policy(current)
+    shared = sorted(set(old) & set(new))
+    changed = []
+    for trial in shared:
+        before, after = _row(old[trial]), _row(new[trial])
+        if _differs(before['initial'], after['initial']) or _differs(
+            before['hold'], after['hold']
+        ):
+            changed.append(
+                {
+                    'trial_id': trial,
+                    'previous': {k: before[k] for k in ('initial', 'hold', 'classification')},
+                    'revised': {k: after[k] for k in ('initial', 'hold', 'classification')},
+                }
+            )
+    return {
+        'previous': str(previous),
+        'revised': str(current),
+        'shared_trials': len(shared),
+        'memory_used': {
+            'previous': sum(base.memory_use(old[t])[0] for t in shared),
+            'revised': sum(base.memory_use(new[t])[0] for t in shared),
+        },
+        'retained': {
+            'previous': sum(_row(old[t])['retained'] for t in shared),
+            'revised': sum(_row(new[t])['retained'] for t in shared),
+        },
+        'effort_differs': len(changed),
+        'changed_trials': changed,
+    }
+
+
 def analyse(directory: Path) -> dict[str, Any]:
     """Return the D06B analysis of one gripper."""
     report: dict[str, Any] = base.analyse(directory)
@@ -285,8 +329,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     parser.add_argument('directory', type=Path)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument(
+        '--previous', type=Path, default=None, help='a previous memory_aware arm to compare with'
+    )
     args = parser.parse_args(argv)
     report = analyse(args.directory)
+    if args.previous is not None:
+        report['against_previous'] = against_previous(
+            args.previous, args.directory / 'memory_aware'
+        )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2, default=str) + '\n', encoding='utf-8')
     args.output.with_suffix('.md').write_text(markdown(report), encoding='utf-8')
