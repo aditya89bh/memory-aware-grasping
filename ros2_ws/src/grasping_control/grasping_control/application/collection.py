@@ -39,6 +39,17 @@ builds each trial's configuration:
 
 Declaring the grid does not approve the collection: the configuration's
 ``status`` stays ``declared`` until the project owner approves running it.
+
+Two modes share the schema (05E C06, ADR 0006):
+
+- ``autonomous-confirmation`` (the default; ``experience_collection.yaml``):
+  outcomes were to come from an authorised confirmation source; declared,
+  blocked;
+- ``simulation-supervised`` (``experience_collection_sim_supervised.yaml``):
+  outcomes come from the offline labelling process; the configuration must
+  name it in a ``supervision`` section (process, label schema and source,
+  criterion v2), and an approved one must name its
+  approval. The grid, scenarios and order rules are the same.
 """
 
 from __future__ import annotations
@@ -56,6 +67,16 @@ import yaml
 SCHEMA = 'experience-collection-config/1'
 STATUSES = ('declared', 'approved')
 CONFIG_FILE = 'experience_collection.yaml'
+SIM_SUPERVISED_FILE = 'experience_collection_sim_supervised.yaml'
+AUTONOMOUS, SIM_SUPERVISED = 'autonomous-confirmation', 'simulation-supervised'
+MODES = (AUTONOMOUS, SIM_SUPERVISED)
+# What a simulation-supervised collection's supervision must be (ADR 0006).
+SUPERVISION = {
+    'process': 'offline-supervision/1',
+    'label_schema': 'offline-supervisory-label/1',
+    'label_source': 'offline-mujoco-evaluator',
+    'criterion_version': 'evaluator-retention/2',
+}
 VARIED = 'initial_effort'
 
 
@@ -92,6 +113,9 @@ class CollectionConfig:
     sha256: str = ''
     source: str = ''
     schema: str = SCHEMA
+    mode: str = AUTONOMOUS
+    supervision: Mapping[str, str] | None = None
+    approval: Mapping[str, str] | None = None
 
     def to_record(self) -> dict[str, object]:
         """Return the JSON-compatible provenance record."""
@@ -117,6 +141,15 @@ class CollectionConfig:
                 for name, grid in self.grippers.items()
             },
             'expected_trials': self.expected_trials,
+            **(
+                {
+                    'mode': self.mode,
+                    'supervision': dict(self.supervision or {}),
+                    'approval': dict(self.approval or {}),
+                }
+                if self.mode != AUTONOMOUS
+                else {}
+            ),
         }
 
 
@@ -135,14 +168,14 @@ class CollectionTrial:
         return f'{self.scenario_id}/effort_{self.initial_effort:g}'
 
 
-def default_path() -> Path:
-    """Return the installed configuration file (the source tree's when not installed)."""
+def default_path(name: str = CONFIG_FILE) -> Path:
+    """Return an installed configuration file (the source tree's when not installed)."""
     try:
         from ament_index_python.packages import get_package_share_directory
 
-        return Path(get_package_share_directory('grasping_control')) / 'config' / CONFIG_FILE
+        return Path(get_package_share_directory('grasping_control')) / 'config' / name
     except (ImportError, LookupError):
-        return Path(__file__).resolve().parents[2] / 'config' / CONFIG_FILE
+        return Path(__file__).resolve().parents[2] / 'config' / name
 
 
 def load_collection_config(path: Path | None = None) -> CollectionConfig:
@@ -162,6 +195,27 @@ def load_collection_config(path: Path | None = None) -> CollectionConfig:
         raise CollectionError('the collection varies only the adaptive initial_effort')
     if scenarios.get('split') != 'development':
         raise CollectionError('the history comes from the development split only')
+    mode = str(data.get('mode', AUTONOMOUS))
+    if mode not in MODES:
+        raise CollectionError(f'{path}: mode must be one of {MODES}')
+    supervision = data.get('supervision')
+    approval = data.get('approval')
+    if mode == AUTONOMOUS and supervision is not None:
+        raise CollectionError('an autonomous-confirmation collection has no supervision')
+    if mode == SIM_SUPERVISED:
+        if (
+            not isinstance(supervision, dict)
+            or {str(k): str(v) for k, v in supervision.items()} != SUPERVISION
+        ):
+            raise CollectionError(
+                f'a simulation-supervised collection is supervised by {SUPERVISION}'
+            )
+        if data['status'] == 'approved' and not (
+            isinstance(approval, dict) and approval.get('reference')
+        ):
+            raise CollectionError(
+                'an approved simulation-supervised collection names its approval'
+            )
     repetitions = tuple(int(r) for r in scenarios.get('repetitions', ()))
     if not repetitions:
         raise CollectionError('scenarios.repetitions is required')
@@ -197,6 +251,11 @@ def load_collection_config(path: Path | None = None) -> CollectionConfig:
         expected_trials=int(data['expected_trials']),
         sha256=hashlib.sha256(raw).hexdigest(),
         source=str(path),
+        mode=mode,
+        supervision=None
+        if supervision is None
+        else {str(k): str(v) for k, v in supervision.items()},
+        approval=None if approval is None else {str(k): str(v) for k, v in approval.items()},
     )
 
 

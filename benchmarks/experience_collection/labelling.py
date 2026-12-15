@@ -19,7 +19,7 @@
 # THE SOFTWARE.
 
 """
-Offline labelling pipeline (05E C04), ``offline-labelling/1``.
+Offline labelling pipeline (05E C04), ``offline-supervision/1``.
 
 Offline tooling, deliberately outside the runtime package
 (``grasping_control``), which no module may use to read evaluator files.
@@ -78,7 +78,7 @@ from grasping_control.memory.supervision import (
     SupervisoryLabel,
 )
 
-PIPELINE = 'offline-labelling/1'
+PIPELINE = 'offline-supervision/1'
 EVALUATOR_SOURCE = 'evaluator:ros2'
 
 LABELLED = 'labelled'
