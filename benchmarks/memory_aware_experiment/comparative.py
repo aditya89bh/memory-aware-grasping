@@ -588,6 +588,37 @@ def comparator_sensitivity(
 # --- driver ---------------------------------------------------------------------
 
 
+def identical_configuration(
+    policies: Mapping[str, Mapping[str, Mapping[str, Any]]], pairs: Sequence[str]
+) -> dict[str, Any]:
+    """Return adaptive against memory_aware over the pairs both ran with the same parameters.
+
+    There the two arms run the same controller with the same initial
+    parameters (memory fell back, or recommended the baseline values), so
+    any discordance is run-to-run variation of the simulation, not memory.
+    """
+
+    def parameters(trial: Mapping[str, Any]) -> object:
+        return analyse._policy(_application(trial)).get('initial_parameters')
+
+    adaptive, memory = policies['adaptive'], policies['memory_aware']
+    same = [
+        t
+        for t in pairs
+        if parameters(adaptive[t]) is not None and parameters(adaptive[t]) == parameters(memory[t])
+    ]
+    different = [t for t in pairs if t not in same]
+    return {
+        'note': 'same controller, same initial parameters: discordance is run-to-run variation',
+        'pairs': len(same),
+        'adaptive_vs_memory_aware': paired(adaptive, memory, same),
+        'different_parameters': {
+            'pairs': len(different),
+            'adaptive_vs_memory_aware': paired(adaptive, memory, different),
+        },
+    }
+
+
 def evaluate(directory: Path, labelling: Path | None = None) -> dict[str, Any]:
     """Return the comparative evaluation of one condition and gripper."""
     base = analyse.analyse(directory)
@@ -610,6 +641,7 @@ def evaluate(directory: Path, labelling: Path | None = None) -> dict[str, Any]:
         'usage': {p: usage(policies[p], ids) for p in POLICY_ORDER},
         'paired': {f'{a}_vs_{b}': paired(policies[a], policies[b], complete) for a, b in PAIRS},
         'memory': memory_effects(policies['memory_aware'], complete, history),
+        'identical_configuration': identical_configuration(policies, complete),
         'by_category': strata(policies, complete, 'category'),
         'by_object': strata(policies, complete, 'object'),
         'cases': cases(policies, complete),
@@ -854,6 +886,26 @@ def render_gripper(report: Mapping[str, Any]) -> list[str]:
         )
         out.append('`*` experience of another task.')
         out.append('')
+    same = report['identical_configuration']
+    out.append('### adaptive vs memory_aware by whether the initial parameters were identical')
+    out.append('')
+    out += _table(
+        ('Initial parameters', 'Pairs', 'adaptive only', 'memory_aware only', 'Difference [95 %]'),
+        (
+            (
+                label,
+                d['pairs'],
+                d['first_only'],
+                d['second_only'],
+                f'{_pct(d["retention_difference"]["difference"])} '
+                f'{_ci(d["retention_difference"]["ci95"])}',
+            )
+            for label, d in (
+                ('identical (run-to-run variation)', same['adaptive_vs_memory_aware']),
+                ('different', same['different_parameters']['adaptive_vs_memory_aware']),
+            )
+        ),
+    )
     for key, title in (('by_category', 'category'), ('by_object', 'object')):
         out.append(f'### Retention by {title} (retained / pairs, invalid in brackets)')
         out.append('')

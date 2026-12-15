@@ -107,6 +107,7 @@ def _application(policy: str, trial: str, n: int) -> dict[str, object]:
         'adjustment_count': 1,
         'termination': 'window_elapsed',
         'final_state': 'completed',
+        'initial_parameters': {'effort': effort, 'hold_effort': 30.0},
     }
     if policy == 'conventional':
         record = {'kind': 'conventional', 'termination': None, 'final_state': 'completed'}
@@ -295,3 +296,12 @@ def test_markdown_tables(run: tuple[Path, Path]) -> None:
     )
     assert '| memory_aware | 3 | 75.0 % |' in text
     assert comparative.INCOMPLETE in text and 'Descriptive only' in text
+
+
+def test_identical_configuration_separates_run_to_run_variation(run: tuple[Path, Path]) -> None:
+    same = comparative.evaluate(*run)['identical_configuration']
+    # Pairs 0 and 3 ran at the baseline 20 N in both arms; 1 and 2 did not.
+    assert same['pairs'] == 2 and same['different_parameters']['pairs'] == 2
+    table = same['adaptive_vs_memory_aware']
+    assert (table['first_only'], table['second_only']) == (1, 0)
+    assert same['different_parameters']['adaptive_vs_memory_aware']['second_only'] == 1
