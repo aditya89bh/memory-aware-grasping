@@ -38,6 +38,12 @@ gripper and in native units (``EffortBounds``). Each bound states the
 evidence it rests on; a bound may be **disabled**, with the missing
 evidence stated, and the parameter then keeps the baseline value.
 Schema 1 files (1.0.0) load and behave exactly as before.
+
+Schema ``memory-selection-config/3`` (06B step 3, ``memory_selection_v3.yaml``)
+is schema 2 plus a ``hold_rule`` section (``HoldRule``): the declared rule
+of the separate holding-effort decision (``grasping_control.memory.hold``),
+with its own similarity and coverage gates and the number of hold sweeps
+it consults. A schema 3 file must enable the holding-effort bound.
 """
 
 from __future__ import annotations
@@ -54,6 +60,7 @@ import yaml
 
 SCHEMA = 'memory-selection-config/1'
 SCHEMA_2 = 'memory-selection-config/2'
+SCHEMA_3 = 'memory-selection-config/3'
 CONFIG_FILE = 'memory_selection.yaml'
 STATUSES = ('provisional', 'provisionally_frozen', 'frozen')
 KINDS = ('numeric', 'categorical', 'expected_load')
@@ -84,6 +91,7 @@ GATES_2 = ('min_similarity', 'min_coverage', 'min_confirmed_successes')
 BOUNDABLE_2 = ('initial_effort', 'hold_effort')
 STATUSES_2 = ('development', 'provisionally_frozen', 'frozen')
 SELECTION_METHODS = ('similarity_weighted_medoid',)
+HOLD_METHODS = ('lowest_sufficient_hold',)
 
 
 class SelectionConfigError(ValueError):
@@ -146,6 +154,27 @@ class EffortBounds:
 
 
 @dataclass(frozen=True)
+class HoldRule:
+    """The declared holding-effort rule (schema 3)."""
+
+    method: str
+    min_similarity: float
+    min_coverage: float
+    sweeps: int  # the nearest complete hold sweeps consulted
+    min_sweeps: int  # fewer complete sweeps: the decision abstains
+
+    def to_dict(self) -> dict[str, object]:
+        """Return the JSON-compatible form."""
+        return {
+            'method': self.method,
+            'min_similarity': self.min_similarity,
+            'min_coverage': self.min_coverage,
+            'sweeps': self.sweeps,
+            'min_sweeps': self.min_sweeps,
+        }
+
+
+@dataclass(frozen=True)
 class SelectionConfig:
     """The checked selection configuration."""
 
@@ -163,6 +192,8 @@ class SelectionConfig:
     schema: str = SCHEMA
     # Schema 2 only: the explicit effort bounds (empty for schema 1).
     bounds: Mapping[str, EffortBounds] = field(default_factory=dict)
+    # Schema 3 only: the holding-effort rule (None: no holding-effort decision).
+    hold: HoldRule | None = None
 
     def identity(self) -> dict[str, str]:
         """Return what a decision records about the configuration."""
@@ -184,6 +215,8 @@ def load_selection_config(path: Path | None = None) -> SelectionConfig:
 
 def parse_selection_config(data: object) -> SelectionConfig:
     """Return the checked configuration of ``data`` (a parsed file)."""
+    if isinstance(data, Mapping) and data.get('schema') == SCHEMA_3:
+        return _parse_3(data)
     if isinstance(data, Mapping) and data.get('schema') == SCHEMA_2:
         return _parse_2(data)
     data = _mapping(
@@ -373,6 +406,50 @@ def _parse_2(data: Mapping[str, object]) -> SelectionConfig:
         schema=SCHEMA_2,
         bounds=bounds,
     )
+
+
+def _parse_3(data: Mapping[str, object]) -> SelectionConfig:
+    """Return the checked schema 3 configuration (schema 2 plus the hold rule)."""
+    data = _mapping(
+        data,
+        'the configuration',
+        {
+            'schema',
+            'version',
+            'status',
+            'similarity',
+            'retrieval',
+            'eligibility',
+            'selection',
+            'negative_evidence',
+            'constraints',
+            'hold_rule',
+        },
+    )
+    rest = {key: value for key, value in data.items() if key != 'hold_rule'}
+    config = _parse_2(rest)
+    if not config.bounds['hold_effort'].enabled:
+        raise SelectionConfigError('schema 3 enables the hold_effort bound')
+    entry = _mapping(
+        data.get('hold_rule'),
+        'hold_rule',
+        {'method', 'min_similarity', 'min_coverage', 'sweeps', 'min_sweeps'},
+    )
+    if entry.get('method') not in HOLD_METHODS:
+        raise SelectionConfigError(f'hold_rule.method must be one of {HOLD_METHODS}')
+    similarity = _number(entry.get('min_similarity'), 'hold_rule.min_similarity')
+    coverage = _number(entry.get('min_coverage'), 'hold_rule.min_coverage')
+    if not (0 < similarity <= 1 and 0 < coverage <= 1):
+        raise SelectionConfigError('hold_rule: the gates are in (0, 1]')
+    sweeps, least = entry.get('sweeps'), entry.get('min_sweeps')
+    for name, value in (('sweeps', sweeps), ('min_sweeps', least)):
+        if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+            raise SelectionConfigError(f'hold_rule.{name} is a positive integer')
+    assert isinstance(sweeps, int) and isinstance(least, int)
+    if least > sweeps:
+        raise SelectionConfigError('hold_rule: min_sweeps <= sweeps')
+    rule = HoldRule(str(entry['method']), similarity, coverage, sweeps, least)
+    return replace(config, schema=SCHEMA_3, hold=rule)
 
 
 def _bounds(name: str, value: object) -> EffortBounds:

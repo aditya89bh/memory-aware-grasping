@@ -37,6 +37,14 @@ support only if its effort sweep is complete in the pinned index. A
 schema 2 policy may pin more than one selection configuration (each by
 version and SHA-256) and may have the status ``development``: it is then
 used in development experiments only, never in a frozen evaluation.
+
+``memory-eligibility/4+evidence-quality+hold`` (06B step 3,
+``config/memory_eligibility_hold.yaml``, schema 2) keeps policy 3 with
+the evidence-quality index of rule ``evidence-quality/2`` (a level not
+executed at its target holding effort does not count) and adds the
+holding-effort evidence index (``hold_evidence``, rule
+``hold-evidence-quality/1``) that the holding-effort decision
+(``hold``) reads. Development status only.
 """
 
 from __future__ import annotations
@@ -52,6 +60,9 @@ from grasping_control.memory.evidence_quality import (
 from grasping_control.memory.evidence_quality import (
     RULE as QUALITY_RULE,
 )
+from grasping_control.memory.evidence_quality import RULE_2 as QUALITY_RULE_2
+from grasping_control.memory.hold_evidence import HoldEvidenceIndex, load_hold_evidence
+from grasping_control.memory.hold_evidence import RULE as HOLD_RULE
 from grasping_control.memory.selection_config import SelectionConfig
 from grasping_control.memory.supervision import (
     CRITERION_VERSIONS,
@@ -65,8 +76,10 @@ SCHEMA = 'memory-eligibility-policy/1'
 SCHEMA_2 = 'memory-eligibility-policy/2'
 SIM_SUPERVISED_VERSION = 'memory-eligibility/2+sim-supervised'
 EVIDENCE_QUALITY_VERSION = 'memory-eligibility/3+evidence-quality'
+HOLD_VERSION = 'memory-eligibility/4+evidence-quality+hold'
 POLICY_FILE = 'memory_eligibility_sim_supervised.yaml'
 EVIDENCE_QUALITY_FILE = 'memory_eligibility_evidence_quality.yaml'
+HOLD_FILE = 'memory_eligibility_hold.yaml'
 
 
 class EligibilityPolicyError(ValueError):
@@ -89,6 +102,8 @@ class EligibilityPolicy:
     # evidence-quality index (None: no evidence-quality rule).
     other_selections: tuple[tuple[str, str], ...] = ()
     quality: EvidenceQualityIndex | None = None
+    # Policy 4: the holding-effort evidence index (None: no holding-effort decision).
+    hold: HoldEvidenceIndex | None = None
 
     @property
     def selections(self) -> tuple[tuple[str, str], ...]:
@@ -126,6 +141,9 @@ class EligibilityPolicy:
         if self.quality is not None:
             identity['evidence_quality_rule'] = self.quality.rule
             identity['evidence_quality_sha256'] = self.quality.sha256
+        if self.hold is not None:
+            identity['hold_evidence_rule'] = self.hold.rule
+            identity['hold_evidence_sha256'] = self.hold.sha256
         return identity
 
 
@@ -195,8 +213,13 @@ def _load_schema_2(path: Path, raw: bytes, data: dict[str, object]) -> Eligibili
     """Load a ``memory-eligibility-policy/2`` file (the evidence-quality policy)."""
     if set(data) != {'schema', 'version', 'status', 'selections', 'evidence'}:
         raise EligibilityPolicyError(f'{path}: unexpected or missing fields')
-    if data['version'] != EVIDENCE_QUALITY_VERSION:
-        raise EligibilityPolicyError(f'{path}: unknown policy {data["version"]!r}')
+    version = data['version']
+    if version not in (EVIDENCE_QUALITY_VERSION, HOLD_VERSION):
+        raise EligibilityPolicyError(f'{path}: unknown policy {version!r}')
+    keys = {'confirmed', 'simulation_supervised', 'quality'}
+    if version == HOLD_VERSION:
+        keys.add('hold')
+    rule = QUALITY_RULE if version == EVIDENCE_QUALITY_VERSION else QUALITY_RULE_2
     if data['status'] not in ('development', 'frozen'):
         raise EligibilityPolicyError(f'{path}: status is development or frozen')
     selections, evidence = data['selections'], data['evidence']
@@ -209,12 +232,8 @@ def _load_schema_2(path: Path, raw: bytes, data: dict[str, object]) -> Eligibili
     pins = tuple((str(s['version']), str(s['sha256'])) for s in selections)
     if len(set(pins)) != len(pins):
         raise EligibilityPolicyError(f'{path}: a selection is pinned twice')
-    if not isinstance(evidence, dict) or set(evidence) != {
-        'confirmed',
-        'simulation_supervised',
-        'quality',
-    }:
-        raise EligibilityPolicyError(f'{path}: evidence states confirmed, supervision, quality')
+    if not isinstance(evidence, dict) or set(evidence) != keys:
+        raise EligibilityPolicyError(f'{path}: evidence states exactly {sorted(keys)}')
     supervised, quality = evidence['simulation_supervised'], evidence['quality']
     if evidence['confirmed'] is not True or not isinstance(supervised, dict):
         raise EligibilityPolicyError(
@@ -222,15 +241,32 @@ def _load_schema_2(path: Path, raw: bytes, data: dict[str, object]) -> Eligibili
         )
     if (
         not isinstance(quality, dict)
-        or quality.get('rule') != QUALITY_RULE
+        or quality.get('rule') != rule
         or not isinstance(quality.get('index'), str)
         or not isinstance(quality.get('sha256'), str)
     ):
-        raise EligibilityPolicyError(f'{path}: quality names the {QUALITY_RULE} index and digest')
+        raise EligibilityPolicyError(f'{path}: quality names the {rule} index and digest')
     try:
         index = load_evidence_quality(path.parent / quality['index'], quality['sha256'])
     except (OSError, ValueError) as error:
         raise EligibilityPolicyError(f'{path}: evidence-quality index: {error}') from error
+    if index.rule != rule:
+        raise EligibilityPolicyError(f'{path}: the index is {index.rule}, not {rule}')
+    hold = None
+    if version == HOLD_VERSION:
+        entry = evidence['hold']
+        if (
+            not isinstance(entry, dict)
+            or set(entry) != {'rule', 'index', 'sha256'}
+            or entry['rule'] != HOLD_RULE
+            or not isinstance(entry['index'], str)
+            or not isinstance(entry['sha256'], str)
+        ):
+            raise EligibilityPolicyError(f'{path}: hold names the {HOLD_RULE} index and digest')
+        try:
+            hold = load_hold_evidence(path.parent / entry['index'], entry['sha256'])
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            raise EligibilityPolicyError(f'{path}: hold evidence index: {error}') from error
     return EligibilityPolicy(
         version=str(data['version']),
         status=str(data['status']),
@@ -242,4 +278,5 @@ def _load_schema_2(path: Path, raw: bytes, data: dict[str, object]) -> Eligibili
         schema=SCHEMA_2,
         other_selections=pins[1:],
         quality=index,
+        hold=hold,
     )
