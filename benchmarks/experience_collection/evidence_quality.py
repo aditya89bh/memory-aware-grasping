@@ -41,6 +41,15 @@ Nothing is fabricated for a missing trial and no history is changed.
         --audit results/experience_collection/sim_supervised_v1/evidence_quality_v1_audit.json \
         --trace results/memory_aware_experiment/E1/comparative.json \
         --trace results/memory_aware_experiment/E2/comparative.json
+
+Rule ``evidence-quality/2`` (06B step 3; ``--rule evidence-quality/2``)
+also marks a validly labelled trial whose holding effort never reached
+its target ``not_at_target``:
+
+    python benchmarks/experience_collection/evidence_quality.py \
+        results/experience_collection/sim_supervised_v1 --rule evidence-quality/2 \
+        --index $CONFIG/memory_evidence_quality_sim_supervised_v2.json \
+        --audit results/experience_collection/sim_supervised_v1/evidence_quality_v2_audit.json
 """
 
 from __future__ import annotations
@@ -48,6 +57,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 from collections.abc import Sequence
+import gzip
 import hashlib
 import importlib.util
 import json
@@ -57,7 +67,7 @@ import sys
 from typing import Any
 
 from grasping_control.application.collection import load_collection_config
-from grasping_control.memory.evidence_quality import RULE, SCHEMA
+from grasping_control.memory.evidence_quality import RULE, RULE_2, RULES, SCHEMA
 
 HERE = Path(__file__).resolve().parent
 REPOSITORY = HERE.parents[1]
@@ -109,18 +119,45 @@ def status_of(attempted: bool, row: dict[str, Any] | None) -> str:
     return 'not_stored'  # rejected: no stored experience for the trial
 
 
-def build(directory: Path) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Return the index and the audit report of a collection directory."""
+def _short_of_target(folder: Path) -> set[str]:
+    """Return the trials whose holding effort never reached its target (rule 2)."""
+    path = folder / 'application.jsonl'
+    packed = path.with_name(path.name + '.gz')
+    short = set()
+    with (
+        path.open(encoding='utf-8') if path.exists() else gzip.open(packed, 'rt', encoding='utf-8')
+    ) as stream:
+        for line in stream:
+            if not line.strip():
+                continue
+            record = json.loads(line)
+            policy = record['policy']
+            target = float(policy['initial_parameters']['hold_effort'])
+            final = policy.get('final_effort')
+            if final is None or abs(float(final) - target) > 1e-9:
+                short.add(str(record['trial_id']))
+    return short
+
+
+def build(directory: Path, rule: str = RULE) -> tuple[dict[str, Any], dict[str, Any]]:
+    """
+    Return the index and the audit report of a collection directory.
+
+    Under ``evidence-quality/2`` a validly labelled trial whose holding effort
+    never reached its target is ``not_at_target`` (neither success nor failure).
+    """
+    if rule not in RULES:
+        raise ValueError(f'unknown rule {rule!r}')
     collect = _collect()
     config = load_collection_config(CONFIG)
     index: dict[str, Any] = {
         'schema': SCHEMA,
-        'rule': RULE,
+        'rule': rule,
         'sources': {},
         'sweeps': {},
         'experiences': {},
     }
-    audit: dict[str, Any] = {'rule': RULE, 'grippers': {}}
+    audit: dict[str, Any] = {'rule': rule, 'grippers': {}}
     for gripper in GRIPPERS:
         folder = directory / gripper
         if not folder.is_dir():
@@ -130,6 +167,7 @@ def build(directory: Path) -> tuple[dict[str, Any], dict[str, Any]]:
         labelling = {row['trial_id']: row for row in _jsonl(folder / 'labelling.jsonl')}
         database = folder / 'experience.sqlite'
         stored = _stored_ids(database)
+        short = _short_of_target(folder) if rule == RULE_2 else set()
         unplanned = sorted(set(labelling) - set(planned))
         if unplanned:
             raise ValueError(f'{gripper}: labelled trials outside the plan: {unplanned[:3]}')
@@ -139,6 +177,8 @@ def build(directory: Path) -> tuple[dict[str, Any], dict[str, Any]]:
             effort = trial.rsplit('-e', 1)[1]
             row = labelling.get(trial)
             status = status_of(trial in attempts, row)
+            if status in ('success', 'failure') and trial in short:
+                status = 'not_at_target'
             sid = sweep_id(gripper, scenario.scenario_id)
             sweep = sweeps.setdefault(
                 sid,
@@ -256,8 +296,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         '--trace', type=Path, action='append', default=[], help='a 06A comparative.json'
     )
+    parser.add_argument('--rule', choices=RULES, default=RULE)
     args = parser.parse_args(argv)
-    index, audit = build(args.directory)
+    index, audit = build(args.directory, args.rule)
     audit['traces'] = {str(path): trace(index, path) for path in args.trace}
     args.index.write_text(json.dumps(index, indent=1, sort_keys=True) + '\n', encoding='utf-8')
     audit['index_sha256'] = _sha256(args.index)

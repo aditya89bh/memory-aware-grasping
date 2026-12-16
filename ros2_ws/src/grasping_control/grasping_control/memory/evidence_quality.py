@@ -49,6 +49,14 @@ keyed by experience id:
   (it can only make the decision fall back, never steer the medoid);
 - an experience absent from the index is not qualified.
 
+Rule ``evidence-quality/2`` (06B step 3) is rule 1 with one more status,
+``not_at_target``: a stored, validly labelled trial whose holding effort
+never reached its target (the adaptive controller 1.0.0's hold rule was
+refused a second step, ``too_soon``; memory-decision-authority-results.md
+section 11). Its outcome is not evidence for the tuple it records, so it
+is neither success nor failure and its sweep is incomplete. Rule 1
+indexes load and behave as before.
+
 The index carries no scenario names: sweeps are opaque digests, so the
 runtime decision learns nothing about the scenario beyond the history.
 The histories themselves are not changed; the index is versioned and its
@@ -65,8 +73,11 @@ from pathlib import Path
 
 SCHEMA = 'memory-evidence-quality/1'
 RULE = 'evidence-quality/1'
+RULE_2 = 'evidence-quality/2'  # adds not_at_target
+RULES = (RULE, RULE_2)
 VALID = ('success', 'failure')
 STATUSES = ('success', 'failure', 'invalid_evaluation', 'not_stored', 'not_attempted')
+STATUSES_2 = (*STATUSES, 'not_at_target')
 
 
 class EvidenceQualityError(ValueError):
@@ -147,18 +158,20 @@ def load_evidence_quality(path: Path, sha256: str | None = None) -> EvidenceQual
     data = json.loads(raw)
     if not isinstance(data, dict) or data.get('schema') != SCHEMA:
         raise EvidenceQualityError(f'{path}: schema must be {SCHEMA}')
-    if data.get('rule') != RULE:
-        raise EvidenceQualityError(f'{path}: unknown rule {data.get("rule")!r}')
+    rule = data.get('rule')
+    if rule not in RULES:
+        raise EvidenceQualityError(f'{path}: unknown rule {rule!r}')
+    known = STATUSES if rule == RULE else STATUSES_2
     sweeps: dict[str, Sweep] = {}
     for sweep_id, sweep in dict(data.get('sweeps', {})).items():
         statuses = {str(k): str(v) for k, v in dict(sweep['statuses']).items()}
-        if not statuses or not set(statuses.values()) <= set(STATUSES):
+        if not statuses or not set(statuses.values()) <= set(known):
             raise EvidenceQualityError(f'{path}: sweep {sweep_id} has unknown statuses')
         sweeps[str(sweep_id)] = Sweep(str(sweep_id), str(sweep['gripper']), statuses)
     experiences: dict[str, tuple[str, str]] = {}
     for experience_id, entry in dict(data.get('experiences', {})).items():
         sweep_id, status = str(entry['sweep']), str(entry['status'])
-        if sweep_id not in sweeps or status not in STATUSES:
+        if sweep_id not in sweeps or status not in known:
             raise EvidenceQualityError(f'{path}: experience {experience_id} is inconsistent')
         experiences[str(experience_id)] = (sweep_id, status)
-    return EvidenceQualityIndex(RULE, experiences, sweeps, digest, str(path))
+    return EvidenceQualityIndex(str(rule), experiences, sweeps, digest, str(path))

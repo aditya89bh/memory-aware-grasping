@@ -1,0 +1,1119 @@
+{
+ "grippers": {
+  "franka_hand": {
+   "by_initial_effort": {
+    "16": {
+     "complete": 7,
+     "sweeps": 15
+    },
+    "20": {
+     "complete": 55,
+     "sweeps": 60
+    },
+    "24": {
+     "complete": 14,
+     "sweeps": 15
+    }
+   },
+   "complete": 76,
+   "incomplete": {
+    "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_10n e16": {
+     "20": "failure",
+     "30": "not_at_target",
+     "40": "failure"
+    },
+    "v2-franka_hand-box_s030_h050_m0300_f100-r0-down_10n e16": {
+     "20": "success",
+     "30": "not_at_target",
+     "40": "success"
+    },
+    "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_10n e16": {
+     "20": "failure",
+     "30": "not_at_target",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-down_10n e16": {
+     "20": "success",
+     "30": "not_at_target",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_10n e20": {
+     "20": "failure",
+     "30": "invalid_evaluation",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_10n e24": {
+     "20": "invalid_evaluation",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_5n e20": {
+     "20": "success",
+     "30": "invalid_evaluation",
+     "40": "not_stored"
+    },
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-lateral_2n5 e20": {
+     "20": "success",
+     "30": "not_stored",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-down_10n e20": {
+     "20": "success",
+     "30": "success",
+     "40": "invalid_evaluation"
+    },
+    "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_10n e16": {
+     "20": "failure",
+     "30": "not_at_target",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_2n5 e20": {
+     "20": "success",
+     "30": "success",
+     "40": "not_stored"
+    },
+    "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-down_10n e16": {
+     "20": "success",
+     "30": "not_at_target",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-down_10n e16": {
+     "20": "success",
+     "30": "not_at_target",
+     "40": "success"
+    },
+    "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_10n e16": {
+     "20": "success",
+     "30": "not_at_target",
+     "40": "success"
+    }
+   },
+   "level_statuses": {
+    "failure": 12,
+    "invalid_evaluation": 4,
+    "not_at_target": 8,
+    "not_stored": 3,
+    "success": 243
+   },
+   "superseded_factorial_trials": 90,
+   "sweeps": 90,
+   "sweeps_by_context": {
+    "v2-franka_hand-box_s030_h050_m0080_f100-r0-down_10n e16": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-box_s030_h050_m0080_f100-r0-down_10n e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-box_s030_h050_m0080_f100-r0-down_10n e24": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-box_s030_h050_m0080_f100-r0-down_2n5 e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-box_s030_h050_m0080_f100-r0-down_5n e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-box_s030_h050_m0080_f100-r0-lateral_2n5 e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_10n e16": {
+     "20": "failure",
+     "30": "not_at_target",
+     "40": "failure"
+    },
+    "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_10n e20": {
+     "20": "failure",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_10n e24": {
+     "20": "failure",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_2n5 e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_5n e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-box_s030_h050_m0300_f050-r0-lateral_2n5 e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-box_s030_h050_m0300_f100-r0-down_10n e16": {
+     "20": "success",
+     "30": "not_at_target",
+     "40": "success"
+    },
+    "v2-franka_hand-box_s030_h050_m0300_f100-r0-down_10n e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-box_s030_h050_m0300_f100-r0-down_10n e24": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-box_s030_h050_m0300_f100-r0-down_2n5 e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-box_s030_h050_m0300_f100-r0-down_5n e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-box_s030_h050_m0300_f100-r0-lateral_2n5 e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_10n e16": {
+     "20": "failure",
+     "30": "not_at_target",
+     "40": "success"
+    },
+    "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_10n e20": {
+     "20": "failure",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_10n e24": {
+     "20": "failure",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_2n5 e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_5n e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-box_s050_h050_m0080_f050-r0-lateral_2n5 e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-down_10n e16": {
+     "20": "success",
+     "30": "not_at_target",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-down_10n e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-down_10n e24": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-down_2n5 e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-down_5n e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-lateral_2n5 e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_10n e16": {
+     "20": "failure",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_10n e20": {
+     "20": "failure",
+     "30": "invalid_evaluation",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_10n e24": {
+     "20": "invalid_evaluation",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_2n5 e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_5n e20": {
+     "20": "success",
+     "30": "invalid_evaluation",
+     "40": "not_stored"
+    },
+    "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-lateral_2n5 e20": {
+     "20": "success",
+     "30": "not_stored",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-down_10n e16": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-down_10n e20": {
+     "20": "success",
+     "30": "success",
+     "40": "invalid_evaluation"
+    },
+    "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-down_10n e24": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-down_2n5 e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-down_5n e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-lateral_2n5 e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_10n e16": {
+     "20": "failure",
+     "30": "not_at_target",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_10n e20": {
+     "20": "failure",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_10n e24": {
+     "20": "failure",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_2n5 e20": {
+     "20": "success",
+     "30": "success",
+     "40": "not_stored"
+    },
+    "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_5n e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-lateral_2n5 e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-down_10n e16": {
+     "20": "success",
+     "30": "not_at_target",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-down_10n e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-down_10n e24": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-down_2n5 e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-down_5n e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-lateral_2n5 e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-down_10n e16": {
+     "20": "success",
+     "30": "not_at_target",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-down_10n e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-down_10n e24": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-down_2n5 e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-down_5n e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-lateral_2n5 e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cylinder_d30-r0-down_10n e16": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cylinder_d30-r0-down_10n e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cylinder_d30-r0-down_10n e24": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cylinder_d30-r0-down_2n5 e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cylinder_d30-r0-down_5n e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cylinder_d30-r0-lateral_2n5 e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cylinder_d70-r0-down_10n e16": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cylinder_d70-r0-down_10n e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cylinder_d70-r0-down_10n e24": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cylinder_d70-r0-down_2n5 e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cylinder_d70-r0-down_5n e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-cylinder_d70-r0-lateral_2n5 e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-diag_s030_h050_m0100_f080-r0-down_10n e16": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-diag_s030_h050_m0100_f080-r0-down_10n e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-diag_s030_h050_m0100_f080-r0-down_10n e24": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-diag_s030_h050_m0100_f080-r0-down_2n5 e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-diag_s030_h050_m0100_f080-r0-down_5n e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-diag_s030_h050_m0100_f080-r0-lateral_2n5 e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-sph_s040_h040_m0100_f080-r0-down_10n e16": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-sph_s040_h040_m0100_f080-r0-down_10n e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-sph_s040_h040_m0100_f080-r0-down_10n e24": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-sph_s040_h040_m0100_f080-r0-down_2n5 e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-sph_s040_h040_m0100_f080-r0-down_5n e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-sph_s040_h040_m0100_f080-r0-lateral_2n5 e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_10n e16": {
+     "20": "success",
+     "30": "not_at_target",
+     "40": "success"
+    },
+    "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_10n e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_10n e24": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_2n5 e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_5n e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    },
+    "v2-franka_hand-tall_s035_h070_m0150_f070-r0-lateral_2n5 e20": {
+     "20": "success",
+     "30": "success",
+     "40": "success"
+    }
+   }
+  },
+  "robotiq_2f85": {
+   "by_initial_effort": {
+    "2": {
+     "complete": 7,
+     "sweeps": 15
+    },
+    "2.5": {
+     "complete": 52,
+     "sweeps": 60
+    },
+    "3": {
+     "complete": 14,
+     "sweeps": 15
+    }
+   },
+   "complete": 73,
+   "incomplete": {
+    "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_10n e2": {
+     "2.5": "success",
+     "3.5": "not_at_target",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_10n e2": {
+     "2.5": "failure",
+     "3.5": "failure",
+     "4.5": "not_at_target"
+    },
+    "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_10n e2.5": {
+     "2.5": "failure",
+     "3.5": "invalid_evaluation",
+     "4.5": "failure"
+    },
+    "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_10n e3": {
+     "2.5": "invalid_evaluation",
+     "3.5": "failure",
+     "4.5": "invalid_evaluation"
+    },
+    "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_2n5 e2.5": {
+     "2.5": "failure",
+     "3.5": "invalid_evaluation",
+     "4.5": "not_at_target"
+    },
+    "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_5n e2.5": {
+     "2.5": "invalid_evaluation",
+     "3.5": "invalid_evaluation",
+     "4.5": "failure"
+    },
+    "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-lateral_2n5 e2.5": {
+     "2.5": "invalid_evaluation",
+     "3.5": "invalid_evaluation",
+     "4.5": "not_at_target"
+    },
+    "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r0-down_10n e2": {
+     "2.5": "success",
+     "3.5": "not_at_target",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r0-down_10n e2": {
+     "2.5": "success",
+     "3.5": "not_at_target",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r0-down_10n e2": {
+     "2.5": "success",
+     "3.5": "not_at_target",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r0-down_10n e2": {
+     "2.5": "success",
+     "3.5": "not_at_target",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-down_10n e2": {
+     "2.5": "success",
+     "3.5": "not_at_target",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_10n e2": {
+     "2.5": "failure",
+     "3.5": "not_at_target",
+     "4.5": "not_at_target"
+    },
+    "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_10n e2.5": {
+     "2.5": "failure",
+     "3.5": "failure",
+     "4.5": "not_at_target"
+    },
+    "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_2n5 e2.5": {
+     "2.5": "failure",
+     "3.5": "not_at_target",
+     "4.5": "failure"
+    },
+    "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_5n e2.5": {
+     "2.5": "failure",
+     "3.5": "failure",
+     "4.5": "not_at_target"
+    },
+    "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-lateral_2n5 e2.5": {
+     "2.5": "failure",
+     "3.5": "failure",
+     "4.5": "not_at_target"
+    }
+   },
+   "level_statuses": {
+    "failure": 19,
+    "invalid_evaluation": 8,
+    "not_at_target": 15,
+    "success": 228
+   },
+   "superseded_factorial_trials": 90,
+   "sweeps": 90,
+   "sweeps_by_context": {
+    "v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_10n e2": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_10n e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_10n e3": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_2n5 e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_5n e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-lateral_2n5 e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-box_s030_h050_m0300_f050-r0-down_10n e2": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-box_s030_h050_m0300_f050-r0-down_10n e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-box_s030_h050_m0300_f050-r0-down_10n e3": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-box_s030_h050_m0300_f050-r0-down_2n5 e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-box_s030_h050_m0300_f050-r0-down_5n e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-box_s030_h050_m0300_f050-r0-lateral_2n5 e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-box_s030_h050_m0300_f100-r0-down_10n e2": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-box_s030_h050_m0300_f100-r0-down_10n e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-box_s030_h050_m0300_f100-r0-down_10n e3": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-box_s030_h050_m0300_f100-r0-down_2n5 e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-box_s030_h050_m0300_f100-r0-down_5n e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-box_s030_h050_m0300_f100-r0-lateral_2n5 e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_10n e2": {
+     "2.5": "success",
+     "3.5": "not_at_target",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_10n e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_10n e3": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_2n5 e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_5n e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-lateral_2n5 e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_10n e2": {
+     "2.5": "failure",
+     "3.5": "failure",
+     "4.5": "not_at_target"
+    },
+    "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_10n e2.5": {
+     "2.5": "failure",
+     "3.5": "invalid_evaluation",
+     "4.5": "failure"
+    },
+    "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_10n e3": {
+     "2.5": "invalid_evaluation",
+     "3.5": "failure",
+     "4.5": "invalid_evaluation"
+    },
+    "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_2n5 e2.5": {
+     "2.5": "failure",
+     "3.5": "invalid_evaluation",
+     "4.5": "not_at_target"
+    },
+    "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_5n e2.5": {
+     "2.5": "invalid_evaluation",
+     "3.5": "invalid_evaluation",
+     "4.5": "failure"
+    },
+    "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-lateral_2n5 e2.5": {
+     "2.5": "invalid_evaluation",
+     "3.5": "invalid_evaluation",
+     "4.5": "not_at_target"
+    },
+    "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r0-down_10n e2": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r0-down_10n e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r0-down_10n e3": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r0-down_2n5 e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r0-down_5n e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r0-lateral_2n5 e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r0-down_10n e2": {
+     "2.5": "success",
+     "3.5": "not_at_target",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r0-down_10n e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r0-down_10n e3": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r0-down_2n5 e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r0-down_5n e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r0-lateral_2n5 e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r0-down_10n e2": {
+     "2.5": "success",
+     "3.5": "not_at_target",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r0-down_10n e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r0-down_10n e3": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r0-down_2n5 e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r0-down_5n e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r0-lateral_2n5 e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r0-down_10n e2": {
+     "2.5": "success",
+     "3.5": "not_at_target",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r0-down_10n e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r0-down_10n e3": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r0-down_2n5 e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r0-down_5n e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r0-lateral_2n5 e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r0-down_10n e2": {
+     "2.5": "success",
+     "3.5": "not_at_target",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r0-down_10n e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r0-down_10n e3": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r0-down_2n5 e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r0-down_5n e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r0-lateral_2n5 e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cylinder_d30-r0-down_10n e2": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cylinder_d30-r0-down_10n e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cylinder_d30-r0-down_10n e3": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cylinder_d30-r0-down_2n5 e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cylinder_d30-r0-down_5n e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cylinder_d30-r0-lateral_2n5 e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cylinder_d70-r0-down_10n e2": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cylinder_d70-r0-down_10n e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cylinder_d70-r0-down_10n e3": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cylinder_d70-r0-down_2n5 e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cylinder_d70-r0-down_5n e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-cylinder_d70-r0-lateral_2n5 e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-down_10n e2": {
+     "2.5": "success",
+     "3.5": "not_at_target",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-down_10n e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-down_10n e3": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-down_2n5 e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-down_5n e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-lateral_2n5 e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_10n e2": {
+     "2.5": "failure",
+     "3.5": "not_at_target",
+     "4.5": "not_at_target"
+    },
+    "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_10n e2.5": {
+     "2.5": "failure",
+     "3.5": "failure",
+     "4.5": "not_at_target"
+    },
+    "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_10n e3": {
+     "2.5": "failure",
+     "3.5": "failure",
+     "4.5": "failure"
+    },
+    "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_2n5 e2.5": {
+     "2.5": "failure",
+     "3.5": "not_at_target",
+     "4.5": "failure"
+    },
+    "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_5n e2.5": {
+     "2.5": "failure",
+     "3.5": "failure",
+     "4.5": "not_at_target"
+    },
+    "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-lateral_2n5 e2.5": {
+     "2.5": "failure",
+     "3.5": "failure",
+     "4.5": "not_at_target"
+    },
+    "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r0-down_10n e2": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r0-down_10n e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r0-down_10n e3": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r0-down_2n5 e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r0-down_5n e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    },
+    "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r0-lateral_2n5 e2.5": {
+     "2.5": "success",
+     "3.5": "success",
+     "4.5": "success"
+    }
+   }
+  }
+ },
+ "rule": "hold-evidence-quality/1"
+}

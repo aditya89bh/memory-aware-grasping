@@ -1,0 +1,4369 @@
+{
+ "experiences": {
+  "exp-0010d0aa584f2b4a745ef1dc795589aa": [
+   "hold-sweep-5d924a4f2f7e8b4f860b",
+   "3.5",
+   "success"
+  ],
+  "exp-012df0c1ab021ae7d8757a4983b38f16": [
+   "hold-sweep-8981585b0881a9d01deb",
+   "40",
+   "success"
+  ],
+  "exp-013385d60a0963710c3b21ee03212957": [
+   "hold-sweep-e9012d7f5e849acbc34a",
+   "20",
+   "success"
+  ],
+  "exp-01bc7e66f162af873d0375fea173bf65": [
+   "hold-sweep-9687d50b3079572044de",
+   "20",
+   "success"
+  ],
+  "exp-02d9f008ab2e544ee99f866f15a765ec": [
+   "hold-sweep-f79ef7d6c35d041bf63f",
+   "3.5",
+   "success"
+  ],
+  "exp-034c2d89a074127745ad7e96951c07a5": [
+   "hold-sweep-9371fd1e7f79fa2cb774",
+   "30",
+   "success"
+  ],
+  "exp-03a53a968b22b15312fe6ebf83b8f11f": [
+   "hold-sweep-3fe022202308b45f638d",
+   "40",
+   "success"
+  ],
+  "exp-03db6b1d7f752e412b21995fb562c7c7": [
+   "hold-sweep-6ab45b25342d2001830b",
+   "2.5",
+   "success"
+  ],
+  "exp-0402cddbd13650aadbbbdd42dfb50695": [
+   "hold-sweep-49b568a65059f9474cbe",
+   "30",
+   "invalid_evaluation"
+  ],
+  "exp-0417ade7be9cba84b9af2c56749555d9": [
+   "hold-sweep-5d3b87e8037ccd9ea4c9",
+   "4.5",
+   "success"
+  ],
+  "exp-0436e1f43a565469496f8d5b54d892b9": [
+   "hold-sweep-94da0428ed4dc312afc5",
+   "3.5",
+   "success"
+  ],
+  "exp-04d81599a0a34f24702a07cf427b6b78": [
+   "hold-sweep-1557a722f66d15ddfab1",
+   "20",
+   "success"
+  ],
+  "exp-04ddb3f834b015099aa498ad2f7b74d7": [
+   "hold-sweep-753e44e1dd52997042a3",
+   "30",
+   "success"
+  ],
+  "exp-059a5ede6443114f9052e10ea1ae6d3e": [
+   "hold-sweep-8d7122a279834460f2ca",
+   "30",
+   "success"
+  ],
+  "exp-05e5f3cb1f0bf22226d25bf46d2a23ad": [
+   "hold-sweep-69917d396a92a85d98e4",
+   "30",
+   "success"
+  ],
+  "exp-06e2344455b3c44546f0db826d2b1cc0": [
+   "hold-sweep-5d3b87e8037ccd9ea4c9",
+   "3.5",
+   "success"
+  ],
+  "exp-076ef7db1971fa78f28bb2785747fab0": [
+   "hold-sweep-c403de9c9a488934e49c",
+   "3.5",
+   "not_at_target"
+  ],
+  "exp-083295e70dd54e036393852ebb6af1b6": [
+   "hold-sweep-ec468f4cd628875294e8",
+   "30",
+   "success"
+  ],
+  "exp-08d83fae4fe5630bb1e9f6ec209fc715": [
+   "hold-sweep-9574e9107edc8310dc64",
+   "30",
+   "success"
+  ],
+  "exp-096ba24a99c36c0e700783eaf5451121": [
+   "hold-sweep-b8a723b45d404b508649",
+   "4.5",
+   "success"
+  ],
+  "exp-09ef526ebec764a56c7330387c5c1ec6": [
+   "hold-sweep-ebd12f5509047c6883e9",
+   "4.5",
+   "success"
+  ],
+  "exp-0a09bcec89396b3e4b67e931449934b7": [
+   "hold-sweep-7148ee7a048988fd97e4",
+   "2.5",
+   "success"
+  ],
+  "exp-0a34fb65261e449cc404ef7643cb4fad": [
+   "hold-sweep-c62423539015b3eb8dcb",
+   "20",
+   "success"
+  ],
+  "exp-0a5016b96c651325da54fcc905b4f095": [
+   "hold-sweep-b76b7acbc291341a533c",
+   "30",
+   "not_at_target"
+  ],
+  "exp-0a52bb2c504b99f8acee68dd17dfca9b": [
+   "hold-sweep-5af434ba5a966ca6e200",
+   "20",
+   "success"
+  ],
+  "exp-0af1bc6a05b331c64144d284b63c8643": [
+   "hold-sweep-ec468f4cd628875294e8",
+   "40",
+   "success"
+  ],
+  "exp-0bc904e8a675e3905ba242d1ccd75e20": [
+   "hold-sweep-a44a1aded6cde87a2624",
+   "30",
+   "success"
+  ],
+  "exp-0c0a5ee4932a2903e54fdb2bb1cbaba6": [
+   "hold-sweep-07e2d246931bad00487c",
+   "40",
+   "success"
+  ],
+  "exp-0c89423539d79ddbf8ff3bd5a47a1acf": [
+   "hold-sweep-e4b16fa03080aad82723",
+   "4.5",
+   "success"
+  ],
+  "exp-0d44cee03c3d38a3e3925e2738c1611e": [
+   "hold-sweep-8733dca0a8f52f60d102",
+   "20",
+   "success"
+  ],
+  "exp-0dae1e041251bb1a6a173b51847bb73c": [
+   "hold-sweep-8762d7058cddaa57b7ac",
+   "2.5",
+   "success"
+  ],
+  "exp-0e8e071a2f754627194e7e47fed3361d": [
+   "hold-sweep-374681277d90f618ec2a",
+   "2.5",
+   "success"
+  ],
+  "exp-0ec8bcc575a27c2f0fe50aed84380e1f": [
+   "hold-sweep-83903882d97d0fb0866d",
+   "40",
+   "success"
+  ],
+  "exp-0edc272cd9e1a76dee0a0d69ec78c801": [
+   "hold-sweep-b7ae7a7684ab8c5a2bc7",
+   "4.5",
+   "success"
+  ],
+  "exp-102e59b557d2043b5391d274174bc610": [
+   "hold-sweep-6ab45b25342d2001830b",
+   "4.5",
+   "success"
+  ],
+  "exp-107c93648d795ebc8d4fdbceb7d0af8e": [
+   "hold-sweep-1dc6d91ecdb4fa9ac386",
+   "40",
+   "success"
+  ],
+  "exp-10dc4300732abbcbd55f4ec01300914c": [
+   "hold-sweep-86b06358594b7997c1ca",
+   "30",
+   "success"
+  ],
+  "exp-12506722d8c99e1b813a4ab0644f0e62": [
+   "hold-sweep-90749400602ea88ef0c8",
+   "2.5",
+   "success"
+  ],
+  "exp-125d8b61f85048dad0b2e09065f92116": [
+   "hold-sweep-b471a034c5db893bb76d",
+   "30",
+   "success"
+  ],
+  "exp-132d73be35a29c3633b7e747a9184c75": [
+   "hold-sweep-73d7b23015b3fcc64fa5",
+   "4.5",
+   "not_at_target"
+  ],
+  "exp-133fa3c2a2a4447de323c127119e724a": [
+   "hold-sweep-29b48549db767c3176dd",
+   "4.5",
+   "success"
+  ],
+  "exp-138beaf2499342b3bf77c2a97ec58429": [
+   "hold-sweep-ef4e44e796b8ed4b61af",
+   "40",
+   "success"
+  ],
+  "exp-13fcc04dce67e92eb81ae78562c225c6": [
+   "hold-sweep-d9bc51e0b12c5d23b2e3",
+   "40",
+   "success"
+  ],
+  "exp-141d79df7237bf2094ee6ebebed84b18": [
+   "hold-sweep-b814a1a9fb476ad59818",
+   "30",
+   "success"
+  ],
+  "exp-14ac4b8cfc51b4f1f8e75331db42a54e": [
+   "hold-sweep-1c0dd0968d983a4b3fc6",
+   "20",
+   "success"
+  ],
+  "exp-154478bbcbb3c90a5cce2c4ae94fa114": [
+   "hold-sweep-a79d446e4a781e861a0a",
+   "40",
+   "success"
+  ],
+  "exp-157805f6d7880df3fbf35f1d1a89cd3a": [
+   "hold-sweep-8157ed5263e2b48fa955",
+   "30",
+   "success"
+  ],
+  "exp-15c17c96745b17a607a43cba89b93bda": [
+   "hold-sweep-d492795930739e8e94e0",
+   "3.5",
+   "success"
+  ],
+  "exp-15c62e93d41be568455a3475c4c27b5b": [
+   "hold-sweep-32bf36d61b66b4d63050",
+   "30",
+   "success"
+  ],
+  "exp-16530f085ecd10413c9a13de0072b2e0": [
+   "hold-sweep-35b7977010285db9074e",
+   "3.5",
+   "success"
+  ],
+  "exp-166b06e9c3f8f16774fe912cb1c60447": [
+   "hold-sweep-cc75000053666603f12b",
+   "40",
+   "success"
+  ],
+  "exp-170c3bc6b1d39115a3b203ceb2bc381d": [
+   "hold-sweep-290e27880276461bd94d",
+   "40",
+   "success"
+  ],
+  "exp-1747ff8983f795fd73bb24f95611804d": [
+   "hold-sweep-19e742b410cfb58836b3",
+   "2.5",
+   "success"
+  ],
+  "exp-180d2467b958b76c5dbee367ed969e76": [
+   "hold-sweep-0f693430280e413c0ae1",
+   "2.5",
+   "success"
+  ],
+  "exp-18f0be08b6cc31de59601499949bef58": [
+   "hold-sweep-36132440c2e69ad12d63",
+   "40",
+   "success"
+  ],
+  "exp-1a70da017c87e109934ce06b27f3ff5f": [
+   "hold-sweep-575ed66497e587c7dacc",
+   "40",
+   "success"
+  ],
+  "exp-1b5efc8dca105a61150cccb6511a47b0": [
+   "hold-sweep-e573f98844862efa9c9f",
+   "3.5",
+   "success"
+  ],
+  "exp-1c0daa9c747840e2656cb3ab4566dbbf": [
+   "hold-sweep-83903882d97d0fb0866d",
+   "30",
+   "success"
+  ],
+  "exp-1c3100add03db304560d982378a75893": [
+   "hold-sweep-0bfd6484ca46aac859ef",
+   "40",
+   "success"
+  ],
+  "exp-209071621cce3f1b50a17a190fac2217": [
+   "hold-sweep-f1805e974997ccdc6762",
+   "20",
+   "failure"
+  ],
+  "exp-2201544c9a59d4159144370991b5beab": [
+   "hold-sweep-e9012d7f5e849acbc34a",
+   "30",
+   "success"
+  ],
+  "exp-2266e53c535da122a771d5786bb264d5": [
+   "hold-sweep-933fbe4349ef43a633a2",
+   "4.5",
+   "success"
+  ],
+  "exp-22c8406f1f7bc50f50e824230dc1b2f5": [
+   "hold-sweep-3254efeabc07c7311a58",
+   "30",
+   "success"
+  ],
+  "exp-2330d39a2c4d0d0af005aef88befe4bc": [
+   "hold-sweep-37d06e8f25f0b8461671",
+   "20",
+   "success"
+  ],
+  "exp-235ed2e93205118b28568b8b33dc6fda": [
+   "hold-sweep-2af8d3640b42cfb484f5",
+   "4.5",
+   "success"
+  ],
+  "exp-23ed5d26f7cad93d0a10c773a88dc6a0": [
+   "hold-sweep-0d5142f5b268885347c3",
+   "2.5",
+   "success"
+  ],
+  "exp-245a232a7faa68eb1ddd14569e570fca": [
+   "hold-sweep-49b47464882cee855e5d",
+   "2.5",
+   "success"
+  ],
+  "exp-24ce7c3903a337d09cf519f2dbc1f04c": [
+   "hold-sweep-67758b6c4810c51dcbd8",
+   "20",
+   "success"
+  ],
+  "exp-254fb28ec43dfa7cda7ef20375999e31": [
+   "hold-sweep-2256a456fd1ada2bce09",
+   "30",
+   "success"
+  ],
+  "exp-256752773525f801f1825df9cf64eae7": [
+   "hold-sweep-55cc17a719b17023da59",
+   "20",
+   "success"
+  ],
+  "exp-258bfcc8ee5ca3662aa2904436092ae1": [
+   "hold-sweep-160d36165308d9d958f6",
+   "3.5",
+   "success"
+  ],
+  "exp-27f9f2f744ffb71b75eda3ed8429f55d": [
+   "hold-sweep-b471a034c5db893bb76d",
+   "20",
+   "success"
+  ],
+  "exp-28069da16c0e77fbacce0d728d18f085": [
+   "hold-sweep-39089e7f577de8f3ab5f",
+   "3.5",
+   "success"
+  ],
+  "exp-280fcdf03c5beddd27368e67d7d16abe": [
+   "hold-sweep-daa08074199b978bbb62",
+   "4.5",
+   "success"
+  ],
+  "exp-283b0e73e205129d6c736d2cc0ebd3a2": [
+   "hold-sweep-68b10acbec67be0ca17e",
+   "40",
+   "success"
+  ],
+  "exp-287d9c40311b7ad913af9487cfce66ff": [
+   "hold-sweep-c403de9c9a488934e49c",
+   "4.5",
+   "success"
+  ],
+  "exp-28dfed3ba09f648a36ba80acfa6d90a9": [
+   "hold-sweep-4f93eae360bd041220ee",
+   "3.5",
+   "success"
+  ],
+  "exp-28e99f111e8efef64a2cfc0d3fc1e0fe": [
+   "hold-sweep-ab74f103d5f38dc34086",
+   "2.5",
+   "success"
+  ],
+  "exp-298e410b72791528ba4bedec7aa6e91e": [
+   "hold-sweep-39089e7f577de8f3ab5f",
+   "4.5",
+   "success"
+  ],
+  "exp-299c30a3e8c5521e1684e9bf9137e208": [
+   "hold-sweep-71ca66f4f0dab8aefaa5",
+   "2.5",
+   "success"
+  ],
+  "exp-29b9daf9dbea74739e9b1ac5daf5013f": [
+   "hold-sweep-4f2cd52fefc481f6bbc3",
+   "4.5",
+   "not_at_target"
+  ],
+  "exp-2a5c1c4b6123778d25827e61a8045e21": [
+   "hold-sweep-d5a69fd65b856de97177",
+   "20",
+   "success"
+  ],
+  "exp-2d6b6f9060cf58dd0913a0c1fc9096bd": [
+   "hold-sweep-dd8b90747e4516aa4a4e",
+   "20",
+   "failure"
+  ],
+  "exp-2e21377d9a47298423b411fc84759c4e": [
+   "hold-sweep-db63c809915527b8d78d",
+   "3.5",
+   "success"
+  ],
+  "exp-2e9a6dc1b8ce900783b1d90ce9b79c89": [
+   "hold-sweep-701efc4c9f23f7ca575d",
+   "3.5",
+   "success"
+  ],
+  "exp-2efc947e1850dd3926ecda13d8a400ec": [
+   "hold-sweep-7daf30f29eb58299ba76",
+   "2.5",
+   "success"
+  ],
+  "exp-2fc5be0078ef25e5f0ab4c22e2b2d769": [
+   "hold-sweep-7148ee7a048988fd97e4",
+   "4.5",
+   "success"
+  ],
+  "exp-3174d6e5456f05c50cf5d5f36576a07f": [
+   "hold-sweep-d9bc51e0b12c5d23b2e3",
+   "30",
+   "success"
+  ],
+  "exp-3203c545ade5ab6f5be7ac9968cba501": [
+   "hold-sweep-b7ae7a7684ab8c5a2bc7",
+   "3.5",
+   "success"
+  ],
+  "exp-3357f861837f5df8a01cb0f5d0c46f9f": [
+   "hold-sweep-e41b2811294a919e670c",
+   "30",
+   "success"
+  ],
+  "exp-3518d222ea5c5c717dbd89aabf039e91": [
+   "hold-sweep-19e742b410cfb58836b3",
+   "4.5",
+   "success"
+  ],
+  "exp-35386e73b98d937285640e3a777697ef": [
+   "hold-sweep-70f7c4e66883648dd704",
+   "4.5",
+   "success"
+  ],
+  "exp-35d2b5978f2affbd9114907492a33bd7": [
+   "hold-sweep-1ae3b444285343f43099",
+   "2.5",
+   "failure"
+  ],
+  "exp-3727bad0febb938874e68446833d2bec": [
+   "hold-sweep-dd8cba01aed8afb44342",
+   "40",
+   "success"
+  ],
+  "exp-378d762a8d66432c63eadda4f7e2c140": [
+   "hold-sweep-a77bf943b823ce60c020",
+   "40",
+   "success"
+  ],
+  "exp-37c75be6afeed5bb01fa6ff7516e0945": [
+   "hold-sweep-68b10acbec67be0ca17e",
+   "30",
+   "invalid_evaluation"
+  ],
+  "exp-380302bdf4375882c2144c2dc9fd5a04": [
+   "hold-sweep-9506e24e44aca966f245",
+   "3.5",
+   "success"
+  ],
+  "exp-38402fac2c40196b73edaeaed8a317b0": [
+   "hold-sweep-8762d7058cddaa57b7ac",
+   "4.5",
+   "success"
+  ],
+  "exp-385a81e2cb6deaa82c1326c3285a6396": [
+   "hold-sweep-2740ab6e63280978e65d",
+   "2.5",
+   "success"
+  ],
+  "exp-387240864ab079ac2b43bee63663d61f": [
+   "hold-sweep-0943a49ea2723d27aff9",
+   "20",
+   "success"
+  ],
+  "exp-387d6a590e59bd7b47ef8c920004868d": [
+   "hold-sweep-6ada6d57db1cf1262a52",
+   "4.5",
+   "success"
+  ],
+  "exp-389fa45ffd58c31b99a260c6f29894d0": [
+   "hold-sweep-1dc6d91ecdb4fa9ac386",
+   "20",
+   "success"
+  ],
+  "exp-38a5c95c10076ae604d4abbc63cfeb2f": [
+   "hold-sweep-3a44abda02b97161ad14",
+   "20",
+   "failure"
+  ],
+  "exp-38a67911c78ad58c4c0e489e0cff384d": [
+   "hold-sweep-4310e9516a679eabde88",
+   "3.5",
+   "success"
+  ],
+  "exp-38d1d1b89ee3b319399f3261d3fe7a30": [
+   "hold-sweep-0c1544b4b5ee7f0ac558",
+   "2.5",
+   "success"
+  ],
+  "exp-3a38dabe5581313df12d8ee7a4e621ef": [
+   "hold-sweep-8733dca0a8f52f60d102",
+   "40",
+   "success"
+  ],
+  "exp-3b3c7063aea050fbe058fa6be7e79c2a": [
+   "hold-sweep-9574e9107edc8310dc64",
+   "20",
+   "success"
+  ],
+  "exp-3b9e675cb5422cef09e88375406ff4fb": [
+   "hold-sweep-e0c067e3636ad9e32562",
+   "20",
+   "success"
+  ],
+  "exp-3ba7cbc12ff3022628f559bf9c0d8f7b": [
+   "hold-sweep-da03faac4adc500f333c",
+   "40",
+   "success"
+  ],
+  "exp-3bbbf8cf34f9ad0e160637bbc3be65dc": [
+   "hold-sweep-90749400602ea88ef0c8",
+   "4.5",
+   "success"
+  ],
+  "exp-3c289f35b43753d000f0887cbb73e58c": [
+   "hold-sweep-a0eeca34f2789147efbf",
+   "4.5",
+   "success"
+  ],
+  "exp-3cb1f28f06ccf161617d8a3e6653e502": [
+   "hold-sweep-1ae3b444285343f43099",
+   "4.5",
+   "not_at_target"
+  ],
+  "exp-3cf833de4a20ccd3f489f1469ac6f5fe": [
+   "hold-sweep-4224562ff338e1cc3332",
+   "30",
+   "not_at_target"
+  ],
+  "exp-3d5c5d466590f4c3eb3d6ef0f4b8ef7a": [
+   "hold-sweep-17353d7af9ded8cb6b8d",
+   "20",
+   "success"
+  ],
+  "exp-3d63460e65fa320116352cf713c7682f": [
+   "hold-sweep-1ae3b444285343f43099",
+   "3.5",
+   "failure"
+  ],
+  "exp-3e429a6b22d5d1fbdca09ea889603909": [
+   "hold-sweep-167d32cd5d845f43ae20",
+   "30",
+   "success"
+  ],
+  "exp-3e6078e8ba7eaf85a600f12a2d5849ba": [
+   "hold-sweep-cab668ba9db9acbe1eb1",
+   "30",
+   "success"
+  ],
+  "exp-3e8eafd8cec0babfacd92f0660097d80": [
+   "hold-sweep-3727d232563fa13aa430",
+   "3.5",
+   "success"
+  ],
+  "exp-3f314d9000a4efa1053ac9fb7fe28bcc": [
+   "hold-sweep-9506e24e44aca966f245",
+   "4.5",
+   "success"
+  ],
+  "exp-3fd71caa9241cd0ac9ac6d68999d3bff": [
+   "hold-sweep-2029419e5ac8db27de4e",
+   "30",
+   "success"
+  ],
+  "exp-3ff49df65dfb2259ab8519182e267848": [
+   "hold-sweep-b058e3075cb76763e26c",
+   "40",
+   "success"
+  ],
+  "exp-403b1773d54b9549bbf9247e94c7e314": [
+   "hold-sweep-36132440c2e69ad12d63",
+   "30",
+   "success"
+  ],
+  "exp-40601a8d55c806c51806c7e8fbb2fbd4": [
+   "hold-sweep-49b47464882cee855e5d",
+   "4.5",
+   "success"
+  ],
+  "exp-40e57f08624adf4a302521bcddbfc5fb": [
+   "hold-sweep-7eed293c4d1473c3f6f5",
+   "2.5",
+   "failure"
+  ],
+  "exp-41023de6af4924f45c033cfc60d4c843": [
+   "hold-sweep-c18beffdb34994f62504",
+   "40",
+   "success"
+  ],
+  "exp-415b4c4c866ca6c6ae792026191e9b60": [
+   "hold-sweep-daa08074199b978bbb62",
+   "3.5",
+   "success"
+  ],
+  "exp-41b3f0d12a44a7192b1e3580e5026ae1": [
+   "hold-sweep-0f693430280e413c0ae1",
+   "4.5",
+   "success"
+  ],
+  "exp-42866e5f1070f883d502818761be9c7a": [
+   "hold-sweep-d60c734e69af423fccfc",
+   "30",
+   "success"
+  ],
+  "exp-428c9aa6c5169012fad08c1d0b9e5ba2": [
+   "hold-sweep-07e2d246931bad00487c",
+   "20",
+   "success"
+  ],
+  "exp-43252c24ec062dff055e3a65002cb6b9": [
+   "hold-sweep-37d06e8f25f0b8461671",
+   "30",
+   "success"
+  ],
+  "exp-4330f07920f21ea939f6595a039a33d4": [
+   "hold-sweep-f3254eda5c1b9ab0590e",
+   "4.5",
+   "success"
+  ],
+  "exp-433f9e72e2b94e2fa76370a9123d0c89": [
+   "hold-sweep-ce8e2ab330f59d1ae65b",
+   "20",
+   "success"
+  ],
+  "exp-440a2a30ad50715b249294a128437c9d": [
+   "hold-sweep-6b8beec4ed50df6f9288",
+   "20",
+   "invalid_evaluation"
+  ],
+  "exp-4428a3c02b209aeef13de7bd9796de30": [
+   "hold-sweep-167d32cd5d845f43ae20",
+   "20",
+   "success"
+  ],
+  "exp-44dfda8c11d81dd0cfa9ab1309420d64": [
+   "hold-sweep-160d36165308d9d958f6",
+   "2.5",
+   "success"
+  ],
+  "exp-44f5dc5c562a6082f2ae54d555585087": [
+   "hold-sweep-e0c067e3636ad9e32562",
+   "40",
+   "success"
+  ],
+  "exp-451c8ce0bccba0ffe77b0649f2adb6e0": [
+   "hold-sweep-8e81417e5341ecf5c550",
+   "4.5",
+   "success"
+  ],
+  "exp-458a8ef9dd2b6dc10b5f9602f45629ef": [
+   "hold-sweep-f9ff97f10e758f41f03c",
+   "30",
+   "success"
+  ],
+  "exp-45d535db5ec7268584fcb4a5657702fc": [
+   "hold-sweep-ef4e44e796b8ed4b61af",
+   "20",
+   "success"
+  ],
+  "exp-463e198d076c75bfb0d93edfdb7cec85": [
+   "hold-sweep-36132440c2e69ad12d63",
+   "20",
+   "success"
+  ],
+  "exp-46c02786eedd3addb94443d4be95ca13": [
+   "hold-sweep-35c3debd7f4e2d39a520",
+   "4.5",
+   "success"
+  ],
+  "exp-46ea24d8a8b5b499e8d41c22166eb42a": [
+   "hold-sweep-1c0dd0968d983a4b3fc6",
+   "30",
+   "success"
+  ],
+  "exp-473e164424bd12e0cb83b9ffefe1f59b": [
+   "hold-sweep-b17fce5b0d026dd3b104",
+   "30",
+   "success"
+  ],
+  "exp-486d5c4e48ba25551c39748e4cf2132c": [
+   "hold-sweep-dd8b90747e4516aa4a4e",
+   "30",
+   "success"
+  ],
+  "exp-4929284673d6495e6c964590766cb29c": [
+   "hold-sweep-ebd12f5509047c6883e9",
+   "3.5",
+   "success"
+  ],
+  "exp-49b79b61aadf7acc2ba53fc18eac159a": [
+   "hold-sweep-cab668ba9db9acbe1eb1",
+   "20",
+   "success"
+  ],
+  "exp-4a108a15152af32c30fff1df861b663a": [
+   "hold-sweep-56eb41628a8c76f3f327",
+   "4.5",
+   "success"
+  ],
+  "exp-4a308f10aeb96e3eae6f3c7fbaca9a06": [
+   "hold-sweep-b058e3075cb76763e26c",
+   "30",
+   "success"
+  ],
+  "exp-4a79e950f501fe175955825104284c36": [
+   "hold-sweep-a79d446e4a781e861a0a",
+   "30",
+   "success"
+  ],
+  "exp-4c41a3b896d8a626a236d1acc54ce0f4": [
+   "hold-sweep-394d221ae25038315f3e",
+   "4.5",
+   "not_at_target"
+  ],
+  "exp-4e276f46a4ffe9e8170a8277878538b5": [
+   "hold-sweep-ae90d33f5ff570547636",
+   "30",
+   "success"
+  ],
+  "exp-4e43844847aa8369adfc78b4e5ba0628": [
+   "hold-sweep-2740ab6e63280978e65d",
+   "4.5",
+   "success"
+  ],
+  "exp-4e683c2405181e85b6711a8c2fb077cb": [
+   "hold-sweep-c96149808464c7d3a647",
+   "4.5",
+   "success"
+  ],
+  "exp-4fe7f677f5b614b6cd38727ae711203b": [
+   "hold-sweep-d5a69fd65b856de97177",
+   "40",
+   "success"
+  ],
+  "exp-5015228b6b505521f491be10f540b4b1": [
+   "hold-sweep-933fbe4349ef43a633a2",
+   "2.5",
+   "success"
+  ],
+  "exp-5042d9d3bfae375abaa6098e1fba927c": [
+   "hold-sweep-14f887b5712f452473a2",
+   "3.5",
+   "success"
+  ],
+  "exp-51abff83080a79a5bf049c01ee83223a": [
+   "hold-sweep-3dfb5e203ddc24727660",
+   "20",
+   "success"
+  ],
+  "exp-51ae6b1e5c8472fb90484bce3cdd5bc7": [
+   "hold-sweep-17b093fc59191a40259c",
+   "3.5",
+   "success"
+  ],
+  "exp-51b2c889d86d1d28e6fc53169f9e13c3": [
+   "hold-sweep-655bf356a3fa591262e5",
+   "2.5",
+   "success"
+  ],
+  "exp-52b92d48b848189d81299f330b819298": [
+   "hold-sweep-56eb41628a8c76f3f327",
+   "3.5",
+   "success"
+  ],
+  "exp-52d436f0a9b97b5c2ea6ffc3567a9844": [
+   "hold-sweep-8e81417e5341ecf5c550",
+   "2.5",
+   "success"
+  ],
+  "exp-53b1c0f7436a7818f6241b685f2960d2": [
+   "hold-sweep-56b1da0e8f69c9586386",
+   "4.5",
+   "not_at_target"
+  ],
+  "exp-53ef6daa6ce83159ac09a3b1babcb229": [
+   "hold-sweep-42f801a8d5f4472889a8",
+   "30",
+   "success"
+  ],
+  "exp-54c57dd79352c0c2e98afb5f3503f0cc": [
+   "hold-sweep-349f48104c3de1a0ee6c",
+   "3.5",
+   "success"
+  ],
+  "exp-54d80abc29254209e7ddca0e630252aa": [
+   "hold-sweep-9371fd1e7f79fa2cb774",
+   "40",
+   "success"
+  ],
+  "exp-54fd1198ecb4759454309088e9c8bcf7": [
+   "hold-sweep-8981585b0881a9d01deb",
+   "30",
+   "success"
+  ],
+  "exp-552ac0e4cd38f9e4e95273d3380bc0d3": [
+   "hold-sweep-2740ab6e63280978e65d",
+   "3.5",
+   "success"
+  ],
+  "exp-55450b6f4b7e36b1e3f8294dfa88b3c2": [
+   "hold-sweep-aab1540f3e67e016acd7",
+   "40",
+   "success"
+  ],
+  "exp-554c78e43ad778169ae464fa26d5738d": [
+   "hold-sweep-7148ee7a048988fd97e4",
+   "3.5",
+   "success"
+  ],
+  "exp-559b0f2bb582146c1e6b757ab3a89aea": [
+   "hold-sweep-2e59159d877ec70cb5d7",
+   "4.5",
+   "success"
+  ],
+  "exp-55d2ab84abbc33a74297fb8876a442c3": [
+   "hold-sweep-37680a5e8e39d91d915e",
+   "3.5",
+   "success"
+  ],
+  "exp-55fb1a19e24efd77267093f7b060ee0e": [
+   "hold-sweep-4f93eae360bd041220ee",
+   "4.5",
+   "success"
+  ],
+  "exp-56fd6a695ae038bfd3dc478991d2f00c": [
+   "hold-sweep-4310e9516a679eabde88",
+   "4.5",
+   "success"
+  ],
+  "exp-57455d0b2e1f46cbc0a2860709275632": [
+   "hold-sweep-6b8beec4ed50df6f9288",
+   "40",
+   "success"
+  ],
+  "exp-5799d36bccd74ab6d780b4d950f92ef5": [
+   "hold-sweep-e6734bce02ae465d8918",
+   "4.5",
+   "success"
+  ],
+  "exp-57dafb047aca5587b248d944027c4e9e": [
+   "hold-sweep-a2df589f61f5be91677f",
+   "3.5",
+   "success"
+  ],
+  "exp-58154e0602ef39b9f6452e4ffc9b3c3a": [
+   "hold-sweep-a77bf943b823ce60c020",
+   "20",
+   "success"
+  ],
+  "exp-589b4cc4f682a37f5e330f1a1c07ca64": [
+   "hold-sweep-cc75000053666603f12b",
+   "20",
+   "success"
+  ],
+  "exp-58a9b42a3add73c5070bc72dcc7ba514": [
+   "hold-sweep-f0934d1fce95c442fb04",
+   "2.5",
+   "success"
+  ],
+  "exp-58ae7dc4384867effd8d11e3c721fabe": [
+   "hold-sweep-8e81417e5341ecf5c550",
+   "3.5",
+   "success"
+  ],
+  "exp-58d68e4c9a29bd5f9427f2c7526f3719": [
+   "hold-sweep-17b093fc59191a40259c",
+   "2.5",
+   "success"
+  ],
+  "exp-59c2b89285b6d1e389b5d862c5b9b22b": [
+   "hold-sweep-0f693430280e413c0ae1",
+   "3.5",
+   "success"
+  ],
+  "exp-59e3a1c3905bec4b9ec515389f3b8ce0": [
+   "hold-sweep-8762d7058cddaa57b7ac",
+   "3.5",
+   "success"
+  ],
+  "exp-5a355d3a07afcf1a44a1ed835eed637a": [
+   "hold-sweep-0943a49ea2723d27aff9",
+   "40",
+   "success"
+  ],
+  "exp-5aa3c4bf4ecee8021e1d1304917355f1": [
+   "hold-sweep-6a3e1602b1f9723caed9",
+   "40",
+   "success"
+  ],
+  "exp-5b4aecb7396882658f828b85a0916d26": [
+   "hold-sweep-b058e3075cb76763e26c",
+   "20",
+   "failure"
+  ],
+  "exp-5bce278c59ae57ccf1134ea9f4c97d13": [
+   "hold-sweep-701efc4c9f23f7ca575d",
+   "4.5",
+   "success"
+  ],
+  "exp-5c1d1403d0b42072bfe198cfa65ae811": [
+   "hold-sweep-2126e40992caaa80d72e",
+   "3.5",
+   "success"
+  ],
+  "exp-5c83b29d585c12c2a968503488f2c203": [
+   "hold-sweep-96864372f868c61822ec",
+   "4.5",
+   "success"
+  ],
+  "exp-5ca15d54522f4d40726cfb8e82a54ec9": [
+   "hold-sweep-34bd23580f2573af497d",
+   "4.5",
+   "success"
+  ],
+  "exp-5ccea72fb5d9b9395658104ace3fc781": [
+   "hold-sweep-4666fda3f3545eda4ca3",
+   "40",
+   "success"
+  ],
+  "exp-5d50377bddd95db3ee5c8c6be4ac5c4d": [
+   "hold-sweep-a0eeca34f2789147efbf",
+   "3.5",
+   "success"
+  ],
+  "exp-5d63043c0e4c14108be4c3d683212468": [
+   "hold-sweep-ef4e44e796b8ed4b61af",
+   "30",
+   "success"
+  ],
+  "exp-5da21c1dcccc15e0178d8e4baa521648": [
+   "hold-sweep-854040dc486347b028ba",
+   "3.5",
+   "success"
+  ],
+  "exp-5e551907cd6912a8678ae5640b364ec5": [
+   "hold-sweep-b4176c02f81fac36e932",
+   "20",
+   "success"
+  ],
+  "exp-5f202e48a262b13af28ea0b0e9a24b2e": [
+   "hold-sweep-4f93eae360bd041220ee",
+   "2.5",
+   "success"
+  ],
+  "exp-5f65cb9880eb02edc2c72f6fb9f60613": [
+   "hold-sweep-cf9336a856395247860d",
+   "3.5",
+   "failure"
+  ],
+  "exp-602fa510ab34f941f42f39cdd6ca96c5": [
+   "hold-sweep-6ada6d57db1cf1262a52",
+   "2.5",
+   "success"
+  ],
+  "exp-604b58418de9866b0e8b4a935a0f0f88": [
+   "hold-sweep-f9c95d98da666693846b",
+   "30",
+   "success"
+  ],
+  "exp-60ad976396c4792c148e62ef6435c13f": [
+   "hold-sweep-e573f98844862efa9c9f",
+   "4.5",
+   "success"
+  ],
+  "exp-60baba1bda4534f47a5ae3822831ceee": [
+   "hold-sweep-1e36f3db511cef8be5e8",
+   "2.5",
+   "failure"
+  ],
+  "exp-60f024cbea4a7409431f8f7f09038005": [
+   "hold-sweep-2029419e5ac8db27de4e",
+   "20",
+   "success"
+  ],
+  "exp-61cc76d4d247fa31c2e7b667cde23e83": [
+   "hold-sweep-0b551fefe57d13a43de4",
+   "30",
+   "success"
+  ],
+  "exp-62575604de098afb449d4ff00ca33816": [
+   "hold-sweep-70e2c4cf0320ac3f467e",
+   "3.5",
+   "success"
+  ],
+  "exp-62b3d90c15750fdea94ed4260ee1d2b8": [
+   "hold-sweep-d5a69fd65b856de97177",
+   "30",
+   "success"
+  ],
+  "exp-6398e86697d0c51520b27df40396a27b": [
+   "hold-sweep-471a588fb65c729e7fe7",
+   "30",
+   "success"
+  ],
+  "exp-63db5b737709f303aea2ff8f7c850415": [
+   "hold-sweep-2029419e5ac8db27de4e",
+   "40",
+   "success"
+  ],
+  "exp-64d19353d05a2a6b03e3f1f3baea28bf": [
+   "hold-sweep-da03faac4adc500f333c",
+   "30",
+   "success"
+  ],
+  "exp-64e65a0acea17a9643f49eebfce80967": [
+   "hold-sweep-b8a723b45d404b508649",
+   "3.5",
+   "not_at_target"
+  ],
+  "exp-66ade0973bd9df05f06aab499ace29a9": [
+   "hold-sweep-68b10acbec67be0ca17e",
+   "20",
+   "failure"
+  ],
+  "exp-66eedf772d931969f905b80e5b626424": [
+   "hold-sweep-905bbe9cac3306183ba6",
+   "2.5",
+   "success"
+  ],
+  "exp-6741ec9761b9ecd3032fdb538b0aefe3": [
+   "hold-sweep-c11dfc6b0d2195b90f08",
+   "40",
+   "success"
+  ],
+  "exp-6786dce4ac4d22bff09c82a1765813cc": [
+   "hold-sweep-2af8d3640b42cfb484f5",
+   "2.5",
+   "success"
+  ],
+  "exp-67f4b09f6e75c55f2cb76c93bad1d34b": [
+   "hold-sweep-b45025630557e6221e77",
+   "4.5",
+   "failure"
+  ],
+  "exp-6820f1245ce8f71489717b01d6e9dfa6": [
+   "hold-sweep-a44a1aded6cde87a2624",
+   "20",
+   "success"
+  ],
+  "exp-68f1a0004e926591e053f1fe14a3091a": [
+   "hold-sweep-e4b16fa03080aad82723",
+   "3.5",
+   "not_at_target"
+  ],
+  "exp-69de9d102ebae664c2bea9e8c9c83f22": [
+   "hold-sweep-6c116bc01e428906f6ce",
+   "30",
+   "success"
+  ],
+  "exp-6a4f1000c67173044bf08bd0c244c495": [
+   "hold-sweep-b4176c02f81fac36e932",
+   "30",
+   "success"
+  ],
+  "exp-6b0041e44f2675dcadc17613f92d3028": [
+   "hold-sweep-3e62aa8dcf7dd1adb76f",
+   "3.5",
+   "success"
+  ],
+  "exp-6b15c561ce4a24b8a8b7404014f5bc3a": [
+   "hold-sweep-e0cb9e495f985f94d2d4",
+   "40",
+   "success"
+  ],
+  "exp-6b6423928f72468db3b32ea7ce4ef4d3": [
+   "hold-sweep-3fe022202308b45f638d",
+   "20",
+   "success"
+  ],
+  "exp-6c3f9c08317486d60ab8fc53a1d704c5": [
+   "hold-sweep-3de09803da366a168caf",
+   "4.5",
+   "success"
+  ],
+  "exp-6c503479ec664acc81572f83f9f55be5": [
+   "hold-sweep-887d1767a3f4c943073d",
+   "40",
+   "success"
+  ],
+  "exp-6c6b6e3bbf7af9885b50b4848634feb6": [
+   "hold-sweep-e4b16fa03080aad82723",
+   "2.5",
+   "success"
+  ],
+  "exp-6c95c43dcfe0a8366c0dff4e56c5a30c": [
+   "hold-sweep-167d32cd5d845f43ae20",
+   "40",
+   "success"
+  ],
+  "exp-6dc2ee96f65c200b7b197650af740f1d": [
+   "hold-sweep-d60c734e69af423fccfc",
+   "20",
+   "success"
+  ],
+  "exp-6e072cbbabb8593b26c310f4809d72ea": [
+   "hold-sweep-14f887b5712f452473a2",
+   "4.5",
+   "success"
+  ],
+  "exp-6fb1553b9762575b5d3c11f6b240ad9e": [
+   "hold-sweep-8733dca0a8f52f60d102",
+   "30",
+   "success"
+  ],
+  "exp-704a93c561f486bf59cdf8da6f44a66a": [
+   "hold-sweep-9b66649683f889eb7c2d",
+   "30",
+   "success"
+  ],
+  "exp-7050758f924c110edc6d14f43408107b": [
+   "hold-sweep-73d7b23015b3fcc64fa5",
+   "2.5",
+   "failure"
+  ],
+  "exp-706a90ec8e2cdb3f274cf33caca6e7d7": [
+   "hold-sweep-2edad6e3cddb1db07c66",
+   "2.5",
+   "success"
+  ],
+  "exp-706efe927c926218e9fb081da0a9903e": [
+   "hold-sweep-212658c0cdaffe53bc80",
+   "30",
+   "success"
+  ],
+  "exp-712f86186e259ee52c1570c9eb0a7bcd": [
+   "hold-sweep-3254efeabc07c7311a58",
+   "40",
+   "success"
+  ],
+  "exp-7386aa68e590e40658f96b79822f2761": [
+   "hold-sweep-96513657f99a4a058980",
+   "30",
+   "success"
+  ],
+  "exp-73e824f4109b4aef5badf309026f641a": [
+   "hold-sweep-1d88201c21bf076874db",
+   "30",
+   "not_at_target"
+  ],
+  "exp-73f96545942b1ec7bc866cea94fd9337": [
+   "hold-sweep-c62423539015b3eb8dcb",
+   "30",
+   "success"
+  ],
+  "exp-743f59a0d38e6166c462cbab0af820c9": [
+   "hold-sweep-4666fda3f3545eda4ca3",
+   "30",
+   "success"
+  ],
+  "exp-74ebca1cfe718bbe44c0aff61d7bcfa6": [
+   "hold-sweep-ab74f103d5f38dc34086",
+   "3.5",
+   "success"
+  ],
+  "exp-7520bbf126b3da2e696404f7bca4c03c": [
+   "hold-sweep-a44a1aded6cde87a2624",
+   "40",
+   "success"
+  ],
+  "exp-752f1d8d2d9fae740856e4a7bd1956be": [
+   "hold-sweep-35b7977010285db9074e",
+   "2.5",
+   "success"
+  ],
+  "exp-75ae08d1f75315d9a9ea9932ddeb83ad": [
+   "hold-sweep-48cce672134c11cbfd1e",
+   "4.5",
+   "success"
+  ],
+  "exp-760bafad4bd5127f7ebb8495dcc95879": [
+   "hold-sweep-670b75bffe8b2ae93cb4",
+   "2.5",
+   "success"
+  ],
+  "exp-760e7200b4e96695a54e6a427951312d": [
+   "hold-sweep-55cc17a719b17023da59",
+   "40",
+   "success"
+  ],
+  "exp-76dd7c844854561837ae16c1f2eebed4": [
+   "hold-sweep-c11dfc6b0d2195b90f08",
+   "30",
+   "success"
+  ],
+  "exp-77188d7107b3c9d20b56aef7f9933f7d": [
+   "hold-sweep-9eb40f9ab8f0fabe6796",
+   "30",
+   "success"
+  ],
+  "exp-775b0d543ab85f5924b30e0dd0baae08": [
+   "hold-sweep-c96149808464c7d3a647",
+   "2.5",
+   "success"
+  ],
+  "exp-78567e0010d0bf12af63599623a2caec": [
+   "hold-sweep-56b1da0e8f69c9586386",
+   "2.5",
+   "failure"
+  ],
+  "exp-7857304c990cd80caef3d0935fb5dfb1": [
+   "hold-sweep-c96149808464c7d3a647",
+   "3.5",
+   "success"
+  ],
+  "exp-789359562d404906ebbcc4e2d3e72196": [
+   "hold-sweep-655bf356a3fa591262e5",
+   "3.5",
+   "success"
+  ],
+  "exp-78947a3704aa3b56866435d1a5d63529": [
+   "hold-sweep-2f47b44016c927a2efdb",
+   "30",
+   "success"
+  ],
+  "exp-7a591b4a824f9004a2e56890e80b097a": [
+   "hold-sweep-6a3e1602b1f9723caed9",
+   "30",
+   "success"
+  ],
+  "exp-7ab533aefc3ff256e89f7cc0735b2dda": [
+   "hold-sweep-9b66649683f889eb7c2d",
+   "40",
+   "success"
+  ],
+  "exp-7b0ae587ca4e2f7358a517baedc7dfaa": [
+   "hold-sweep-29b48549db767c3176dd",
+   "2.5",
+   "success"
+  ],
+  "exp-7bd0ef53002e3de5162a3f5111f48811": [
+   "hold-sweep-575ed66497e587c7dacc",
+   "30",
+   "not_at_target"
+  ],
+  "exp-7cb1efdf0b6a746427f87ce6d7da1f87": [
+   "hold-sweep-c18beffdb34994f62504",
+   "20",
+   "success"
+  ],
+  "exp-7e07bcc2e274824c2690b1b5184ab04a": [
+   "hold-sweep-1e36f3db511cef8be5e8",
+   "3.5",
+   "not_at_target"
+  ],
+  "exp-7e90be27009d6e5ec7e5ef5e40030ce7": [
+   "hold-sweep-db63c809915527b8d78d",
+   "4.5",
+   "success"
+  ],
+  "exp-7ece862851592abc8f601b12695e7c72": [
+   "hold-sweep-55cc17a719b17023da59",
+   "30",
+   "success"
+  ],
+  "exp-800b99b813c263a60613dd188ffca5c9": [
+   "hold-sweep-f0934d1fce95c442fb04",
+   "4.5",
+   "success"
+  ],
+  "exp-803f493e067f3bb130ae66bfc7ebd7c2": [
+   "hold-sweep-2256a456fd1ada2bce09",
+   "20",
+   "success"
+  ],
+  "exp-804ffb3cd457d9c5a7e1de73e28891ea": [
+   "hold-sweep-c434b7070e7267c84783",
+   "3.5",
+   "success"
+  ],
+  "exp-8060d7f88387e0492e50f08dd6271b20": [
+   "hold-sweep-17b093fc59191a40259c",
+   "4.5",
+   "success"
+  ],
+  "exp-80a5fe6f58a2a8f60c0090f794890255": [
+   "hold-sweep-e6734bce02ae465d8918",
+   "3.5",
+   "success"
+  ],
+  "exp-81d2ea0a5e306fcf452d126c7bcbc7c6": [
+   "hold-sweep-70e2c4cf0320ac3f467e",
+   "4.5",
+   "success"
+  ],
+  "exp-822a1b20b7029b9deca048eeeff64333": [
+   "hold-sweep-c0eca798d46e77891f4d",
+   "4.5",
+   "success"
+  ],
+  "exp-830e342a58f24edad26084744ae7d6cf": [
+   "hold-sweep-7eed293c4d1473c3f6f5",
+   "3.5",
+   "invalid_evaluation"
+  ],
+  "exp-84ea49ab0ae27f963632ddd3d9c07209": [
+   "hold-sweep-39089e7f577de8f3ab5f",
+   "2.5",
+   "success"
+  ],
+  "exp-85c1632b2ac7bed817859c6039b8d89f": [
+   "hold-sweep-cf9336a856395247860d",
+   "4.5",
+   "failure"
+  ],
+  "exp-85df176627da12135a9990f2eb4317f2": [
+   "hold-sweep-2256a456fd1ada2bce09",
+   "40",
+   "success"
+  ],
+  "exp-865e3b80847444dad5ce815e656c04ea": [
+   "hold-sweep-854040dc486347b028ba",
+   "2.5",
+   "success"
+  ],
+  "exp-86a24de4f6f0359b28736f562860ae68": [
+   "hold-sweep-928a7dcfef152546d06d",
+   "30",
+   "success"
+  ],
+  "exp-86b6276255119b0b674785ab2d2a6838": [
+   "hold-sweep-5d924a4f2f7e8b4f860b",
+   "2.5",
+   "success"
+  ],
+  "exp-87090dbef0d8852531f9fbb05fd93561": [
+   "hold-sweep-67758b6c4810c51dcbd8",
+   "40",
+   "success"
+  ],
+  "exp-872dbb9197cb6b7839251823d815fa76": [
+   "hold-sweep-8157ed5263e2b48fa955",
+   "40",
+   "success"
+  ],
+  "exp-875222bdb2e986466ab6604f10452243": [
+   "hold-sweep-e41b2811294a919e670c",
+   "20",
+   "success"
+  ],
+  "exp-87efe0a5e183cb4fa698457d6015c253": [
+   "hold-sweep-17353d7af9ded8cb6b8d",
+   "30",
+   "success"
+  ],
+  "exp-8800b011772b499cc751b09d69e33ee5": [
+   "hold-sweep-94da0428ed4dc312afc5",
+   "2.5",
+   "success"
+  ],
+  "exp-88033f7f4fd65e53b0d8a4ffbc6fae3b": [
+   "hold-sweep-7daf30f29eb58299ba76",
+   "4.5",
+   "success"
+  ],
+  "exp-884c6cff835a888378f17d9f7f70f10a": [
+   "hold-sweep-db63c809915527b8d78d",
+   "2.5",
+   "success"
+  ],
+  "exp-88bac36312b2d6e1b570bc1c4bb58ddb": [
+   "hold-sweep-2e59159d877ec70cb5d7",
+   "3.5",
+   "not_at_target"
+  ],
+  "exp-899b62afadfe648279bf5bc756821a2f": [
+   "hold-sweep-e6390f3713c32d2fda6b",
+   "20",
+   "failure"
+  ],
+  "exp-89ec7c26233e632d94b196b5f371be52": [
+   "hold-sweep-6c116bc01e428906f6ce",
+   "20",
+   "success"
+  ],
+  "exp-89f0c2cf8abc5da28540515f2c26b091": [
+   "hold-sweep-5bbafea35ed724f96626",
+   "3.5",
+   "success"
+  ],
+  "exp-8a2f05d81ee2c57202212884bda84906": [
+   "hold-sweep-a2df589f61f5be91677f",
+   "2.5",
+   "success"
+  ],
+  "exp-8adc897dc93083f18128ceaa1a89dee3": [
+   "hold-sweep-e0cb9e495f985f94d2d4",
+   "20",
+   "success"
+  ],
+  "exp-8b36a95f64145558f8caa18d2f72eaff": [
+   "hold-sweep-aab1540f3e67e016acd7",
+   "30",
+   "success"
+  ],
+  "exp-8c265b159c9d1be93859ac4bb17ee74b": [
+   "hold-sweep-ab74f103d5f38dc34086",
+   "4.5",
+   "success"
+  ],
+  "exp-8c26e037ad70ddc207ae74c4d33e65cb": [
+   "hold-sweep-3beb1dc77ebb38145e2e",
+   "20",
+   "success"
+  ],
+  "exp-8c2a8bfc9571651a16a95ddda63f716c": [
+   "hold-sweep-a77bf943b823ce60c020",
+   "30",
+   "success"
+  ],
+  "exp-8ceb92a91f65a39dbefb6e0379e4f8f7": [
+   "hold-sweep-62b63b7e46427a472d62",
+   "20",
+   "success"
+  ],
+  "exp-8d1e35a1239342dc7bb7e2b516c447bb": [
+   "hold-sweep-8518901680f5b7a8200e",
+   "20",
+   "success"
+  ],
+  "exp-8d76cb355589af392a2108ab4435a592": [
+   "hold-sweep-4661033c79be759920e5",
+   "4.5",
+   "success"
+  ],
+  "exp-8d9000a3ebde84774105b0e560681620": [
+   "hold-sweep-73d7b23015b3fcc64fa5",
+   "3.5",
+   "failure"
+  ],
+  "exp-8e55ba074f297188fc68a2663b49c5de": [
+   "hold-sweep-37680a5e8e39d91d915e",
+   "2.5",
+   "success"
+  ],
+  "exp-8ec19f355e10f0dd6d20bfc12bb9c53f": [
+   "hold-sweep-4661033c79be759920e5",
+   "3.5",
+   "success"
+  ],
+  "exp-90b547ca58ac4077e2a09d8aef0083c0": [
+   "hold-sweep-3de09803da366a168caf",
+   "3.5",
+   "success"
+  ],
+  "exp-90cb3dc882c9e8d0460b960b4ac8d482": [
+   "hold-sweep-a0eeca34f2789147efbf",
+   "2.5",
+   "success"
+  ],
+  "exp-918831dfd9fc7fcb46e3c226f7d27086": [
+   "hold-sweep-e0c067e3636ad9e32562",
+   "30",
+   "success"
+  ],
+  "exp-91d4e110d0e5f8cf51d955e8040bb946": [
+   "hold-sweep-29b48549db767c3176dd",
+   "3.5",
+   "not_at_target"
+  ],
+  "exp-91ea027c9932d39652f17c539404b72f": [
+   "hold-sweep-1b6fa90cd98248015bd4",
+   "30",
+   "success"
+  ],
+  "exp-91f1ec5007d15cc627c8e7557b276092": [
+   "hold-sweep-5bbafea35ed724f96626",
+   "4.5",
+   "success"
+  ],
+  "exp-923b4ab0d09c94a97fad821767ce268a": [
+   "hold-sweep-c62423539015b3eb8dcb",
+   "40",
+   "success"
+  ],
+  "exp-92865ca41eecd2b62048af9972045ebe": [
+   "hold-sweep-4661033c79be759920e5",
+   "2.5",
+   "success"
+  ],
+  "exp-92e7d47e9d84c7855ca71a1d45b7147c": [
+   "hold-sweep-2126e40992caaa80d72e",
+   "2.5",
+   "success"
+  ],
+  "exp-932f1bbe72dc11772492f27fe6da75cf": [
+   "hold-sweep-9eb40f9ab8f0fabe6796",
+   "20",
+   "success"
+  ],
+  "exp-937901895816c7dde8243b9f85f6a429": [
+   "hold-sweep-14f887b5712f452473a2",
+   "2.5",
+   "success"
+  ],
+  "exp-944a0b64d3e7cd6d6a26299ca3dc40fa": [
+   "hold-sweep-237a402745ee91ba02f5",
+   "3.5",
+   "success"
+  ],
+  "exp-94b67a41846108585a545e061d146072": [
+   "hold-sweep-887d1767a3f4c943073d",
+   "20",
+   "success"
+  ],
+  "exp-94e8049c45f61a89c5e069f2cdb1f0e3": [
+   "hold-sweep-6ab45b25342d2001830b",
+   "3.5",
+   "success"
+  ],
+  "exp-965ddb9510e0e688638f3b3e47c6dd92": [
+   "hold-sweep-ec9e069ece78f3a7b64c",
+   "4.5",
+   "success"
+  ],
+  "exp-967f21377fd5abd8e5b765b20649f072": [
+   "hold-sweep-a2df589f61f5be91677f",
+   "4.5",
+   "success"
+  ],
+  "exp-97071adeefd929d3e055289cb14de903": [
+   "hold-sweep-00b270995b778d5d8dd0",
+   "3.5",
+   "success"
+  ],
+  "exp-972c98a58d54ddcaa8c2ee2a7f7eb629": [
+   "hold-sweep-07e2d246931bad00487c",
+   "30",
+   "success"
+  ],
+  "exp-974ce577483277dd573470727e81db13": [
+   "hold-sweep-3beb1dc77ebb38145e2e",
+   "40",
+   "success"
+  ],
+  "exp-977f8541959fb271d4730a7b26ec7b02": [
+   "hold-sweep-83903882d97d0fb0866d",
+   "20",
+   "success"
+  ],
+  "exp-97fc1f02f8751af4abc096178ef9510d": [
+   "hold-sweep-c11dfc6b0d2195b90f08",
+   "20",
+   "success"
+  ],
+  "exp-98602b7db6ccbbd5d7f54dbf0e161657": [
+   "hold-sweep-ae90d33f5ff570547636",
+   "40",
+   "success"
+  ],
+  "exp-9943e3a78a4000b3aa72e0398e657cf7": [
+   "hold-sweep-1e36f3db511cef8be5e8",
+   "4.5",
+   "failure"
+  ],
+  "exp-99da9215a3c0597af049231f4f96864b": [
+   "hold-sweep-d492795930739e8e94e0",
+   "2.5",
+   "success"
+  ],
+  "exp-9bed4d41ef7e5be0eaeb7ec4ac15cd7e": [
+   "hold-sweep-ae90d33f5ff570547636",
+   "20",
+   "success"
+  ],
+  "exp-9c2807f2687f181e32054d8671d4f86e": [
+   "hold-sweep-928a7dcfef152546d06d",
+   "40",
+   "success"
+  ],
+  "exp-9c2e164b27b316eb5249ce62c783eb9d": [
+   "hold-sweep-aeaac036b7752be3559e",
+   "4.5",
+   "success"
+  ],
+  "exp-9c4196ac7d0d85bac4402f629ff24cc1": [
+   "hold-sweep-9eb40f9ab8f0fabe6796",
+   "40",
+   "success"
+  ],
+  "exp-9c7b4a7fcdefed1c25b23c185b3d0e7f": [
+   "hold-sweep-290e27880276461bd94d",
+   "30",
+   "success"
+  ],
+  "exp-9cbdf0d628abf5286471ac45548eed8b": [
+   "hold-sweep-2e59159d877ec70cb5d7",
+   "2.5",
+   "success"
+  ],
+  "exp-9d96b43ef7b6d0331ec04f1bfe65c068": [
+   "hold-sweep-4666fda3f3545eda4ca3",
+   "20",
+   "success"
+  ],
+  "exp-9da8b4f20080af6fbc5bb795d15bd033": [
+   "hold-sweep-0d5142f5b268885347c3",
+   "3.5",
+   "success"
+  ],
+  "exp-9ebe6080b12e68dd042a9416601eeafb": [
+   "hold-sweep-16d4c60486e56c42c2e7",
+   "2.5",
+   "failure"
+  ],
+  "exp-9f6bc3d5ca46539e93cd2ec0b38404fc": [
+   "hold-sweep-0b551fefe57d13a43de4",
+   "20",
+   "success"
+  ],
+  "exp-9f754d4197747d9b160df177bb11a0c1": [
+   "hold-sweep-471a588fb65c729e7fe7",
+   "40",
+   "success"
+  ],
+  "exp-9fb0ddbe567588a13e55ca5aacfd3ce7": [
+   "hold-sweep-753e44e1dd52997042a3",
+   "20",
+   "success"
+  ],
+  "exp-a04739385d97ce8ff0038d4ac3c41c7e": [
+   "hold-sweep-ec468f4cd628875294e8",
+   "20",
+   "failure"
+  ],
+  "exp-a0609742f2f5d7c9272d4ebf55479101": [
+   "hold-sweep-933fbe4349ef43a633a2",
+   "3.5",
+   "success"
+  ],
+  "exp-a0756c6d8ee41ad973e6b34b32ea12bc": [
+   "hold-sweep-237a402745ee91ba02f5",
+   "2.5",
+   "success"
+  ],
+  "exp-a0a771adeca8873fe64716dd6b0de65e": [
+   "hold-sweep-b814a1a9fb476ad59818",
+   "40",
+   "success"
+  ],
+  "exp-a0d81f7c1339fca260cc9fe7b96d3a16": [
+   "hold-sweep-16d4c60486e56c42c2e7",
+   "3.5",
+   "invalid_evaluation"
+  ],
+  "exp-a10ee4887b06d363488294d53d646fa7": [
+   "hold-sweep-34bd23580f2573af497d",
+   "2.5",
+   "success"
+  ],
+  "exp-a13728073f4adeb936f3cc0189d62e7c": [
+   "hold-sweep-160d36165308d9d958f6",
+   "4.5",
+   "success"
+  ],
+  "exp-a13f9a4a35929842aca5656d0413b0bc": [
+   "hold-sweep-48cce672134c11cbfd1e",
+   "3.5",
+   "success"
+  ],
+  "exp-a343d5e192f91c9065f131f784df3990": [
+   "hold-sweep-6c116bc01e428906f6ce",
+   "40",
+   "success"
+  ],
+  "exp-a369a7ea74ec703561a85b29cec8c7d3": [
+   "hold-sweep-1557a722f66d15ddfab1",
+   "30",
+   "not_at_target"
+  ],
+  "exp-a3aea3a64eec5d8f45d28c2ea2598dda": [
+   "hold-sweep-864fe42c239a23463112",
+   "40",
+   "success"
+  ],
+  "exp-a42cb38275d2de446d373f807a9534ed": [
+   "hold-sweep-cc75000053666603f12b",
+   "30",
+   "success"
+  ],
+  "exp-a44a67f3ea1a4869a9bed52c312e982c": [
+   "hold-sweep-dd8b90747e4516aa4a4e",
+   "40",
+   "success"
+  ],
+  "exp-a47b71d728bdd2b86dea4d7885488b33": [
+   "hold-sweep-655bf356a3fa591262e5",
+   "4.5",
+   "success"
+  ],
+  "exp-a4866875519dcef370a3da64d9c81650": [
+   "hold-sweep-3bd2f10948101ae91f53",
+   "3.5",
+   "failure"
+  ],
+  "exp-a486cb2f105ad67932ecd683015d32fe": [
+   "hold-sweep-c403de9c9a488934e49c",
+   "2.5",
+   "success"
+  ],
+  "exp-a4a53903d2953966c98132541862b371": [
+   "hold-sweep-32bf36d61b66b4d63050",
+   "40",
+   "success"
+  ],
+  "exp-a4f9a8047bec9d8c0a5f92a5cd9d071e": [
+   "hold-sweep-b76b7acbc291341a533c",
+   "40",
+   "success"
+  ],
+  "exp-a5b4ced250475d7dba5f9e960a11cb06": [
+   "hold-sweep-6b8beec4ed50df6f9288",
+   "30",
+   "success"
+  ],
+  "exp-a61b566d52de21095d3d8349670be49a": [
+   "hold-sweep-0c1544b4b5ee7f0ac558",
+   "4.5",
+   "success"
+  ],
+  "exp-a679e81d2e1e6e8c49e5ae5a71071bfa": [
+   "hold-sweep-71ca66f4f0dab8aefaa5",
+   "4.5",
+   "success"
+  ],
+  "exp-a68170e30e86e624843222b908517d28": [
+   "hold-sweep-ec9e069ece78f3a7b64c",
+   "2.5",
+   "success"
+  ],
+  "exp-a6d9b03ee7a059f0fabda35165422097": [
+   "hold-sweep-62b63b7e46427a472d62",
+   "30",
+   "not_at_target"
+  ],
+  "exp-a73b2ed05afab67fc6bf502886463299": [
+   "hold-sweep-70f7c4e66883648dd704",
+   "3.5",
+   "success"
+  ],
+  "exp-a7c5d7011c8cad6b32d505dd36110019": [
+   "hold-sweep-5817b84198065df45261",
+   "4.5",
+   "not_at_target"
+  ],
+  "exp-a7d69fac6f84ce9a69c48d666d6ff971": [
+   "hold-sweep-6ada6d57db1cf1262a52",
+   "3.5",
+   "success"
+  ],
+  "exp-a851f69f65fe85a358e80efc020ea439": [
+   "hold-sweep-1d88201c21bf076874db",
+   "20",
+   "failure"
+  ],
+  "exp-a88a0dfc328e3a2d62a54b0207a7302c": [
+   "hold-sweep-e573f98844862efa9c9f",
+   "2.5",
+   "success"
+  ],
+  "exp-a8938a666870329ca9d84e28c55d6cf0": [
+   "hold-sweep-864fe42c239a23463112",
+   "30",
+   "success"
+  ],
+  "exp-a8deee1249f3b04e694eadf10a1284c9": [
+   "hold-sweep-7eed293c4d1473c3f6f5",
+   "4.5",
+   "not_at_target"
+  ],
+  "exp-a91d1a78c6520a4f429c9237b07ec7df": [
+   "hold-sweep-86ba303f4b6951380014",
+   "3.5",
+   "success"
+  ],
+  "exp-a9a798c2ee0ef8efa85737ec6b0df714": [
+   "hold-sweep-70f7c4e66883648dd704",
+   "2.5",
+   "success"
+  ],
+  "exp-aa0759fe44dde6736dec90624c5ce0bf": [
+   "hold-sweep-212658c0cdaffe53bc80",
+   "20",
+   "success"
+  ],
+  "exp-aa2ae412a20fb90432b6841d4f056385": [
+   "hold-sweep-3beb1dc77ebb38145e2e",
+   "30",
+   "success"
+  ],
+  "exp-ab2cac9fb4613ed7cb2cdff94dc5d3fe": [
+   "hold-sweep-2f47b44016c927a2efdb",
+   "40",
+   "success"
+  ],
+  "exp-ab3feb0a771a0b5c8dd9a1a72e6ac403": [
+   "hold-sweep-394d221ae25038315f3e",
+   "3.5",
+   "failure"
+  ],
+  "exp-ab68fa3382b4a181e4a632000d1d1fe5": [
+   "hold-sweep-e6734bce02ae465d8918",
+   "2.5",
+   "success"
+  ],
+  "exp-abe4e98ee616f61c123dcb480bf97b01": [
+   "hold-sweep-4224562ff338e1cc3332",
+   "40",
+   "success"
+  ],
+  "exp-ac5a88048b4d8dad73053f64d3c89b1b": [
+   "hold-sweep-394d221ae25038315f3e",
+   "2.5",
+   "failure"
+  ],
+  "exp-aca4794292b9efb2ec18d6bbd88c0430": [
+   "hold-sweep-ce120ec89854265096bd",
+   "2.5",
+   "success"
+  ],
+  "exp-ad7a770614ba877838fa79eeab01c7e6": [
+   "hold-sweep-0b551fefe57d13a43de4",
+   "40",
+   "success"
+  ],
+  "exp-ada38fb19ad370b9f5d3fcaf81193a02": [
+   "hold-sweep-daa08074199b978bbb62",
+   "2.5",
+   "success"
+  ],
+  "exp-adf8aa323e4b21b25802137db2a7ebd7": [
+   "hold-sweep-35b7977010285db9074e",
+   "4.5",
+   "success"
+  ],
+  "exp-ae475cc6e9d0f512e5f9a52da8378899": [
+   "hold-sweep-8157ed5263e2b48fa955",
+   "20",
+   "success"
+  ],
+  "exp-b138e98afdb54ce07150acdb467144cc": [
+   "hold-sweep-aeaac036b7752be3559e",
+   "3.5",
+   "success"
+  ],
+  "exp-b15edf509bfd7af13a654c639300d0c5": [
+   "hold-sweep-49b47464882cee855e5d",
+   "3.5",
+   "success"
+  ],
+  "exp-b1bd16a1b39412c9bac10d9a4df78ed7": [
+   "hold-sweep-d60c734e69af423fccfc",
+   "40",
+   "success"
+  ],
+  "exp-b1f912dc34dc20706e5758ba3322a87b": [
+   "hold-sweep-35c3debd7f4e2d39a520",
+   "3.5",
+   "success"
+  ],
+  "exp-b2e238200ededb0ee8a2863d52dc28b4": [
+   "hold-sweep-16d4c60486e56c42c2e7",
+   "4.5",
+   "failure"
+  ],
+  "exp-b38ed457e551cbe76e0ac7b9ba6161d8": [
+   "hold-sweep-b471a034c5db893bb76d",
+   "40",
+   "success"
+  ],
+  "exp-b39146ba1685f89a53d78aa67a85fa4d": [
+   "hold-sweep-b814a1a9fb476ad59818",
+   "20",
+   "success"
+  ],
+  "exp-b48bc7a7ed388a6d7914cf05690c0991": [
+   "hold-sweep-3a44abda02b97161ad14",
+   "40",
+   "success"
+  ],
+  "exp-b5600005fc19d185431a1a94428ddef9": [
+   "hold-sweep-86ba303f4b6951380014",
+   "4.5",
+   "success"
+  ],
+  "exp-b5beb915f488a7cdee4fc24b71f18f90": [
+   "hold-sweep-71ca66f4f0dab8aefaa5",
+   "3.5",
+   "success"
+  ],
+  "exp-b6a4c64098d0efd9709cbdbb115e32b8": [
+   "hold-sweep-3e62aa8dcf7dd1adb76f",
+   "2.5",
+   "success"
+  ],
+  "exp-b7a80d547d0a148bc82741aee34e8e03": [
+   "hold-sweep-f79ef7d6c35d041bf63f",
+   "2.5",
+   "success"
+  ],
+  "exp-b7c1b4669d073e20181fed8ed9dc383c": [
+   "hold-sweep-5817b84198065df45261",
+   "2.5",
+   "failure"
+  ],
+  "exp-b8bbf6612b2770a507f9054a6edea834": [
+   "hold-sweep-374681277d90f618ec2a",
+   "4.5",
+   "success"
+  ],
+  "exp-b9667e53e73daeeebd2528dd1219d3ba": [
+   "hold-sweep-86b06358594b7997c1ca",
+   "40",
+   "success"
+  ],
+  "exp-b9f42c8d2261d31131f64833c92d61f8": [
+   "hold-sweep-5d924a4f2f7e8b4f860b",
+   "4.5",
+   "success"
+  ],
+  "exp-baec66f426b25668b4a518ecb97ec742": [
+   "hold-sweep-a79d446e4a781e861a0a",
+   "20",
+   "success"
+  ],
+  "exp-bb3582bfaf1e32affd25b42e7397c156": [
+   "hold-sweep-905bbe9cac3306183ba6",
+   "4.5",
+   "success"
+  ],
+  "exp-bb5ec6489dea618c94912780bdeaa518": [
+   "hold-sweep-e0cb9e495f985f94d2d4",
+   "30",
+   "not_at_target"
+  ],
+  "exp-bb96cbb96f2d21a1370b7b04a5f573bd": [
+   "hold-sweep-90749400602ea88ef0c8",
+   "3.5",
+   "success"
+  ],
+  "exp-bbd528d1d4c8c418928f37be7fb95116": [
+   "hold-sweep-2edad6e3cddb1db07c66",
+   "4.5",
+   "success"
+  ],
+  "exp-bc7892cc3711a699ae62dea8ad6ea764": [
+   "hold-sweep-1b6fa90cd98248015bd4",
+   "20",
+   "success"
+  ],
+  "exp-bcd0e3615ae2dfaf15dc46fc225989de": [
+   "hold-sweep-854040dc486347b028ba",
+   "4.5",
+   "success"
+  ],
+  "exp-bce62d5064ea95eb1c3b22f89160b22e": [
+   "hold-sweep-f1805e974997ccdc6762",
+   "40",
+   "success"
+  ],
+  "exp-bd1681ec6693f26b5d00f760b4d28ac6": [
+   "hold-sweep-212658c0cdaffe53bc80",
+   "40",
+   "success"
+  ],
+  "exp-bd8f00b419eb741cec1f33e69db8d127": [
+   "hold-sweep-ce8e2ab330f59d1ae65b",
+   "40",
+   "success"
+  ],
+  "exp-be1201da2dcadb44fa8eac902155ca69": [
+   "hold-sweep-2af8d3640b42cfb484f5",
+   "3.5",
+   "success"
+  ],
+  "exp-be241b9c596f25cc6b4a5cabcb9c63ad": [
+   "hold-sweep-69917d396a92a85d98e4",
+   "40",
+   "success"
+  ],
+  "exp-be5cab6f6d9cdee4d49bc36f0a107baa": [
+   "hold-sweep-f79ef7d6c35d041bf63f",
+   "4.5",
+   "success"
+  ],
+  "exp-becb4ba8b3d89ad6147dfc0ff16e4d1d": [
+   "hold-sweep-ebd12f5509047c6883e9",
+   "2.5",
+   "success"
+  ],
+  "exp-bf35f7d568e1af1687087a8ebb057d10": [
+   "hold-sweep-0c1544b4b5ee7f0ac558",
+   "3.5",
+   "success"
+  ],
+  "exp-bfc2196e735421dff808bd5634a842b7": [
+   "hold-sweep-3bd2f10948101ae91f53",
+   "4.5",
+   "invalid_evaluation"
+  ],
+  "exp-bfec7306b2d365a60501a8555a126e73": [
+   "hold-sweep-374681277d90f618ec2a",
+   "3.5",
+   "success"
+  ],
+  "exp-c024258ddc67ff2b9ee2ef037e5f0237": [
+   "hold-sweep-17353d7af9ded8cb6b8d",
+   "40",
+   "success"
+  ],
+  "exp-c05f678fb2d6a419fec3df2a7eca54a4": [
+   "hold-sweep-701efc4c9f23f7ca575d",
+   "2.5",
+   "success"
+  ],
+  "exp-c17c7ae4701345c7d201b3140954c20f": [
+   "hold-sweep-ce8e2ab330f59d1ae65b",
+   "30",
+   "success"
+  ],
+  "exp-c29132da08bbae1e60df417d366a0930": [
+   "hold-sweep-0943a49ea2723d27aff9",
+   "30",
+   "success"
+  ],
+  "exp-c315aa9ed6a789be7fe742121514e437": [
+   "hold-sweep-96087d4aa2fd35f38641",
+   "2.5",
+   "success"
+  ],
+  "exp-c3547ccc7c2b935b66888b628d2a2e33": [
+   "hold-sweep-8518901680f5b7a8200e",
+   "40",
+   "success"
+  ],
+  "exp-c3b3ade01472feb4abf4455156ce6d19": [
+   "hold-sweep-86b06358594b7997c1ca",
+   "20",
+   "success"
+  ],
+  "exp-c462dd6d390c92949829795ef4f29dc0": [
+   "hold-sweep-5af434ba5a966ca6e200",
+   "40",
+   "success"
+  ],
+  "exp-c5fd3bbb8c9868123bc4dcee74ecff6a": [
+   "hold-sweep-888d9a83a2fa51df44ef",
+   "4.5",
+   "success"
+  ],
+  "exp-c60a99f5955be1f249248695dee5f4d4": [
+   "hold-sweep-0d5142f5b268885347c3",
+   "4.5",
+   "success"
+  ],
+  "exp-c6cc560adf5a39004e33b3f54a8d564d": [
+   "hold-sweep-290e27880276461bd94d",
+   "20",
+   "success"
+  ],
+  "exp-c91e16f322cf00a47cc9c9d44152de0c": [
+   "hold-sweep-237a402745ee91ba02f5",
+   "4.5",
+   "success"
+  ],
+  "exp-c94ede285aaa822e1b2123504e7d92f8": [
+   "hold-sweep-b8a723b45d404b508649",
+   "2.5",
+   "success"
+  ],
+  "exp-ca8bb76605396530a3f1b40a1e9d800b": [
+   "hold-sweep-ce120ec89854265096bd",
+   "4.5",
+   "success"
+  ],
+  "exp-cb4a98c4e45abf0624e2725fe4454c28": [
+   "hold-sweep-37d06e8f25f0b8461671",
+   "40",
+   "success"
+  ],
+  "exp-cb6e6f590367ed22ad6c6710bc8c709a": [
+   "hold-sweep-96513657f99a4a058980",
+   "20",
+   "success"
+  ],
+  "exp-cb887b3b8eb5042a82bd378ec665de01": [
+   "hold-sweep-dd8cba01aed8afb44342",
+   "30",
+   "success"
+  ],
+  "exp-cbb8ff80ea3bd007a3cede6d2a19ce42": [
+   "hold-sweep-ec9e069ece78f3a7b64c",
+   "3.5",
+   "success"
+  ],
+  "exp-cbf47628adc2638499ddd8e89b6a241b": [
+   "hold-sweep-4310e9516a679eabde88",
+   "2.5",
+   "success"
+  ],
+  "exp-cbfe295be5c157ccc7ee4e81477739b3": [
+   "hold-sweep-c0eca798d46e77891f4d",
+   "3.5",
+   "success"
+  ],
+  "exp-cc35af8b4891b24c61762a2ca1b9837f": [
+   "hold-sweep-42f801a8d5f4472889a8",
+   "40",
+   "success"
+  ],
+  "exp-cc7c9a75c17d18bd4d24d27bc12cd427": [
+   "hold-sweep-b7ae7a7684ab8c5a2bc7",
+   "2.5",
+   "success"
+  ],
+  "exp-cc8e5b7a8d61ddea528c1c4372c1e241": [
+   "hold-sweep-96087d4aa2fd35f38641",
+   "3.5",
+   "success"
+  ],
+  "exp-cca7a75ee586f3bc1257d0c5e74aa0b7": [
+   "hold-sweep-37680a5e8e39d91d915e",
+   "4.5",
+   "success"
+  ],
+  "exp-cd870d58f217aba2c4648b55a9c996f2": [
+   "hold-sweep-42f801a8d5f4472889a8",
+   "20",
+   "success"
+  ],
+  "exp-cdd0d464a42bd21a2b4e3b38ac31449c": [
+   "hold-sweep-4f2cd52fefc481f6bbc3",
+   "2.5",
+   "invalid_evaluation"
+  ],
+  "exp-ce03e890444b80fecc63e2988d778f73": [
+   "hold-sweep-dd8cba01aed8afb44342",
+   "20",
+   "success"
+  ],
+  "exp-ce1b18a3b2932f4be3433eb9d7617c3f": [
+   "hold-sweep-888d9a83a2fa51df44ef",
+   "3.5",
+   "success"
+  ],
+  "exp-ce60f38f651017661ad2475e13f6936f": [
+   "hold-sweep-4224562ff338e1cc3332",
+   "20",
+   "success"
+  ],
+  "exp-cebb96d9ca207d3de7294813d437e65a": [
+   "hold-sweep-5d3b87e8037ccd9ea4c9",
+   "2.5",
+   "success"
+  ],
+  "exp-cee5d655d62d0c6ca2db81012b076ca3": [
+   "hold-sweep-f9ff97f10e758f41f03c",
+   "20",
+   "success"
+  ],
+  "exp-cfb4b0cd219c85a539a7899a19df381c": [
+   "hold-sweep-888d9a83a2fa51df44ef",
+   "2.5",
+   "success"
+  ],
+  "exp-d04ad0595de17bf03327fb186cad8b48": [
+   "hold-sweep-e41b2811294a919e670c",
+   "40",
+   "success"
+  ],
+  "exp-d110bb2027da71feb5e53a2e16f65aa9": [
+   "hold-sweep-cf9336a856395247860d",
+   "2.5",
+   "failure"
+  ],
+  "exp-d13d0bce9bb60942c8cc057ec4fd8b19": [
+   "hold-sweep-9687d50b3079572044de",
+   "30",
+   "success"
+  ],
+  "exp-d440334869a5ab58f075fd1165fab66e": [
+   "hold-sweep-c0eca798d46e77891f4d",
+   "2.5",
+   "success"
+  ],
+  "exp-d585fdec67fa79064cd543e98de81ad5": [
+   "hold-sweep-f9ff97f10e758f41f03c",
+   "40",
+   "success"
+  ],
+  "exp-d5fe4106a526a142ae5bee717a5399f6": [
+   "hold-sweep-3fe022202308b45f638d",
+   "30",
+   "success"
+  ],
+  "exp-d6e7ed6eddab84eae61dbee9c3972f14": [
+   "hold-sweep-49b568a65059f9474cbe",
+   "20",
+   "success"
+  ],
+  "exp-d79a91932d94a8698e6cc4824a13fa24": [
+   "hold-sweep-575ed66497e587c7dacc",
+   "20",
+   "failure"
+  ],
+  "exp-d7cddbbd2d2fef8c0b6340b8973daf92": [
+   "hold-sweep-349f48104c3de1a0ee6c",
+   "2.5",
+   "success"
+  ],
+  "exp-d80457c16a150535783fd1242260317e": [
+   "hold-sweep-3254efeabc07c7311a58",
+   "20",
+   "success"
+  ],
+  "exp-d8723a859047aa160ace722529201c3a": [
+   "hold-sweep-9d0f54753fbd51dca496",
+   "40",
+   "success"
+  ],
+  "exp-d988f222c283736b145be5ea6160dfaf": [
+   "hold-sweep-f3254eda5c1b9ab0590e",
+   "3.5",
+   "success"
+  ],
+  "exp-da3e3135725d3a520a2ecd4e56f75df2": [
+   "hold-sweep-5af434ba5a966ca6e200",
+   "30",
+   "success"
+  ],
+  "exp-dafff2b269464d48f48f0a95ccd3fe9f": [
+   "hold-sweep-753e44e1dd52997042a3",
+   "40",
+   "success"
+  ],
+  "exp-db20dcf4b147b2379e8671cf88aa75f2": [
+   "hold-sweep-3bd2f10948101ae91f53",
+   "2.5",
+   "invalid_evaluation"
+  ],
+  "exp-dbc4b5c3dcb14d2605ab203a9fcb1963": [
+   "hold-sweep-62b63b7e46427a472d62",
+   "40",
+   "success"
+  ],
+  "exp-dbd48cb38c71f0880fcc0bd3bb6ebb54": [
+   "hold-sweep-864fe42c239a23463112",
+   "20",
+   "success"
+  ],
+  "exp-dc115eef74e2be70a86dd8e0e120ae9a": [
+   "hold-sweep-96087d4aa2fd35f38641",
+   "4.5",
+   "success"
+  ],
+  "exp-dce1657b0d752687280da1e9590c6252": [
+   "hold-sweep-1b6fa90cd98248015bd4",
+   "40",
+   "success"
+  ],
+  "exp-dd12f5d9880cd40caaa365dd6cd7cca2": [
+   "hold-sweep-670b75bffe8b2ae93cb4",
+   "3.5",
+   "success"
+  ],
+  "exp-dd8f2cb2260c49649cc0e2c059efb3ee": [
+   "hold-sweep-2edad6e3cddb1db07c66",
+   "3.5",
+   "success"
+  ],
+  "exp-de2c72973c526dc1a6a445a5f1903b34": [
+   "hold-sweep-9d0f54753fbd51dca496",
+   "20",
+   "success"
+  ],
+  "exp-de8c894c88c8add295cfbece7832b2e2": [
+   "hold-sweep-1dc6d91ecdb4fa9ac386",
+   "30",
+   "success"
+  ],
+  "exp-df1f53465c4cb5957a2771aacd8538c6": [
+   "hold-sweep-905bbe9cac3306183ba6",
+   "3.5",
+   "success"
+  ],
+  "exp-df589ecf1d999ef197fc4645781b4925": [
+   "hold-sweep-48cce672134c11cbfd1e",
+   "2.5",
+   "success"
+  ],
+  "exp-df63b3b23ef0453fa322500eac1e5561": [
+   "hold-sweep-928a7dcfef152546d06d",
+   "20",
+   "success"
+  ],
+  "exp-dfae3c5effc7a879d5ab26776af24aa0": [
+   "hold-sweep-8518901680f5b7a8200e",
+   "30",
+   "success"
+  ],
+  "exp-dfbefd392eade4c427a66399d21aecf8": [
+   "hold-sweep-f9c95d98da666693846b",
+   "20",
+   "success"
+  ],
+  "exp-e01b62c047b1b2c386625502d850683b": [
+   "hold-sweep-aeaac036b7752be3559e",
+   "2.5",
+   "success"
+  ],
+  "exp-e2c06a878061001d20111b8ebb380455": [
+   "hold-sweep-0bfd6484ca46aac859ef",
+   "30",
+   "success"
+  ],
+  "exp-e2d3294b15eff211c49ccf0874427993": [
+   "hold-sweep-b17fce5b0d026dd3b104",
+   "20",
+   "success"
+  ],
+  "exp-e2ed7bf2976b1ca513ebbd0152fe3c54": [
+   "hold-sweep-35c3debd7f4e2d39a520",
+   "2.5",
+   "success"
+  ],
+  "exp-e3b41dc3ff1d1df09ff457a77edba076": [
+   "hold-sweep-3e62aa8dcf7dd1adb76f",
+   "4.5",
+   "success"
+  ],
+  "exp-e4a75bd2c0e815cda8aed265a7c29041": [
+   "hold-sweep-1c0dd0968d983a4b3fc6",
+   "40",
+   "success"
+  ],
+  "exp-e501430300f28ee0eff327e78a8f4a93": [
+   "hold-sweep-9574e9107edc8310dc64",
+   "40",
+   "success"
+  ],
+  "exp-e6adea58d4e6a5c379a3ccdc406003f4": [
+   "hold-sweep-da03faac4adc500f333c",
+   "20",
+   "success"
+  ],
+  "exp-e712b1ca585097b5251089e403f2a530": [
+   "hold-sweep-96864372f868c61822ec",
+   "2.5",
+   "success"
+  ],
+  "exp-e73f4d65173601eb4e84ec2b7f5fba1b": [
+   "hold-sweep-5817b84198065df45261",
+   "3.5",
+   "not_at_target"
+  ],
+  "exp-e74458f9cdf73ecf73eeee1ae26d9cba": [
+   "hold-sweep-8981585b0881a9d01deb",
+   "20",
+   "failure"
+  ],
+  "exp-e751fb4f0716da9b829f52f37a0f1f7d": [
+   "hold-sweep-32bf36d61b66b4d63050",
+   "20",
+   "success"
+  ],
+  "exp-e838dae8da559556ea15b7be5844d73f": [
+   "hold-sweep-8d7122a279834460f2ca",
+   "20",
+   "success"
+  ],
+  "exp-e85908eb276e0ee7c71db5fae21aea9e": [
+   "hold-sweep-96513657f99a4a058980",
+   "40",
+   "success"
+  ],
+  "exp-e94ccd98941a101b03ca373d4baed489": [
+   "hold-sweep-0bfd6484ca46aac859ef",
+   "20",
+   "success"
+  ],
+  "exp-e9d76ac70a3e53c2e159db5d4f09dd99": [
+   "hold-sweep-b76b7acbc291341a533c",
+   "20",
+   "failure"
+  ],
+  "exp-ea1bb0f28923be2fe2501dc6f9e08e55": [
+   "hold-sweep-b45025630557e6221e77",
+   "2.5",
+   "invalid_evaluation"
+  ],
+  "exp-ea3c9ab52e7f45d24559fcee0dbb85fc": [
+   "hold-sweep-6a3e1602b1f9723caed9",
+   "20",
+   "success"
+  ],
+  "exp-ea3deb554aaf424bd10a82659b77c161": [
+   "hold-sweep-00b270995b778d5d8dd0",
+   "2.5",
+   "success"
+  ],
+  "exp-eadbffa7614a3c9f87078ce0884e78c1": [
+   "hold-sweep-9d0f54753fbd51dca496",
+   "30",
+   "success"
+  ],
+  "exp-eb2b9fbb6938df45f379dc899c667754": [
+   "hold-sweep-e9012d7f5e849acbc34a",
+   "40",
+   "success"
+  ],
+  "exp-eb37621295e30ad57a5856c37412664c": [
+   "hold-sweep-c434b7070e7267c84783",
+   "2.5",
+   "success"
+  ],
+  "exp-ebbd70b9f0a39b336018416ae5dc69e1": [
+   "hold-sweep-2126e40992caaa80d72e",
+   "4.5",
+   "success"
+  ],
+  "exp-ebcd660c59ea7ef5e9f962c6be25ba42": [
+   "hold-sweep-aab1540f3e67e016acd7",
+   "20",
+   "success"
+  ],
+  "exp-ec8538babad76998512dcfaa1f12ceec": [
+   "hold-sweep-3a44abda02b97161ad14",
+   "30",
+   "success"
+  ],
+  "exp-ed9565883221db782f6300d69e8cce75": [
+   "hold-sweep-56eb41628a8c76f3f327",
+   "2.5",
+   "success"
+  ],
+  "exp-ede802c9b81ae178c70cfb247afd1309": [
+   "hold-sweep-2f47b44016c927a2efdb",
+   "20",
+   "success"
+  ],
+  "exp-edec719c81821d510982125729413f80": [
+   "hold-sweep-e6390f3713c32d2fda6b",
+   "40",
+   "success"
+  ],
+  "exp-ee23ed97d0580ab86569c8354a51f3bc": [
+   "hold-sweep-7daf30f29eb58299ba76",
+   "3.5",
+   "success"
+  ],
+  "exp-eef3ec7330f3c0597dc1cf254ca71ce1": [
+   "hold-sweep-3de09803da366a168caf",
+   "2.5",
+   "success"
+  ],
+  "exp-ef59e6c26915fa80742bef31a3729861": [
+   "hold-sweep-1d88201c21bf076874db",
+   "40",
+   "failure"
+  ],
+  "exp-ef95051ac8fc77aa828fe3f4199c3681": [
+   "hold-sweep-887d1767a3f4c943073d",
+   "30",
+   "success"
+  ],
+  "exp-efe578b48029c4a697de9360dc5b3daf": [
+   "hold-sweep-471a588fb65c729e7fe7",
+   "20",
+   "success"
+  ],
+  "exp-f053b92223c90245c3d9e06b16650893": [
+   "hold-sweep-96864372f868c61822ec",
+   "3.5",
+   "success"
+  ],
+  "exp-f0caf8bec07c7019b4b8c11ea882d6d3": [
+   "hold-sweep-f0934d1fce95c442fb04",
+   "3.5",
+   "success"
+  ],
+  "exp-f16abfc08f9e1d4783dcc3e116fd3670": [
+   "hold-sweep-ce120ec89854265096bd",
+   "3.5",
+   "success"
+  ],
+  "exp-f16dcdb8f77283af8dd9ce2fda3137fe": [
+   "hold-sweep-e6390f3713c32d2fda6b",
+   "30",
+   "success"
+  ],
+  "exp-f16e321b9ce2dc3950a2b35a5252170d": [
+   "hold-sweep-3727d232563fa13aa430",
+   "2.5",
+   "success"
+  ],
+  "exp-f21b5694c0bfe4461a53952300d704ff": [
+   "hold-sweep-b45025630557e6221e77",
+   "3.5",
+   "invalid_evaluation"
+  ],
+  "exp-f265c2b5b0e3f643a0a3ec4d9aad9e2b": [
+   "hold-sweep-3dfb5e203ddc24727660",
+   "40",
+   "success"
+  ],
+  "exp-f279a6c0bd0f6cf793cc79511d979f9a": [
+   "hold-sweep-94da0428ed4dc312afc5",
+   "4.5",
+   "success"
+  ],
+  "exp-f377523a55500d31fd5fef64baa3d0f0": [
+   "hold-sweep-56b1da0e8f69c9586386",
+   "3.5",
+   "failure"
+  ],
+  "exp-f3ca6603b7777b8e927fe2f6d93aa0c8": [
+   "hold-sweep-1557a722f66d15ddfab1",
+   "40",
+   "success"
+  ],
+  "exp-f57e9510b8256cdf342fa7b5c7770468": [
+   "hold-sweep-9b66649683f889eb7c2d",
+   "20",
+   "success"
+  ],
+  "exp-f641309ee489e8601b675d8ecfc34557": [
+   "hold-sweep-9506e24e44aca966f245",
+   "2.5",
+   "success"
+  ],
+  "exp-f666a1cc32e5cb8609132d19237d88f6": [
+   "hold-sweep-4f2cd52fefc481f6bbc3",
+   "3.5",
+   "invalid_evaluation"
+  ],
+  "exp-f677eee2bb8dbcc3b503b612abdddf60": [
+   "hold-sweep-86ba303f4b6951380014",
+   "2.5",
+   "success"
+  ],
+  "exp-f69cd06fb4919ac660b60d7d28792115": [
+   "hold-sweep-b4176c02f81fac36e932",
+   "40",
+   "success"
+  ],
+  "exp-f6a1366a0d6c76dc09b9eead8734a0dd": [
+   "hold-sweep-d9bc51e0b12c5d23b2e3",
+   "20",
+   "success"
+  ],
+  "exp-f6d7ac5a041118bdbab4cb19515962b8": [
+   "hold-sweep-f9c95d98da666693846b",
+   "40",
+   "success"
+  ],
+  "exp-f6dc0e3531076cf3c3f555a0fc915056": [
+   "hold-sweep-19e742b410cfb58836b3",
+   "3.5",
+   "not_at_target"
+  ],
+  "exp-f725f9e3a737ab6d094f74c94194a9e9": [
+   "hold-sweep-5bbafea35ed724f96626",
+   "2.5",
+   "success"
+  ],
+  "exp-f7771f62986deb30198edb2eb1e3a56b": [
+   "hold-sweep-d492795930739e8e94e0",
+   "4.5",
+   "success"
+  ],
+  "exp-f7f53b1aaa0105eaae8b7382dcd2e7fa": [
+   "hold-sweep-f3254eda5c1b9ab0590e",
+   "2.5",
+   "success"
+  ],
+  "exp-f7f73743bba15f0bbc066051d723facb": [
+   "hold-sweep-f1805e974997ccdc6762",
+   "30",
+   "success"
+  ],
+  "exp-f8815ff48ceb79d426d5cce92248c1a1": [
+   "hold-sweep-b17fce5b0d026dd3b104",
+   "40",
+   "success"
+  ],
+  "exp-f92ec9fccaaf5ae268417331dd53817d": [
+   "hold-sweep-3727d232563fa13aa430",
+   "4.5",
+   "success"
+  ],
+  "exp-fa0d8c7c4c6c798ef83fbb73a981141a": [
+   "hold-sweep-69917d396a92a85d98e4",
+   "20",
+   "success"
+  ],
+  "exp-fa120af71ce3139ab904c1540b0729e2": [
+   "hold-sweep-c18beffdb34994f62504",
+   "30",
+   "not_at_target"
+  ],
+  "exp-fb121057f5e81cd960f3b527ba261e5b": [
+   "hold-sweep-9371fd1e7f79fa2cb774",
+   "20",
+   "success"
+  ],
+  "exp-fb67fe2a9bceae271518e8e1c6b1bfbc": [
+   "hold-sweep-70e2c4cf0320ac3f467e",
+   "2.5",
+   "success"
+  ],
+  "exp-fc34035df86e96f88fdc77e311d984fc": [
+   "hold-sweep-00b270995b778d5d8dd0",
+   "4.5",
+   "success"
+  ],
+  "exp-fc91e9abcb5936a6f8aed503ca49c90c": [
+   "hold-sweep-cab668ba9db9acbe1eb1",
+   "40",
+   "invalid_evaluation"
+  ],
+  "exp-fcfb83004e6875fd1fa9636dc7bb1e57": [
+   "hold-sweep-9687d50b3079572044de",
+   "40",
+   "success"
+  ],
+  "exp-fd4c2c4c4f64e077dd729868ff04aa3f": [
+   "hold-sweep-670b75bffe8b2ae93cb4",
+   "4.5",
+   "success"
+  ],
+  "exp-fdcf1326743f8002b8ba8c8732997c6f": [
+   "hold-sweep-349f48104c3de1a0ee6c",
+   "4.5",
+   "success"
+  ],
+  "exp-ff6f63fe14fd3b22b6ecb706726ff698": [
+   "hold-sweep-c434b7070e7267c84783",
+   "4.5",
+   "success"
+  ],
+  "exp-ff87c0fad4554a1fb26890724b6484e8": [
+   "hold-sweep-3dfb5e203ddc24727660",
+   "30",
+   "success"
+  ],
+  "exp-ffbb0f1d41bbec158101365948890347": [
+   "hold-sweep-34bd23580f2573af497d",
+   "3.5",
+   "success"
+  ]
+ },
+ "levels": {
+  "franka_hand": [
+   20.0,
+   30.0,
+   40.0
+  ],
+  "robotiq_2f85": [
+   2.5,
+   3.5,
+   4.5
+  ]
+ },
+ "rule": "hold-evidence-quality/1",
+ "schema": "memory-hold-evidence/1",
+ "sources": {
+  "franka_hand": {
+   "baseline": {
+    "collection": "results/experience_collection/sim_supervised_v1/franka_hand",
+    "sha256": "bd0bae439196ff0b850ea936563746dd7019dc3a28eb5a40b8aef22b132abcf5"
+   },
+   "high": {
+    "collection": "results/experience_collection/sim_supervised_hold_v2/franka_hand",
+    "sha256": "d98d7530d8ac6b85ec633c12bb8a7ca6c86b4ae9b2dc4c53a56fc84cc74dcd0c"
+   },
+   "low": {
+    "collection": "results/experience_collection/sim_supervised_hold_v1/franka_hand",
+    "sha256": "93ebf5ee4233416e3a756f604199282e345e085d344523ee784cd412da96b9a0"
+   },
+   "superseded": {
+    "collection": "results/experience_collection/sim_supervised_hold_v1/franka_hand",
+    "levels": [
+     40.0
+    ],
+    "sha256": "93ebf5ee4233416e3a756f604199282e345e085d344523ee784cd412da96b9a0"
+   }
+  },
+  "robotiq_2f85": {
+   "baseline": {
+    "collection": "results/experience_collection/sim_supervised_v1/robotiq_2f85",
+    "sha256": "96e0fff4f5f4439d098fcdbfa667109d58fc22d021d76fa00e382acf7cdd5b30"
+   },
+   "high": {
+    "collection": "results/experience_collection/sim_supervised_hold_v2/robotiq_2f85",
+    "sha256": "bd28a2209c320e31001538999adc24cc09887dee3ae41845a5c5c6e1772b9445"
+   },
+   "low": {
+    "collection": "results/experience_collection/sim_supervised_hold_v1/robotiq_2f85",
+    "sha256": "6aa481131ed8defedbf3f8073c921a336a03a7c7895787662e833ad437ec6da2"
+   },
+   "superseded": {
+    "collection": "results/experience_collection/sim_supervised_hold_v1/robotiq_2f85",
+    "levels": [
+     4.5
+    ],
+    "sha256": "6aa481131ed8defedbf3f8073c921a336a03a7c7895787662e833ad437ec6da2"
+   }
+  }
+ },
+ "sweeps": {
+  "hold-sweep-00b270995b778d5d8dd0": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-07e2d246931bad00487c": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-0943a49ea2723d27aff9": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-0b551fefe57d13a43de4": {
+   "gripper": "franka_hand",
+   "initial_effort": 16.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-0bfd6484ca46aac859ef": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-0c1544b4b5ee7f0ac558": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-0d5142f5b268885347c3": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 3.0,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-0f693430280e413c0ae1": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-14f887b5712f452473a2": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-1557a722f66d15ddfab1": {
+   "gripper": "franka_hand",
+   "initial_effort": 16.0,
+   "levels": {
+    "20": "success",
+    "30": "not_at_target",
+    "40": "success"
+   }
+  },
+  "hold-sweep-160d36165308d9d958f6": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 3.0,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-167d32cd5d845f43ae20": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-16d4c60486e56c42c2e7": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "failure",
+    "3.5": "invalid_evaluation",
+    "4.5": "failure"
+   }
+  },
+  "hold-sweep-17353d7af9ded8cb6b8d": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-17b093fc59191a40259c": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-19e742b410cfb58836b3": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.0,
+   "levels": {
+    "2.5": "success",
+    "3.5": "not_at_target",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-1ae3b444285343f43099": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "failure",
+    "3.5": "failure",
+    "4.5": "not_at_target"
+   }
+  },
+  "hold-sweep-1b6fa90cd98248015bd4": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-1c0dd0968d983a4b3fc6": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-1d88201c21bf076874db": {
+   "gripper": "franka_hand",
+   "initial_effort": 16.0,
+   "levels": {
+    "20": "failure",
+    "30": "not_at_target",
+    "40": "failure"
+   }
+  },
+  "hold-sweep-1dc6d91ecdb4fa9ac386": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-1e36f3db511cef8be5e8": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "failure",
+    "3.5": "not_at_target",
+    "4.5": "failure"
+   }
+  },
+  "hold-sweep-2029419e5ac8db27de4e": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-212658c0cdaffe53bc80": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-2126e40992caaa80d72e": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-2256a456fd1ada2bce09": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-237a402745ee91ba02f5": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-2740ab6e63280978e65d": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-290e27880276461bd94d": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-29b48549db767c3176dd": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.0,
+   "levels": {
+    "2.5": "success",
+    "3.5": "not_at_target",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-2af8d3640b42cfb484f5": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 3.0,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-2e59159d877ec70cb5d7": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.0,
+   "levels": {
+    "2.5": "success",
+    "3.5": "not_at_target",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-2edad6e3cddb1db07c66": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-2f47b44016c927a2efdb": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-3254efeabc07c7311a58": {
+   "gripper": "franka_hand",
+   "initial_effort": 24.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-32bf36d61b66b4d63050": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-349f48104c3de1a0ee6c": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-34bd23580f2573af497d": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-35b7977010285db9074e": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-35c3debd7f4e2d39a520": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-36132440c2e69ad12d63": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-3727d232563fa13aa430": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.0,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-374681277d90f618ec2a": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-37680a5e8e39d91d915e": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-37d06e8f25f0b8461671": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-39089e7f577de8f3ab5f": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-394d221ae25038315f3e": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "failure",
+    "3.5": "failure",
+    "4.5": "not_at_target"
+   }
+  },
+  "hold-sweep-3a44abda02b97161ad14": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "failure",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-3bd2f10948101ae91f53": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 3.0,
+   "levels": {
+    "2.5": "invalid_evaluation",
+    "3.5": "failure",
+    "4.5": "invalid_evaluation"
+   }
+  },
+  "hold-sweep-3beb1dc77ebb38145e2e": {
+   "gripper": "franka_hand",
+   "initial_effort": 16.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-3de09803da366a168caf": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-3dfb5e203ddc24727660": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-3e62aa8dcf7dd1adb76f": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.0,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-3fe022202308b45f638d": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-4224562ff338e1cc3332": {
+   "gripper": "franka_hand",
+   "initial_effort": 16.0,
+   "levels": {
+    "20": "success",
+    "30": "not_at_target",
+    "40": "success"
+   }
+  },
+  "hold-sweep-42f801a8d5f4472889a8": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-4310e9516a679eabde88": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-4661033c79be759920e5": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-4666fda3f3545eda4ca3": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-471a588fb65c729e7fe7": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-48cce672134c11cbfd1e": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-49b47464882cee855e5d": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-49b568a65059f9474cbe": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "invalid_evaluation",
+    "40": "not_stored"
+   }
+  },
+  "hold-sweep-4f2cd52fefc481f6bbc3": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "invalid_evaluation",
+    "3.5": "invalid_evaluation",
+    "4.5": "not_at_target"
+   }
+  },
+  "hold-sweep-4f93eae360bd041220ee": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-55cc17a719b17023da59": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-56b1da0e8f69c9586386": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.0,
+   "levels": {
+    "2.5": "failure",
+    "3.5": "failure",
+    "4.5": "not_at_target"
+   }
+  },
+  "hold-sweep-56eb41628a8c76f3f327": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-575ed66497e587c7dacc": {
+   "gripper": "franka_hand",
+   "initial_effort": 16.0,
+   "levels": {
+    "20": "failure",
+    "30": "not_at_target",
+    "40": "success"
+   }
+  },
+  "hold-sweep-5817b84198065df45261": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.0,
+   "levels": {
+    "2.5": "failure",
+    "3.5": "not_at_target",
+    "4.5": "not_at_target"
+   }
+  },
+  "hold-sweep-5af434ba5a966ca6e200": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-5bbafea35ed724f96626": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-5d3b87e8037ccd9ea4c9": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 3.0,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-5d924a4f2f7e8b4f860b": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-62b63b7e46427a472d62": {
+   "gripper": "franka_hand",
+   "initial_effort": 16.0,
+   "levels": {
+    "20": "success",
+    "30": "not_at_target",
+    "40": "success"
+   }
+  },
+  "hold-sweep-655bf356a3fa591262e5": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-670b75bffe8b2ae93cb4": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-67758b6c4810c51dcbd8": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "not_stored",
+    "40": "success"
+   }
+  },
+  "hold-sweep-68b10acbec67be0ca17e": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "failure",
+    "30": "invalid_evaluation",
+    "40": "success"
+   }
+  },
+  "hold-sweep-69917d396a92a85d98e4": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-6a3e1602b1f9723caed9": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-6ab45b25342d2001830b": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 3.0,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-6ada6d57db1cf1262a52": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 3.0,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-6b8beec4ed50df6f9288": {
+   "gripper": "franka_hand",
+   "initial_effort": 24.0,
+   "levels": {
+    "20": "invalid_evaluation",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-6c116bc01e428906f6ce": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-701efc4c9f23f7ca575d": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-70e2c4cf0320ac3f467e": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 3.0,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-70f7c4e66883648dd704": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.0,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-7148ee7a048988fd97e4": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-71ca66f4f0dab8aefaa5": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.0,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-73d7b23015b3fcc64fa5": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "failure",
+    "3.5": "failure",
+    "4.5": "not_at_target"
+   }
+  },
+  "hold-sweep-753e44e1dd52997042a3": {
+   "gripper": "franka_hand",
+   "initial_effort": 24.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-7daf30f29eb58299ba76": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-7eed293c4d1473c3f6f5": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "failure",
+    "3.5": "invalid_evaluation",
+    "4.5": "not_at_target"
+   }
+  },
+  "hold-sweep-8157ed5263e2b48fa955": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-83903882d97d0fb0866d": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-8518901680f5b7a8200e": {
+   "gripper": "franka_hand",
+   "initial_effort": 16.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-854040dc486347b028ba": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 3.0,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-864fe42c239a23463112": {
+   "gripper": "franka_hand",
+   "initial_effort": 16.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-86b06358594b7997c1ca": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-86ba303f4b6951380014": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-8733dca0a8f52f60d102": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-8762d7058cddaa57b7ac": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-887d1767a3f4c943073d": {
+   "gripper": "franka_hand",
+   "initial_effort": 24.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-888d9a83a2fa51df44ef": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-8981585b0881a9d01deb": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "failure",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-8d7122a279834460f2ca": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "not_stored"
+   }
+  },
+  "hold-sweep-8e81417e5341ecf5c550": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-905bbe9cac3306183ba6": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-90749400602ea88ef0c8": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-928a7dcfef152546d06d": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-933fbe4349ef43a633a2": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-9371fd1e7f79fa2cb774": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-94da0428ed4dc312afc5": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-9506e24e44aca966f245": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-9574e9107edc8310dc64": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-96087d4aa2fd35f38641": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-96513657f99a4a058980": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-96864372f868c61822ec": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-9687d50b3079572044de": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-9b66649683f889eb7c2d": {
+   "gripper": "franka_hand",
+   "initial_effort": 24.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-9d0f54753fbd51dca496": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-9eb40f9ab8f0fabe6796": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-a0eeca34f2789147efbf": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-a2df589f61f5be91677f": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-a44a1aded6cde87a2624": {
+   "gripper": "franka_hand",
+   "initial_effort": 24.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-a77bf943b823ce60c020": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-a79d446e4a781e861a0a": {
+   "gripper": "franka_hand",
+   "initial_effort": 24.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-aab1540f3e67e016acd7": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-ab74f103d5f38dc34086": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-ae90d33f5ff570547636": {
+   "gripper": "franka_hand",
+   "initial_effort": 24.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-aeaac036b7752be3559e": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-b058e3075cb76763e26c": {
+   "gripper": "franka_hand",
+   "initial_effort": 24.0,
+   "levels": {
+    "20": "failure",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-b17fce5b0d026dd3b104": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-b4176c02f81fac36e932": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-b45025630557e6221e77": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "invalid_evaluation",
+    "3.5": "invalid_evaluation",
+    "4.5": "failure"
+   }
+  },
+  "hold-sweep-b471a034c5db893bb76d": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-b76b7acbc291341a533c": {
+   "gripper": "franka_hand",
+   "initial_effort": 16.0,
+   "levels": {
+    "20": "failure",
+    "30": "not_at_target",
+    "40": "success"
+   }
+  },
+  "hold-sweep-b7ae7a7684ab8c5a2bc7": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.0,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-b814a1a9fb476ad59818": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-b8a723b45d404b508649": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.0,
+   "levels": {
+    "2.5": "success",
+    "3.5": "not_at_target",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-c0eca798d46e77891f4d": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-c11dfc6b0d2195b90f08": {
+   "gripper": "franka_hand",
+   "initial_effort": 24.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-c18beffdb34994f62504": {
+   "gripper": "franka_hand",
+   "initial_effort": 16.0,
+   "levels": {
+    "20": "success",
+    "30": "not_at_target",
+    "40": "success"
+   }
+  },
+  "hold-sweep-c403de9c9a488934e49c": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.0,
+   "levels": {
+    "2.5": "success",
+    "3.5": "not_at_target",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-c434b7070e7267c84783": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 3.0,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-c62423539015b3eb8dcb": {
+   "gripper": "franka_hand",
+   "initial_effort": 16.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-c96149808464c7d3a647": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-cab668ba9db9acbe1eb1": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "invalid_evaluation"
+   }
+  },
+  "hold-sweep-cc75000053666603f12b": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-ce120ec89854265096bd": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-ce8e2ab330f59d1ae65b": {
+   "gripper": "franka_hand",
+   "initial_effort": 24.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-cf9336a856395247860d": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 3.0,
+   "levels": {
+    "2.5": "failure",
+    "3.5": "failure",
+    "4.5": "failure"
+   }
+  },
+  "hold-sweep-d492795930739e8e94e0": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.0,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-d5a69fd65b856de97177": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-d60c734e69af423fccfc": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-d9bc51e0b12c5d23b2e3": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-da03faac4adc500f333c": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-daa08074199b978bbb62": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 3.0,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-db63c809915527b8d78d": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-dd8b90747e4516aa4a4e": {
+   "gripper": "franka_hand",
+   "initial_effort": 16.0,
+   "levels": {
+    "20": "failure",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-dd8cba01aed8afb44342": {
+   "gripper": "franka_hand",
+   "initial_effort": 16.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-e0c067e3636ad9e32562": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-e0cb9e495f985f94d2d4": {
+   "gripper": "franka_hand",
+   "initial_effort": 16.0,
+   "levels": {
+    "20": "success",
+    "30": "not_at_target",
+    "40": "success"
+   }
+  },
+  "hold-sweep-e41b2811294a919e670c": {
+   "gripper": "franka_hand",
+   "initial_effort": 24.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-e4b16fa03080aad82723": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.0,
+   "levels": {
+    "2.5": "success",
+    "3.5": "not_at_target",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-e573f98844862efa9c9f": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 3.0,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-e6390f3713c32d2fda6b": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "failure",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-e6734bce02ae465d8918": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 3.0,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-e9012d7f5e849acbc34a": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-ebd12f5509047c6883e9": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-ec468f4cd628875294e8": {
+   "gripper": "franka_hand",
+   "initial_effort": 24.0,
+   "levels": {
+    "20": "failure",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-ec9e069ece78f3a7b64c": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.0,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-ef4e44e796b8ed4b61af": {
+   "gripper": "franka_hand",
+   "initial_effort": 24.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-f0934d1fce95c442fb04": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-f1805e974997ccdc6762": {
+   "gripper": "franka_hand",
+   "initial_effort": 24.0,
+   "levels": {
+    "20": "failure",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-f3254eda5c1b9ab0590e": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 2.5,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-f79ef7d6c35d041bf63f": {
+   "gripper": "robotiq_2f85",
+   "initial_effort": 3.0,
+   "levels": {
+    "2.5": "success",
+    "3.5": "success",
+    "4.5": "success"
+   }
+  },
+  "hold-sweep-f9c95d98da666693846b": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  },
+  "hold-sweep-f9ff97f10e758f41f03c": {
+   "gripper": "franka_hand",
+   "initial_effort": 20.0,
+   "levels": {
+    "20": "success",
+    "30": "success",
+    "40": "success"
+   }
+  }
+ }
+}

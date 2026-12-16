@@ -1,0 +1,1843 @@
+{
+ "rule": "evidence-quality/2",
+ "grippers": {
+  "franka_hand": {
+   "planned_trials": 300,
+   "planned_sweeps": 60,
+   "complete_sweeps": 7,
+   "incomplete_sweeps": 53,
+   "trial_statuses": {
+    "invalid_evaluation": 3,
+    "not_at_target": 67,
+    "not_stored": 5,
+    "success": 225
+   },
+   "stored_experiences": 295,
+   "qualified_experiences": 35,
+   "qualified_successes": 35,
+   "excluded_successes_incomplete_sweep": 190,
+   "incomplete": [
+    {
+     "sweep": "sweep-f96624f63b6080aed311",
+     "scenario": "v2/franka_hand/box_s030_h050_m0080_f100/r0/down_10n",
+     "statuses": {
+      "16": "success",
+      "18": "not_at_target",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-box_s030_h050_m0080_f100-r0-down_10n-e16",
+      "18": "v2-franka_hand-box_s030_h050_m0080_f100-r0-down_10n-e18",
+      "20": "v2-franka_hand-box_s030_h050_m0080_f100-r0-down_10n-e20",
+      "22": "v2-franka_hand-box_s030_h050_m0080_f100-r0-down_10n-e22",
+      "24": "v2-franka_hand-box_s030_h050_m0080_f100-r0-down_10n-e24"
+     }
+    },
+    {
+     "sweep": "sweep-39665b7039a3df6a5a51",
+     "scenario": "v2/franka_hand/box_s030_h050_m0080_f100/r0/down_2n5",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "not_at_target",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-box_s030_h050_m0080_f100-r0-down_2n5-e16",
+      "18": "v2-franka_hand-box_s030_h050_m0080_f100-r0-down_2n5-e18",
+      "20": "v2-franka_hand-box_s030_h050_m0080_f100-r0-down_2n5-e20",
+      "22": "v2-franka_hand-box_s030_h050_m0080_f100-r0-down_2n5-e22",
+      "24": "v2-franka_hand-box_s030_h050_m0080_f100-r0-down_2n5-e24"
+     }
+    },
+    {
+     "sweep": "sweep-65885f0ab5203a985760",
+     "scenario": "v2/franka_hand/box_s030_h050_m0080_f100/r0/down_5n",
+     "statuses": {
+      "16": "success",
+      "18": "not_at_target",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-box_s030_h050_m0080_f100-r0-down_5n-e16",
+      "18": "v2-franka_hand-box_s030_h050_m0080_f100-r0-down_5n-e18",
+      "20": "v2-franka_hand-box_s030_h050_m0080_f100-r0-down_5n-e20",
+      "22": "v2-franka_hand-box_s030_h050_m0080_f100-r0-down_5n-e22",
+      "24": "v2-franka_hand-box_s030_h050_m0080_f100-r0-down_5n-e24"
+     }
+    },
+    {
+     "sweep": "sweep-78e5ae456897d26cf25d",
+     "scenario": "v2/franka_hand/box_s030_h050_m0080_f100/r0/lateral_2n5",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "not_at_target",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-box_s030_h050_m0080_f100-r0-lateral_2n5-e16",
+      "18": "v2-franka_hand-box_s030_h050_m0080_f100-r0-lateral_2n5-e18",
+      "20": "v2-franka_hand-box_s030_h050_m0080_f100-r0-lateral_2n5-e20",
+      "22": "v2-franka_hand-box_s030_h050_m0080_f100-r0-lateral_2n5-e22",
+      "24": "v2-franka_hand-box_s030_h050_m0080_f100-r0-lateral_2n5-e24"
+     }
+    },
+    {
+     "sweep": "sweep-9952ac6203415583b166",
+     "scenario": "v2/franka_hand/box_s030_h050_m0300_f050/r0/down_10n",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "not_at_target",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_10n-e16",
+      "18": "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_10n-e18",
+      "20": "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_10n-e20",
+      "22": "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_10n-e22",
+      "24": "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_10n-e24"
+     }
+    },
+    {
+     "sweep": "sweep-de3f941caf88df79cca7",
+     "scenario": "v2/franka_hand/box_s030_h050_m0300_f050/r0/down_2n5",
+     "statuses": {
+      "16": "success",
+      "18": "not_at_target",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_2n5-e16",
+      "18": "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_2n5-e18",
+      "20": "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_2n5-e20",
+      "22": "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_2n5-e22",
+      "24": "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_2n5-e24"
+     }
+    },
+    {
+     "sweep": "sweep-661b11dfeed30ab6401f",
+     "scenario": "v2/franka_hand/box_s030_h050_m0300_f050/r0/down_5n",
+     "statuses": {
+      "16": "success",
+      "18": "not_at_target",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_5n-e16",
+      "18": "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_5n-e18",
+      "20": "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_5n-e20",
+      "22": "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_5n-e22",
+      "24": "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_5n-e24"
+     }
+    },
+    {
+     "sweep": "sweep-ba61b30e9cdf143620e2",
+     "scenario": "v2/franka_hand/box_s030_h050_m0300_f050/r0/lateral_2n5",
+     "statuses": {
+      "16": "success",
+      "18": "not_at_target",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-box_s030_h050_m0300_f050-r0-lateral_2n5-e16",
+      "18": "v2-franka_hand-box_s030_h050_m0300_f050-r0-lateral_2n5-e18",
+      "20": "v2-franka_hand-box_s030_h050_m0300_f050-r0-lateral_2n5-e20",
+      "22": "v2-franka_hand-box_s030_h050_m0300_f050-r0-lateral_2n5-e22",
+      "24": "v2-franka_hand-box_s030_h050_m0300_f050-r0-lateral_2n5-e24"
+     }
+    },
+    {
+     "sweep": "sweep-8fc98036b66d3244ff5a",
+     "scenario": "v2/franka_hand/box_s030_h050_m0300_f100/r0/down_10n",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "success",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-box_s030_h050_m0300_f100-r0-down_10n-e16",
+      "18": "v2-franka_hand-box_s030_h050_m0300_f100-r0-down_10n-e18",
+      "20": "v2-franka_hand-box_s030_h050_m0300_f100-r0-down_10n-e20",
+      "22": "v2-franka_hand-box_s030_h050_m0300_f100-r0-down_10n-e22",
+      "24": "v2-franka_hand-box_s030_h050_m0300_f100-r0-down_10n-e24"
+     }
+    },
+    {
+     "sweep": "sweep-71311a0c3f9c02e6d967",
+     "scenario": "v2/franka_hand/box_s030_h050_m0300_f100/r0/down_2n5",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "success",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-box_s030_h050_m0300_f100-r0-down_2n5-e16",
+      "18": "v2-franka_hand-box_s030_h050_m0300_f100-r0-down_2n5-e18",
+      "20": "v2-franka_hand-box_s030_h050_m0300_f100-r0-down_2n5-e20",
+      "22": "v2-franka_hand-box_s030_h050_m0300_f100-r0-down_2n5-e22",
+      "24": "v2-franka_hand-box_s030_h050_m0300_f100-r0-down_2n5-e24"
+     }
+    },
+    {
+     "sweep": "sweep-5ecd0206397d0eb4ecca",
+     "scenario": "v2/franka_hand/box_s030_h050_m0300_f100/r0/down_5n",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "not_at_target",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-box_s030_h050_m0300_f100-r0-down_5n-e16",
+      "18": "v2-franka_hand-box_s030_h050_m0300_f100-r0-down_5n-e18",
+      "20": "v2-franka_hand-box_s030_h050_m0300_f100-r0-down_5n-e20",
+      "22": "v2-franka_hand-box_s030_h050_m0300_f100-r0-down_5n-e22",
+      "24": "v2-franka_hand-box_s030_h050_m0300_f100-r0-down_5n-e24"
+     }
+    },
+    {
+     "sweep": "sweep-35b85f7b79cc51566e7e",
+     "scenario": "v2/franka_hand/box_s050_h050_m0080_f050/r0/down_10n",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "not_at_target",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_10n-e16",
+      "18": "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_10n-e18",
+      "20": "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_10n-e20",
+      "22": "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_10n-e22",
+      "24": "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_10n-e24"
+     }
+    },
+    {
+     "sweep": "sweep-676a69791cb0649939e2",
+     "scenario": "v2/franka_hand/box_s050_h050_m0080_f050/r0/down_2n5",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "success",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_2n5-e16",
+      "18": "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_2n5-e18",
+      "20": "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_2n5-e20",
+      "22": "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_2n5-e22",
+      "24": "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_2n5-e24"
+     }
+    },
+    {
+     "sweep": "sweep-2cc491432cb975465985",
+     "scenario": "v2/franka_hand/box_s050_h050_m0080_f050/r0/down_5n",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "not_at_target",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_5n-e16",
+      "18": "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_5n-e18",
+      "20": "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_5n-e20",
+      "22": "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_5n-e22",
+      "24": "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_5n-e24"
+     }
+    },
+    {
+     "sweep": "sweep-366f1c3324dcd8b32f7e",
+     "scenario": "v2/franka_hand/cyl_s025_h060_m0050_f100/r0/down_10n",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "success",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-down_10n-e16",
+      "18": "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-down_10n-e18",
+      "20": "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-down_10n-e20",
+      "22": "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-down_10n-e22",
+      "24": "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-down_10n-e24"
+     }
+    },
+    {
+     "sweep": "sweep-338536140de9c41364b7",
+     "scenario": "v2/franka_hand/cyl_s025_h060_m0050_f100/r0/down_2n5",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "not_at_target",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-down_2n5-e16",
+      "18": "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-down_2n5-e18",
+      "20": "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-down_2n5-e20",
+      "22": "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-down_2n5-e22",
+      "24": "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-down_2n5-e24"
+     }
+    },
+    {
+     "sweep": "sweep-6d5e3d38f77a19037b7c",
+     "scenario": "v2/franka_hand/cyl_s025_h060_m0050_f100/r0/lateral_2n5",
+     "statuses": {
+      "16": "success",
+      "18": "not_at_target",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-lateral_2n5-e16",
+      "18": "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-lateral_2n5-e18",
+      "20": "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-lateral_2n5-e20",
+      "22": "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-lateral_2n5-e22",
+      "24": "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-lateral_2n5-e24"
+     }
+    },
+    {
+     "sweep": "sweep-00c976689a33e8cff3a7",
+     "scenario": "v2/franka_hand/cyl_s040_h060_m0050_f050/r0/down_10n",
+     "statuses": {
+      "16": "success",
+      "18": "not_stored",
+      "20": "invalid_evaluation",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_10n-e16",
+      "18": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_10n-e18",
+      "20": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_10n-e20",
+      "22": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_10n-e22",
+      "24": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_10n-e24"
+     }
+    },
+    {
+     "sweep": "sweep-500bf8bf658146e3a08c",
+     "scenario": "v2/franka_hand/cyl_s040_h060_m0050_f050/r0/down_2n5",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "success",
+      "20": "success",
+      "22": "success",
+      "24": "not_stored"
+     },
+     "trials": {
+      "16": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_2n5-e16",
+      "18": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_2n5-e18",
+      "20": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_2n5-e20",
+      "22": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_2n5-e22",
+      "24": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_2n5-e24"
+     }
+    },
+    {
+     "sweep": "sweep-9ff7485f89f74c43ec3b",
+     "scenario": "v2/franka_hand/cyl_s040_h060_m0050_f050/r0/down_5n",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "success",
+      "20": "invalid_evaluation",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_5n-e16",
+      "18": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_5n-e18",
+      "20": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_5n-e20",
+      "22": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_5n-e22",
+      "24": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_5n-e24"
+     }
+    },
+    {
+     "sweep": "sweep-4795c47d8554866008c9",
+     "scenario": "v2/franka_hand/cyl_s040_h060_m0050_f050/r0/lateral_2n5",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "success",
+      "20": "not_stored",
+      "22": "success",
+      "24": "not_stored"
+     },
+     "trials": {
+      "16": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-lateral_2n5-e16",
+      "18": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-lateral_2n5-e18",
+      "20": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-lateral_2n5-e20",
+      "22": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-lateral_2n5-e22",
+      "24": "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-lateral_2n5-e24"
+     }
+    },
+    {
+     "sweep": "sweep-dc991b3dbd5da3083105",
+     "scenario": "v2/franka_hand/cyl_s040_h060_m0050_f100/r0/down_10n",
+     "statuses": {
+      "16": "success",
+      "18": "not_at_target",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-down_10n-e16",
+      "18": "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-down_10n-e18",
+      "20": "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-down_10n-e20",
+      "22": "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-down_10n-e22",
+      "24": "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-down_10n-e24"
+     }
+    },
+    {
+     "sweep": "sweep-711e5d140454f5ca6c28",
+     "scenario": "v2/franka_hand/cyl_s040_h060_m0050_f100/r0/down_2n5",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "success",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-down_2n5-e16",
+      "18": "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-down_2n5-e18",
+      "20": "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-down_2n5-e20",
+      "22": "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-down_2n5-e22",
+      "24": "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-down_2n5-e24"
+     }
+    },
+    {
+     "sweep": "sweep-b02c85b14834562462a1",
+     "scenario": "v2/franka_hand/cyl_s040_h060_m0050_f100/r0/down_5n",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "success",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-down_5n-e16",
+      "18": "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-down_5n-e18",
+      "20": "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-down_5n-e20",
+      "22": "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-down_5n-e22",
+      "24": "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-down_5n-e24"
+     }
+    },
+    {
+     "sweep": "sweep-fc7d17abae3d8c34d915",
+     "scenario": "v2/franka_hand/cyl_s040_h060_m0050_f100/r0/lateral_2n5",
+     "statuses": {
+      "16": "success",
+      "18": "not_at_target",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-lateral_2n5-e16",
+      "18": "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-lateral_2n5-e18",
+      "20": "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-lateral_2n5-e20",
+      "22": "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-lateral_2n5-e22",
+      "24": "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-lateral_2n5-e24"
+     }
+    },
+    {
+     "sweep": "sweep-f2be8b5faf3b783dff0e",
+     "scenario": "v2/franka_hand/cyl_s040_h060_m0250_f050/r0/down_10n",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "success",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_10n-e16",
+      "18": "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_10n-e18",
+      "20": "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_10n-e20",
+      "22": "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_10n-e22",
+      "24": "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_10n-e24"
+     }
+    },
+    {
+     "sweep": "sweep-7b2d29be0c7aeca36c49",
+     "scenario": "v2/franka_hand/cyl_s040_h060_m0250_f050/r0/down_2n5",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "invalid_evaluation",
+      "20": "success",
+      "22": "not_stored",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_2n5-e16",
+      "18": "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_2n5-e18",
+      "20": "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_2n5-e20",
+      "22": "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_2n5-e22",
+      "24": "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_2n5-e24"
+     }
+    },
+    {
+     "sweep": "sweep-8cd1c117179212ef60b2",
+     "scenario": "v2/franka_hand/cyl_s040_h060_m0250_f050/r0/down_5n",
+     "statuses": {
+      "16": "success",
+      "18": "not_at_target",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_5n-e16",
+      "18": "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_5n-e18",
+      "20": "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_5n-e20",
+      "22": "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_5n-e22",
+      "24": "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_5n-e24"
+     }
+    },
+    {
+     "sweep": "sweep-b819052f6b3aa5b62e55",
+     "scenario": "v2/franka_hand/cyl_s040_h060_m0250_f050/r0/lateral_2n5",
+     "statuses": {
+      "16": "success",
+      "18": "not_at_target",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-lateral_2n5-e16",
+      "18": "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-lateral_2n5-e18",
+      "20": "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-lateral_2n5-e20",
+      "22": "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-lateral_2n5-e22",
+      "24": "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-lateral_2n5-e24"
+     }
+    },
+    {
+     "sweep": "sweep-630070f7be8fc26eed35",
+     "scenario": "v2/franka_hand/cyl_s060_h060_m0050_f100/r0/down_10n",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "success",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-down_10n-e16",
+      "18": "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-down_10n-e18",
+      "20": "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-down_10n-e20",
+      "22": "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-down_10n-e22",
+      "24": "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-down_10n-e24"
+     }
+    },
+    {
+     "sweep": "sweep-36a9d073b62aa9df6149",
+     "scenario": "v2/franka_hand/cyl_s060_h060_m0050_f100/r0/down_2n5",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "not_at_target",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-down_2n5-e16",
+      "18": "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-down_2n5-e18",
+      "20": "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-down_2n5-e20",
+      "22": "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-down_2n5-e22",
+      "24": "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-down_2n5-e24"
+     }
+    },
+    {
+     "sweep": "sweep-ec926ffe1d3e78b32c9b",
+     "scenario": "v2/franka_hand/cyl_s060_h060_m0050_f100/r0/down_5n",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "success",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-down_5n-e16",
+      "18": "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-down_5n-e18",
+      "20": "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-down_5n-e20",
+      "22": "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-down_5n-e22",
+      "24": "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-down_5n-e24"
+     }
+    },
+    {
+     "sweep": "sweep-acbde3d57b338efafaca",
+     "scenario": "v2/franka_hand/cyl_s060_h060_m0050_f100/r0/lateral_2n5",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "not_at_target",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-lateral_2n5-e16",
+      "18": "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-lateral_2n5-e18",
+      "20": "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-lateral_2n5-e20",
+      "22": "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-lateral_2n5-e22",
+      "24": "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-lateral_2n5-e24"
+     }
+    },
+    {
+     "sweep": "sweep-600855699a2827126f52",
+     "scenario": "v2/franka_hand/cyl_s060_h060_m0250_f100/r0/down_10n",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "not_at_target",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-down_10n-e16",
+      "18": "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-down_10n-e18",
+      "20": "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-down_10n-e20",
+      "22": "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-down_10n-e22",
+      "24": "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-down_10n-e24"
+     }
+    },
+    {
+     "sweep": "sweep-cc737a925398eff5c429",
+     "scenario": "v2/franka_hand/cyl_s060_h060_m0250_f100/r0/down_5n",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "not_at_target",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-down_5n-e16",
+      "18": "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-down_5n-e18",
+      "20": "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-down_5n-e20",
+      "22": "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-down_5n-e22",
+      "24": "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-down_5n-e24"
+     }
+    },
+    {
+     "sweep": "sweep-73c56dfad473b8890139",
+     "scenario": "v2/franka_hand/cyl_s060_h060_m0250_f100/r0/lateral_2n5",
+     "statuses": {
+      "16": "success",
+      "18": "not_at_target",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-lateral_2n5-e16",
+      "18": "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-lateral_2n5-e18",
+      "20": "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-lateral_2n5-e20",
+      "22": "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-lateral_2n5-e22",
+      "24": "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-lateral_2n5-e24"
+     }
+    },
+    {
+     "sweep": "sweep-f3627b07c4725e82434b",
+     "scenario": "v2/franka_hand/cylinder_d30/r0/down_10n",
+     "statuses": {
+      "16": "success",
+      "18": "not_at_target",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-cylinder_d30-r0-down_10n-e16",
+      "18": "v2-franka_hand-cylinder_d30-r0-down_10n-e18",
+      "20": "v2-franka_hand-cylinder_d30-r0-down_10n-e20",
+      "22": "v2-franka_hand-cylinder_d30-r0-down_10n-e22",
+      "24": "v2-franka_hand-cylinder_d30-r0-down_10n-e24"
+     }
+    },
+    {
+     "sweep": "sweep-807c16aec946f9b9654f",
+     "scenario": "v2/franka_hand/cylinder_d30/r0/down_2n5",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "success",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-cylinder_d30-r0-down_2n5-e16",
+      "18": "v2-franka_hand-cylinder_d30-r0-down_2n5-e18",
+      "20": "v2-franka_hand-cylinder_d30-r0-down_2n5-e20",
+      "22": "v2-franka_hand-cylinder_d30-r0-down_2n5-e22",
+      "24": "v2-franka_hand-cylinder_d30-r0-down_2n5-e24"
+     }
+    },
+    {
+     "sweep": "sweep-ed86dfab809f13050fe5",
+     "scenario": "v2/franka_hand/cylinder_d70/r0/down_10n",
+     "statuses": {
+      "16": "success",
+      "18": "not_at_target",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-cylinder_d70-r0-down_10n-e16",
+      "18": "v2-franka_hand-cylinder_d70-r0-down_10n-e18",
+      "20": "v2-franka_hand-cylinder_d70-r0-down_10n-e20",
+      "22": "v2-franka_hand-cylinder_d70-r0-down_10n-e22",
+      "24": "v2-franka_hand-cylinder_d70-r0-down_10n-e24"
+     }
+    },
+    {
+     "sweep": "sweep-47da6973913fac93b362",
+     "scenario": "v2/franka_hand/cylinder_d70/r0/down_2n5",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "success",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-cylinder_d70-r0-down_2n5-e16",
+      "18": "v2-franka_hand-cylinder_d70-r0-down_2n5-e18",
+      "20": "v2-franka_hand-cylinder_d70-r0-down_2n5-e20",
+      "22": "v2-franka_hand-cylinder_d70-r0-down_2n5-e22",
+      "24": "v2-franka_hand-cylinder_d70-r0-down_2n5-e24"
+     }
+    },
+    {
+     "sweep": "sweep-4a3bc8e303b4a4a9c5f1",
+     "scenario": "v2/franka_hand/cylinder_d70/r0/down_5n",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "success",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-cylinder_d70-r0-down_5n-e16",
+      "18": "v2-franka_hand-cylinder_d70-r0-down_5n-e18",
+      "20": "v2-franka_hand-cylinder_d70-r0-down_5n-e20",
+      "22": "v2-franka_hand-cylinder_d70-r0-down_5n-e22",
+      "24": "v2-franka_hand-cylinder_d70-r0-down_5n-e24"
+     }
+    },
+    {
+     "sweep": "sweep-bc25f3de3dadb570b467",
+     "scenario": "v2/franka_hand/cylinder_d70/r0/lateral_2n5",
+     "statuses": {
+      "16": "success",
+      "18": "not_at_target",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-cylinder_d70-r0-lateral_2n5-e16",
+      "18": "v2-franka_hand-cylinder_d70-r0-lateral_2n5-e18",
+      "20": "v2-franka_hand-cylinder_d70-r0-lateral_2n5-e20",
+      "22": "v2-franka_hand-cylinder_d70-r0-lateral_2n5-e22",
+      "24": "v2-franka_hand-cylinder_d70-r0-lateral_2n5-e24"
+     }
+    },
+    {
+     "sweep": "sweep-75f2e3a407e17345e1a3",
+     "scenario": "v2/franka_hand/diag_s030_h050_m0100_f080/r0/down_10n",
+     "statuses": {
+      "16": "success",
+      "18": "not_at_target",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-diag_s030_h050_m0100_f080-r0-down_10n-e16",
+      "18": "v2-franka_hand-diag_s030_h050_m0100_f080-r0-down_10n-e18",
+      "20": "v2-franka_hand-diag_s030_h050_m0100_f080-r0-down_10n-e20",
+      "22": "v2-franka_hand-diag_s030_h050_m0100_f080-r0-down_10n-e22",
+      "24": "v2-franka_hand-diag_s030_h050_m0100_f080-r0-down_10n-e24"
+     }
+    },
+    {
+     "sweep": "sweep-ee7b8e2a23ef2a57c944",
+     "scenario": "v2/franka_hand/diag_s030_h050_m0100_f080/r0/down_2n5",
+     "statuses": {
+      "16": "success",
+      "18": "not_at_target",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-diag_s030_h050_m0100_f080-r0-down_2n5-e16",
+      "18": "v2-franka_hand-diag_s030_h050_m0100_f080-r0-down_2n5-e18",
+      "20": "v2-franka_hand-diag_s030_h050_m0100_f080-r0-down_2n5-e20",
+      "22": "v2-franka_hand-diag_s030_h050_m0100_f080-r0-down_2n5-e22",
+      "24": "v2-franka_hand-diag_s030_h050_m0100_f080-r0-down_2n5-e24"
+     }
+    },
+    {
+     "sweep": "sweep-1bd8ae6c7ff111d5c37a",
+     "scenario": "v2/franka_hand/diag_s030_h050_m0100_f080/r0/down_5n",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "not_at_target",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-diag_s030_h050_m0100_f080-r0-down_5n-e16",
+      "18": "v2-franka_hand-diag_s030_h050_m0100_f080-r0-down_5n-e18",
+      "20": "v2-franka_hand-diag_s030_h050_m0100_f080-r0-down_5n-e20",
+      "22": "v2-franka_hand-diag_s030_h050_m0100_f080-r0-down_5n-e22",
+      "24": "v2-franka_hand-diag_s030_h050_m0100_f080-r0-down_5n-e24"
+     }
+    },
+    {
+     "sweep": "sweep-7d1073452d547154c8ff",
+     "scenario": "v2/franka_hand/diag_s030_h050_m0100_f080/r0/lateral_2n5",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "success",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-diag_s030_h050_m0100_f080-r0-lateral_2n5-e16",
+      "18": "v2-franka_hand-diag_s030_h050_m0100_f080-r0-lateral_2n5-e18",
+      "20": "v2-franka_hand-diag_s030_h050_m0100_f080-r0-lateral_2n5-e20",
+      "22": "v2-franka_hand-diag_s030_h050_m0100_f080-r0-lateral_2n5-e22",
+      "24": "v2-franka_hand-diag_s030_h050_m0100_f080-r0-lateral_2n5-e24"
+     }
+    },
+    {
+     "sweep": "sweep-ef4abcf034b190b8fc20",
+     "scenario": "v2/franka_hand/sph_s040_h040_m0100_f080/r0/down_2n5",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "not_at_target",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-sph_s040_h040_m0100_f080-r0-down_2n5-e16",
+      "18": "v2-franka_hand-sph_s040_h040_m0100_f080-r0-down_2n5-e18",
+      "20": "v2-franka_hand-sph_s040_h040_m0100_f080-r0-down_2n5-e20",
+      "22": "v2-franka_hand-sph_s040_h040_m0100_f080-r0-down_2n5-e22",
+      "24": "v2-franka_hand-sph_s040_h040_m0100_f080-r0-down_2n5-e24"
+     }
+    },
+    {
+     "sweep": "sweep-3430cb0abfe87cadefbb",
+     "scenario": "v2/franka_hand/sph_s040_h040_m0100_f080/r0/down_5n",
+     "statuses": {
+      "16": "success",
+      "18": "not_at_target",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-sph_s040_h040_m0100_f080-r0-down_5n-e16",
+      "18": "v2-franka_hand-sph_s040_h040_m0100_f080-r0-down_5n-e18",
+      "20": "v2-franka_hand-sph_s040_h040_m0100_f080-r0-down_5n-e20",
+      "22": "v2-franka_hand-sph_s040_h040_m0100_f080-r0-down_5n-e22",
+      "24": "v2-franka_hand-sph_s040_h040_m0100_f080-r0-down_5n-e24"
+     }
+    },
+    {
+     "sweep": "sweep-b3877a3260e92c2aee7d",
+     "scenario": "v2/franka_hand/sph_s040_h040_m0100_f080/r0/lateral_2n5",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "not_at_target",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-sph_s040_h040_m0100_f080-r0-lateral_2n5-e16",
+      "18": "v2-franka_hand-sph_s040_h040_m0100_f080-r0-lateral_2n5-e18",
+      "20": "v2-franka_hand-sph_s040_h040_m0100_f080-r0-lateral_2n5-e20",
+      "22": "v2-franka_hand-sph_s040_h040_m0100_f080-r0-lateral_2n5-e22",
+      "24": "v2-franka_hand-sph_s040_h040_m0100_f080-r0-lateral_2n5-e24"
+     }
+    },
+    {
+     "sweep": "sweep-7f64a6bb5f44735a686d",
+     "scenario": "v2/franka_hand/tall_s035_h070_m0150_f070/r0/down_10n",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "not_at_target",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_10n-e16",
+      "18": "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_10n-e18",
+      "20": "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_10n-e20",
+      "22": "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_10n-e22",
+      "24": "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_10n-e24"
+     }
+    },
+    {
+     "sweep": "sweep-02075300b1bc53a49ef3",
+     "scenario": "v2/franka_hand/tall_s035_h070_m0150_f070/r0/down_2n5",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "success",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_2n5-e16",
+      "18": "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_2n5-e18",
+      "20": "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_2n5-e20",
+      "22": "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_2n5-e22",
+      "24": "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_2n5-e24"
+     }
+    },
+    {
+     "sweep": "sweep-a1ebda99509e8bdf64ef",
+     "scenario": "v2/franka_hand/tall_s035_h070_m0150_f070/r0/down_5n",
+     "statuses": {
+      "16": "success",
+      "18": "not_at_target",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_5n-e16",
+      "18": "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_5n-e18",
+      "20": "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_5n-e20",
+      "22": "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_5n-e22",
+      "24": "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_5n-e24"
+     }
+    },
+    {
+     "sweep": "sweep-f45d866798f52d7b50b3",
+     "scenario": "v2/franka_hand/tall_s035_h070_m0150_f070/r0/lateral_2n5",
+     "statuses": {
+      "16": "not_at_target",
+      "18": "success",
+      "20": "success",
+      "22": "success",
+      "24": "success"
+     },
+     "trials": {
+      "16": "v2-franka_hand-tall_s035_h070_m0150_f070-r0-lateral_2n5-e16",
+      "18": "v2-franka_hand-tall_s035_h070_m0150_f070-r0-lateral_2n5-e18",
+      "20": "v2-franka_hand-tall_s035_h070_m0150_f070-r0-lateral_2n5-e20",
+      "22": "v2-franka_hand-tall_s035_h070_m0150_f070-r0-lateral_2n5-e22",
+      "24": "v2-franka_hand-tall_s035_h070_m0150_f070-r0-lateral_2n5-e24"
+     }
+    }
+   ]
+  },
+  "robotiq_2f85": {
+   "planned_trials": 300,
+   "planned_sweeps": 60,
+   "complete_sweeps": 13,
+   "incomplete_sweeps": 47,
+   "trial_statuses": {
+    "failure": 22,
+    "invalid_evaluation": 6,
+    "not_at_target": 70,
+    "success": 202
+   },
+   "stored_experiences": 300,
+   "qualified_experiences": 65,
+   "qualified_successes": 65,
+   "excluded_successes_incomplete_sweep": 137,
+   "incomplete": [
+    {
+     "sweep": "sweep-47aa7213459f37e1ade0",
+     "scenario": "v2/robotiq_2f85/box_s030_h050_m0080_f100/r0/down_10n",
+     "statuses": {
+      "2": "success",
+      "2.25": "not_at_target",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_10n-e2",
+      "2.25": "v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_10n-e2.25",
+      "2.5": "v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_10n-e2.5",
+      "2.75": "v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_10n-e2.75",
+      "3": "v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_10n-e3"
+     }
+    },
+    {
+     "sweep": "sweep-5610d3734f6e7e8189ae",
+     "scenario": "v2/robotiq_2f85/box_s030_h050_m0080_f100/r0/down_2n5",
+     "statuses": {
+      "2": "success",
+      "2.25": "not_at_target",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_2n5-e2",
+      "2.25": "v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_2n5-e2.25",
+      "2.5": "v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_2n5-e2.5",
+      "2.75": "v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_2n5-e2.75",
+      "3": "v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_2n5-e3"
+     }
+    },
+    {
+     "sweep": "sweep-302ec8f8ed9d80076aff",
+     "scenario": "v2/robotiq_2f85/box_s030_h050_m0080_f100/r0/down_5n",
+     "statuses": {
+      "2": "success",
+      "2.25": "not_at_target",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_5n-e2",
+      "2.25": "v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_5n-e2.25",
+      "2.5": "v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_5n-e2.5",
+      "2.75": "v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_5n-e2.75",
+      "3": "v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_5n-e3"
+     }
+    },
+    {
+     "sweep": "sweep-5f03867eb04dad06fdc2",
+     "scenario": "v2/robotiq_2f85/box_s030_h050_m0300_f050/r0/down_2n5",
+     "statuses": {
+      "2": "success",
+      "2.25": "not_at_target",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-box_s030_h050_m0300_f050-r0-down_2n5-e2",
+      "2.25": "v2-robotiq_2f85-box_s030_h050_m0300_f050-r0-down_2n5-e2.25",
+      "2.5": "v2-robotiq_2f85-box_s030_h050_m0300_f050-r0-down_2n5-e2.5",
+      "2.75": "v2-robotiq_2f85-box_s030_h050_m0300_f050-r0-down_2n5-e2.75",
+      "3": "v2-robotiq_2f85-box_s030_h050_m0300_f050-r0-down_2n5-e3"
+     }
+    },
+    {
+     "sweep": "sweep-addea77b8a867f4e7a45",
+     "scenario": "v2/robotiq_2f85/box_s030_h050_m0300_f050/r0/lateral_2n5",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "not_at_target",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-box_s030_h050_m0300_f050-r0-lateral_2n5-e2",
+      "2.25": "v2-robotiq_2f85-box_s030_h050_m0300_f050-r0-lateral_2n5-e2.25",
+      "2.5": "v2-robotiq_2f85-box_s030_h050_m0300_f050-r0-lateral_2n5-e2.5",
+      "2.75": "v2-robotiq_2f85-box_s030_h050_m0300_f050-r0-lateral_2n5-e2.75",
+      "3": "v2-robotiq_2f85-box_s030_h050_m0300_f050-r0-lateral_2n5-e3"
+     }
+    },
+    {
+     "sweep": "sweep-8e909d2b459bbdcd1745",
+     "scenario": "v2/robotiq_2f85/box_s030_h050_m0300_f100/r0/down_2n5",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "not_at_target",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-box_s030_h050_m0300_f100-r0-down_2n5-e2",
+      "2.25": "v2-robotiq_2f85-box_s030_h050_m0300_f100-r0-down_2n5-e2.25",
+      "2.5": "v2-robotiq_2f85-box_s030_h050_m0300_f100-r0-down_2n5-e2.5",
+      "2.75": "v2-robotiq_2f85-box_s030_h050_m0300_f100-r0-down_2n5-e2.75",
+      "3": "v2-robotiq_2f85-box_s030_h050_m0300_f100-r0-down_2n5-e3"
+     }
+    },
+    {
+     "sweep": "sweep-df1c99c26e701aeac20c",
+     "scenario": "v2/robotiq_2f85/box_s030_h050_m0300_f100/r0/lateral_2n5",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "success",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-box_s030_h050_m0300_f100-r0-lateral_2n5-e2",
+      "2.25": "v2-robotiq_2f85-box_s030_h050_m0300_f100-r0-lateral_2n5-e2.25",
+      "2.5": "v2-robotiq_2f85-box_s030_h050_m0300_f100-r0-lateral_2n5-e2.5",
+      "2.75": "v2-robotiq_2f85-box_s030_h050_m0300_f100-r0-lateral_2n5-e2.75",
+      "3": "v2-robotiq_2f85-box_s030_h050_m0300_f100-r0-lateral_2n5-e3"
+     }
+    },
+    {
+     "sweep": "sweep-aef667982f10f37454d3",
+     "scenario": "v2/robotiq_2f85/box_s050_h050_m0080_f050/r0/down_10n",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "success",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_10n-e2",
+      "2.25": "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_10n-e2.25",
+      "2.5": "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_10n-e2.5",
+      "2.75": "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_10n-e2.75",
+      "3": "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_10n-e3"
+     }
+    },
+    {
+     "sweep": "sweep-d35d1caafcb8474cb4d9",
+     "scenario": "v2/robotiq_2f85/box_s050_h050_m0080_f050/r0/down_2n5",
+     "statuses": {
+      "2": "success",
+      "2.25": "not_at_target",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_2n5-e2",
+      "2.25": "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_2n5-e2.25",
+      "2.5": "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_2n5-e2.5",
+      "2.75": "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_2n5-e2.75",
+      "3": "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_2n5-e3"
+     }
+    },
+    {
+     "sweep": "sweep-769431d609482eb6b2be",
+     "scenario": "v2/robotiq_2f85/box_s050_h050_m0080_f050/r0/down_5n",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "success",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_5n-e2",
+      "2.25": "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_5n-e2.25",
+      "2.5": "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_5n-e2.5",
+      "2.75": "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_5n-e2.75",
+      "3": "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_5n-e3"
+     }
+    },
+    {
+     "sweep": "sweep-bde3a5b98444a9c84ce0",
+     "scenario": "v2/robotiq_2f85/box_s050_h050_m0080_f050/r0/lateral_2n5",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "not_at_target",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-lateral_2n5-e2",
+      "2.25": "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-lateral_2n5-e2.25",
+      "2.5": "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-lateral_2n5-e2.5",
+      "2.75": "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-lateral_2n5-e2.75",
+      "3": "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-lateral_2n5-e3"
+     }
+    },
+    {
+     "sweep": "sweep-a30e0dd1f7862a4f4e64",
+     "scenario": "v2/robotiq_2f85/cyl_s025_h060_m0050_f100/r0/down_10n",
+     "statuses": {
+      "2": "failure",
+      "2.25": "not_at_target",
+      "2.5": "invalid_evaluation",
+      "2.75": "failure",
+      "3": "failure"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_10n-e2",
+      "2.25": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_10n-e2.25",
+      "2.5": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_10n-e2.5",
+      "2.75": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_10n-e2.75",
+      "3": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_10n-e3"
+     }
+    },
+    {
+     "sweep": "sweep-682b536d008e5cf3841b",
+     "scenario": "v2/robotiq_2f85/cyl_s025_h060_m0050_f100/r0/down_2n5",
+     "statuses": {
+      "2": "failure",
+      "2.25": "invalid_evaluation",
+      "2.5": "invalid_evaluation",
+      "2.75": "failure",
+      "3": "failure"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_2n5-e2",
+      "2.25": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_2n5-e2.25",
+      "2.5": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_2n5-e2.5",
+      "2.75": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_2n5-e2.75",
+      "3": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_2n5-e3"
+     }
+    },
+    {
+     "sweep": "sweep-92e19cb060e692487518",
+     "scenario": "v2/robotiq_2f85/cyl_s025_h060_m0050_f100/r0/down_5n",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "not_at_target",
+      "2.5": "invalid_evaluation",
+      "2.75": "invalid_evaluation",
+      "3": "failure"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_5n-e2",
+      "2.25": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_5n-e2.25",
+      "2.5": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_5n-e2.5",
+      "2.75": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_5n-e2.75",
+      "3": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_5n-e3"
+     }
+    },
+    {
+     "sweep": "sweep-deb8e80fa8a9f222c3cf",
+     "scenario": "v2/robotiq_2f85/cyl_s025_h060_m0050_f100/r0/lateral_2n5",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "failure",
+      "2.5": "invalid_evaluation",
+      "2.75": "failure",
+      "3": "failure"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-lateral_2n5-e2",
+      "2.25": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-lateral_2n5-e2.25",
+      "2.5": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-lateral_2n5-e2.5",
+      "2.75": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-lateral_2n5-e2.75",
+      "3": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-lateral_2n5-e3"
+     }
+    },
+    {
+     "sweep": "sweep-63d43ee10ef0952d6023",
+     "scenario": "v2/robotiq_2f85/cyl_s040_h060_m0050_f050/r0/down_10n",
+     "statuses": {
+      "2": "success",
+      "2.25": "not_at_target",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r0-down_10n-e2",
+      "2.25": "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r0-down_10n-e2.25",
+      "2.5": "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r0-down_10n-e2.5",
+      "2.75": "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r0-down_10n-e2.75",
+      "3": "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r0-down_10n-e3"
+     }
+    },
+    {
+     "sweep": "sweep-0db2b375dd546d547c2a",
+     "scenario": "v2/robotiq_2f85/cyl_s040_h060_m0050_f050/r0/down_2n5",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "not_at_target",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r0-down_2n5-e2",
+      "2.25": "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r0-down_2n5-e2.25",
+      "2.5": "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r0-down_2n5-e2.5",
+      "2.75": "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r0-down_2n5-e2.75",
+      "3": "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r0-down_2n5-e3"
+     }
+    },
+    {
+     "sweep": "sweep-e696854ab3713a9c9f42",
+     "scenario": "v2/robotiq_2f85/cyl_s040_h060_m0050_f050/r0/down_5n",
+     "statuses": {
+      "2": "success",
+      "2.25": "not_at_target",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r0-down_5n-e2",
+      "2.25": "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r0-down_5n-e2.25",
+      "2.5": "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r0-down_5n-e2.5",
+      "2.75": "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r0-down_5n-e2.75",
+      "3": "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r0-down_5n-e3"
+     }
+    },
+    {
+     "sweep": "sweep-e2250cfbfb2c1ffbb7f7",
+     "scenario": "v2/robotiq_2f85/cyl_s040_h060_m0050_f050/r0/lateral_2n5",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "not_at_target",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r0-lateral_2n5-e2",
+      "2.25": "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r0-lateral_2n5-e2.25",
+      "2.5": "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r0-lateral_2n5-e2.5",
+      "2.75": "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r0-lateral_2n5-e2.75",
+      "3": "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r0-lateral_2n5-e3"
+     }
+    },
+    {
+     "sweep": "sweep-8c89b278cbc7e60cc9bb",
+     "scenario": "v2/robotiq_2f85/cyl_s040_h060_m0050_f100/r0/down_10n",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "success",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r0-down_10n-e2",
+      "2.25": "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r0-down_10n-e2.25",
+      "2.5": "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r0-down_10n-e2.5",
+      "2.75": "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r0-down_10n-e2.75",
+      "3": "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r0-down_10n-e3"
+     }
+    },
+    {
+     "sweep": "sweep-078ffb9a500cd99323e1",
+     "scenario": "v2/robotiq_2f85/cyl_s040_h060_m0050_f100/r0/down_5n",
+     "statuses": {
+      "2": "success",
+      "2.25": "not_at_target",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r0-down_5n-e2",
+      "2.25": "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r0-down_5n-e2.25",
+      "2.5": "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r0-down_5n-e2.5",
+      "2.75": "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r0-down_5n-e2.75",
+      "3": "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r0-down_5n-e3"
+     }
+    },
+    {
+     "sweep": "sweep-8a2c35646ea8312e4b26",
+     "scenario": "v2/robotiq_2f85/cyl_s040_h060_m0050_f100/r0/lateral_2n5",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "not_at_target",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r0-lateral_2n5-e2",
+      "2.25": "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r0-lateral_2n5-e2.25",
+      "2.5": "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r0-lateral_2n5-e2.5",
+      "2.75": "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r0-lateral_2n5-e2.75",
+      "3": "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r0-lateral_2n5-e3"
+     }
+    },
+    {
+     "sweep": "sweep-e4f86bcc56142e6daa02",
+     "scenario": "v2/robotiq_2f85/cyl_s040_h060_m0250_f050/r0/down_10n",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "not_at_target",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r0-down_10n-e2",
+      "2.25": "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r0-down_10n-e2.25",
+      "2.5": "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r0-down_10n-e2.5",
+      "2.75": "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r0-down_10n-e2.75",
+      "3": "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r0-down_10n-e3"
+     }
+    },
+    {
+     "sweep": "sweep-1ce4337204f4444a7616",
+     "scenario": "v2/robotiq_2f85/cyl_s040_h060_m0250_f050/r0/down_2n5",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "success",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r0-down_2n5-e2",
+      "2.25": "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r0-down_2n5-e2.25",
+      "2.5": "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r0-down_2n5-e2.5",
+      "2.75": "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r0-down_2n5-e2.75",
+      "3": "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r0-down_2n5-e3"
+     }
+    },
+    {
+     "sweep": "sweep-097c867a92eed340d5c1",
+     "scenario": "v2/robotiq_2f85/cyl_s040_h060_m0250_f050/r0/down_5n",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "success",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r0-down_5n-e2",
+      "2.25": "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r0-down_5n-e2.25",
+      "2.5": "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r0-down_5n-e2.5",
+      "2.75": "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r0-down_5n-e2.75",
+      "3": "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r0-down_5n-e3"
+     }
+    },
+    {
+     "sweep": "sweep-b49819d2caee2c42e871",
+     "scenario": "v2/robotiq_2f85/cyl_s040_h060_m0250_f050/r0/lateral_2n5",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "not_at_target",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r0-lateral_2n5-e2",
+      "2.25": "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r0-lateral_2n5-e2.25",
+      "2.5": "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r0-lateral_2n5-e2.5",
+      "2.75": "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r0-lateral_2n5-e2.75",
+      "3": "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r0-lateral_2n5-e3"
+     }
+    },
+    {
+     "sweep": "sweep-9fef627acdf4f633e7b4",
+     "scenario": "v2/robotiq_2f85/cyl_s060_h060_m0050_f100/r0/down_10n",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "not_at_target",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r0-down_10n-e2",
+      "2.25": "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r0-down_10n-e2.25",
+      "2.5": "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r0-down_10n-e2.5",
+      "2.75": "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r0-down_10n-e2.75",
+      "3": "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r0-down_10n-e3"
+     }
+    },
+    {
+     "sweep": "sweep-ec5d431fe0976b6a950f",
+     "scenario": "v2/robotiq_2f85/cyl_s060_h060_m0050_f100/r0/down_2n5",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "success",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r0-down_2n5-e2",
+      "2.25": "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r0-down_2n5-e2.25",
+      "2.5": "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r0-down_2n5-e2.5",
+      "2.75": "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r0-down_2n5-e2.75",
+      "3": "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r0-down_2n5-e3"
+     }
+    },
+    {
+     "sweep": "sweep-f9f343e5963edc643aeb",
+     "scenario": "v2/robotiq_2f85/cyl_s060_h060_m0050_f100/r0/down_5n",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "success",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r0-down_5n-e2",
+      "2.25": "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r0-down_5n-e2.25",
+      "2.5": "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r0-down_5n-e2.5",
+      "2.75": "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r0-down_5n-e2.75",
+      "3": "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r0-down_5n-e3"
+     }
+    },
+    {
+     "sweep": "sweep-27b28d9878386561caf9",
+     "scenario": "v2/robotiq_2f85/cyl_s060_h060_m0250_f100/r0/down_10n",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "success",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r0-down_10n-e2",
+      "2.25": "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r0-down_10n-e2.25",
+      "2.5": "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r0-down_10n-e2.5",
+      "2.75": "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r0-down_10n-e2.75",
+      "3": "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r0-down_10n-e3"
+     }
+    },
+    {
+     "sweep": "sweep-0c7c31a2a16df327a55a",
+     "scenario": "v2/robotiq_2f85/cyl_s060_h060_m0250_f100/r0/down_5n",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "not_at_target",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r0-down_5n-e2",
+      "2.25": "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r0-down_5n-e2.25",
+      "2.5": "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r0-down_5n-e2.5",
+      "2.75": "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r0-down_5n-e2.75",
+      "3": "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r0-down_5n-e3"
+     }
+    },
+    {
+     "sweep": "sweep-00e7e827052ccc6c7be7",
+     "scenario": "v2/robotiq_2f85/cyl_s060_h060_m0250_f100/r0/lateral_2n5",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "not_at_target",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r0-lateral_2n5-e2",
+      "2.25": "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r0-lateral_2n5-e2.25",
+      "2.5": "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r0-lateral_2n5-e2.5",
+      "2.75": "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r0-lateral_2n5-e2.75",
+      "3": "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r0-lateral_2n5-e3"
+     }
+    },
+    {
+     "sweep": "sweep-a66e3db34eaef8de5ca2",
+     "scenario": "v2/robotiq_2f85/cylinder_d30/r0/down_2n5",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "not_at_target",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-cylinder_d30-r0-down_2n5-e2",
+      "2.25": "v2-robotiq_2f85-cylinder_d30-r0-down_2n5-e2.25",
+      "2.5": "v2-robotiq_2f85-cylinder_d30-r0-down_2n5-e2.5",
+      "2.75": "v2-robotiq_2f85-cylinder_d30-r0-down_2n5-e2.75",
+      "3": "v2-robotiq_2f85-cylinder_d30-r0-down_2n5-e3"
+     }
+    },
+    {
+     "sweep": "sweep-8bcb3f63b97e21c06bab",
+     "scenario": "v2/robotiq_2f85/cylinder_d30/r0/down_5n",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "success",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-cylinder_d30-r0-down_5n-e2",
+      "2.25": "v2-robotiq_2f85-cylinder_d30-r0-down_5n-e2.25",
+      "2.5": "v2-robotiq_2f85-cylinder_d30-r0-down_5n-e2.5",
+      "2.75": "v2-robotiq_2f85-cylinder_d30-r0-down_5n-e2.75",
+      "3": "v2-robotiq_2f85-cylinder_d30-r0-down_5n-e3"
+     }
+    },
+    {
+     "sweep": "sweep-396982b02691a4aef15b",
+     "scenario": "v2/robotiq_2f85/cylinder_d70/r0/down_10n",
+     "statuses": {
+      "2": "success",
+      "2.25": "not_at_target",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-cylinder_d70-r0-down_10n-e2",
+      "2.25": "v2-robotiq_2f85-cylinder_d70-r0-down_10n-e2.25",
+      "2.5": "v2-robotiq_2f85-cylinder_d70-r0-down_10n-e2.5",
+      "2.75": "v2-robotiq_2f85-cylinder_d70-r0-down_10n-e2.75",
+      "3": "v2-robotiq_2f85-cylinder_d70-r0-down_10n-e3"
+     }
+    },
+    {
+     "sweep": "sweep-29f9e47421287e0616af",
+     "scenario": "v2/robotiq_2f85/cylinder_d70/r0/down_2n5",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "not_at_target",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-cylinder_d70-r0-down_2n5-e2",
+      "2.25": "v2-robotiq_2f85-cylinder_d70-r0-down_2n5-e2.25",
+      "2.5": "v2-robotiq_2f85-cylinder_d70-r0-down_2n5-e2.5",
+      "2.75": "v2-robotiq_2f85-cylinder_d70-r0-down_2n5-e2.75",
+      "3": "v2-robotiq_2f85-cylinder_d70-r0-down_2n5-e3"
+     }
+    },
+    {
+     "sweep": "sweep-c5d0578739a869fc2b37",
+     "scenario": "v2/robotiq_2f85/cylinder_d70/r0/lateral_2n5",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "not_at_target",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-cylinder_d70-r0-lateral_2n5-e2",
+      "2.25": "v2-robotiq_2f85-cylinder_d70-r0-lateral_2n5-e2.25",
+      "2.5": "v2-robotiq_2f85-cylinder_d70-r0-lateral_2n5-e2.5",
+      "2.75": "v2-robotiq_2f85-cylinder_d70-r0-lateral_2n5-e2.75",
+      "3": "v2-robotiq_2f85-cylinder_d70-r0-lateral_2n5-e3"
+     }
+    },
+    {
+     "sweep": "sweep-53afaea3e90bf6c1b893",
+     "scenario": "v2/robotiq_2f85/diag_s030_h050_m0100_f080/r0/down_10n",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "not_at_target",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-down_10n-e2",
+      "2.25": "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-down_10n-e2.25",
+      "2.5": "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-down_10n-e2.5",
+      "2.75": "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-down_10n-e2.75",
+      "3": "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-down_10n-e3"
+     }
+    },
+    {
+     "sweep": "sweep-2a297f2c86966e3f8b7c",
+     "scenario": "v2/robotiq_2f85/diag_s030_h050_m0100_f080/r0/down_5n",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "success",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-down_5n-e2",
+      "2.25": "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-down_5n-e2.25",
+      "2.5": "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-down_5n-e2.5",
+      "2.75": "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-down_5n-e2.75",
+      "3": "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-down_5n-e3"
+     }
+    },
+    {
+     "sweep": "sweep-e162a07ee3b1a0660059",
+     "scenario": "v2/robotiq_2f85/diag_s030_h050_m0100_f080/r0/lateral_2n5",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "not_at_target",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-lateral_2n5-e2",
+      "2.25": "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-lateral_2n5-e2.25",
+      "2.5": "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-lateral_2n5-e2.5",
+      "2.75": "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-lateral_2n5-e2.75",
+      "3": "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-lateral_2n5-e3"
+     }
+    },
+    {
+     "sweep": "sweep-8691555f0523ced91143",
+     "scenario": "v2/robotiq_2f85/sph_s040_h040_m0100_f080/r0/down_10n",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "not_at_target",
+      "2.5": "failure",
+      "2.75": "failure",
+      "3": "failure"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_10n-e2",
+      "2.25": "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_10n-e2.25",
+      "2.5": "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_10n-e2.5",
+      "2.75": "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_10n-e2.75",
+      "3": "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_10n-e3"
+     }
+    },
+    {
+     "sweep": "sweep-a08c83e6191a803e9c53",
+     "scenario": "v2/robotiq_2f85/sph_s040_h040_m0100_f080/r0/down_2n5",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "not_at_target",
+      "2.5": "not_at_target",
+      "2.75": "failure",
+      "3": "failure"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_2n5-e2",
+      "2.25": "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_2n5-e2.25",
+      "2.5": "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_2n5-e2.5",
+      "2.75": "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_2n5-e2.75",
+      "3": "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_2n5-e3"
+     }
+    },
+    {
+     "sweep": "sweep-5c02c427ee6fffb297ce",
+     "scenario": "v2/robotiq_2f85/sph_s040_h040_m0100_f080/r0/down_5n",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "not_at_target",
+      "2.5": "failure",
+      "2.75": "failure",
+      "3": "failure"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_5n-e2",
+      "2.25": "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_5n-e2.25",
+      "2.5": "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_5n-e2.5",
+      "2.75": "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_5n-e2.75",
+      "3": "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_5n-e3"
+     }
+    },
+    {
+     "sweep": "sweep-7677b1bd293ac708d547",
+     "scenario": "v2/robotiq_2f85/sph_s040_h040_m0100_f080/r0/lateral_2n5",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "not_at_target",
+      "2.5": "failure",
+      "2.75": "failure",
+      "3": "failure"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-lateral_2n5-e2",
+      "2.25": "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-lateral_2n5-e2.25",
+      "2.5": "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-lateral_2n5-e2.5",
+      "2.75": "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-lateral_2n5-e2.75",
+      "3": "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-lateral_2n5-e3"
+     }
+    },
+    {
+     "sweep": "sweep-7ff4c50e03cbb2760bbb",
+     "scenario": "v2/robotiq_2f85/tall_s035_h070_m0150_f070/r0/down_10n",
+     "statuses": {
+      "2": "success",
+      "2.25": "not_at_target",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r0-down_10n-e2",
+      "2.25": "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r0-down_10n-e2.25",
+      "2.5": "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r0-down_10n-e2.5",
+      "2.75": "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r0-down_10n-e2.75",
+      "3": "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r0-down_10n-e3"
+     }
+    },
+    {
+     "sweep": "sweep-7822943ca2d80ee48f51",
+     "scenario": "v2/robotiq_2f85/tall_s035_h070_m0150_f070/r0/down_5n",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "not_at_target",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "failure"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r0-down_5n-e2",
+      "2.25": "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r0-down_5n-e2.25",
+      "2.5": "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r0-down_5n-e2.5",
+      "2.75": "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r0-down_5n-e2.75",
+      "3": "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r0-down_5n-e3"
+     }
+    },
+    {
+     "sweep": "sweep-7585414fc7a1e709855b",
+     "scenario": "v2/robotiq_2f85/tall_s035_h070_m0150_f070/r0/lateral_2n5",
+     "statuses": {
+      "2": "not_at_target",
+      "2.25": "not_at_target",
+      "2.5": "success",
+      "2.75": "success",
+      "3": "success"
+     },
+     "trials": {
+      "2": "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r0-lateral_2n5-e2",
+      "2.25": "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r0-lateral_2n5-e2.25",
+      "2.5": "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r0-lateral_2n5-e2.5",
+      "2.75": "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r0-lateral_2n5-e2.75",
+      "3": "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r0-lateral_2n5-e3"
+     }
+    }
+   ]
+  }
+ },
+ "traces": {},
+ "index_sha256": "cae6dafcfdb1431eb001974039a0ce6c09598542314492c41735c6c8c12f98b5"
+}
