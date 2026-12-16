@@ -1,0 +1,5 @@
+schema: experiment-approval/1
+status: approved
+conditions: [D06C]
+reference: "assignment 06B step 3, approved by the project owner on 2026-12-16: paired development evaluation only (development split, repetition 1) of memory-decided holding effort, every adaptive arm on controller 1.1.0, with a conventional reduced-hold baseline; no final comparative evaluation"
+manifest: results/memory_decision_authority/frozen_D06C/experiment_manifest.json

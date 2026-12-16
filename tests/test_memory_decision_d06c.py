@@ -170,3 +170,23 @@ def test_the_markdown_lists_every_arm(d06c_run: Path) -> None:
     text = d06c.markdown(d06c.analyse(d06c_run))
     for arm in d06c.ARMS:
         assert f'| {arm} |' in text
+
+
+def test_the_post_hoc_breakdown_splits_by_hold_decision(d06c_run: Path) -> None:
+    extra = d06c.analyse(d06c_run)['post_hoc']
+    assert extra['by_hold_decision']['changed the baseline'] == {
+        'trials': 2,
+        'memory_retained': 2,
+        'final_effort': {'20': 1, '40': 1},
+        'adaptive_retained': 1,
+        'adaptive_reduced_hold_retained': 1,
+    }
+    assert extra['by_hold_decision']['abstained']['trials'] == 1
+    noise = extra['identical_effort_discordance']
+    # Pair 1: memory abstained and ran 30 N, as adaptive did; both lost.
+    assert noise['memory_aware vs adaptive'] == {'same_efforts': 1, 'outcome_differs': 0}
+    # Pair 0: memory and the reduced hold both ran 20 N; both retained.
+    assert noise['memory_aware vs adaptive_reduced_hold'] == {
+        'same_efforts': 1,
+        'outcome_differs': 0,
+    }

@@ -1,0 +1,874 @@
+{
+  "experiment": "memory-aware-paired-experiment/1",
+  "condition": "D06C",
+  "gripper": "franka_hand",
+  "pipeline_check": false,
+  "note": "",
+  "policy_order": [
+    "conventional",
+    "adaptive",
+    "adaptive_reduced_hold",
+    "adaptive_matched_fixed",
+    "memory_aware"
+  ],
+  "adaptive_configs": {
+    "adaptive": {
+      "path": "/home/user/maga-d06c/ros2_ws/src/grasping_control/config/adaptive_controllers_interval.yaml",
+      "sha256": "de8ad97a876c6071640a15f57991b84201a16650536cec79894d588415afc77f"
+    },
+    "adaptive_reduced_hold": {
+      "path": "/home/user/maga-d06c/ros2_ws/src/grasping_control/config/adaptive_controllers_reduced_hold.yaml",
+      "sha256": "db0778a7ec87adaee42e012d2bc0d27e0908172d0adabf3178bfac984e73d7c9"
+    },
+    "adaptive_matched_fixed": {
+      "path": "/home/user/maga-d06c/ros2_ws/src/grasping_control/config/adaptive_controllers_interval.yaml",
+      "sha256": "de8ad97a876c6071640a15f57991b84201a16650536cec79894d588415afc77f"
+    },
+    "memory_aware": {
+      "path": "/home/user/maga-d06c/ros2_ws/src/grasping_control/config/adaptive_controllers_interval.yaml",
+      "sha256": "de8ad97a876c6071640a15f57991b84201a16650536cec79894d588415afc77f"
+    }
+  },
+  "history": {
+    "path": "results/experience_collection/sim_supervised_v1/franka_hand/experience.sqlite",
+    "sha256": "bd0bae439196ff0b850ea936563746dd7019dc3a28eb5a40b8aef22b132abcf5"
+  },
+  "hold_histories": [
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v1/franka_hand/experience.sqlite",
+      "sha256": "93ebf5ee4233416e3a756f604199282e345e085d344523ee784cd412da96b9a0"
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v2/franka_hand/experience.sqlite",
+      "sha256": "d98d7530d8ac6b85ec633c12bb8a7ca6c86b4ae9b2dc4c53a56fc84cc74dcd0c"
+    }
+  ],
+  "eligibility_policy": "ros2_ws/src/grasping_control/config/memory_eligibility_hold.yaml",
+  "memory_config": "ros2_ws/src/grasping_control/config/memory_selection_v3.yaml",
+  "task_inputs": {
+    "path": "/home/user/maga-d06c/benchmarks/experience_collection/task_inputs_v1.yaml",
+    "sha256": "8629d5a831b2d61c3b29aad244f68bd5849fe0a9dd7424b0fcca0cede7f9598d"
+  },
+  "experiment_manifest": {
+    "path": "results/memory_decision_authority/frozen_D06C/experiment_manifest.json",
+    "content_sha256": "89c1857d109a10ac1cb54bb70e69125b2bee7828dce3f7db14c492f0142513dc"
+  },
+  "matched_choice": {
+    "comparator": "adaptive-matched-fixed-comparator/1",
+    "evidence": "confirmed or simulation-supervised, qualified trials only (memory-eligibility/3+evidence-quality)",
+    "gripper": "franka_hand",
+    "unit": "N",
+    "baseline": 20.0,
+    "effort": 20.0,
+    "history_sha256": "bd0bae439196ff0b850ea936563746dd7019dc3a28eb5a40b8aef22b132abcf5",
+    "off_grid_trials": 0,
+    "unqualified_trials": 260,
+    "candidates": [
+      {
+        "effort": 16.0,
+        "trials": 7,
+        "confirmed_successes": 0,
+        "supervised_successes": 7,
+        "share": 1.0
+      },
+      {
+        "effort": 18.0,
+        "trials": 7,
+        "confirmed_successes": 0,
+        "supervised_successes": 7,
+        "share": 1.0
+      },
+      {
+        "effort": 20.0,
+        "trials": 7,
+        "confirmed_successes": 0,
+        "supervised_successes": 7,
+        "share": 1.0
+      },
+      {
+        "effort": 22.0,
+        "trials": 7,
+        "confirmed_successes": 0,
+        "supervised_successes": 7,
+        "share": 1.0
+      },
+      {
+        "effort": 24.0,
+        "trials": 7,
+        "confirmed_successes": 0,
+        "supervised_successes": 7,
+        "share": 1.0
+      }
+    ],
+    "rule": "highest confirmed-success share over all history trials (unknown in the denominator); ties: closest to baseline, then lower",
+    "context": "none: one value per gripper"
+  },
+  "groups": [
+    {
+      "condition": "D06C",
+      "gripper": "franka_hand",
+      "object": "box_s030_h050_m0080_f100",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_reduced_hold",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/franka_hand/box_s030_h050_m0080_f100/r1/down_5n",
+        "v2/franka_hand/box_s030_h050_m0080_f100/r1/down_2n5",
+        "v2/franka_hand/box_s030_h050_m0080_f100/r1/down_10n",
+        "v2/franka_hand/box_s030_h050_m0080_f100/r1/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/conventional/box_s030_h050_m0080_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive/box_s030_h050_m0080_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_reduced_hold": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive_reduced_hold/box_s030_h050_m0080_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive_matched_fixed/box_s030_h050_m0080_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/memory_aware/box_s030_h050_m0080_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "D06C",
+      "gripper": "franka_hand",
+      "object": "box_s030_h050_m0300_f050",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_reduced_hold",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/franka_hand/box_s030_h050_m0300_f050/r1/down_5n",
+        "v2/franka_hand/box_s030_h050_m0300_f050/r1/down_2n5",
+        "v2/franka_hand/box_s030_h050_m0300_f050/r1/down_10n",
+        "v2/franka_hand/box_s030_h050_m0300_f050/r1/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/conventional/box_s030_h050_m0300_f050",
+          "trials": 4,
+          "problems": [
+            "v2-franka_hand-box_s030_h050_m0300_f050-r1-down_10n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00841616 m is 0.00841616 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00841616 m is 0.00841616 m beyond the joint range (stop tolerance 0.001 m))"
+          ],
+          "relaunches": 1
+        },
+        "adaptive": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive/box_s030_h050_m0300_f050",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_reduced_hold": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive_reduced_hold/box_s030_h050_m0300_f050",
+          "trials": 4,
+          "problems": [
+            "v2-franka_hand-box_s030_h050_m0300_f050-r1-down_10n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00841616 m is 0.00841616 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00841616 m is 0.00841616 m beyond the joint range (stop tolerance 0.001 m))"
+          ],
+          "relaunches": 1
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive_matched_fixed/box_s030_h050_m0300_f050",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/memory_aware/box_s030_h050_m0300_f050",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "D06C",
+      "gripper": "franka_hand",
+      "object": "box_s030_h050_m0300_f100",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_reduced_hold",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/franka_hand/box_s030_h050_m0300_f100/r1/down_5n",
+        "v2/franka_hand/box_s030_h050_m0300_f100/r1/down_2n5",
+        "v2/franka_hand/box_s030_h050_m0300_f100/r1/down_10n",
+        "v2/franka_hand/box_s030_h050_m0300_f100/r1/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/conventional/box_s030_h050_m0300_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive/box_s030_h050_m0300_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_reduced_hold": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive_reduced_hold/box_s030_h050_m0300_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive_matched_fixed/box_s030_h050_m0300_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/memory_aware/box_s030_h050_m0300_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "D06C",
+      "gripper": "franka_hand",
+      "object": "box_s050_h050_m0080_f050",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_reduced_hold",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/franka_hand/box_s050_h050_m0080_f050/r1/down_5n",
+        "v2/franka_hand/box_s050_h050_m0080_f050/r1/down_2n5",
+        "v2/franka_hand/box_s050_h050_m0080_f050/r1/down_10n",
+        "v2/franka_hand/box_s050_h050_m0080_f050/r1/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/conventional/box_s050_h050_m0080_f050",
+          "trials": 4,
+          "problems": [
+            "v2-franka_hand-box_s050_h050_m0080_f050-r1-down_10n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00993688 m is 0.00993688 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00993688 m is 0.00993688 m beyond the joint range (stop tolerance 0.001 m))"
+          ],
+          "relaunches": 1
+        },
+        "adaptive": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive/box_s050_h050_m0080_f050",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_reduced_hold": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive_reduced_hold/box_s050_h050_m0080_f050",
+          "trials": 4,
+          "problems": [
+            "v2-franka_hand-box_s050_h050_m0080_f050-r1-down_10n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00993688 m is 0.00993688 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00993688 m is 0.00993688 m beyond the joint range (stop tolerance 0.001 m))"
+          ],
+          "relaunches": 1
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive_matched_fixed/box_s050_h050_m0080_f050",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/memory_aware/box_s050_h050_m0080_f050",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "D06C",
+      "gripper": "franka_hand",
+      "object": "cyl_s025_h060_m0050_f100",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_reduced_hold",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/franka_hand/cyl_s025_h060_m0050_f100/r1/down_5n",
+        "v2/franka_hand/cyl_s025_h060_m0050_f100/r1/down_2n5",
+        "v2/franka_hand/cyl_s025_h060_m0050_f100/r1/down_10n",
+        "v2/franka_hand/cyl_s025_h060_m0050_f100/r1/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/conventional/cyl_s025_h060_m0050_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive/cyl_s025_h060_m0050_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_reduced_hold": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive_reduced_hold/cyl_s025_h060_m0050_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive_matched_fixed/cyl_s025_h060_m0050_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/memory_aware/cyl_s025_h060_m0050_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "D06C",
+      "gripper": "franka_hand",
+      "object": "cyl_s040_h060_m0050_f050",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_reduced_hold",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/franka_hand/cyl_s040_h060_m0050_f050/r1/down_5n",
+        "v2/franka_hand/cyl_s040_h060_m0050_f050/r1/down_2n5",
+        "v2/franka_hand/cyl_s040_h060_m0050_f050/r1/down_10n",
+        "v2/franka_hand/cyl_s040_h060_m0050_f050/r1/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/conventional/cyl_s040_h060_m0050_f050",
+          "trials": 4,
+          "problems": [
+            "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-down_10n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00569146 m is 0.00569146 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00569146 m is 0.00569146 m beyond the joint range (stop tolerance 0.001 m))"
+          ],
+          "relaunches": 1
+        },
+        "adaptive": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive/cyl_s040_h060_m0050_f050",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_reduced_hold": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive_reduced_hold/cyl_s040_h060_m0050_f050",
+          "trials": 4,
+          "problems": [
+            "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-down_10n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00841617 m is 0.00841617 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00841617 m is 0.00841617 m beyond the joint range (stop tolerance 0.001 m))"
+          ],
+          "relaunches": 1
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive_matched_fixed/cyl_s040_h060_m0050_f050",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/memory_aware/cyl_s040_h060_m0050_f050",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "D06C",
+      "gripper": "franka_hand",
+      "object": "cyl_s040_h060_m0050_f100",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_reduced_hold",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/franka_hand/cyl_s040_h060_m0050_f100/r1/down_5n",
+        "v2/franka_hand/cyl_s040_h060_m0050_f100/r1/down_2n5",
+        "v2/franka_hand/cyl_s040_h060_m0050_f100/r1/down_10n",
+        "v2/franka_hand/cyl_s040_h060_m0050_f100/r1/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/conventional/cyl_s040_h060_m0050_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive/cyl_s040_h060_m0050_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_reduced_hold": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive_reduced_hold/cyl_s040_h060_m0050_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive_matched_fixed/cyl_s040_h060_m0050_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/memory_aware/cyl_s040_h060_m0050_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "D06C",
+      "gripper": "franka_hand",
+      "object": "cyl_s040_h060_m0250_f050",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_reduced_hold",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/franka_hand/cyl_s040_h060_m0250_f050/r1/down_5n",
+        "v2/franka_hand/cyl_s040_h060_m0250_f050/r1/down_2n5",
+        "v2/franka_hand/cyl_s040_h060_m0250_f050/r1/down_10n",
+        "v2/franka_hand/cyl_s040_h060_m0250_f050/r1/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/conventional/cyl_s040_h060_m0250_f050",
+          "trials": 4,
+          "problems": [
+            "v2-franka_hand-cyl_s040_h060_m0250_f050-r1-down_10n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00841615 m is 0.00841615 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00841615 m is 0.00841615 m beyond the joint range (stop tolerance 0.001 m))"
+          ],
+          "relaunches": 1
+        },
+        "adaptive": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive/cyl_s040_h060_m0250_f050",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_reduced_hold": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive_reduced_hold/cyl_s040_h060_m0250_f050",
+          "trials": 4,
+          "problems": [
+            "v2-franka_hand-cyl_s040_h060_m0250_f050-r1-down_10n: release refused: no current aperture observation (out_of_range: finger_joint1 position -0.00841616 m is 0.00841616 m beyond the joint range (stop tolerance 0.001 m); finger_joint2 position -0.00841616 m is 0.00841616 m beyond the joint range (stop tolerance 0.001 m))"
+          ],
+          "relaunches": 1
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive_matched_fixed/cyl_s040_h060_m0250_f050",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/memory_aware/cyl_s040_h060_m0250_f050",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "D06C",
+      "gripper": "franka_hand",
+      "object": "cyl_s060_h060_m0050_f100",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_reduced_hold",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/franka_hand/cyl_s060_h060_m0050_f100/r1/down_5n",
+        "v2/franka_hand/cyl_s060_h060_m0050_f100/r1/down_2n5",
+        "v2/franka_hand/cyl_s060_h060_m0050_f100/r1/down_10n",
+        "v2/franka_hand/cyl_s060_h060_m0050_f100/r1/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/conventional/cyl_s060_h060_m0050_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive/cyl_s060_h060_m0050_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_reduced_hold": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive_reduced_hold/cyl_s060_h060_m0050_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive_matched_fixed/cyl_s060_h060_m0050_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/memory_aware/cyl_s060_h060_m0050_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "D06C",
+      "gripper": "franka_hand",
+      "object": "cyl_s060_h060_m0250_f100",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_reduced_hold",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/franka_hand/cyl_s060_h060_m0250_f100/r1/down_5n",
+        "v2/franka_hand/cyl_s060_h060_m0250_f100/r1/down_2n5",
+        "v2/franka_hand/cyl_s060_h060_m0250_f100/r1/down_10n",
+        "v2/franka_hand/cyl_s060_h060_m0250_f100/r1/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/conventional/cyl_s060_h060_m0250_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive/cyl_s060_h060_m0250_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_reduced_hold": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive_reduced_hold/cyl_s060_h060_m0250_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive_matched_fixed/cyl_s060_h060_m0250_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/memory_aware/cyl_s060_h060_m0250_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "D06C",
+      "gripper": "franka_hand",
+      "object": "cylinder_d30",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_reduced_hold",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/franka_hand/cylinder_d30/r1/down_5n",
+        "v2/franka_hand/cylinder_d30/r1/down_2n5",
+        "v2/franka_hand/cylinder_d30/r1/down_10n",
+        "v2/franka_hand/cylinder_d30/r1/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/conventional/cylinder_d30",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive/cylinder_d30",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_reduced_hold": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive_reduced_hold/cylinder_d30",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive_matched_fixed/cylinder_d30",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/memory_aware/cylinder_d30",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "D06C",
+      "gripper": "franka_hand",
+      "object": "cylinder_d70",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_reduced_hold",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/franka_hand/cylinder_d70/r1/down_5n",
+        "v2/franka_hand/cylinder_d70/r1/down_2n5",
+        "v2/franka_hand/cylinder_d70/r1/down_10n",
+        "v2/franka_hand/cylinder_d70/r1/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/conventional/cylinder_d70",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive/cylinder_d70",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_reduced_hold": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive_reduced_hold/cylinder_d70",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive_matched_fixed/cylinder_d70",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/memory_aware/cylinder_d70",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "D06C",
+      "gripper": "franka_hand",
+      "object": "diag_s030_h050_m0100_f080",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_reduced_hold",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/franka_hand/diag_s030_h050_m0100_f080/r1/down_5n",
+        "v2/franka_hand/diag_s030_h050_m0100_f080/r1/down_2n5",
+        "v2/franka_hand/diag_s030_h050_m0100_f080/r1/down_10n",
+        "v2/franka_hand/diag_s030_h050_m0100_f080/r1/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/conventional/diag_s030_h050_m0100_f080",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive/diag_s030_h050_m0100_f080",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_reduced_hold": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive_reduced_hold/diag_s030_h050_m0100_f080",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive_matched_fixed/diag_s030_h050_m0100_f080",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/memory_aware/diag_s030_h050_m0100_f080",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "D06C",
+      "gripper": "franka_hand",
+      "object": "sph_s040_h040_m0100_f080",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_reduced_hold",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/franka_hand/sph_s040_h040_m0100_f080/r1/down_5n",
+        "v2/franka_hand/sph_s040_h040_m0100_f080/r1/down_2n5",
+        "v2/franka_hand/sph_s040_h040_m0100_f080/r1/down_10n",
+        "v2/franka_hand/sph_s040_h040_m0100_f080/r1/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/conventional/sph_s040_h040_m0100_f080",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive/sph_s040_h040_m0100_f080",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_reduced_hold": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive_reduced_hold/sph_s040_h040_m0100_f080",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive_matched_fixed/sph_s040_h040_m0100_f080",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/memory_aware/sph_s040_h040_m0100_f080",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "D06C",
+      "gripper": "franka_hand",
+      "object": "tall_s035_h070_m0150_f070",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_reduced_hold",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/franka_hand/tall_s035_h070_m0150_f070/r1/down_5n",
+        "v2/franka_hand/tall_s035_h070_m0150_f070/r1/down_2n5",
+        "v2/franka_hand/tall_s035_h070_m0150_f070/r1/down_10n",
+        "v2/franka_hand/tall_s035_h070_m0150_f070/r1/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/conventional/tall_s035_h070_m0150_f070",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive/tall_s035_h070_m0150_f070",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_reduced_hold": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive_reduced_hold/tall_s035_h070_m0150_f070",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/adaptive_matched_fixed/tall_s035_h070_m0150_f070",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_decision_authority/D06C/D06C/franka_hand/memory_aware/tall_s035_h070_m0150_f070",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    }
+  ]
+}

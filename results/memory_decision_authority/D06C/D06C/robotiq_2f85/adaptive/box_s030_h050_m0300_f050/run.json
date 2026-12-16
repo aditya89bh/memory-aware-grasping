@@ -1,0 +1,34 @@
+{
+  "benchmark": "adaptive-grasping-benchmark/1",
+  "policy": "adaptive",
+  "comparator": "",
+  "description": {
+    "kind": "adaptive",
+    "config_schema": "adaptive-grasp-config/2",
+    "config_version": "1.1.0",
+    "config_status": "frozen",
+    "config_sha256": "de8ad97a876c6071640a15f57991b84201a16650536cec79894d588415afc77f",
+    "adapts_within_trial": true,
+    "uses_memory": false
+  },
+  "scenario_set": "v2",
+  "support": "anchored",
+  "retention_rule": "evaluator-retention/2",
+  "load_delay_s": 0.2,
+  "load_segment_s": 0.05,
+  "trials": 4,
+  "problems": [],
+  "relaunches": 0,
+  "memory": null,
+  "matched": null,
+  "task_inputs": {
+    "version": "1.0.0",
+    "sha256": "8629d5a831b2d61c3b29aad244f68bd5849fe0a9dd7424b0fcca0cede7f9598d"
+  },
+  "experiences": {
+    "database": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive/box_s030_h050_m0300_f050/evaluation.sqlite",
+    "statuses": {
+      "inserted": 4
+    }
+  }
+}

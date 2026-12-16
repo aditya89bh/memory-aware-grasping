@@ -1,0 +1,2089 @@
+{
+  "analysis": "memory-decision-authority-d06c/1",
+  "condition": "D06C",
+  "gripper": "robotiq_2f85",
+  "adaptive_configs": {
+    "adaptive": {
+      "path": "/home/user/maga-d06c/ros2_ws/src/grasping_control/config/adaptive_controllers_interval.yaml",
+      "sha256": "de8ad97a876c6071640a15f57991b84201a16650536cec79894d588415afc77f"
+    },
+    "adaptive_reduced_hold": {
+      "path": "/home/user/maga-d06c/ros2_ws/src/grasping_control/config/adaptive_controllers_reduced_hold.yaml",
+      "sha256": "db0778a7ec87adaee42e012d2bc0d27e0908172d0adabf3178bfac984e73d7c9"
+    },
+    "adaptive_matched_fixed": {
+      "path": "/home/user/maga-d06c/ros2_ws/src/grasping_control/config/adaptive_controllers_interval.yaml",
+      "sha256": "de8ad97a876c6071640a15f57991b84201a16650536cec79894d588415afc77f"
+    },
+    "memory_aware": {
+      "path": "/home/user/maga-d06c/ros2_ws/src/grasping_control/config/adaptive_controllers_interval.yaml",
+      "sha256": "de8ad97a876c6071640a15f57991b84201a16650536cec79894d588415afc77f"
+    }
+  },
+  "memory_config": "ros2_ws/src/grasping_control/config/memory_selection_v3.yaml",
+  "eligibility_policy": "ros2_ws/src/grasping_control/config/memory_eligibility_hold.yaml",
+  "hold_histories": [
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v1/robotiq_2f85/experience.sqlite",
+      "sha256": "6aa481131ed8defedbf3f8073c921a336a03a7c7895787662e833ad437ec6da2"
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v2/robotiq_2f85/experience.sqlite",
+      "sha256": "bd28a2209c320e31001538999adc24cc09887dee3ae41845a5c5c6e1772b9445"
+    }
+  ],
+  "experiment_manifest": {
+    "path": "results/memory_decision_authority/frozen_D06C/experiment_manifest.json",
+    "content_sha256": "89c1857d109a10ac1cb54bb70e69125b2bee7828dce3f7db14c492f0142513dc"
+  },
+  "matched_choice": {
+    "comparator": "adaptive-matched-fixed-comparator/1",
+    "evidence": "confirmed or simulation-supervised, qualified trials only (memory-eligibility/3+evidence-quality)",
+    "gripper": "robotiq_2f85",
+    "unit": "N*m",
+    "baseline": 2.5,
+    "effort": 2.5,
+    "history_sha256": "96e0fff4f5f4439d098fcdbfa667109d58fc22d021d76fa00e382acf7cdd5b30",
+    "off_grid_trials": 0,
+    "unqualified_trials": 235,
+    "candidates": [
+      {
+        "effort": 2.0,
+        "trials": 13,
+        "confirmed_successes": 0,
+        "supervised_successes": 13,
+        "share": 1.0
+      },
+      {
+        "effort": 2.25,
+        "trials": 13,
+        "confirmed_successes": 0,
+        "supervised_successes": 13,
+        "share": 1.0
+      },
+      {
+        "effort": 2.5,
+        "trials": 13,
+        "confirmed_successes": 0,
+        "supervised_successes": 13,
+        "share": 1.0
+      },
+      {
+        "effort": 2.75,
+        "trials": 13,
+        "confirmed_successes": 0,
+        "supervised_successes": 13,
+        "share": 1.0
+      },
+      {
+        "effort": 3.0,
+        "trials": 13,
+        "confirmed_successes": 0,
+        "supervised_successes": 13,
+        "share": 1.0
+      }
+    ],
+    "rule": "highest confirmed-success share over all history trials (unknown in the denominator); ties: closest to baseline, then lower",
+    "context": "none: one value per gripper"
+  },
+  "planned_pairs": 60,
+  "complete_pairs": 60,
+  "incomplete_pairs": {},
+  "arms": {
+    "conventional": {
+      "trials": 60,
+      "retained": 54,
+      "retention": 0.9,
+      "retention_wilson95": [
+        0.7985053527602123,
+        0.9533571655261158
+      ],
+      "physical_failures": 6,
+      "invalid_evaluations": 0,
+      "classifications": {
+        "excessive_displacement": 6,
+        "retained": 54
+      },
+      "applied_hold_effort": {
+        "n": 60,
+        "mean": 2.5,
+        "median": 2.5,
+        "min": 2.5,
+        "max": 2.5,
+        "distribution": {
+          "2.5": 60
+        }
+      },
+      "applied_hold_effort_retained": {
+        "n": 54,
+        "mean": 2.5,
+        "median": 2.5,
+        "min": 2.5,
+        "max": 2.5,
+        "distribution": {
+          "2.5": 54
+        }
+      },
+      "initial_effort": {
+        "n": 60,
+        "mean": 2.5,
+        "median": 2.5,
+        "min": 2.5,
+        "max": 2.5,
+        "distribution": {
+          "2.5": 60
+        }
+      },
+      "unnecessary_hold": {
+        "retained_trials_with_reference": 54,
+        "retained_trials_without_reference": 0,
+        "mean": 0.0,
+        "total": 0.0,
+        "trials_above_reference": 0
+      },
+      "adjustments": 0,
+      "adjustment_codes": {},
+      "refused_or_unanswered_adjustments": 0,
+      "recovery_required": 0,
+      "application_errors": 0,
+      "terminations": {
+        "-": 60
+      }
+    },
+    "adaptive": {
+      "trials": 60,
+      "retained": 53,
+      "retention": 0.8833333333333333,
+      "retention_wilson95": [
+        0.7782121197582914,
+        0.9423227935994396
+      ],
+      "physical_failures": 7,
+      "invalid_evaluations": 0,
+      "classifications": {
+        "excessive_displacement": 7,
+        "retained": 53
+      },
+      "applied_hold_effort": {
+        "n": 60,
+        "mean": 3.4833333333333334,
+        "median": 3.5,
+        "min": 2.5,
+        "max": 3.5,
+        "distribution": {
+          "2.5": 1,
+          "3.5": 59
+        }
+      },
+      "applied_hold_effort_retained": {
+        "n": 53,
+        "mean": 3.5,
+        "median": 3.5,
+        "min": 3.5,
+        "max": 3.5,
+        "distribution": {
+          "3.5": 53
+        }
+      },
+      "initial_effort": {
+        "n": 60,
+        "mean": 2.5,
+        "median": 2.5,
+        "min": 2.5,
+        "max": 2.5,
+        "distribution": {
+          "2.5": 60
+        }
+      },
+      "unnecessary_hold": {
+        "retained_trials_with_reference": 53,
+        "retained_trials_without_reference": 0,
+        "mean": 1.0,
+        "total": 53.0,
+        "trials_above_reference": 53
+      },
+      "adjustments": 59,
+      "adjustment_codes": {
+        "applied": 59
+      },
+      "refused_or_unanswered_adjustments": 0,
+      "recovery_required": 1,
+      "application_errors": 1,
+      "terminations": {
+        "potential_loss": 1,
+        "window_elapsed": 59
+      }
+    },
+    "adaptive_reduced_hold": {
+      "trials": 60,
+      "retained": 55,
+      "retention": 0.9166666666666666,
+      "retention_wilson95": [
+        0.8193105798166558,
+        0.9638795433982692
+      ],
+      "physical_failures": 5,
+      "invalid_evaluations": 0,
+      "classifications": {
+        "excessive_displacement": 5,
+        "retained": 55
+      },
+      "applied_hold_effort": {
+        "n": 60,
+        "mean": 2.5,
+        "median": 2.5,
+        "min": 2.5,
+        "max": 2.5,
+        "distribution": {
+          "2.5": 60
+        }
+      },
+      "applied_hold_effort_retained": {
+        "n": 55,
+        "mean": 2.5,
+        "median": 2.5,
+        "min": 2.5,
+        "max": 2.5,
+        "distribution": {
+          "2.5": 55
+        }
+      },
+      "initial_effort": {
+        "n": 60,
+        "mean": 2.5,
+        "median": 2.5,
+        "min": 2.5,
+        "max": 2.5,
+        "distribution": {
+          "2.5": 60
+        }
+      },
+      "unnecessary_hold": {
+        "retained_trials_with_reference": 55,
+        "retained_trials_without_reference": 0,
+        "mean": 0.0,
+        "total": 0.0,
+        "trials_above_reference": 0
+      },
+      "adjustments": 0,
+      "adjustment_codes": {},
+      "refused_or_unanswered_adjustments": 0,
+      "recovery_required": 1,
+      "application_errors": 1,
+      "terminations": {
+        "potential_loss": 1,
+        "window_elapsed": 59
+      }
+    },
+    "adaptive_matched_fixed": {
+      "trials": 60,
+      "retained": 53,
+      "retention": 0.8833333333333333,
+      "retention_wilson95": [
+        0.7782121197582914,
+        0.9423227935994396
+      ],
+      "physical_failures": 7,
+      "invalid_evaluations": 0,
+      "classifications": {
+        "excessive_displacement": 7,
+        "retained": 53
+      },
+      "applied_hold_effort": {
+        "n": 60,
+        "mean": 3.5,
+        "median": 3.5,
+        "min": 3.5,
+        "max": 3.5,
+        "distribution": {
+          "3.5": 60
+        }
+      },
+      "applied_hold_effort_retained": {
+        "n": 53,
+        "mean": 3.5,
+        "median": 3.5,
+        "min": 3.5,
+        "max": 3.5,
+        "distribution": {
+          "3.5": 53
+        }
+      },
+      "initial_effort": {
+        "n": 60,
+        "mean": 2.5,
+        "median": 2.5,
+        "min": 2.5,
+        "max": 2.5,
+        "distribution": {
+          "2.5": 60
+        }
+      },
+      "unnecessary_hold": {
+        "retained_trials_with_reference": 53,
+        "retained_trials_without_reference": 0,
+        "mean": 1.0,
+        "total": 53.0,
+        "trials_above_reference": 53
+      },
+      "adjustments": 60,
+      "adjustment_codes": {
+        "applied": 60
+      },
+      "refused_or_unanswered_adjustments": 0,
+      "recovery_required": 0,
+      "application_errors": 0,
+      "terminations": {
+        "window_elapsed": 60
+      }
+    },
+    "memory_aware": {
+      "trials": 60,
+      "retained": 53,
+      "retention": 0.8833333333333333,
+      "retention_wilson95": [
+        0.7782121197582914,
+        0.9423227935994396
+      ],
+      "physical_failures": 7,
+      "invalid_evaluations": 0,
+      "classifications": {
+        "excessive_displacement": 6,
+        "lost_during_load": 1,
+        "retained": 53
+      },
+      "applied_hold_effort": {
+        "n": 60,
+        "mean": 2.65,
+        "median": 2.5,
+        "min": 2.5,
+        "max": 3.5,
+        "distribution": {
+          "2.5": 51,
+          "3.5": 9
+        }
+      },
+      "applied_hold_effort_retained": {
+        "n": 53,
+        "mean": 2.6132075471698113,
+        "median": 2.5,
+        "min": 2.5,
+        "max": 3.5,
+        "distribution": {
+          "2.5": 47,
+          "3.5": 6
+        }
+      },
+      "initial_effort": {
+        "n": 60,
+        "mean": 2.5,
+        "median": 2.5,
+        "min": 2.5,
+        "max": 2.5,
+        "distribution": {
+          "2.5": 60
+        }
+      },
+      "unnecessary_hold": {
+        "retained_trials_with_reference": 53,
+        "retained_trials_without_reference": 0,
+        "mean": 0.11320754716981132,
+        "total": 6.0,
+        "trials_above_reference": 6
+      },
+      "adjustments": 10,
+      "adjustment_codes": {
+        "None": 1,
+        "applied": 9
+      },
+      "refused_or_unanswered_adjustments": 1,
+      "recovery_required": 2,
+      "application_errors": 2,
+      "terminations": {
+        "potential_loss": 2,
+        "window_elapsed": 58
+      }
+    }
+  },
+  "memory_acceptance": {
+    "trials": 60,
+    "hold_decision": {
+      "abstained": 10,
+      "recommended (changes baseline)": 50
+    },
+    "hold_abstention_reasons": {
+      "1 complete hold sweep(s) within the gates": 10
+    },
+    "initial_decision_source": {
+      "adaptive_frozen": 47,
+      "memory": 13
+    },
+    "initial_fallback_reasons": {
+      "insufficient evidence": 47
+    },
+    "executed_source": {
+      "initial_effort": {
+        "baseline": 60
+      },
+      "hold_effort": {
+        "baseline": 10,
+        "memory": 50
+      }
+    },
+    "recommendations_refused_by_controller": 0
+  },
+  "memory_vs_adaptive": {
+    "pairs": 60,
+    "decision_changes": 52,
+    "outcomes_where_changed": {
+      "retained_both": 47,
+      "memory_only": 0,
+      "reference_only": 0,
+      "neither": 5
+    },
+    "safety_regressions": {
+      "reference_retained_memory_not": []
+    },
+    "memory_retained_reference_not": [],
+    "sign_test_p": null,
+    "changed_trials": [
+      {
+        "trial_id": "v2-robotiq_2f85-box_s030_h050_m0080_f100-r1-down_5n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-box_s030_h050_m0080_f100-r1-down_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-box_s030_h050_m0080_f100-r1-down_10n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-box_s030_h050_m0080_f100-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-box_s030_h050_m0300_f050-r1-down_5n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-box_s030_h050_m0300_f050-r1-down_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-box_s030_h050_m0300_f050-r1-down_10n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-box_s030_h050_m0300_f050-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-box_s030_h050_m0300_f100-r1-down_5n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-box_s030_h050_m0300_f100-r1-down_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-box_s030_h050_m0300_f100-r1-down_10n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-box_s030_h050_m0300_f100-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-box_s050_h050_m0080_f050-r1-down_5n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-box_s050_h050_m0080_f050-r1-down_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-box_s050_h050_m0080_f050-r1-down_10n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-box_s050_h050_m0080_f050-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_5n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "excessive_displacement"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "excessive_displacement"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "excessive_displacement"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "excessive_displacement"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_10n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "lost_during_load"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "excessive_displacement"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r1-down_5n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r1-down_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r1-down_10n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r1-down_5n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r1-down_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r1-down_10n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r1-down_5n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r1-down_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r1-down_10n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r1-down_5n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r1-down_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r1-down_10n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r1-down_5n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r1-down_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r1-down_10n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cylinder_d30-r1-down_10n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cylinder_d70-r1-down_10n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r1-down_5n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r1-down_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r1-down_10n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "excessive_displacement"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "excessive_displacement"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_10n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "excessive_displacement"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "excessive_displacement"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r1-down_5n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r1-down_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r1-down_10n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      }
+    ]
+  },
+  "memory_vs_reduced_hold": {
+    "pairs": 60,
+    "decision_changes": 9,
+    "outcomes_where_changed": {
+      "retained_both": 6,
+      "memory_only": 0,
+      "reference_only": 0,
+      "neither": 3
+    },
+    "safety_regressions": {
+      "reference_retained_memory_not": [
+        "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_5n",
+        "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_2n5"
+      ]
+    },
+    "memory_retained_reference_not": [],
+    "sign_test_p": 0.5,
+    "changed_trials": [
+      {
+        "trial_id": "v2-robotiq_2f85-cylinder_d30-r1-down_5n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cylinder_d30-r1-down_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cylinder_d30-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cylinder_d70-r1-down_5n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cylinder_d70-r1-down_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cylinder_d70-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_5n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "excessive_displacement"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "excessive_displacement"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_10n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "excessive_displacement"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "excessive_displacement"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "excessive_displacement"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "excessive_displacement"
+        }
+      }
+    ]
+  },
+  "reduced_hold_vs_adaptive": {
+    "pairs": 60,
+    "decision_changes": 59,
+    "outcomes_where_changed": {
+      "retained_both": 53,
+      "memory_only": 2,
+      "reference_only": 0,
+      "neither": 4
+    },
+    "safety_regressions": {
+      "reference_retained_memory_not": []
+    },
+    "memory_retained_reference_not": [
+      "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_5n",
+      "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_2n5"
+    ],
+    "sign_test_p": 0.5,
+    "changed_trials": [
+      {
+        "trial_id": "v2-robotiq_2f85-box_s030_h050_m0080_f100-r1-down_5n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-box_s030_h050_m0080_f100-r1-down_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-box_s030_h050_m0080_f100-r1-down_10n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-box_s030_h050_m0080_f100-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-box_s030_h050_m0300_f050-r1-down_5n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-box_s030_h050_m0300_f050-r1-down_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-box_s030_h050_m0300_f050-r1-down_10n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-box_s030_h050_m0300_f050-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-box_s030_h050_m0300_f100-r1-down_5n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-box_s030_h050_m0300_f100-r1-down_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-box_s030_h050_m0300_f100-r1-down_10n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-box_s030_h050_m0300_f100-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-box_s050_h050_m0080_f050-r1-down_5n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-box_s050_h050_m0080_f050-r1-down_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-box_s050_h050_m0080_f050-r1-down_10n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-box_s050_h050_m0080_f050-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_5n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "excessive_displacement"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "excessive_displacement"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-down_10n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "excessive_displacement"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "excessive_displacement"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r1-down_5n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r1-down_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r1-down_10n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s040_h060_m0050_f050-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r1-down_5n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r1-down_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r1-down_10n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s040_h060_m0050_f100-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r1-down_5n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r1-down_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r1-down_10n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s040_h060_m0250_f050-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r1-down_5n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r1-down_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r1-down_10n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r1-down_5n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r1-down_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r1-down_10n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cyl_s060_h060_m0250_f100-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cylinder_d30-r1-down_5n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cylinder_d30-r1-down_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cylinder_d30-r1-down_10n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cylinder_d30-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cylinder_d70-r1-down_5n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cylinder_d70-r1-down_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cylinder_d70-r1-down_10n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-cylinder_d70-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r1-down_5n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r1-down_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r1-down_10n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_5n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "excessive_displacement"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "excessive_displacement"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-down_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "excessive_displacement"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "excessive_displacement"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "excessive_displacement"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "excessive_displacement"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r1-down_5n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r1-down_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r1-down_10n",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 2.5,
+          "final": 2.5,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 2.5,
+          "final": 3.5,
+          "classification": "retained"
+        }
+      }
+    ]
+  },
+  "post_hoc": {
+    "by_hold_decision": {
+      "changed the baseline": {
+        "trials": 50,
+        "memory_retained": 47,
+        "final_effort": {
+          "2.5": 50
+        },
+        "adaptive_retained": 47,
+        "adaptive_reduced_hold_retained": 49
+      },
+      "abstained": {
+        "trials": 10,
+        "memory_retained": 6,
+        "final_effort": {
+          "2.5": 1,
+          "3.5": 9
+        },
+        "adaptive_retained": 6,
+        "adaptive_reduced_hold_retained": 6
+      }
+    },
+    "identical_effort_discordance": {
+      "memory_aware vs adaptive": {
+        "same_efforts": 8,
+        "outcome_differs": 0
+      },
+      "memory_aware vs adaptive_reduced_hold": {
+        "same_efforts": 51,
+        "outcome_differs": 2
+      },
+      "adaptive vs adaptive_matched_fixed": {
+        "same_efforts": 59,
+        "outcome_differs": 0
+      }
+    }
+  }
+}

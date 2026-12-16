@@ -1,0 +1,83 @@
+{
+  "benchmark": "adaptive-grasping-benchmark/1",
+  "policy": "adaptive_matched_fixed",
+  "comparator": "adaptive-matched-fixed-comparator/1",
+  "description": {
+    "kind": "adaptive",
+    "config_schema": "adaptive-grasp-config/2",
+    "config_version": "1.1.0",
+    "config_status": "frozen",
+    "config_sha256": "de8ad97a876c6071640a15f57991b84201a16650536cec79894d588415afc77f",
+    "adapts_within_trial": true,
+    "uses_memory": false
+  },
+  "scenario_set": "v2",
+  "support": "anchored",
+  "retention_rule": "evaluator-retention/2",
+  "load_delay_s": 0.2,
+  "load_segment_s": 0.05,
+  "trials": 4,
+  "problems": [],
+  "relaunches": 0,
+  "memory": null,
+  "matched": {
+    "comparator": "adaptive-matched-fixed-comparator/1",
+    "evidence": "confirmed or simulation-supervised, qualified trials only (memory-eligibility/3+evidence-quality)",
+    "gripper": "robotiq_2f85",
+    "unit": "N*m",
+    "baseline": 2.5,
+    "effort": 2.5,
+    "history_sha256": "96e0fff4f5f4439d098fcdbfa667109d58fc22d021d76fa00e382acf7cdd5b30",
+    "off_grid_trials": 0,
+    "unqualified_trials": 235,
+    "candidates": [
+      {
+        "effort": 2.0,
+        "trials": 13,
+        "confirmed_successes": 0,
+        "supervised_successes": 13,
+        "share": 1.0
+      },
+      {
+        "effort": 2.25,
+        "trials": 13,
+        "confirmed_successes": 0,
+        "supervised_successes": 13,
+        "share": 1.0
+      },
+      {
+        "effort": 2.5,
+        "trials": 13,
+        "confirmed_successes": 0,
+        "supervised_successes": 13,
+        "share": 1.0
+      },
+      {
+        "effort": 2.75,
+        "trials": 13,
+        "confirmed_successes": 0,
+        "supervised_successes": 13,
+        "share": 1.0
+      },
+      {
+        "effort": 3.0,
+        "trials": 13,
+        "confirmed_successes": 0,
+        "supervised_successes": 13,
+        "share": 1.0
+      }
+    ],
+    "rule": "highest confirmed-success share over all history trials (unknown in the denominator); ties: closest to baseline, then lower",
+    "context": "none: one value per gripper"
+  },
+  "task_inputs": {
+    "version": "1.0.0",
+    "sha256": "8629d5a831b2d61c3b29aad244f68bd5849fe0a9dd7424b0fcca0cede7f9598d"
+  },
+  "experiences": {
+    "database": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive_matched_fixed/box_s030_h050_m0300_f100/evaluation.sqlite",
+    "statuses": {
+      "inserted": 4
+    }
+  }
+}

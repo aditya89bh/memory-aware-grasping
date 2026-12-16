@@ -1,0 +1,120 @@
+{
+  "benchmark": "adaptive-grasping-benchmark/1",
+  "policy": "memory_aware",
+  "comparator": "",
+  "description": {
+    "kind": "memory_aware",
+    "config_schema": "adaptive-grasp-config/2",
+    "config_version": "1.1.0",
+    "config_status": "frozen",
+    "config_sha256": "de8ad97a876c6071640a15f57991b84201a16650536cec79894d588415afc77f",
+    "adapts_within_trial": true,
+    "uses_memory": true
+  },
+  "scenario_set": "v2",
+  "support": "anchored",
+  "retention_rule": "evaluator-retention/2",
+  "load_delay_s": 0.2,
+  "load_segment_s": 0.05,
+  "trials": 4,
+  "problems": [],
+  "relaunches": 0,
+  "memory": {
+    "history_sha256": "bd0bae439196ff0b850ea936563746dd7019dc3a28eb5a40b8aef22b132abcf5",
+    "history_manifest": {
+      "schema": "experience-history-freeze/1",
+      "database": "experience.sqlite",
+      "collection": {
+        "approval": {
+          "reference": "assignment 05E-05F, tasks C06 and C08",
+          "scope": "development split only; no validation or reserved scenarios"
+        },
+        "configuration": "adaptive_controllers.yaml",
+        "configuration_sha256": "fb8678f0ab15beb6400334c7063a1e15862e1541b36378dba96caeebf8dee6f9",
+        "configuration_version": "1.0.0",
+        "expected_trials": 600,
+        "grippers": {
+          "franka_hand": {
+            "baseline": 20.0,
+            "initial_efforts": [
+              16.0,
+              18.0,
+              20.0,
+              22.0,
+              24.0
+            ],
+            "quantity": "actuator_tendon_force_limit",
+            "unit": "N"
+          },
+          "robotiq_2f85": {
+            "baseline": 2.5,
+            "initial_efforts": [
+              2.0,
+              2.25,
+              2.5,
+              2.75,
+              3.0
+            ],
+            "quantity": "driver_torque_limit",
+            "unit": "N*m"
+          }
+        },
+        "mode": "simulation-supervised",
+        "order_seed": 2026,
+        "repetitions": [
+          0
+        ],
+        "scenario_set": "experimental_scenarios_v2.yaml",
+        "schema": "experience-collection-config/1",
+        "sha256": "d7ffd5c5d9862182fa564ef7b6029efdfe6d4222bc241f92b141ea5deb97c131",
+        "split": "development",
+        "status": "approved",
+        "supervision": {
+          "criterion_version": "evaluator-retention/2",
+          "label_schema": "offline-supervisory-label/1",
+          "label_source": "offline-mujoco-evaluator",
+          "process": "offline-supervision/1"
+        },
+        "version": "1.0.0"
+      },
+      "software_revision": {
+        "commit": "61c0bb052af0b6c7c1ade6da0e2a79e5b1771ac1",
+        "tree_modified": false
+      },
+      "frozen_at": 1797319171.159836
+    },
+    "selection": {
+      "schema": "memory-selection-config/3",
+      "version": "3.0.0",
+      "status": "development",
+      "sha256": "3f156e6348125a4803a668a2314bd6b661206e8ee5d7094ae4a6d1ce199b01c4"
+    },
+    "eligibility_policy": {
+      "schema": "memory-eligibility-policy/2",
+      "version": "memory-eligibility/4+evidence-quality+hold",
+      "status": "development",
+      "sha256": "e063ccdb7cae684d811df8c67e7c39de34820c53542461248d48444ac6bda115",
+      "evidence_quality_rule": "evidence-quality/2",
+      "evidence_quality_sha256": "cae6dafcfdb1431eb001974039a0ce6c09598542314492c41735c6c8c12f98b5",
+      "hold_evidence_rule": "hold-evidence-quality/1",
+      "hold_evidence_sha256": "9bd175e06ae11554a995e5e0fee7651d4675f61f58be2c7d576060779320863a"
+    },
+    "decisions": "results/memory_decision_authority/D06C/D06C/franka_hand/memory_aware/box_s030_h050_m0080_f100/memory_decisions.jsonl",
+    "hold_histories_sha256": [
+      "bd0bae439196ff0b850ea936563746dd7019dc3a28eb5a40b8aef22b132abcf5",
+      "93ebf5ee4233416e3a756f604199282e345e085d344523ee784cd412da96b9a0",
+      "d98d7530d8ac6b85ec633c12bb8a7ca6c86b4ae9b2dc4c53a56fc84cc74dcd0c"
+    ]
+  },
+  "matched": null,
+  "task_inputs": {
+    "version": "1.0.0",
+    "sha256": "8629d5a831b2d61c3b29aad244f68bd5849fe0a9dd7424b0fcca0cede7f9598d"
+  },
+  "experiences": {
+    "database": "results/memory_decision_authority/D06C/D06C/franka_hand/memory_aware/box_s030_h050_m0080_f100/evaluation.sqlite",
+    "statuses": {
+      "inserted": 4
+    }
+  }
+}

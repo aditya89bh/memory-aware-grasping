@@ -1,0 +1,2095 @@
+{
+  "analysis": "memory-decision-authority-d06c/1",
+  "condition": "D06C",
+  "gripper": "franka_hand",
+  "adaptive_configs": {
+    "adaptive": {
+      "path": "/home/user/maga-d06c/ros2_ws/src/grasping_control/config/adaptive_controllers_interval.yaml",
+      "sha256": "de8ad97a876c6071640a15f57991b84201a16650536cec79894d588415afc77f"
+    },
+    "adaptive_reduced_hold": {
+      "path": "/home/user/maga-d06c/ros2_ws/src/grasping_control/config/adaptive_controllers_reduced_hold.yaml",
+      "sha256": "db0778a7ec87adaee42e012d2bc0d27e0908172d0adabf3178bfac984e73d7c9"
+    },
+    "adaptive_matched_fixed": {
+      "path": "/home/user/maga-d06c/ros2_ws/src/grasping_control/config/adaptive_controllers_interval.yaml",
+      "sha256": "de8ad97a876c6071640a15f57991b84201a16650536cec79894d588415afc77f"
+    },
+    "memory_aware": {
+      "path": "/home/user/maga-d06c/ros2_ws/src/grasping_control/config/adaptive_controllers_interval.yaml",
+      "sha256": "de8ad97a876c6071640a15f57991b84201a16650536cec79894d588415afc77f"
+    }
+  },
+  "memory_config": "ros2_ws/src/grasping_control/config/memory_selection_v3.yaml",
+  "eligibility_policy": "ros2_ws/src/grasping_control/config/memory_eligibility_hold.yaml",
+  "hold_histories": [
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v1/franka_hand/experience.sqlite",
+      "sha256": "93ebf5ee4233416e3a756f604199282e345e085d344523ee784cd412da96b9a0"
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v2/franka_hand/experience.sqlite",
+      "sha256": "d98d7530d8ac6b85ec633c12bb8a7ca6c86b4ae9b2dc4c53a56fc84cc74dcd0c"
+    }
+  ],
+  "experiment_manifest": {
+    "path": "results/memory_decision_authority/frozen_D06C/experiment_manifest.json",
+    "content_sha256": "89c1857d109a10ac1cb54bb70e69125b2bee7828dce3f7db14c492f0142513dc"
+  },
+  "matched_choice": {
+    "comparator": "adaptive-matched-fixed-comparator/1",
+    "evidence": "confirmed or simulation-supervised, qualified trials only (memory-eligibility/3+evidence-quality)",
+    "gripper": "franka_hand",
+    "unit": "N",
+    "baseline": 20.0,
+    "effort": 20.0,
+    "history_sha256": "bd0bae439196ff0b850ea936563746dd7019dc3a28eb5a40b8aef22b132abcf5",
+    "off_grid_trials": 0,
+    "unqualified_trials": 260,
+    "candidates": [
+      {
+        "effort": 16.0,
+        "trials": 7,
+        "confirmed_successes": 0,
+        "supervised_successes": 7,
+        "share": 1.0
+      },
+      {
+        "effort": 18.0,
+        "trials": 7,
+        "confirmed_successes": 0,
+        "supervised_successes": 7,
+        "share": 1.0
+      },
+      {
+        "effort": 20.0,
+        "trials": 7,
+        "confirmed_successes": 0,
+        "supervised_successes": 7,
+        "share": 1.0
+      },
+      {
+        "effort": 22.0,
+        "trials": 7,
+        "confirmed_successes": 0,
+        "supervised_successes": 7,
+        "share": 1.0
+      },
+      {
+        "effort": 24.0,
+        "trials": 7,
+        "confirmed_successes": 0,
+        "supervised_successes": 7,
+        "share": 1.0
+      }
+    ],
+    "rule": "highest confirmed-success share over all history trials (unknown in the denominator); ties: closest to baseline, then lower",
+    "context": "none: one value per gripper"
+  },
+  "planned_pairs": 60,
+  "complete_pairs": 60,
+  "incomplete_pairs": {},
+  "arms": {
+    "conventional": {
+      "trials": 60,
+      "retained": 56,
+      "retention": 0.9333333333333333,
+      "retention_wilson95": [
+        0.8407464268680283,
+        0.9737713012754938
+      ],
+      "physical_failures": 4,
+      "invalid_evaluations": 0,
+      "classifications": {
+        "lost_during_load": 4,
+        "retained": 56
+      },
+      "applied_hold_effort": {
+        "n": 60,
+        "mean": 20.0,
+        "median": 20.0,
+        "min": 20.0,
+        "max": 20.0,
+        "distribution": {
+          "20": 60
+        }
+      },
+      "applied_hold_effort_retained": {
+        "n": 56,
+        "mean": 20.0,
+        "median": 20.0,
+        "min": 20.0,
+        "max": 20.0,
+        "distribution": {
+          "20": 56
+        }
+      },
+      "initial_effort": {
+        "n": 60,
+        "mean": 20.0,
+        "median": 20.0,
+        "min": 20.0,
+        "max": 20.0,
+        "distribution": {
+          "20": 60
+        }
+      },
+      "unnecessary_hold": {
+        "retained_trials_with_reference": 56,
+        "retained_trials_without_reference": 0,
+        "mean": 0.0,
+        "total": 0.0,
+        "trials_above_reference": 0
+      },
+      "adjustments": 0,
+      "adjustment_codes": {},
+      "refused_or_unanswered_adjustments": 0,
+      "recovery_required": 0,
+      "application_errors": 4,
+      "terminations": {
+        "-": 60
+      }
+    },
+    "adaptive": {
+      "trials": 60,
+      "retained": 60,
+      "retention": 1.0,
+      "retention_wilson95": [
+        0.93982814785791,
+        0.9999999999999998
+      ],
+      "physical_failures": 0,
+      "invalid_evaluations": 0,
+      "classifications": {
+        "retained": 60
+      },
+      "applied_hold_effort": {
+        "n": 60,
+        "mean": 30.0,
+        "median": 30.0,
+        "min": 30.0,
+        "max": 30.0,
+        "distribution": {
+          "30": 60
+        }
+      },
+      "applied_hold_effort_retained": {
+        "n": 60,
+        "mean": 30.0,
+        "median": 30.0,
+        "min": 30.0,
+        "max": 30.0,
+        "distribution": {
+          "30": 60
+        }
+      },
+      "initial_effort": {
+        "n": 60,
+        "mean": 20.0,
+        "median": 20.0,
+        "min": 20.0,
+        "max": 20.0,
+        "distribution": {
+          "20": 60
+        }
+      },
+      "unnecessary_hold": {
+        "retained_trials_with_reference": 60,
+        "retained_trials_without_reference": 0,
+        "mean": 9.333333333333334,
+        "total": 560.0,
+        "trials_above_reference": 56
+      },
+      "adjustments": 60,
+      "adjustment_codes": {
+        "applied": 60
+      },
+      "refused_or_unanswered_adjustments": 0,
+      "recovery_required": 0,
+      "application_errors": 0,
+      "terminations": {
+        "window_elapsed": 60
+      }
+    },
+    "adaptive_reduced_hold": {
+      "trials": 60,
+      "retained": 56,
+      "retention": 0.9333333333333333,
+      "retention_wilson95": [
+        0.8407464268680283,
+        0.9737713012754938
+      ],
+      "physical_failures": 4,
+      "invalid_evaluations": 0,
+      "classifications": {
+        "lost_during_load": 4,
+        "retained": 56
+      },
+      "applied_hold_effort": {
+        "n": 60,
+        "mean": 20.0,
+        "median": 20.0,
+        "min": 20.0,
+        "max": 20.0,
+        "distribution": {
+          "20": 60
+        }
+      },
+      "applied_hold_effort_retained": {
+        "n": 56,
+        "mean": 20.0,
+        "median": 20.0,
+        "min": 20.0,
+        "max": 20.0,
+        "distribution": {
+          "20": 56
+        }
+      },
+      "initial_effort": {
+        "n": 60,
+        "mean": 20.0,
+        "median": 20.0,
+        "min": 20.0,
+        "max": 20.0,
+        "distribution": {
+          "20": 60
+        }
+      },
+      "unnecessary_hold": {
+        "retained_trials_with_reference": 56,
+        "retained_trials_without_reference": 0,
+        "mean": 0.0,
+        "total": 0.0,
+        "trials_above_reference": 0
+      },
+      "adjustments": 0,
+      "adjustment_codes": {},
+      "refused_or_unanswered_adjustments": 0,
+      "recovery_required": 4,
+      "application_errors": 4,
+      "terminations": {
+        "potential_loss": 4,
+        "window_elapsed": 56
+      }
+    },
+    "adaptive_matched_fixed": {
+      "trials": 60,
+      "retained": 59,
+      "retention": 0.9833333333333333,
+      "retention_wilson95": [
+        0.9114487027240993,
+        0.9970518402052136
+      ],
+      "physical_failures": 1,
+      "invalid_evaluations": 0,
+      "classifications": {
+        "excessive_displacement": 1,
+        "retained": 59
+      },
+      "applied_hold_effort": {
+        "n": 60,
+        "mean": 30.0,
+        "median": 30.0,
+        "min": 30.0,
+        "max": 30.0,
+        "distribution": {
+          "30": 60
+        }
+      },
+      "applied_hold_effort_retained": {
+        "n": 59,
+        "mean": 30.0,
+        "median": 30.0,
+        "min": 30.0,
+        "max": 30.0,
+        "distribution": {
+          "30": 59
+        }
+      },
+      "initial_effort": {
+        "n": 60,
+        "mean": 20.0,
+        "median": 20.0,
+        "min": 20.0,
+        "max": 20.0,
+        "distribution": {
+          "20": 60
+        }
+      },
+      "unnecessary_hold": {
+        "retained_trials_with_reference": 59,
+        "retained_trials_without_reference": 0,
+        "mean": 9.491525423728813,
+        "total": 560.0,
+        "trials_above_reference": 56
+      },
+      "adjustments": 60,
+      "adjustment_codes": {
+        "applied": 60
+      },
+      "refused_or_unanswered_adjustments": 0,
+      "recovery_required": 0,
+      "application_errors": 0,
+      "terminations": {
+        "window_elapsed": 60
+      }
+    },
+    "memory_aware": {
+      "trials": 60,
+      "retained": 60,
+      "retention": 1.0,
+      "retention_wilson95": [
+        0.93982814785791,
+        0.9999999999999998
+      ],
+      "physical_failures": 0,
+      "invalid_evaluations": 0,
+      "classifications": {
+        "retained": 60
+      },
+      "applied_hold_effort": {
+        "n": 60,
+        "mean": 23.5,
+        "median": 20.0,
+        "min": 20.0,
+        "max": 30.0,
+        "distribution": {
+          "20": 39,
+          "30": 21
+        }
+      },
+      "applied_hold_effort_retained": {
+        "n": 60,
+        "mean": 23.5,
+        "median": 20.0,
+        "min": 20.0,
+        "max": 30.0,
+        "distribution": {
+          "20": 39,
+          "30": 21
+        }
+      },
+      "initial_effort": {
+        "n": 60,
+        "mean": 20.0,
+        "median": 20.0,
+        "min": 20.0,
+        "max": 20.0,
+        "distribution": {
+          "20": 60
+        }
+      },
+      "unnecessary_hold": {
+        "retained_trials_with_reference": 60,
+        "retained_trials_without_reference": 0,
+        "mean": 2.8333333333333335,
+        "total": 170.0,
+        "trials_above_reference": 17
+      },
+      "adjustments": 21,
+      "adjustment_codes": {
+        "applied": 21
+      },
+      "refused_or_unanswered_adjustments": 0,
+      "recovery_required": 0,
+      "application_errors": 0,
+      "terminations": {
+        "window_elapsed": 60
+      }
+    }
+  },
+  "memory_acceptance": {
+    "trials": 60,
+    "hold_decision": {
+      "abstained": 6,
+      "recommended (= baseline)": 15,
+      "recommended (changes baseline)": 39
+    },
+    "hold_abstention_reasons": {
+      "1 complete hold sweep(s) within the gates": 6
+    },
+    "initial_decision_source": {
+      "adaptive_frozen": 53,
+      "memory": 7
+    },
+    "initial_fallback_reasons": {
+      "insufficient evidence": 53
+    },
+    "executed_source": {
+      "initial_effort": {
+        "baseline": 60
+      },
+      "hold_effort": {
+        "baseline": 21,
+        "memory": 39
+      }
+    },
+    "recommendations_refused_by_controller": 0
+  },
+  "memory_vs_adaptive": {
+    "pairs": 60,
+    "decision_changes": 39,
+    "outcomes_where_changed": {
+      "retained_both": 39,
+      "memory_only": 0,
+      "reference_only": 0,
+      "neither": 0
+    },
+    "safety_regressions": {
+      "reference_retained_memory_not": []
+    },
+    "memory_retained_reference_not": [],
+    "sign_test_p": null,
+    "changed_trials": [
+      {
+        "trial_id": "v2-franka_hand-box_s030_h050_m0080_f100-r1-down_5n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-box_s030_h050_m0080_f100-r1-down_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-box_s030_h050_m0080_f100-r1-down_10n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-box_s030_h050_m0080_f100-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-box_s030_h050_m0300_f050-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-box_s030_h050_m0300_f100-r1-down_5n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-box_s030_h050_m0300_f100-r1-down_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-box_s030_h050_m0300_f100-r1-down_10n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-box_s030_h050_m0300_f100-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s025_h060_m0050_f100-r1-down_5n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s025_h060_m0050_f100-r1-down_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s025_h060_m0050_f100-r1-down_10n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s025_h060_m0050_f100-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s040_h060_m0050_f100-r1-down_5n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s040_h060_m0050_f100-r1-down_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s040_h060_m0050_f100-r1-down_10n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s040_h060_m0050_f100-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s060_h060_m0050_f100-r1-down_5n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s060_h060_m0050_f100-r1-down_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s060_h060_m0050_f100-r1-down_10n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s060_h060_m0050_f100-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s060_h060_m0250_f100-r1-down_5n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s060_h060_m0250_f100-r1-down_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s060_h060_m0250_f100-r1-down_10n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s060_h060_m0250_f100-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cylinder_d30-r1-down_10n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cylinder_d70-r1-down_10n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-diag_s030_h050_m0100_f080-r1-down_5n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-diag_s030_h050_m0100_f080-r1-down_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-diag_s030_h050_m0100_f080-r1-down_10n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-diag_s030_h050_m0100_f080-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-sph_s040_h040_m0100_f080-r1-down_5n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-sph_s040_h040_m0100_f080-r1-down_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-sph_s040_h040_m0100_f080-r1-down_10n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-sph_s040_h040_m0100_f080-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-tall_s035_h070_m0150_f070-r1-down_5n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-tall_s035_h070_m0150_f070-r1-down_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-tall_s035_h070_m0150_f070-r1-down_10n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-tall_s035_h070_m0150_f070-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      }
+    ]
+  },
+  "memory_vs_reduced_hold": {
+    "pairs": 60,
+    "decision_changes": 21,
+    "outcomes_where_changed": {
+      "retained_both": 17,
+      "memory_only": 4,
+      "reference_only": 0,
+      "neither": 0
+    },
+    "safety_regressions": {
+      "reference_retained_memory_not": []
+    },
+    "memory_retained_reference_not": [
+      "v2-franka_hand-box_s030_h050_m0300_f050-r1-down_10n",
+      "v2-franka_hand-box_s050_h050_m0080_f050-r1-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-down_10n",
+      "v2-franka_hand-cyl_s040_h060_m0250_f050-r1-down_10n"
+    ],
+    "sign_test_p": 0.125,
+    "changed_trials": [
+      {
+        "trial_id": "v2-franka_hand-box_s030_h050_m0300_f050-r1-down_5n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-box_s030_h050_m0300_f050-r1-down_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-box_s030_h050_m0300_f050-r1-down_10n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "lost_during_load"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-box_s050_h050_m0080_f050-r1-down_5n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-box_s050_h050_m0080_f050-r1-down_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-box_s050_h050_m0080_f050-r1-down_10n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "lost_during_load"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-box_s050_h050_m0080_f050-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-down_5n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-down_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-down_10n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "lost_during_load"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s040_h060_m0250_f050-r1-down_5n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s040_h060_m0250_f050-r1-down_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s040_h060_m0250_f050-r1-down_10n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "lost_during_load"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s040_h060_m0250_f050-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cylinder_d30-r1-down_5n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cylinder_d30-r1-down_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cylinder_d30-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cylinder_d70-r1-down_5n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cylinder_d70-r1-down_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cylinder_d70-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        }
+      }
+    ]
+  },
+  "reduced_hold_vs_adaptive": {
+    "pairs": 60,
+    "decision_changes": 60,
+    "outcomes_where_changed": {
+      "retained_both": 56,
+      "memory_only": 0,
+      "reference_only": 4,
+      "neither": 0
+    },
+    "safety_regressions": {
+      "reference_retained_memory_not": [
+        "v2-franka_hand-box_s030_h050_m0300_f050-r1-down_10n",
+        "v2-franka_hand-box_s050_h050_m0080_f050-r1-down_10n",
+        "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-down_10n",
+        "v2-franka_hand-cyl_s040_h060_m0250_f050-r1-down_10n"
+      ]
+    },
+    "memory_retained_reference_not": [],
+    "sign_test_p": 0.125,
+    "changed_trials": [
+      {
+        "trial_id": "v2-franka_hand-box_s030_h050_m0080_f100-r1-down_5n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-box_s030_h050_m0080_f100-r1-down_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-box_s030_h050_m0080_f100-r1-down_10n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-box_s030_h050_m0080_f100-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-box_s030_h050_m0300_f050-r1-down_5n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-box_s030_h050_m0300_f050-r1-down_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-box_s030_h050_m0300_f050-r1-down_10n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "lost_during_load"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-box_s030_h050_m0300_f050-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-box_s030_h050_m0300_f100-r1-down_5n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-box_s030_h050_m0300_f100-r1-down_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-box_s030_h050_m0300_f100-r1-down_10n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-box_s030_h050_m0300_f100-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-box_s050_h050_m0080_f050-r1-down_5n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-box_s050_h050_m0080_f050-r1-down_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-box_s050_h050_m0080_f050-r1-down_10n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "lost_during_load"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-box_s050_h050_m0080_f050-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s025_h060_m0050_f100-r1-down_5n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s025_h060_m0050_f100-r1-down_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s025_h060_m0050_f100-r1-down_10n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s025_h060_m0050_f100-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-down_5n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-down_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-down_10n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "lost_during_load"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s040_h060_m0050_f050-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s040_h060_m0050_f100-r1-down_5n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s040_h060_m0050_f100-r1-down_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s040_h060_m0050_f100-r1-down_10n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s040_h060_m0050_f100-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s040_h060_m0250_f050-r1-down_5n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s040_h060_m0250_f050-r1-down_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s040_h060_m0250_f050-r1-down_10n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "lost_during_load"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s040_h060_m0250_f050-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s060_h060_m0050_f100-r1-down_5n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s060_h060_m0050_f100-r1-down_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s060_h060_m0050_f100-r1-down_10n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s060_h060_m0050_f100-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s060_h060_m0250_f100-r1-down_5n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s060_h060_m0250_f100-r1-down_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s060_h060_m0250_f100-r1-down_10n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cyl_s060_h060_m0250_f100-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cylinder_d30-r1-down_5n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cylinder_d30-r1-down_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cylinder_d30-r1-down_10n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cylinder_d30-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cylinder_d70-r1-down_5n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cylinder_d70-r1-down_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cylinder_d70-r1-down_10n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-cylinder_d70-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-diag_s030_h050_m0100_f080-r1-down_5n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-diag_s030_h050_m0100_f080-r1-down_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-diag_s030_h050_m0100_f080-r1-down_10n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-diag_s030_h050_m0100_f080-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-sph_s040_h040_m0100_f080-r1-down_5n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-sph_s040_h040_m0100_f080-r1-down_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-sph_s040_h040_m0100_f080-r1-down_10n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-sph_s040_h040_m0100_f080-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-tall_s035_h070_m0150_f070-r1-down_5n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-tall_s035_h070_m0150_f070-r1-down_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-tall_s035_h070_m0150_f070-r1-down_10n",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      },
+      {
+        "trial_id": "v2-franka_hand-tall_s035_h070_m0150_f070-r1-lateral_2n5",
+        "memory_aware": {
+          "initial": 20.0,
+          "final": 20.0,
+          "classification": "retained"
+        },
+        "reference": {
+          "initial": 20.0,
+          "final": 30.0,
+          "classification": "retained"
+        }
+      }
+    ]
+  },
+  "post_hoc": {
+    "by_hold_decision": {
+      "changed the baseline": {
+        "trials": 39,
+        "memory_retained": 39,
+        "final_effort": {
+          "20": 39
+        },
+        "adaptive_retained": 39,
+        "adaptive_reduced_hold_retained": 39
+      },
+      "kept the baseline": {
+        "trials": 15,
+        "memory_retained": 15,
+        "final_effort": {
+          "30": 15
+        },
+        "adaptive_retained": 15,
+        "adaptive_reduced_hold_retained": 11
+      },
+      "abstained": {
+        "trials": 6,
+        "memory_retained": 6,
+        "final_effort": {
+          "30": 6
+        },
+        "adaptive_retained": 6,
+        "adaptive_reduced_hold_retained": 6
+      }
+    },
+    "identical_effort_discordance": {
+      "memory_aware vs adaptive": {
+        "same_efforts": 21,
+        "outcome_differs": 0
+      },
+      "memory_aware vs adaptive_reduced_hold": {
+        "same_efforts": 39,
+        "outcome_differs": 0
+      },
+      "adaptive vs adaptive_matched_fixed": {
+        "same_efforts": 60,
+        "outcome_differs": 1
+      }
+    }
+  }
+}

@@ -54,6 +54,12 @@ Every count is reported with its denominator. Nothing here is a claim of
 improvement; D06C is a development evaluation on the contexts the
 histories were collected on.
 
+``post_hoc`` (added after the run, descriptive, not a declared metric):
+the outcomes split by memory's hold decision (lowered, kept at the
+baseline, abstained) against both references, and the noise floor: in
+pairs of fixed arms that executed the same initial and final effort, how
+often the outcome still differed.
+
     python benchmarks/memory_decision_authority/development_06c.py \
         results/memory_decision_authority/D06C/D06C/franka_hand \
         --output results/memory_decision_authority/D06C/franka_hand.json
@@ -250,6 +256,55 @@ def changes(memory: Trials, reference: Trials, pairs: Sequence[str]) -> dict[str
     }
 
 
+def _hold_status(trial: Mapping[str, Any]) -> str:
+    decision = development._policy(trial).get('memory_decision') or {}
+    if decision.get('fallback'):
+        decision = decision.get('decision') or {}
+    hold = decision.get('hold')
+    if not isinstance(hold, dict):
+        return 'no hold decision'
+    if hold.get('status') != 'recommended':
+        return 'abstained'
+    return 'changed the baseline' if hold.get('changes_baseline') else 'kept the baseline'
+
+
+def post_hoc(arms: Mapping[str, Trials], pairs: Sequence[str]) -> dict[str, Any]:
+    """Return the descriptive, after-the-run breakdowns (not declared metrics)."""
+    by_decision: dict[str, dict[str, Any]] = {}
+    for t in pairs:
+        status = _hold_status(arms['memory_aware'][t])
+        entry = by_decision.setdefault(
+            status,
+            {'trials': 0, 'memory_retained': 0, 'final_effort': Counter()}
+            | {f'{r}_retained': 0 for r in REFERENCES},
+        )
+        m = _row(arms['memory_aware'][t])
+        entry['trials'] += 1
+        entry['memory_retained'] += m['retained']
+        entry['final_effort'][f'{m["final"]:g}' if m['final'] is not None else '-'] += 1
+        for r in REFERENCES:
+            entry[f'{r}_retained'] += _row(arms[r][t])['retained']
+    for entry in by_decision.values():
+        entry['final_effort'] = dict(sorted(entry['final_effort'].items()))
+    noise: dict[str, dict[str, int]] = {}
+    for first, second in (
+        ('memory_aware', 'adaptive'),
+        ('memory_aware', 'adaptive_reduced_hold'),
+        ('adaptive', 'adaptive_matched_fixed'),
+    ):
+        same = discordant = 0
+        for t in pairs:
+            a, b = _row(arms[first][t]), _row(arms[second][t])
+            if development._differs(a['initial'], b['initial']) or development._differs(
+                a['final'], b['final']
+            ):
+                continue
+            same += 1
+            discordant += a['retained'] != b['retained']
+        noise[f'{first} vs {second}'] = {'same_efforts': same, 'outcome_differs': discordant}
+    return {'by_hold_decision': by_decision, 'identical_effort_discordance': noise}
+
+
 def analyse(directory: Path) -> dict[str, Any]:
     """Return the D06C analysis of one gripper."""
     experiment = json.loads((directory / 'experiment.json').read_text(encoding='utf-8'))
@@ -282,6 +337,7 @@ def analyse(directory: Path) -> dict[str, Any]:
         'reduced_hold_vs_adaptive': changes(
             arms['adaptive_reduced_hold'], arms['adaptive'], complete
         ),
+        'post_hoc': post_hoc(arms, complete),
     }
 
 
