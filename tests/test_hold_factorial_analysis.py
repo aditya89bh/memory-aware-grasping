@@ -104,3 +104,46 @@ def test_sweeps_combine_the_history_baseline_and_flag_truncation(tmp_path: Path)
     assert franka['cells']['A e20 h40']['truncated'] == 1
     assert franka['cells']['B e16 h40']['trials'] == 1
     assert franka['cells']['A e20 h20']['physical_failures'] == 1
+
+
+def test_a_recollection_replaces_trials_and_is_compared_per_cell(tmp_path: Path) -> None:
+    a, b = (f'v2-franka_hand-obj_{n}-r0-down_10n' for n in 'ab')
+    _write(
+        tmp_path / 'factorial' / 'franka_hand',
+        [
+            (f'{a}-e20-h20', 20.0, 20.0, 20.0, 'lost_during_load'),
+            (f'{a}-e20-h40', 20.0, 40.0, 30.0, 'retained'),  # cut short
+            (f'{b}-e20-h20', 20.0, 20.0, 20.0, 'retained'),
+            (f'{b}-e20-h40', 20.0, 40.0, 40.0, 'retained'),
+        ],
+    )
+    _write(
+        tmp_path / 'again' / 'franka_hand',
+        [
+            (f'{a}-e20-h40', 20.0, 40.0, 40.0, 'retained'),
+            (f'{b}-e20-h40', 20.0, 40.0, 40.0, 'lost_during_load'),
+        ],
+    )
+    _write(
+        tmp_path / 'history' / 'franka_hand',
+        [(f'{a}-e20', 20.0, 30.0, 30.0, 'retained'), (f'{b}-e20', 20.0, 30.0, 30.0, 'retained')],
+    )
+    report = factorial.analyse(tmp_path / 'factorial', tmp_path / 'history', tmp_path / 'again')
+    assert report['analysis'] == 'hold-factorial-analysis/2'
+    franka = report['grippers']['franka_hand']
+    assert franka['trials'] == 4  # replaced, not added
+    assert franka['cells']['A e20 h40']['truncated'] == 0
+    assert franka['stage_a_sweeps']['complete'] == 2
+    assert franka['stage_a_sweeps']['retention_patterns_low_base_high'] == {'RRx': 1, 'xRR': 1}
+    again = franka['recollection']
+    assert (again['trials'], again['replaced'], again['not_in_factorial']) == (2, 2, [])
+    cell = again['cells']['A e20 h40']
+    assert (cell['factorial']['truncated'], cell['recollection']['truncated']) == (1, 0)
+    assert cell['classification_changes'] == {'retained -> lost_during_load': 1}
+    assert cell['unchanged'] == 1
+    assert (
+        'recollection'
+        not in factorial.analyse(tmp_path / 'factorial', tmp_path / 'history')['grippers'][
+            'franka_hand'
+        ]
+    )

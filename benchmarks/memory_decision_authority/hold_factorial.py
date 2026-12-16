@@ -45,8 +45,19 @@ Reports, per gripper:
 Every count carries its denominator. Descriptive only: one trial per
 cell and context.
 
+With ``--recollection`` (analysis ``hold-factorial-analysis/2``) the
+re-collection's trials under controller 1.1.0
+(``results/experience_collection/sim_supervised_hold_v2``) replace the
+factorial's trials of the same id (the high-hold cells) before the
+analysis above, and ``recollection`` compares, per re-collected cell, the
+factorial's trials with their replacements (retention, truncation,
+refusals, and each trial's classification before and after).
+
     python benchmarks/memory_decision_authority/hold_factorial.py \
         --output results/memory_decision_authority/hold_factorial/analysis.json
+    python benchmarks/memory_decision_authority/hold_factorial.py \
+        --recollection results/experience_collection/sim_supervised_hold_v2 \
+        --output results/memory_decision_authority/hold_interval/analysis.json
 """
 
 from __future__ import annotations
@@ -64,6 +75,7 @@ from typing import Any
 HERE = Path(__file__).resolve().parent
 REPOSITORY = HERE.parents[1]
 ANALYSIS = 'hold-factorial-analysis/1'
+ANALYSIS_2 = 'hold-factorial-analysis/2'  # with a re-collection replacing trials
 FACTORIAL = REPOSITORY / 'results' / 'experience_collection' / 'sim_supervised_hold_v1'
 HISTORY = REPOSITORY / 'results' / 'experience_collection' / 'sim_supervised_v1'
 GRIPPERS = {
@@ -208,13 +220,63 @@ def analyse_gripper(
     }
 
 
-def analyse(factorial: Path = FACTORIAL, history: Path = HISTORY) -> dict[str, Any]:
-    """Return the factorial analysis of both grippers."""
-    report: dict[str, Any] = {'analysis': ANALYSIS, 'factorial': str(factorial), 'grippers': {}}
+def compare(
+    gripper: str,
+    before: Mapping[str, Mapping[str, Any]],
+    after: Mapping[str, Mapping[str, Any]],
+) -> dict[str, Any]:
+    """Compare re-collected trials with the factorial's trials of the same id, per cell."""
+    cells: dict[str, tuple[list[Mapping[str, Any]], list[Mapping[str, Any]]]] = defaultdict(
+        lambda: ([], [])
+    )
+    changes: dict[str, Counter[str]] = defaultdict(Counter)
+    for trial, row in after.items():
+        name = f'{stage(row, gripper)} e{row["initial"]:g} h{row["hold"]:g}'
+        cells[name][1].append(row)
+        if trial in before:
+            cells[name][0].append(before[trial])
+            changes[name][f'{before[trial]["classification"]} -> {row["classification"]}'] += 1
+    return {
+        name: {
+            'factorial': _cell(old),
+            'recollection': _cell(new),
+            'classification_changes': {
+                k: v for k, v in sorted(changes[name].items()) if len(set(k.split(' -> '))) > 1
+            },
+            'unchanged': sum(
+                v for k, v in changes[name].items() if len(set(k.split(' -> '))) == 1
+            ),
+        }
+        for name, (old, new) in sorted(cells.items())
+    }
+
+
+def analyse(
+    factorial: Path = FACTORIAL, history: Path = HISTORY, recollection: Path | None = None
+) -> dict[str, Any]:
+    """Return the factorial analysis of both grippers (with a re-collection, if given)."""
+    report: dict[str, Any] = {
+        'analysis': ANALYSIS if recollection is None else ANALYSIS_2,
+        'factorial': str(factorial),
+        'grippers': {},
+    }
+    if recollection is not None:
+        report['recollection'] = str(recollection)
     for gripper in GRIPPERS:
         rows = load(factorial / gripper)
-        if rows:
-            report['grippers'][gripper] = analyse_gripper(gripper, rows, load(history / gripper))
+        if not rows:
+            continue
+        again = {} if recollection is None else load(recollection / gripper)
+        combined = {**rows, **again}
+        entry = analyse_gripper(gripper, combined, load(history / gripper))
+        if recollection is not None:
+            entry['recollection'] = {
+                'trials': len(again),
+                'replaced': sum(t in rows for t in again),
+                'not_in_factorial': sorted(t for t in again if t not in rows),
+                'cells': compare(gripper, rows, again),
+            }
+        report['grippers'][gripper] = entry
     return report
 
 
@@ -223,9 +285,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     parser.add_argument('--factorial', type=Path, default=FACTORIAL)
     parser.add_argument('--history', type=Path, default=HISTORY)
+    parser.add_argument('--recollection', type=Path, default=None)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args(argv)
-    report = analyse(args.factorial, args.history)
+    report = analyse(args.factorial, args.history, args.recollection)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     for gripper, entry in report['grippers'].items():
@@ -240,6 +303,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(
                 f'  {name}: {cell["retained"]}/{cell["trials"]} retained, '
                 f'{cell["truncated"]} truncated, final {cell["final_effort"]}'
+            )
+        for name, pair in entry.get('recollection', {}).get('cells', {}).items():
+            old, new = pair['factorial'], pair['recollection']
+            print(
+                f'  re-collected {name}: retained {old["retained"]} -> {new["retained"]}, '
+                f'truncated {old["truncated"]} -> {new["truncated"]}, '
+                f'changes {pair["classification_changes"]}'
             )
     return 0
 
