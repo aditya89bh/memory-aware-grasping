@@ -24,9 +24,19 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from grasping_control.adapters.robotiq import RobotiqAdapter
-from grasping_control.adjustment import Code, EffortAdjustmentRequest, EffortAdjustmentResult
+from grasping_control.adjustment import (
+    Code,
+    EffortAdjustmentRequest,
+    EffortAdjustmentResult,
+    Phase,
+)
 from grasping_control.application.adaptive import AdaptiveController, AdaptiveTrial
-from grasping_control.application.adaptive_config import AdaptiveConfig, load_adaptive_config
+from grasping_control.application.adaptive_config import (
+    AdaptiveConfig,
+    INTERVAL_APPLIED,
+    INTERVAL_SENT,
+    load_adaptive_config,
+)
 from grasping_control.application.adaptive_state import AdaptiveState, Termination, Transition
 from grasping_control.application.grippers import create_adapter, create_session
 from grasping_control.application.policy import ADAPTIVE, GraspPolicy
@@ -82,6 +92,7 @@ class Rig:
     pause_at: float | None = None  # simulation time at which the simulation pauses
     pause_for: float = 0.0  # s of wall time the simulation stays paused
     paused: float = 0.0  # s of wall time spent paused so far (the controller's clock runs on)
+    on_tick: Callable[[], None] | None = None  # called after each sleep (a delayed gateway)
 
     def run(self, **context: object) -> AdaptiveTrial:
         return self.controller.run(TaskContext.from_mapping({'trial_id': 'trial-1', **context}))
@@ -141,6 +152,8 @@ def rig(
         else:
             gripper.advance(dt)
         session.poll()
+        if the.on_tick is not None:
+            the.on_tick()
 
     def seen(transition: Transition) -> None:
         transitions.append(transition)
@@ -422,6 +435,139 @@ def test_an_unanswered_adjustment_is_a_communication_failure() -> None:
     assert trial.final_state is S.RECOVERY_REQUIRED
     assert trial.final_effort is None  # the limit is unknown
     assert operations(trial) == ['open', 'grasp']  # no release
+
+
+@dataclass
+class DelayedGateway:
+    """
+    Applies an adjustment ``latency_s`` after receiving it, as the gateway does.
+
+    Like the gateway's limiter it times ``min_interval_s`` from when it applied
+    the previous adjustment and refuses a request that arrives sooner
+    (``too_soon``).
+    """
+
+    min_interval_s: float
+    latency_s: float
+    clock: Callable[[], float] = lambda: 0.0
+    last_applied: float | None = None
+    queue: list[
+        tuple[float, EffortAdjustmentRequest, Callable[[EffortAdjustmentResult], None]]
+    ] = field(default_factory=list)
+    requests: list[EffortAdjustmentRequest] = field(default_factory=list)
+    received: list[float] = field(default_factory=list)
+    applied_at: list[float] = field(default_factory=list)
+    codes: list[Code] = field(default_factory=list)
+
+    def adjust(
+        self,
+        request: EffortAdjustmentRequest,
+        done: Callable[[EffortAdjustmentResult], None],
+    ) -> None:
+        now = self.clock()
+        self.requests.append(request)
+        self.received.append(now)
+        if self.last_applied is not None and now - self.last_applied < self.min_interval_s:
+            self.codes.append(Code.TOO_SOON)
+            done(self._result(request, Code.TOO_SOON))
+            return
+        self.queue.append((now + self.latency_s, request, done))
+
+    def tick(self) -> None:
+        now = self.clock()
+        while self.queue and self.queue[0][0] <= now + 1e-12:
+            _, request, done = self.queue.pop(0)
+            self.last_applied = now
+            self.applied_at.append(now)
+            self.codes.append(Code.APPLIED)
+            done(self._result(request, Code.APPLIED))
+
+    @staticmethod
+    def _result(request: EffortAdjustmentRequest, code: Code) -> EffortAdjustmentResult:
+        applied = code is Code.APPLIED
+        return EffortAdjustmentResult(
+            request.adjustment_id,
+            code,
+            'effort limit set' if applied else code.value,
+            request.owner_goal_id,
+            Phase.ACTIVE,
+            request.expected_effort,
+            request.requested_effort if applied else request.expected_effort,
+        )
+
+
+def _delayed(
+    name: str, interval_from: str, latency_s: float = 0.05, **changes: object
+) -> tuple[Rig, DelayedGateway]:
+    base = ADAPTIVE_CONFIG.parameters(name, 'trajectory')
+    gateway = DelayedGateway(base.min_interval_s, latency_s)
+    transport: FakeEffortTransport = gateway  # type: ignore[assignment]
+    the = _adaptive(name, transport, interval_from=interval_from, **changes)
+    gateway.clock = lambda: the.observations.time + the.paused
+    the.on_tick = gateway.tick
+    return the, gateway
+
+
+@GRIPPERS
+def test_an_interval_timed_from_the_request_reaches_the_gateway_too_soon(name: str) -> None:
+    # The defect the holding-effort factorial found (1.0.0, "sent"): the
+    # second step is sent min_interval_s after the first was sent, but the
+    # gateway applied the first one latency_s later, so it refuses the second.
+    contact, _, step = HOLD[name]
+    the, gateway = _delayed(name, INTERVAL_SENT)
+    trial = the.run(object_category='medium')
+    assert gateway.codes == [Code.APPLIED, Code.TOO_SOON]
+    assert trial.final_effort == contact + step  # short of the hold effort
+    assert any(d.kind == 'adjustment_refused' for d in trial.decisions)
+    assert trial.termination is Termination.WINDOW_ELAPSED  # a refusal ends nothing
+
+
+@GRIPPERS
+@pytest.mark.parametrize('latency_s', [0.0, 0.03, 0.05, 0.09])
+def test_an_interval_timed_from_the_applied_answer_reaches_the_hold_effort(
+    name: str, latency_s: float
+) -> None:
+    contact, hold, step = HOLD[name]
+    the, gateway = _delayed(name, INTERVAL_APPLIED, latency_s)
+    trial = the.run(object_category='medium')
+    assert gateway.codes == [Code.APPLIED, Code.APPLIED]  # never too soon
+    assert [r.requested_effort for r in gateway.requests] == [contact + step, contact + 2 * step]
+    assert trial.final_effort == hold
+    parameters = the.controller.config.parameters(name, 'trajectory')
+    # The gateway's own interval: from applying the first to receiving the second.
+    assert gateway.received[1] - gateway.applied_at[0] >= parameters.min_interval_s - 1e-9
+    assert not any(d.kind == 'adjustment_refused' for d in trial.decisions)
+    assert trial.termination is Termination.WINDOW_ELAPSED
+
+
+@GRIPPERS
+@pytest.mark.parametrize('interval_from', [INTERVAL_SENT, INTERVAL_APPLIED])
+def test_the_interval_basis_changes_no_limit(name: str, interval_from: str) -> None:
+    # Step, budget and range hold under either basis; an immediate gateway
+    # (no latency) gives the same steps under both.
+    contact, hold, step = HOLD[name]
+    trial = _adaptive(name, interval_from=interval_from, max_adjustments=1).run(
+        object_category='medium'
+    )
+    assert trial.final_effort == contact + step
+    assert any(d.kind == 'budget_exhausted' for d in trial.decisions)
+    trial = _adaptive(name, interval_from=interval_from).run(object_category='medium')
+    assert [r.request.requested_effort for r in trial.adjustments] == [contact + step, hold]
+
+
+@GRIPPERS
+def test_a_single_step_hold_is_the_same_under_either_basis(name: str) -> None:
+    # 1.0.0's own hold (one step) never meets a second interval check.
+    contact, _, step = HOLD[name]
+    results = []
+    base = ADAPTIVE_CONFIG.parameters(name, 'trajectory')
+    for interval_from in (INTERVAL_SENT, INTERVAL_APPLIED):
+        the, gateway = _delayed(
+            name, interval_from, hold_effort=replace(base.hold_effort, value=contact + step)
+        )
+        trial = the.run(object_category='medium')
+        results.append((gateway.codes, trial.final_effort, trial.termination))
+    assert results[0] == results[1] == ([Code.APPLIED], contact + step, Termination.WINDOW_ELAPSED)
 
 
 def test_finger_motion_alone_changes_nothing() -> None:
