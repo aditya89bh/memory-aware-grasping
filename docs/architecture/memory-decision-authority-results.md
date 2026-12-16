@@ -638,3 +638,186 @@ done
 python benchmarks/memory_decision_authority/hold_factorial.py \
   --output results/memory_decision_authority/hold_factorial/analysis.json
 ```
+
+## 10. Follow-up: the interval fix and the high-hold re-collection
+
+The project owner approved step 1 and step 2 of section 9.4 on
+2026-12-16: fix the adjustment-interval mismatch as a new controller
+version, then re-run the cells that were cut short. Step 3 (deriving and
+enabling a hold bound) has not been started.
+
+### 10.1 The fix: adaptive controller 1.1.0
+
+- Adaptive configuration schema 2 (`adaptive-grasp-config/2`) adds one
+  required key per controller, `adjustment_interval_from`:
+  - `sent` times `min_interval_s` from when the controller sent the
+    previous adjustment. This is 1.0.0's behaviour and the only one
+    schema 1 allows.
+  - `applied` times it from when the controller saw the gateway's answer
+    that the previous adjustment was applied. That answer arrives only
+    after the gateway applied it, so the controller's interval is never
+    shorter than the gateway's.
+- `config/adaptive_controllers_interval.yaml` 1.1.0
+  (`de8ad97a…`) is the frozen 1.0.0 (`fb8678f0…`) with every value
+  unchanged except `adjustment_interval_from: applied`. Nothing was
+  tuned.
+- 1.0.0 stays the default. Every earlier result, manifest and history
+  still names and verifies against it.
+- Units, ranges, step, interval, budget, deadlines and recovery are
+  unchanged. The gateway still refuses anything outside its limits.
+- New tests (`test_adaptive_controller.py`) use a test gateway that
+  applies adjustments after a delay and enforces the gateway's interval
+  rule:
+  - under `sent` they reproduce the `too_soon` refusal;
+  - under `applied` the hold effort is reached at every delay tested
+    (0 to 0.09 s), and the gateway's own interval is respected;
+  - a single-step hold (1.0.0's own) behaves identically under both.
+
+  This closes the gap noted in section 9.3: the C06 tests applied
+  adjustments instantly.
+- `collect.py` now loads the adaptive configuration that the collection
+  configuration declares. Every earlier collection declares 1.0.0.
+
+### 10.2 What ran
+
+- `config/experience_collection_hold_interval.yaml` 1.0.0 (`83eb4031…`),
+  approved 2026-12-16.
+- **Every** high-hold cell of the factorial was re-run, whether or not a
+  trial in it had been cut short. Re-running only the truncated trials
+  would have chosen trials by their outcome.
+  - Franka: hold 40 N, Stage A at initial 20 N on all 60 contexts, Stage B
+    at initial 16 and 24 N on `down_10n`.
+  - Robotiq: hold 4.5 N·m, Stage A at initial 2.5 on all 60 contexts,
+    Stage B at initial 2.0 and 3.0 on `down_10n`.
+  - 90 trials per gripper, 180 in all.
+- The low-hold cells were not re-run. From every initial effort of the
+  grid they take at most one step, which 1.1.0 executes exactly as 1.0.0
+  did.
+- Development split, repetition 0. No validation or reserved scenario
+  was run.
+- Run at `23973d4` with a clean tree, in 32 launches.
+- Two Franka trials stored nothing. Both ended on invalid observations:
+  the fingers closed past their joint range, and release was refused for
+  want of a current aperture observation. The factorial's two unstored
+  trials ended the same way. The two trials here are:
+  - `cyl_s040_h060_m0050_f050` at `down_5n`;
+  - `cyl_s040_h060_m0050_f100` at `down_10n`.
+- Recorded into separate histories,
+  `results/experience_collection/sim_supervised_hold_v2/<gripper>/`, then
+  labelled offline (criterion v2) and frozen. Both verify:
+  - Franka `d98d7530d8ac6b85ec633c12bb8a7ca6c86b4ae9b2dc4c53a56fc84cc74dcd0c`
+    (88 experiences, 87 usable labels);
+  - Robotiq `bd28a2209c320e31001538999adc24cc09887dee3ae41845a5c5c6e1772b9445`
+    (90 experiences, 89 usable labels).
+- The 600-trial history and the factorial history were not written.
+
+### 10.3 Results
+
+Analysis `hold-factorial-analysis/2`
+(`results/memory_decision_authority/hold_interval/`). Re-collected
+trials replace the factorial trials with the same id; the low-hold cells
+and the history's baseline trials are used as before.
+
+Per re-collected cell, factorial (1.0.0) → re-collection (1.1.0):
+
+| Gripper | Cell | Retained | Short of target hold |
+|---|---|---:|---:|
+| Franka | A, initial 20, hold 40 | 56 → 57 of 60 | 23 → 2 |
+| Franka | B, initial 16, hold 40 | 14 → 14 of 15 | 14 → 0 |
+| Franka | B, initial 24, hold 40 | 13 → 15 of 15 | 6 → 0 |
+| Robotiq | A, initial 2.5, hold 4.5 | 52 → 52 of 60 | 29 → 5 |
+| Robotiq | B, initial 2.0, hold 4.5 | 13 → 13 of 15 | 15 → 2 |
+| Robotiq | B, initial 3.0, hold 4.5 | 13 → 13 of 15 | 8 → 0 |
+
+- **The fix works.** The re-collection had no `too_soon` refusal.
+  Trials short of their target fell from 95 to 9, and none of the 9 was
+  stopped by a refusal:
+  - the 2 Franka trials that stored nothing ended on invalid
+    observations before any adjustment;
+  - the 7 Robotiq trials ended on a potential loss before the last step
+    (in one, an adjustment was still unanswered when the trial ended),
+    all on the two objects Robotiq never retains
+    (`cyl_s025_h060_m0050_f100`, `sph_s040_h040_m0100_f080`). Ending the
+    trial on a potential loss is the intended behaviour.
+- **No physical outcome changed for the worse.** No trial retained in
+  the factorial was lost in the re-collection. The changes in retention
+  above come from evaluations that were invalid in one run and valid in
+  the other:
+  - Franka: 5 invalid → retained, 2 retained → invalid;
+  - Robotiq: changes only between failure kinds or invalid
+    (4 to `lost_during_grasp`, 1 to invalid).
+
+  The invalid/valid flips are also a reminder that one trial per cell
+  carries evaluation noise.
+
+**Hold sweeps (Stage A, 20 / 30 / 40 N and 2.5 / 3.5 / 4.5 N·m):**
+
+| Gripper | Complete sweeps (of 60) | Retention pattern |
+|---|---:|---|
+| Franka | 36 → **55** | All retained: 52. Lost only at the low hold: 3. |
+| Robotiq | 29 → **52** | All retained: 52 |
+
+- **Franka.** The three `xRR` contexts are low-friction objects at
+  `down_10n`:
+  - `box_s030_h050_m0300_f050`;
+  - `box_s050_h050_m0080_f050`;
+  - `cyl_s040_h060_m0250_f050`.
+
+  The fourth object from section 9.3, `cyl_s040_h060_m0050_f050` at
+  `down_10n`, is still incomplete because its 30 N history trial has an
+  invalid evaluation. No complete sweep retained at 40 N after losing at
+  30 N, so these data show no case where 40 N is needed over 30 N.
+- **Franka incomplete sweeps.** All 5 are on the two `cyl_s040_h060`
+  objects, and all have an invalid evaluation in them (in the history's
+  30 N trials or in the re-collection).
+- **Franka Stage B (`down_10n`).**
+  - At hold 20 N, 11 of 15 were retained at either initial effort.
+  - At hold 40 N, 14 of 15 were retained at initial 16 N (the exception
+    is `box_s030_h050_m0300_f050`, `excessive_displacement`), and 15 of
+    15 at initial 24 N.
+- **Robotiq.** The holding effort still never changes retention. All 8
+  incomplete sweeps are on its two failing objects.
+
+### 10.4 What this means
+
+- Under the declared rule (section 9.3), a holding-effort recommendation
+  needs complete sweeps for the contexts it relies on.
+  - Franka now has 55 of 60. The 5 gaps are on two objects, caused by
+    invalid evaluations, not by the controller.
+  - Robotiq has 52 of 60. The 8 gaps are on objects it never retains.
+- The evidence for **step 3** of section 9.4 is now in place. Step 3 would:
+  1. extend the evidence-quality index to the hold sweeps of the
+     combined history (600-trial, factorial and re-collection, with the
+     re-collection replacing the factorial's high-hold trials);
+  2. derive and freeze a selection configuration with the hold bound
+     enabled, running on controller 1.1.0;
+  3. repeat a D06B-style paired development check.
+
+  Step 3 has not been started. It needs approval because it enables a
+  new memory decision.
+- What to expect, from these data alone:
+  - On Franka, a hold recommendation could lower the hold from 30 N to
+    20 N in most contexts. It must keep 30 N in the low-friction,
+    `down_10n` contexts, which is where it would be tested. 40 N adds
+    nothing observed over 30 N.
+  - On Robotiq there is still no reason to expect a holding-effort
+    benefit.
+- The final comparative evaluation is still not recommended.
+
+### 10.5 Reproduction
+
+```bash
+# run (per gripper, own ROS_DOMAIN_ID), then label and freeze
+C=ros2_ws/src/grasping_control/config/experience_collection_hold_interval.yaml
+O=results/experience_collection/sim_supervised_hold_v2
+python benchmarks/experience_collection/collect.py run --gripper $g --output $O --config $C
+python benchmarks/experience_collection/collect.py label --config $C --directory $O/$g
+python benchmarks/experience_collection/collect.py freeze --database $O/$g/experience.sqlite --config $C
+```
+
+```bash
+# analysis (offline; reads the committed files)
+python benchmarks/memory_decision_authority/hold_factorial.py \
+  --recollection results/experience_collection/sim_supervised_hold_v2 \
+  --output results/memory_decision_authority/hold_interval/analysis.json
+```
