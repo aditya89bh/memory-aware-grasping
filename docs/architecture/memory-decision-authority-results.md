@@ -1035,3 +1035,271 @@ Limitations known before the run:
 - No result here may be used to change selection 3.0.0, the hold rule,
   policy 4 or the reduced-hold level (condition 8). A change would be a
   new version, declared before a new run.
+
+### 11.5 What ran
+
+- Frozen manifest
+  `results/memory_decision_authority/frozen_D06C/experiment_manifest.json`,
+  content digest `89c1857d…42513dc`, created at `d99abb0`. The approval
+  record is `approval_06B_D06C.yaml`.
+- Run from a clean worktree at `d4a5b89` on 2026-12-16, 13:16:27Z to
+  13:49:59Z. Both grippers ran in parallel on separate ROS domains (74
+  and 75), and both exited 0. The manifest was verified before the first
+  trial and after the last.
+- 60 of 60 planned pairs complete per gripper. Each pair has 5 arms:
+  `conventional`, `adaptive`, `adaptive_reduced_hold`,
+  `adaptive_matched_fixed` and `memory_aware`. That is 600 trials in all.
+- The matched-fixed comparator chose 20 N (Franka) and 2.5 N·m (Robotiq),
+  both equal to the baseline initial effort. With hold kept at 30 N or
+  3.5 N·m, it is the same configuration as `adaptive` and serves as a
+  repeat of it.
+- The analysis (`memory-decision-authority-d06c/1`) is in
+  `results/memory_decision_authority/D06C/analysis_<gripper>.json` and
+  `.md`.
+
+**A fault found by the pipeline check before the run.** In the first
+two-scenario pipeline check, every memory-hold trial failed to link to
+its decision ("took its parameters from another decision"). When only
+the holding effort came from memory, the advisor recorded the initial
+decision's source (`adaptive_frozen`), but the trial recorded `memory`.
+`d4a5b89` records the merged advice's source and keeps the initial one
+as `initial_decision_source`. A test reproduces the failure on the
+earlier code. The second pipeline check was clean for both grippers.
+The fix touches what is recorded, not what is decided. It was made
+before any D06C trial and changes no frozen value.
+
+**Teardown noise.** The logs hold "InvalidHandle" tracebacks from
+executor shutdown between launches: 7 for Franka and 3 for Robotiq
+(D06B had 4 and 5). They fall after each trial's result is written. No
+trial is missing or invalid.
+
+### 11.6 Results: Franka Hand
+
+| Arm | Retained | Wilson 95 % | Applied hold (mean) | Unnecessary hold (mean; trials above h*) | Recovery required |
+|---|---|---|---|---|---|
+| conventional | 56/60 | 0.84–0.97 | 20 N | 0; 0 | 0 |
+| adaptive | 60/60 | 0.94–1.00 | 30 N | 9.33 N; 56 | 0 |
+| adaptive_reduced_hold | 56/60 | 0.84–0.97 | 20 N | 0; 0 | 4 |
+| adaptive_matched_fixed | 59/60 | 0.91–1.00 | 30 N | 9.49 N; 56 | 0 |
+| memory_aware | 60/60 | 0.94–1.00 | 23.5 N | 2.83 N; 17 | 0 |
+
+Memory's decisions (acceptance):
+
+- **Holding effort**:
+  - 39 recommended 20 N, a change from the 30 N baseline;
+  - 15 recommended 30 N, equal to the baseline, because a consulted
+    sweep failed at 20 N;
+  - 6 abstained, all for `cylinder_d30` and `cylinder_d70`, with "1
+    complete hold sweep(s) within the gates; 2 required".
+- **Initial effort**:
+  - 7 memory recommendations, all equal to the 20 N baseline;
+  - 53 fell back for insufficient evidence.
+- The executed initial effort was the baseline in all 60 trials. The
+  executed hold was memory's in 39 and the baseline in 21. The controller
+  refused none.
+
+Decision changes attributable to memory:
+
+- **Against `adaptive`**:
+  - 39 changes, all of them the hold lowered from 30 to 20 N;
+  - all 39 were retained in both arms;
+  - 0 safety regressions, 0 recovery, no refused or unanswered
+    adjustments, no application errors.
+- **Against `adaptive_reduced_hold`**:
+  - 21 changes, all of them memory keeping 30 N where the reference ran
+    20 N;
+  - 17 were retained in both. In 4, memory retained and the reference
+    did not;
+  - 0 regressions.
+  - The 4 are the reduced hold's only losses: `lost_during_load` under
+    `down_10n` on the four friction-0.5 objects
+    (`box_s030_h050_m0300_f050`, `box_s050_h050_m0080_f050`,
+    `cyl_s040_h060_m0050_f050`, `cyl_s040_h060_m0250_f050`). Each needed
+    recovery.
+  - Sign test 4–0: p = 0.125. **This is not significant** at one
+    repetition.
+
+Post-hoc breakdown (descriptive, added after the run, declared as such in
+the analysis code):
+
+| Memory hold decision | Trials | Memory retained | adaptive retained | reduced hold retained |
+|---|---|---|---|---|
+| changed the baseline (20 N) | 39 | 39 | 39 | 39 |
+| kept the baseline (30 N) | 15 | 15 | 15 | 11 |
+| abstained (30 N) | 6 | 6 | 6 | 6 |
+
+- All four reduced-hold losses fall in the 15 trials where memory's
+  evidence vetoed 20 N.
+- The other 11 of those 15, and all 6 abstentions, held at 20 N in the
+  reduced-hold arm. In those 17 trials memory's 30 N was unnecessary
+  by h*.
+- Precision of the veto: 4 of 15. Recall: 4 of 4.
+
+Same efforts, different outcome (the noise floor at one repetition):
+
+- memory vs `adaptive`: 0 of 21 trials at identical efforts;
+- memory vs reduced hold: 0 of 39;
+- `adaptive` vs `adaptive_matched_fixed` (identical configurations): 1
+  of 60. `box_s030_h050_m0300_f050`, `down_10n` ended
+  `excessive_displacement` in the matched arm only.
+
+### 11.7 Results: Robotiq 2F-85
+
+| Arm | Retained | Wilson 95 % | Applied hold (mean) | Unnecessary hold (mean; trials above h*) | Recovery required |
+|---|---|---|---|---|---|
+| conventional | 54/60 | 0.80–0.95 | 2.5 N·m | 0; 0 | 0 |
+| adaptive | 53/60 | 0.78–0.94 | 3.48 N·m | 1.0 N·m; 53 | 1 |
+| adaptive_reduced_hold | 55/60 | 0.82–0.96 | 2.5 N·m | 0; 0 | 1 |
+| adaptive_matched_fixed | 53/60 | 0.78–0.94 | 3.5 N·m | 1.0 N·m; 53 | 0 |
+| memory_aware | 53/60 | 0.78–0.94 | 2.65 N·m | 0.11 N·m; 6 | 2 |
+
+Memory's decisions (acceptance):
+
+- **Holding effort**:
+  - 50 recommended 2.5 N·m, a change from the 3.5 N·m baseline;
+  - 10 abstained (`cylinder_d30`, `cylinder_d70`,
+    `sph_s040_h040_m0100_f080`), all with "1 complete hold sweep(s)
+    within the gates; 2 required".
+- **Initial effort**:
+  - 13 memory recommendations, all equal to the 2.5 N·m baseline;
+  - 47 fell back.
+- The executed initial effort was the baseline in all 60 trials. The
+  executed hold was memory's in 50 and the baseline in 10. The controller
+  refused none.
+
+Decision changes attributable to memory:
+
+- **Against `adaptive`**:
+  - 52 changes: the 50 lowered holds, and 2 trials on
+    `sph_s040_h040_m0100_f080` where the adjustment to 3.5 N·m happened
+    in one arm and not the other;
+  - outcomes: 47 retained in both, 5 lost in both;
+  - 0 regressions.
+- **Against `adaptive_reduced_hold`**:
+  - 9 changes, all abstentions running 3.5 N·m;
+  - outcomes: 6 retained in both, 3 lost in both.
+  - **2 safety regressions**: `cyl_s025_h060_m0050_f100` under `down_5n`
+    and `down_2n5` were retained by the reduced hold and not by memory.
+  - Both ran at **identical efforts** in the two arms (2.5/2.5 N·m).
+    They are run-to-run variability, not a consequence of a memory
+    decision. Memory vs reduced hold at identical efforts disagree in 2
+    of 51 trials.
+  - Even so, they count as regressions under the declared metric and
+    are reported as such. Sign test 0–2: p = 0.5.
+- **Safety detail**:
+  - memory's 2 recoveries are both on `sph_s040_h040_m0100_f080`, where
+    memory abstained, so the controller behaved as `adaptive`;
+  - one adjustment there (`down_2n5`) went unanswered (code `None`). The
+    trial ended `excessive_displacement` at 2.5 N·m, as it did in
+    `adaptive`, which raised the hold;
+  - memory had the only `lost_during_load` in this gripper
+    (`cyl_s025…`, `down_10n`, at 2.5 N·m). The other arms lost that
+    trial as `excessive_displacement`;
+  - no application errors beyond the recoveries counted above.
+
+Post-hoc breakdown (descriptive):
+
+| Memory hold decision | Trials | Memory retained | adaptive retained | reduced hold retained |
+|---|---|---|---|---|
+| changed the baseline (2.5 N·m) | 50 | 47 | 47 | 49 |
+| abstained (3.5 N·m, 1 at 2.5) | 10 | 6 | 6 | 6 |
+
+All Robotiq losses, in every adaptive arm, are on two objects:
+`cyl_s025_h060_m0050_f100` and `sph_s040_h040_m0100_f080`. Holding effort
+at either level does not change that.
+
+### 11.8 What this shows, and what it does not
+
+Positive, Franka, in-sample:
+
+- Memory kept `adaptive`'s 60/60 retention while lowering the mean hold
+  from 30 to 23.5 N (−22 %). Unnecessary hold fell from 9.33 to 2.83 N.
+- Where it kept 30 N, it covered every context in which the reduced hold
+  failed. On this sample, memory is better than simply lowering the
+  default: 60/60 against 56/60. The difference rests on 4 discordant
+  pairs (p = 0.125). It is consistent with the factorial (section 10),
+  where friction-0.5 `down_10n` was the only cell to need 30 N.
+
+Negative and limiting:
+
+1. **The result is in-sample.** The hold sweeps were collected on these
+   development contexts, so memory consulted sweeps of the same object
+   under the same load. D06C shows that the decision path works end to
+   end and is safe on familiar contexts. It does not show generalisation
+   to unseen objects.
+2. **The veto is over-cautious on Franka.** 11 of the 15 kept-30 N
+   trials and all 6 abstentions did not need 30 N: 17 trials of
+   unnecessary hold. The rule vetoes a level on one failure in any
+   consulted sweep, and sweeps pool loads, so a `down_10n` failure
+   vetoes 20 N for the same object's lighter loads.
+3. **Robotiq: no value beyond the reduced hold.** Memory lowered the
+   hold in 50 of 60 trials with no measurable retention change against
+   `adaptive` (53 vs 53). The plain reduced hold was as good or better
+   (55/60) and needs no history. Abstention worked as intended for
+   Robotiq (condition 7): 10 trials, all for thin evidence. It neither
+   helped nor hurt.
+4. **The initial-effort decision contributed nothing.** Memory's 20
+   initial-effort recommendations (7 Franka, 13 Robotiq) all equalled
+   the baseline, and the executed initial effort was the baseline in
+   every trial. All of memory's effect in D06C comes from the hold
+   decision.
+5. **Two declared Robotiq regressions** against the reduced hold. They
+   are at identical efforts and so are not caused by memory, but the
+   noise behind them (2 of 51 at identical efforts, 1 of 60 between
+   identical Franka arms) is the same size as the Franka benefit
+   (4 trials). One repetition cannot separate a 4-trial effect from
+   noise with confidence.
+6. Abstention coverage is narrow: on both grippers, all abstentions come
+   from objects with only one complete sweep.
+
+No D06C result has been used to change selection 3.0.0, the hold rule,
+policy 4 or the reduced-hold level (condition 8). Point 2 suggests a
+per-load veto, which would have to be a new rule version declared before
+a new run. It is not proposed for the final evaluation without review.
+
+### 11.9 Recommendation
+
+- Do not start the final comparative evaluation on the strength of
+  D06C.
+  - On Franka the hold decision looks useful, but the evidence is
+    in-sample and rests on 4 pairs.
+  - On Robotiq memory adds nothing over the reduced hold.
+- A held-out check would be needed first: contexts or objects whose hold
+  sweeps memory has not seen, with more than one repetition. That needs
+  approval.
+
+### 11.10 Reproduction
+
+```bash
+python benchmarks/memory_aware_experiment/manifest.py create --condition D06C --development-06c \
+  --output results/memory_decision_authority/frozen_D06C/experiment_manifest.json
+```
+
+```bash
+# per gripper g in franka_hand, robotiq_2f85, each with its own ROS_DOMAIN_ID
+C=ros2_ws/src/grasping_control/config
+H=results/experience_collection
+python benchmarks/memory_aware_experiment/experiment.py run --condition D06C --gripper $g \
+  --history $g=$H/sim_supervised_v1/$g/experience.sqlite \
+  --hold-history $g=$H/sim_supervised_hold_v1/$g/experience.sqlite \
+  --hold-history $g=$H/sim_supervised_hold_v2/$g/experience.sqlite \
+  --output results/memory_decision_authority/D06C \
+  --approval results/memory_decision_authority/approval_06B_D06C.yaml \
+  --eligibility-policy $C/memory_eligibility_hold.yaml \
+  --memory-config $C/memory_selection_v3.yaml \
+  --manifest results/memory_decision_authority/frozen_D06C/experiment_manifest.json
+```
+
+A new manifest has a new creation time and so a new digest. Verify the
+committed one with `manifest.py verify --manifest …` at `d4a5b89`. The
+history databases are committed compressed and must be decompressed
+first.
+
+```bash
+# analysis (offline; reads the committed files)
+for g in franka_hand robotiq_2f85; do
+  python benchmarks/memory_decision_authority/development_06c.py \
+    results/memory_decision_authority/D06C/D06C/$g \
+    --output results/memory_decision_authority/D06C/analysis_$g.json
+done
+```
