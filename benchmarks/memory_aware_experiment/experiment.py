@@ -36,7 +36,17 @@ Design (protocol sections 2 and 5):
   is never run. D06B (06B C07) = development split, repetition 1 (60 per
   gripper): the development experiment of the revised memory-aware
   controller, run with ``--memory-config`` (selection 2.0.0) and the
-  evidence-quality policy; not a comparative evaluation.
+  evidence-quality policy; not a comparative evaluation. D06C (06B
+  step 3) = development split, repetition 1: the paired development
+  evaluation of memory-decided holding effort, with **five** arms, every
+  adaptive one on controller 1.1.0 (``adaptive_controllers_interval.yaml``):
+  ``conventional``; ``adaptive``; ``adaptive_reduced_hold`` (the
+  conventional reduced-hold baseline: 1.1.0 with the hold lowered to the
+  initial effort, ``adaptive_controllers_reduced_hold.yaml``, declared
+  before any trial); ``adaptive_matched_fixed``; ``memory_aware``
+  (selection 3.0.0, policy memory-eligibility/4+evidence-quality+hold,
+  and the frozen holding-effort histories ``--hold-history``). Not a
+  comparative evaluation.
 - Launch groups: one gripper and object. In every group the four policies
   run, **each in its own launch**, on the same scenarios (object,
   placement, offset, load) in the same order, in the declared policy
@@ -99,11 +109,22 @@ REPOSITORY = HERE.parents[1]
 EXPERIMENT = 'memory-aware-paired-experiment/1'
 APPROVAL_SCHEMA = 'experiment-approval/1'
 POLICY_ORDER = ('conventional', 'adaptive', 'adaptive_matched_fixed', 'memory_aware')
+REDUCED_HOLD = 'adaptive_reduced_hold'
+D06C_ORDER = ('conventional', 'adaptive', REDUCED_HOLD, 'adaptive_matched_fixed', 'memory_aware')
 HISTORY_POLICIES = ('adaptive_matched_fixed', 'memory_aware')
 CONDITIONS: Mapping[str, tuple[str, tuple[int, ...] | None]] = {
     'E1': ('development', (1, 2)),
     'E2': ('validation', None),
     'D06B': ('development', (1,)),
+    'D06C': ('development', (1,)),
+}
+CONFIG_DIR = REPOSITORY / 'ros2_ws' / 'src' / 'grasping_control' / 'config'
+# D06C: every adaptive arm on controller 1.1.0; the reduced-hold arm on its declared variant.
+D06C_CONFIGS: Mapping[str, Path] = {
+    'adaptive': CONFIG_DIR / 'adaptive_controllers_interval.yaml',
+    REDUCED_HOLD: CONFIG_DIR / 'adaptive_controllers_reduced_hold.yaml',
+    'adaptive_matched_fixed': CONFIG_DIR / 'adaptive_controllers_interval.yaml',
+    'memory_aware': CONFIG_DIR / 'adaptive_controllers_interval.yaml',
 }
 GRIPPERS = ('franka_hand', 'robotiq_2f85')
 TASK_INPUTS = REPOSITORY / 'benchmarks' / 'experience_collection' / 'task_inputs_v1.yaml'
@@ -128,6 +149,23 @@ def _manifest() -> ModuleType:
     return _load('experiment_manifest', HERE / 'manifest.py')
 
 
+def arms(condition: str) -> tuple[str, ...]:
+    """Return the condition's arms in their declared order."""
+    return D06C_ORDER if condition == 'D06C' else POLICY_ORDER
+
+
+def arm_policy(arm: str) -> str:
+    """Return the benchmark policy an arm runs (the reduced-hold arm is adaptive)."""
+    return 'adaptive' if arm == REDUCED_HOLD else arm
+
+
+def arm_config(condition: str, arm: str, default: Path) -> Path:
+    """Return the adaptive configuration an arm runs under ``condition``."""
+    if condition == 'D06C':
+        return D06C_CONFIGS.get(arm, default)
+    return default
+
+
 @dataclass(frozen=True)
 class LaunchGroup:
     """One gripper and object: the scenarios every policy runs, in order."""
@@ -143,7 +181,7 @@ class LaunchGroup:
             'condition': self.condition,
             'gripper': self.gripper,
             'object': self.object_name,
-            'policies': list(POLICY_ORDER),
+            'policies': list(arms(self.condition)),
             'pairs': [s.scenario_id for s in self.scenarios],
         }
 
@@ -211,9 +249,10 @@ def run(
     frozen_inputs: Path | None = None,
     task_inputs: Path = TASK_INPUTS,
     memory_config: Path | None = None,
+    hold_histories: Sequence[Path] = (),
 ) -> dict[str, object]:
     """
-    Run every launch group: the four policies, each in its own launch.
+    Run every launch group: the condition's arms, each in its own launch.
 
     ``eligibility_policy`` (05F C12, C15) is the eligibility policy file of
     the arms that read the history (None: memory-eligibility/1): the
@@ -225,12 +264,15 @@ def run(
     the condition (version 2.0.0 for E2, which adds the validation
     objects); with a manifest it must be the frozen one. ``memory_config``
     (06B) is the memory-aware arm's selection configuration (None: 1.0.0);
-    with a manifest it must be a frozen one.
+    with a manifest it must be a frozen one. ``hold_histories`` (D06C only)
+    are the memory-aware arm's further frozen holding-effort histories.
     """
-    if condition == 'D06B' and (memory_config is None or eligibility_policy is None):
+    if condition in ('D06B', 'D06C') and (memory_config is None or eligibility_policy is None):
         raise SystemExit(
-            'D06B runs the revised arm: give --memory-config and --eligibility-policy'
+            f'{condition} runs the revised arm: give --memory-config and --eligibility-policy'
         )
+    if (condition == 'D06C') != bool(hold_histories):
+        raise SystemExit('D06C, and only D06C, reads hold histories (--hold-history)')
     bench = _benchmark()
     inputs = None
     if frozen_inputs is not None:
@@ -242,11 +284,19 @@ def run(
             task_inputs,
             condition,
             memory_config,
+            hold_histories,
+            sorted(
+                {arm_config(condition, a, bench.DEFAULT_ADAPTIVE_CONFIG) for a in arms(condition)}
+            ),
         )
     manifest = verify(history)
+    holds = {h: verify(h)['sha256'] for h in hold_histories}
+    if any(bench._history_gripper(h) != gripper for h in hold_histories):
+        raise SystemExit('a hold history serves only its own gripper')
     if bench._history_gripper(history) != gripper:
         raise SystemExit('a history serves only its own gripper: no cross-gripper transfer')
-    config = bench.DEFAULT_ADAPTIVE_CONFIG
+    default = bench.DEFAULT_ADAPTIVE_CONFIG
+    config = arm_config(condition, 'adaptive_matched_fixed', default)
     # Once, before any trial; under the supervised policy, successes are
     # counted as the memory-aware arm counts them (05F C15).
     supervised = eligibility_policy is not None
@@ -263,8 +313,15 @@ def run(
         'gripper': gripper,
         'pipeline_check': pipeline_check,
         'note': 'pipeline check: not evidence, not a comparison' if pipeline_check else '',
-        'policy_order': list(POLICY_ORDER),
+        'policy_order': list(arms(condition)),
+        'adaptive_configs': {
+            a: {'path': str(c), 'sha256': file_sha256(c)}
+            for a in arms(condition)
+            if a != 'conventional'
+            for c in (arm_config(condition, a, default),)
+        },
         'history': {'path': str(history), 'sha256': manifest['sha256']},
+        'hold_histories': [{'path': str(h), 'sha256': d} for h, d in holds.items()],
         'eligibility_policy': None if eligibility_policy is None else str(eligibility_policy),
         'memory_config': None if memory_config is None else str(memory_config),
         'task_inputs': {'path': str(task_inputs), 'sha256': file_sha256(task_inputs)},
@@ -276,28 +333,32 @@ def run(
     }
     for group in groups:
         entry: dict[str, object] = {**group.to_record(), 'runs': {}}
-        for policy in POLICY_ORDER:
-            directory = base / policy / group.object_name
+        for arm in arms(condition):
+            policy = arm_policy(arm)
+            directory = base / arm / group.object_name
             reads = policy in HISTORY_POLICIES
             summary = bench.run(
                 policy,
                 list(group.scenarios),
                 directory,
-                config,
+                arm_config(condition, arm, default),
                 log=log,
                 experience_db=directory / 'evaluation.sqlite',
                 history=history if reads else None,
                 inputs_path=task_inputs,
                 eligibility_policy=eligibility_policy if reads else None,
                 memory_config=memory_config if policy == 'memory_aware' else None,
+                hold_histories=hold_histories if policy == 'memory_aware' else (),
             )
             if policy == 'adaptive_matched_fixed' and summary['matched'] != choice:
                 raise SystemExit('the matched choice changed during the run')
             if file_sha256(history) != manifest['sha256']:
                 raise SystemExit(f'{history} changed during the run')
+            if any(file_sha256(h) != d for h, d in holds.items()):
+                raise SystemExit('a hold history changed during the run')
             runs = entry['runs']
             assert isinstance(runs, dict)
-            runs[policy] = {
+            runs[arm] = {
                 'directory': str(directory),
                 'trials': summary['trials'],
                 'problems': summary['problems'],
@@ -307,6 +368,8 @@ def run(
         assert isinstance(groups_record, list)
         groups_record.append(entry)
     verify(history)
+    for h in hold_histories:
+        verify(h)
     if frozen_inputs is not None:
         _manifest().check(
             frozen_inputs,
@@ -316,6 +379,8 @@ def run(
             task_inputs,
             condition,
             memory_config,
+            hold_histories,
+            sorted({arm_config(condition, a, default) for a in arms(condition)}),
         )
     (base / 'experiment.json').write_text(json.dumps(record, indent=2, default=str) + '\n')
     return record
@@ -337,6 +402,18 @@ def _histories(entries: Sequence[str]) -> dict[str, Path]:
     return histories
 
 
+def _hold_histories(entries: Sequence[str], gripper: str) -> list[Path]:
+    """Return the ``gripper=path`` hold histories of ``gripper``, in the given order."""
+    chosen = []
+    for entry in entries:
+        name, _, path = entry.partition('=')
+        if name not in GRIPPERS or not path:
+            raise SystemExit(f'--hold-history wants gripper=path, not {entry!r}')
+        if name == gripper:
+            chosen.append(Path(path))
+    return chosen
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Write the plan or run a condition."""
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
@@ -355,6 +432,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     running.add_argument('--manifest', type=Path, default=None)
     running.add_argument('--task-inputs', type=Path, default=TASK_INPUTS)
     running.add_argument('--memory-config', type=Path, default=None)
+    running.add_argument('--hold-history', action='append', default=[])
     args = parser.parse_args(argv)
     if args.command == 'plan':
         args.output.mkdir(parents=True, exist_ok=True)
@@ -363,7 +441,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         path = args.output / f'plan_{args.condition}.json'
         path.write_text(json.dumps({'experiment': EXPERIMENT, 'groups': entries}, indent=1) + '\n')
         pairs = sum(len(g.scenarios) for g in all_groups)
-        print(f'{len(entries)} launch groups, {pairs} pairs x {len(POLICY_ORDER)} policies')
+        print(f'{len(entries)} launch groups, {pairs} pairs x {len(arms(args.condition))} arms')
         return 0
     histories = _histories(args.history)
     if args.gripper not in histories:
@@ -390,6 +468,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         frozen_inputs=args.manifest,
         task_inputs=args.task_inputs,
         memory_config=args.memory_config,
+        hold_histories=_hold_histories(args.hold_history, args.gripper),
     )
     return 0
 

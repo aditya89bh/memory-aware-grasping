@@ -23,6 +23,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 import gzip
 import json
 from pathlib import Path
@@ -255,3 +256,139 @@ def test_a_06b_manifest_pins_the_revised_memory_inputs(
 def test_d06b_runs_only_the_revised_memory_arm(tmp_path: Path) -> None:
     with pytest.raises(SystemExit, match='give --memory-config and --eligibility-policy'):
         experiment.run('D06B', 'franka_hand', tmp_path / 'h.sqlite', tmp_path / 'out', [], False)
+
+
+def _hold_collection(repository: Path, collection: Path, repetition: int) -> None:
+    """Write a frozen synthetic hold history (with raw records) for each gripper."""
+    for gripper in manifest.GRIPPERS:
+        directory = repository / collection / gripper
+        directory.mkdir(parents=True, exist_ok=True)
+        for name in manifest.RAW_RECORDS:
+            (directory / name).write_text(f'{collection} {gripper} {name}\n')
+        database = directory / 'experience.sqlite'
+        with SqliteExperienceStore(database) as store:
+            recorder = ExperienceRecorder(store, SIMULATION)
+            record = adaptive_record(gripper, repetition=repetition)
+            assert recorder.record(record).status == 'inserted'
+        freeze.freeze(database, COLLECTION, REVISION, clock=lambda: 1.0e9)
+        with (
+            database.open('rb') as source,
+            gzip.GzipFile(directory / 'experience.sqlite.gz', 'wb', mtime=0) as target,
+        ):
+            shutil.copyfileobj(source, target)
+
+
+def test_a_06c_manifest_pins_the_hold_histories_and_both_adaptive_configs(
+    repository: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for path in manifest.DEVELOPMENT_06C.values():
+        (repository / path).write_text(f'{path.name}: 3\n')
+    for n, collection in enumerate(manifest.HOLD_COLLECTIONS, start=1):
+        _hold_collection(repository, collection, n)
+    _commit(repository, '06C inputs')
+    data = manifest.create(
+        repository, clock=lambda: 2.0e9, conditions=('D06C',), development_06c=True
+    )
+    roles = {e['role'] for e in data['files']}
+    assert set(manifest.DEVELOPMENT_06C) <= roles
+    assert {'hold_history:franka_hand', 'hold_raw:robotiq_2f85'} <= roles
+    assert len(data['hold_histories']['franka_hand']) == 2
+    output = repository / 'frozen_D06C' / 'experiment_manifest.json'
+    manifest.write(data, output)
+    assert manifest.problems(output, repository) == []
+    monkeypatch.setattr(manifest, 'REPOSITORY', repository)
+    franka = repository / manifest.COLLECTION / 'franka_hand' / 'experience.sqlite'
+    holds = [
+        repository / c / 'franka_hand' / 'experience.sqlite' for c in manifest.HOLD_COLLECTIONS
+    ]
+    configs = [
+        repository / manifest.DEVELOPMENT_06C[r]
+        for r in ('adaptive_config', 'adaptive_config_reduced_hold')
+    ]
+    args = (
+        output,
+        franka,
+        'franka_hand',
+        repository / manifest.DEVELOPMENT_06C['eligibility_policy'],
+        repository / manifest.CONFIGURATION['task_inputs'],
+        'D06C',
+        repository / manifest.DEVELOPMENT_06C['memory_selection_config'],
+    )
+    manifest.check(*args, holds, configs)
+    robotiq_hold = repository / manifest.HOLD_COLLECTIONS[0] / 'robotiq_2f85' / 'experience.sqlite'
+    with pytest.raises(SystemExit, match='not a frozen franka_hand hold history'):
+        manifest.check(*args, [robotiq_hold], configs)
+    other = repository / 'other_adaptive.yaml'
+    other.write_text('other\n')
+    with pytest.raises(SystemExit, match='not a frozen adaptive configuration'):
+        manifest.check(*args, holds, [other])
+    holds[0].chmod(0o644)
+    assert any('is writable' in p for p in manifest.problems(output, repository))
+
+
+def test_d06c_and_only_d06c_reads_hold_histories(tmp_path: Path) -> None:
+    history, out = tmp_path / 'h.sqlite', tmp_path / 'out'
+    selection, policy = tmp_path / 's.yaml', tmp_path / 'p.yaml'
+    with pytest.raises(SystemExit, match='give --memory-config and --eligibility-policy'):
+        experiment.run('D06C', 'franka_hand', history, out, [], False)
+    with pytest.raises(SystemExit, match='only D06C, reads hold histories'):
+        experiment.run(
+            'D06C',
+            'franka_hand',
+            history,
+            out,
+            [],
+            False,
+            eligibility_policy=policy,
+            memory_config=selection,
+        )
+    with pytest.raises(SystemExit, match='only D06C, reads hold histories'):
+        experiment.run(
+            'D06B',
+            'franka_hand',
+            history,
+            out,
+            [],
+            False,
+            eligibility_policy=policy,
+            memory_config=selection,
+            hold_histories=[tmp_path / 'x'],
+        )
+
+
+def test_d06c_declares_five_arms_on_controller_1_1_0() -> None:
+    assert experiment.arms('D06C') == (
+        'conventional',
+        'adaptive',
+        'adaptive_reduced_hold',
+        'adaptive_matched_fixed',
+        'memory_aware',
+    )
+    assert experiment.arms('D06B') == experiment.POLICY_ORDER
+    assert experiment.arm_policy('adaptive_reduced_hold') == 'adaptive'
+    default = Path('adaptive_controllers.yaml')
+    names = {a: experiment.arm_config('D06C', a, default).name for a in experiment.arms('D06C')}
+    assert names == {
+        'conventional': 'adaptive_controllers.yaml',  # unused: the conventional arm
+        'adaptive': 'adaptive_controllers_interval.yaml',
+        'adaptive_reduced_hold': 'adaptive_controllers_reduced_hold.yaml',
+        'adaptive_matched_fixed': 'adaptive_controllers_interval.yaml',
+        'memory_aware': 'adaptive_controllers_interval.yaml',
+    }
+    assert experiment.arm_config('D06B', 'adaptive', default) == default
+
+
+def test_the_reduced_hold_configuration_changes_only_the_hold() -> None:
+    from grasping_control.application.adaptive_config import load_adaptive_config
+    from test_adaptive_controller import CATALOG, CONFIG
+
+    interval = load_adaptive_config(CATALOG, Path(CONFIG) / 'adaptive_controllers_interval.yaml')
+    reduced = load_adaptive_config(
+        CATALOG, Path(CONFIG) / 'adaptive_controllers_reduced_hold.yaml'
+    )
+    assert reduced.version == '1.1.0-reduced-hold' and reduced.status == 'frozen'
+    for gripper, hold in (('franka_hand', 20.0), ('robotiq_2f85', 2.5)):
+        before = interval.parameters(gripper, 'trajectory')
+        after = reduced.parameters(gripper, 'trajectory')
+        assert after.hold_effort.value == hold == after.contact_effort.value
+        assert replace(after, hold_effort=before.hold_effort) == before

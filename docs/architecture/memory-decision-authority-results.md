@@ -821,3 +821,217 @@ python benchmarks/memory_decision_authority/hold_factorial.py \
   --recollection results/experience_collection/sim_supervised_hold_v2 \
   --output results/memory_decision_authority/hold_interval/analysis.json
 ```
+
+## 11. Step 3: memory-decided holding effort (D06C)
+
+The project owner approved step 3 on 2026-12-16 with nine conditions:
+
+1. extend evidence-quality validation to the combined histories;
+2. freeze a versioned selection configuration with holding-effort
+   recommendations enabled;
+3. run every adaptive arm, with and without memory, on controller 1.1.0;
+4. paired development evaluation only;
+5. measure retention, applied holding effort, unnecessary holding
+   effort, acceptance, decision changes and safety regressions;
+6. include a conventional reduced-hold baseline;
+7. let memory abstain, particularly for Robotiq;
+8. do not tune against evaluation outcomes;
+9. report negative results as rigorously as positive ones.
+
+Sections 11.1 to 11.4 were written and committed **before any D06C
+trial ran**. They declare the design, the metrics and the expected
+limitations.
+
+### 11.1 Evidence validation over the combined histories (condition 1)
+
+- **Hold evidence index** `hold-evidence-quality/1`
+  (`config/memory_hold_evidence_sim_supervised_v1.json`, `9bd175e0…`),
+  generated offline by `benchmarks/memory_decision_authority/hold_evidence.py`.
+  - A hold sweep is one development context at one initial effort,
+    executed at the three declared holds:
+    - Franka: 20 / 30 / 40 N;
+    - Robotiq: 2.5 / 3.5 / 4.5 N·m.
+  - Where each level comes from:
+    - the baseline level from the 600-trial history;
+    - the low level from the factorial;
+    - the high level from the 1.1.0 re-collection.
+    The superseded factorial high-level trials are not evidence.
+  - Each level is `success` or `failure` only if a valid criterion v2
+    label exists **and** the trial reached its target hold. Otherwise it
+    is `not_at_target`, `invalid_evaluation`, `not_stored` or
+    `not_attempted`.
+  - A sweep is complete only if every level is valid.
+  - The index names each frozen history by SHA-256. The decision refuses
+    any history it does not name.
+  - Result: Franka 76 of 90 sweeps complete, Robotiq 73 of 90.
+- **Evidence-quality rule 2** `evidence-quality/2`
+  (`config/memory_evidence_quality_sim_supervised_v2.json`, `cae6dafc…`)
+  applies to the initial-effort decision over the 600-trial history.
+  - It is rule 1 plus `not_at_target`.
+  - Complete five-effort sweeps: Franka 7 of 60, Robotiq 13 of 60. Under
+    rule 1 there were 60 of 60 for both.
+  - Rule 1's index is unchanged and regenerates byte-identical.
+- **Finding (negative, about the earlier evidence).** In the 600-trial
+  history, the low initial efforts mostly never reached the baseline
+  hold. These need two steps to reach 30 N or 3.5 N·m, and controller
+  1.0.0 mostly refused the second step as `too_soon` (section 10.1).
+  Trials short of the target hold:
+
+  | Gripper | Initial effort | Short of target |
+  |---|---|---|
+  | Franka | 16 N | 34/60 |
+  | Franka | 18 N | 35/60 |
+  | Robotiq | 2.0 N·m | 35/60 |
+  | Robotiq | 2.25 N·m | 35/60 |
+
+  - Every earlier analysis that compared initial efforts on this history
+    (the matched comparator, the medoid, E1, E2, D06B) compared tuples
+    whose low-effort members were partly run at a **lower hold than
+    declared**.
+  - D06B's memory arm almost always chose 20 N, so it was barely
+    affected.
+  - The frozen histories and the E1, E2 and D06B results are not changed.
+    This caveat applies to them.
+
+### 11.2 The memory configuration (conditions 2 and 7)
+
+- **Selection 3.0.0** (`config/memory_selection_v3.yaml`,
+  `memory-selection-config/3`, `3f156e63…`, status `development`).
+  - Everything of 2.0.0 is unchanged: similarity, k, gates, medoid,
+    conflict radius and the initial-effort bound.
+  - The holding-effort bound is **enabled**: Franka [20, 40] N, Robotiq
+    [2.5, 4.5] N·m. These are the declared levels of the factorial, every
+    one executed and labelled.
+  - It adds a `hold_rule`: `lowest_sufficient_hold`, similarity ≥ 0.75,
+    coverage ≥ 0.70, `sweeps: 3`, `min_sweeps: 2`. The gates are those of
+    the initial effort. `sweeps` and `min_sweeps` were declared, not
+    tuned: three mirrors the existing minimum support, with a tolerance
+    of one.
+- **The holding-effort decision** `memory-hold/1`
+  (`grasping_control/memory/hold.py`):
+  1. Pool the as-of histories of the 600-trial, factorial and
+     re-collection databases.
+  2. Rank them as retrieval does, with no top-k cut.
+  3. Keep qualified hold evidence within the gates.
+  4. Keep the sweeps whose every level is within the gates, nearest
+     first. Consult the nearest three.
+  5. Recommend the **lowest level at which every consulted sweep retained
+     the object**. A failure at a level in any consulted sweep vetoes
+     that level.
+  6. **Abstain**, keeping the baseline hold and recording why, when:
+     - fewer than two complete sweeps qualify;
+     - no level survives;
+     - the level is outside the bound;
+     - a history is not named by the index;
+     - the histories cannot be read.
+- **Merging the two decisions** (`memory/advisor.py`).
+  - The initial effort comes from the existing medoid decision over the
+    600-trial history under `evidence-quality/2`. Given section 11.1,
+    abstention is expected in most contexts.
+  - The holding effort comes from the hold decision.
+  - The advice is `memory` if either effort differs from the baseline.
+  - The decision record carries:
+    - the hold decision (consulted sweeps, per-level verdicts,
+      abstention reason);
+    - the merged parameters;
+    - each effort's source.
+- **Assumption (documented departure).** The holding effort is treated
+  as **separable** from the initial effort:
+  - a sweep at one initial effort is evidence for a trial at another;
+  - the hold is combined with an initially chosen effort, so the merged
+    tuple need not have been executed as such.
+
+  This departs from the observed-tuple principle of the initial-effort
+  decision (C15). It rests on Stage B of the factorial (section 9.3),
+  where the hold outcome did not depend on the initial effort.
+- **Policy** `memory-eligibility/4+evidence-quality+hold`
+  (`config/memory_eligibility_hold.yaml`, status `development`). It pins:
+  - selection 3.0.0;
+  - the `evidence-quality/2` index;
+  - the hold index.
+
+  Every earlier policy and selection file is unchanged.
+- **Decision-only dry run.** Before freezing, the hold decision was run
+  over every distinct context recorded in the 600-trial history. This
+  checks the code path on real data and needs no trial outcome.
+  - Franka: 195 decisions of 20 N, 70 of 30 N, 30 abstentions (one
+    complete sweep).
+  - Robotiq: 250 decisions of 2.5 N·m, 50 abstentions.
+  - Nothing was changed after it.
+
+### 11.3 D06C design (conditions 3, 4 and 6)
+
+- Development split, repetition 1. This is the 120 scenarios of D06B: 60
+  per gripper, paired. No validation or reserved scenario is run.
+- Five arms, each in its own launch, in this order:
+
+  | Arm | Controller configuration | Reads |
+  |---|---|---|
+  | `conventional` | frozen profiles (unchanged) | nothing |
+  | `adaptive` | 1.1.0 | nothing |
+  | `adaptive_reduced_hold` | 1.1.0-reduced-hold | nothing |
+  | `adaptive_matched_fixed` | 1.1.0, initial effort chosen once from the history under policy 4 | 600-trial history |
+  | `memory_aware` | 1.1.0 + selection 3.0.0 + policy 4 | 600-trial, factorial and re-collection histories |
+
+- `adaptive_reduced_hold` (`config/adaptive_controllers_reduced_hold.yaml`)
+  is 1.1.0 with the hold lowered to the initial effort for every task:
+  20 N and 2.5 N·m. This is the lowest level of the hold bound. It
+  answers condition 6: does memory add anything beyond lowering the
+  default hold? The level was declared here, before any trial.
+- The frozen inputs come from a new experiment manifest
+  (`manifest.py create --development-06c`). It pins:
+  - the histories, including both hold histories;
+  - both adaptive configurations, the selection, the policy and both
+    indexes;
+  - the scenarios, task inputs and code trees.
+
+  The run is refused on any difference, before the first trial and after
+  the last.
+
+### 11.4 Metrics, declared before the run (condition 5)
+
+Computed by `benchmarks/memory_decision_authority/development_06c.py` over
+the complete pairs:
+
+- **Retention** per arm, with Wilson 95 % intervals. Physical failures
+  and invalid evaluations are counted apart.
+- **Applied holding effort**: the final effort limit of each trial. Mean
+  over all trials and over retained trials.
+- **Unnecessary holding effort**:
+  - h* is the lowest final effort of the two fixed-hold references
+    (`adaptive` at 30 N or 3.5 N·m, `adaptive_reduced_hold` at 20 N or
+    2.5 N·m) that retained that scenario in D06C;
+  - for each retained trial, the excess is max(0, final − h*);
+  - scenarios that neither reference retained have no h* and are
+    counted apart.
+- **Acceptance**:
+  - per effort, recommended (changes the baseline, or equals it) against
+    abstained, with the reasons;
+  - the executed source of each effort;
+  - recommendations the controller refused.
+- **Decision changes attributable to memory**, paired against `adaptive`
+  (the same controller and configuration without memory) and against
+  `adaptive_reduced_hold`:
+  - the trials where memory's executed initial or final effort differs;
+  - their outcome table: retained in both, memory only, reference only,
+    neither.
+- **Safety regressions**:
+  - pairs that a reference retained and memory did not, listed by
+    trial;
+  - recovery required;
+  - adjustment refusals and unanswered adjustments (every code other
+    than `applied`);
+  - application errors.
+
+Limitations known before the run:
+
+- D06C is **in-sample**. The hold sweeps were collected on these same
+  development contexts (repetition 0), so a recommendation can rest on
+  the very context it is tested on. D06C can show that the pipeline
+  works and whether it is safe on familiar contexts. It cannot show
+  generalisation.
+- h* cannot see a sufficient effort below the reduced hold.
+- One repetition per scenario: a single loss is one trial.
+- No result here may be used to change selection 3.0.0, the hold rule,
+  policy 4 or the reduced-hold level (condition 8). A change would be a
+  new version, declared before a new run.

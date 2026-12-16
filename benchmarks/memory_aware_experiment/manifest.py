@@ -83,6 +83,20 @@ DEVELOPMENT_06B: Mapping[str, Path] = {
     'eligibility_policy': CONTROL_CONFIG / 'memory_eligibility_evidence_quality.yaml',
     'evidence_quality_index': CONTROL_CONFIG / 'memory_evidence_quality_sim_supervised_v1.json',
 }
+# 06B step 3 (development evaluation D06C): the inputs of the hold
+# decision and of the reduced-hold baseline, added with ``--development-06c``.
+DEVELOPMENT_06C: Mapping[str, Path] = {
+    'memory_selection_config': CONTROL_CONFIG / 'memory_selection_v3.yaml',
+    'eligibility_policy': CONTROL_CONFIG / 'memory_eligibility_hold.yaml',
+    'evidence_quality_index': CONTROL_CONFIG / 'memory_evidence_quality_sim_supervised_v2.json',
+    'hold_evidence_index': CONTROL_CONFIG / 'memory_hold_evidence_sim_supervised_v1.json',
+    'adaptive_config': CONTROL_CONFIG / 'adaptive_controllers_interval.yaml',
+    'adaptive_config_reduced_hold': CONTROL_CONFIG / 'adaptive_controllers_reduced_hold.yaml',
+}
+HOLD_COLLECTIONS = (
+    Path('results/experience_collection/sim_supervised_hold_v1'),
+    Path('results/experience_collection/sim_supervised_hold_v2'),
+)
 RAW_RECORDS = (
     'application.jsonl.gz',
     'evaluation_v2.jsonl',
@@ -138,6 +152,7 @@ def create(
     task_inputs: Path = CONFIGURATION['task_inputs'],
     conditions: Sequence[str] = ('E1', 'E2'),
     development_06b: bool = False,
+    development_06c: bool = False,
 ) -> dict[str, Any]:
     """
     Return the manifest of the frozen inputs; refuse a modified tree.
@@ -153,7 +168,10 @@ def create(
     files = [_entry(repository, role, path) for role, path in configuration.items()]
     if development_06b:
         files += [_entry(repository, role, path) for role, path in DEVELOPMENT_06B.items()]
+    if development_06c:
+        files += [_entry(repository, role, path) for role, path in DEVELOPMENT_06C.items()]
     histories: dict[str, object] = {}
+    holds: dict[str, list[dict[str, object]]] = {}
     for gripper in GRIPPERS:
         directory = collection / gripper
         files += [_entry(repository, f'raw:{gripper}', directory / n) for n in RAW_RECORDS]
@@ -178,6 +196,27 @@ def create(
             'usable_labels': supervision.get('usable'),
             'label_ids_sha256': supervision.get('label_ids_sha256'),
         }
+        for hold_collection in HOLD_COLLECTIONS if development_06c else ():
+            directory = hold_collection / gripper
+            files += [
+                _entry(repository, f'hold_raw:{gripper}', directory / n) for n in RAW_RECORDS
+            ]
+            database = directory / 'experience.sqlite'
+            frozen = verify(repository / database)
+            compressed = directory / 'experience.sqlite.gz'
+            if _gunzip_sha256(repository / compressed) != frozen['sha256']:
+                raise SystemExit(f'{compressed} does not decompress to the frozen database')
+            files += [
+                _entry(repository, f'hold_history:{gripper}', compressed),
+                _entry(
+                    repository,
+                    f'hold_history:{gripper}',
+                    directory / 'experience.sqlite.frozen.json',
+                ),
+            ]
+            holds.setdefault(gripper, []).append(
+                {'database': database.as_posix(), 'sha256': frozen['sha256']}
+            )
     manifest: dict[str, Any] = {
         'schema': SCHEMA,
         'purpose': (
@@ -190,6 +229,8 @@ def create(
         'histories': histories,
         'files': files,
     }
+    if development_06c:
+        manifest['hold_histories'] = holds
     manifest['content_sha256'] = _content_sha256(manifest)
     return manifest
 
@@ -217,7 +258,9 @@ def problems(manifest_path: Path, repository: Path = REPOSITORY) -> list[str]:
             found.append(f'{entry["path"]} is missing')
         elif file_sha256(path) != entry['sha256']:
             found.append(f'{entry["path"]} changed')
-    for gripper, history in manifest['histories'].items():
+    entries = [(g, h) for g, h in manifest['histories'].items()]
+    entries += [(g, h) for g, hs in manifest.get('hold_histories', {}).items() for h in hs]
+    for gripper, history in entries:
         database = repository / history['database']
         if not database.exists():
             found.append(f'{gripper}: {history["database"]} is missing (gunzip -k the .gz copy)')
@@ -256,6 +299,8 @@ def check(
     task_inputs: Path | None = None,
     condition: str | None = None,
     memory_config: Path | None = None,
+    hold_histories: Sequence[Path] = (),
+    adaptive_configs: Sequence[Path] = (),
 ) -> str:
     """Refuse an experiment run that would read anything but the frozen inputs."""
     found = problems(manifest_path, REPOSITORY)
@@ -282,6 +327,14 @@ def check(
         }
         if file_sha256(memory_config) not in configs:
             found.append(f'{memory_config} is not a frozen memory selection configuration')
+    frozen_holds = {h['sha256'] for h in manifest.get('hold_histories', {}).get(gripper, [])}
+    for hold in hold_histories:
+        if load_manifest(hold)['sha256'] not in frozen_holds:
+            found.append(f'{hold} is not a frozen {gripper} hold history')
+    adaptive = {e['sha256'] for e in manifest['files'] if e['role'].startswith('adaptive_config')}
+    for config in adaptive_configs:
+        if file_sha256(config) not in adaptive:
+            found.append(f'{config} is not a frozen adaptive configuration')
     if found:
         raise SystemExit('the frozen experiment inputs do not verify:\n  ' + '\n  '.join(found))
     return str(manifest['content_sha256'])
@@ -296,6 +349,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     creating.add_argument('--task-inputs', type=Path, default=CONFIGURATION['task_inputs'])
     creating.add_argument('--condition', action='append', default=None)
     creating.add_argument('--development-06b', action='store_true')
+    creating.add_argument('--development-06c', action='store_true')
     verifying = commands.add_parser('verify')
     verifying.add_argument('--manifest', type=Path, required=True)
     args = parser.parse_args(argv)
@@ -304,6 +358,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             task_inputs=args.task_inputs,
             conditions=tuple(args.condition or ('E1', 'E2')),
             development_06b=args.development_06b,
+            development_06c=args.development_06c,
         )
         write(manifest, args.output)
         print(json.dumps({'manifest': str(args.output), 'sha256': manifest['content_sha256']}))

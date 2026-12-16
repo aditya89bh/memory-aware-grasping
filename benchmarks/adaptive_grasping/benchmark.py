@@ -216,6 +216,8 @@ class Memory:
     selection: SelectionConfig
     decisions: JsonlDecisionLog
     policy: EligibilityPolicy | None = None  # None: memory-eligibility/1
+    # 06B step 3: the frozen histories of the holding-effort decision.
+    hold_sources: tuple[FrozenHistory, ...] = ()
 
     @classmethod
     def open(
@@ -225,18 +227,44 @@ class Memory:
         decisions: Path,
         audit: SqliteExperienceStore | None = None,
         policy: Path | None = None,
+        hold_histories: Sequence[Path] = (),
     ) -> Memory:
-        """Verify and open ``history`` read-only; refuse an unfrozen one."""
+        """
+        Verify and open ``history`` read-only; refuse an unfrozen one.
+
+        ``hold_histories`` are the further frozen histories of the
+        holding-effort decision (06B step 3); ``history`` is always one of
+        its sources. They are used only with a selection that declares a
+        holding-effort rule and a policy carrying a hold index.
+        """
         config = load_selection_config(selection)
         eligibility = None if policy is None else load_eligibility_policy(policy)
         if eligibility is not None:
             eligibility.check(config)  # the policy pins its selection configuration
+        if hold_histories and (
+            config.hold is None or eligibility is None or eligibility.hold is None
+        ):
+            raise SystemExit('hold histories need a holding-effort rule and a hold index')
+        if config.hold is not None and not hold_histories:
+            raise SystemExit('the holding-effort rule needs its hold histories (--hold-history)')
+        gripper = _history_gripper(history)
+        if any(_history_gripper(h) != gripper for h in hold_histories):
+            raise SystemExit('a hold history serves only its own gripper')
+        main = open_frozen(history)
+        holds = tuple(open_frozen(h) for h in hold_histories)
         return cls(
-            open_frozen(history),
+            main,
             config,
             JsonlDecisionLog(decisions, audit),
             eligibility,
+            (main, *holds) if holds else (),
         )
+
+    def close(self) -> None:
+        """Close every frozen view."""
+        self.history.close()
+        for view in self.hold_sources[1:]:
+            view.close()
 
     def record(self) -> dict[str, object]:
         """Return the run's provenance of the memory."""
@@ -253,6 +281,7 @@ class Memory:
                 else self.policy.identity()
             ),
             'decisions': str(self.decisions.path),
+            'hold_histories_sha256': [h.sha256 for h in self.hold_sources],
         }
 
 
@@ -316,6 +345,7 @@ def start_roles(
                 DEPLOYMENT,
                 log=memory.decisions,
                 policy=memory.policy,
+                hold_sources=memory.hold_sources,
             )
             controller = MemoryAwareController(controller, advisor)
     else:
@@ -548,6 +578,7 @@ def run(
     memory_config: Path | None = None,
     inputs_path: Path | None = None,
     eligibility_policy: Path | None = None,
+    hold_histories: Sequence[Path] = (),
 ) -> dict[str, object]:
     """
     Run ``chosen`` with ``policy`` (one launch per gripper and object).
@@ -555,7 +586,8 @@ def run(
     With ``experience_db``, each finished application record is also stored
     as an experience (optional, C37); nothing about it reaches the policy.
     The memory-aware policy reads the frozen ``history`` (never written)
-    with ``memory_config`` and needs the task inputs ``inputs_path``.
+    with ``memory_config`` and needs the task inputs ``inputs_path``;
+    ``hold_histories`` are its further frozen holding-effort histories.
     """
     output.mkdir(parents=True, exist_ok=True)
     scenarios = load_scenarios(V2_FILE)
@@ -586,10 +618,17 @@ def run(
             output / 'memory_decisions.jsonl',
             evaluation_store,
             eligibility_policy,
+            hold_histories,
         )
+        if experience_db is not None and any(
+            experience_db.resolve() == h.resolve() for h in hold_histories
+        ):
+            raise SystemExit('the evaluation never writes to a hold history')
         files.append(Path(memory.selection.source))
         if memory.policy is not None:
             files.append(Path(memory.policy.source))
+    elif hold_histories:
+        raise SystemExit('only the memory-aware policy reads hold histories')
     elif eligibility_policy is not None and policy != MATCHED:
         raise SystemExit('only the memory-aware and matched policies take an eligibility policy')
     if policy == MATCHED:
@@ -681,7 +720,7 @@ def run(
         if experiences is not None:
             experiences.store.close()
         if memory is not None:
-            memory.history.close()
+            memory.close()
     summary: dict[str, object] = {
         'benchmark': BENCHMARK,
         'policy': policy,
@@ -788,6 +827,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument('--memory-config', type=Path, default=None)
     parser.add_argument('--eligibility-policy', type=Path, default=None)
     parser.add_argument('--task-inputs', type=Path, default=None)
+    parser.add_argument('--hold-history', type=Path, action='append', default=[])
     arguments = parser.parse_args(argv)
     if os.environ.get('ROS_DOMAIN_ID', '0') in ('', '0'):
         print('set ROS_DOMAIN_ID to a domain of its own', file=sys.stderr)
@@ -811,6 +851,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         memory_config=arguments.memory_config,
         eligibility_policy=arguments.eligibility_policy,
         inputs_path=arguments.task_inputs,
+        hold_histories=arguments.hold_history,
     )
     print(json.dumps({k: v for k, v in summary.items() if k != 'description'}))
     return 0  # release problems are recorded in run.json and load.jsonl
