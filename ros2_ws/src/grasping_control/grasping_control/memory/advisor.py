@@ -50,7 +50,9 @@ parameters are the recommended observed tuple (or the baseline's), and
 the holding effort is the hold decision's level (or, when it abstains,
 the baseline's). The advice comes from memory if either effort differs
 from the baseline; each effort's source and every abstention reason are
-recorded (``effort_sources``, ``hold``).
+recorded (``effort_sources``, ``hold``); the record's ``source`` is the
+merged advice's and ``initial_decision_source`` the initial-effort
+decision's.
 """
 
 from __future__ import annotations
@@ -219,6 +221,12 @@ def _body(
             same = abs(value - frozen) <= 1e-12
         return 'baseline' if same else 'memory'
 
+    # The decision's source is the merged advice's (what the trial records as
+    # its parameter source); the initial-effort decision's own is kept apart.
+    body['initial_decision_source'] = recommendation.source
+    hold_changes = hold.changes
+    if recommendation.source == MEMORY or hold_changes:
+        body['source'] = MEMORY
     body['hold'] = hold.to_dict()
     body['merged_parameters'] = merged.to_dict()
     body['effort_sources'] = {

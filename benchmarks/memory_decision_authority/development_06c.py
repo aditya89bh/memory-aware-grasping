@@ -189,7 +189,8 @@ def acceptance(trials: Trials, ids: Sequence[str]) -> dict[str, Any]:
             hold[status] += 1
         else:
             hold['no hold decision'] += 1
-        source = str(decision.get('source', '-'))
+        # With a hold decision the record's source is the merged advice's.
+        source = str(decision.get('initial_decision_source', decision.get('source', '-')))
         initial[source] += 1
         if source != 'memory':
             initial_reasons[str((decision.get('reasons') or ['-'])[0]).split(':')[0]] += 1

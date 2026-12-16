@@ -34,6 +34,7 @@ from pathlib import Path
 from typing import Any
 
 from grasping_control.application.memory_aware import MEMORY, MemoryAwareController
+from grasping_control.application.recording import trial_record
 from grasping_control.memory.advisor import MemoryAdvisor
 from grasping_control.memory.context import ContextSource, ContextValue
 from grasping_control.memory.eligibility_policy import (
@@ -46,6 +47,7 @@ from grasping_control.memory.experience import Experience
 from grasping_control.memory.hold import ABSTAINED, decide_hold, HoldDecision, RECOMMENDED
 from grasping_control.memory.hold_evidence import HoldEvidenceIndex, HoldSweep, RULE
 from grasping_control.memory.recommendation import BASELINE
+from grasping_control.memory.recording import ExperienceRecorder
 from grasping_control.memory.selection_config import (
     load_selection_config,
     parse_selection_config,
@@ -343,7 +345,9 @@ def test_the_robotiq_hold_is_decided_in_its_native_unit() -> None:
     assert decision.recommended and decision.hold_effort == 2.5 and decision.unit == 'N*m'
 
 
-def _advisor(tmp_path: Path, source: Source, index: HoldEvidenceIndex) -> MemoryAdvisor:
+def _advisor(
+    tmp_path: Path, source: Source, index: HoldEvidenceIndex, logged: bool = False
+) -> MemoryAdvisor:
     policy = EligibilityPolicy(
         HOLD_VERSION,
         'development',
@@ -362,6 +366,7 @@ def _advisor(tmp_path: Path, source: Source, index: HoldEvidenceIndex) -> Memory
         clock=lambda: decision_time(),
         policy=policy,
         hold_sources=[source],
+        log=store if logged else None,
     )
 
 
@@ -375,6 +380,7 @@ def test_the_advisor_merges_the_hold_with_the_baseline_initial_effort(tmp_path: 
     assert advice.parameters == replace(baseline().parameters, hold_effort=20.0)
     record = advice.record()
     assert record['effort_sources'] == {'initial_effort': 'baseline', 'hold_effort': 'memory'}
+    assert record['source'] == MEMORY and record['initial_decision_source'] == BASELINE
     assert record['hold']['status'] == RECOMMENDED  # type: ignore[index]
 
 
@@ -413,3 +419,15 @@ def test_the_controller_runs_the_memory_hold(tmp_path: Path) -> None:
         'unit': 'N',
         'source': 'memory',
     }
+
+
+def test_a_memory_hold_trial_is_linked_to_its_recorded_decision(tmp_path: Path) -> None:
+    source, index = _sweeps([(NEAR[0], OK), (NEAR[1], OK)])
+    advisor = _advisor(tmp_path, source, index, logged=True)
+    controller = MemoryAwareController(rig('franka_hand').controller.with_config(FROZEN), advisor)
+    record = trial_record(controller.run(_task()))
+    assert isinstance(advisor.log, SqliteExperienceStore)
+    report = ExperienceRecorder(advisor.log).record(record)
+    assert report.status == 'inserted' and report.decision_linked, report.reason
+    (stored,) = advisor.log.decisions()
+    assert stored.execution is not None and stored.execution['parameter_source'] == MEMORY

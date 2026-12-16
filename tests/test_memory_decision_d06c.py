@@ -80,7 +80,8 @@ def d06c_run(run: Path) -> Path:  # noqa: F811
         hold = holds.get(str(row['trial_id']))
         policy['final_effort'] = hold or 30.0
         policy['memory_decision'] = {
-            'source': 'adaptive_frozen',
+            'source': 'memory' if hold else 'adaptive_frozen',
+            'initial_decision_source': 'adaptive_frozen',
             'reasons': ['insufficient evidence: 0 supporting'],
             'hold': (
                 {'status': 'recommended', 'changes_baseline': True, 'reasons': ['lowest']}
