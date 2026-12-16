@@ -27,11 +27,12 @@ development run needs ``--limit``.
 
 ``run`` executes the declared collection (config/experience_collection.yaml,
 grasping_control.application.collection) for one gripper: the frozen
-adaptive controller 1.0.0 with only the initial effort set per trial from
-the grid, in the declared seeded order, through the full ROS 2 and MuJoCo
-loop and the 04B benchmark harness (benchmarks/adaptive_grasping,
-``run_scenario``; scenario set v2 development split, repetition 0, one
-launch per object). Per gripper, in ``<output>/<gripper>/``:
+adaptive controller the configuration declares (1.0.0; 1.1.0 for the
+interval re-collection) with only the efforts set per trial from the grid,
+in the declared seeded order, through the full ROS 2 and MuJoCo loop and
+the 04B benchmark harness (benchmarks/adaptive_grasping, ``run_scenario``;
+scenario set v2 development split, repetition 0, one launch per object).
+Per gripper, in ``<output>/<gripper>/``:
 
 - ``experience.sqlite``: the gripper's **own** experience database (no
   cross-gripper store). Each finished application record is converted and
@@ -116,6 +117,7 @@ from grasping_control.application.collection import (
     check,
     CollectionConfig,
     CollectionTrial,
+    default_path,
     load_collection_config,
     plan,
     SIM_SUPERVISED,
@@ -264,7 +266,11 @@ def run(
     """Run (or resume) the collection, or its first ``limit`` trials, for one gripper."""
     catalog = load_capabilities()
     config = load_collection_config(config_path)
-    adaptive = load_adaptive_config(catalog, bench.DEFAULT_ADAPTIVE_CONFIG)
+    # The adaptive configuration the collection declares (check() compares
+    # its version and SHA-256): adaptive_controllers.yaml 1.0.0 for every
+    # collection before the interval fix, 1.1.0 for the re-collection.
+    adaptive_path = default_path(config.configuration)
+    adaptive = load_adaptive_config(catalog, adaptive_path)
     selection = load_selection_config()
     band = float(selection.eligibility['initial_effort_band'])
     problems = check(config, adaptive, band)
@@ -303,7 +309,7 @@ def run(
     for identifier in replacements:
         log(f'{identifier}: started before without a record; running it again (replacement)')
     metadata = run_metadata(
-        [Path(V2_FILE), bench.DEFAULT_ADAPTIVE_CONFIG, Path(config.source), Path(inputs.source)],
+        [Path(V2_FILE), adaptive_path, Path(config.source), Path(inputs.source)],
         seed=config.order_seed,
         repository=REPOSITORY,
         extra={
@@ -351,9 +357,7 @@ def run(
                 with retention.simulation(
                     gripper, object_name, directory / 'launch.log', 'anchored', arguments
                 ):
-                    roles = bench.start_roles(
-                        gripper, object_name, ADAPTIVE, bench.DEFAULT_ADAPTIVE_CONFIG
-                    )
+                    roles = bench.start_roles(gripper, object_name, ADAPTIVE, adaptive_path)
                     base = roles.policy
                     monitor = validate.BenchMonitor(gripper) if bench_sensing else None
                     if monitor is not None:

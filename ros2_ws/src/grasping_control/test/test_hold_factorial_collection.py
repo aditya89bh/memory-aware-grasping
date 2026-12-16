@@ -26,6 +26,7 @@ from collections import Counter
 from dataclasses import replace
 from pathlib import Path
 
+from grasping_control.application.adaptive_config import INTERVAL_APPLIED, load_adaptive_config
 from grasping_control.application.collection import (
     check,
     CollectionError,
@@ -36,7 +37,7 @@ from grasping_control.application.collection import (
     with_efforts,
 )
 import pytest
-from test_experience_collection import _variant, ADAPTIVE, BAND, CONFIG, SIM_FILE
+from test_experience_collection import _variant, ADAPTIVE, BAND, CATALOG, CONFIG, SIM_FILE
 
 FACTORIAL = CONFIG / 'experience_collection_hold_factorial.yaml'
 LOADS = ('down_2n5', 'down_5n', 'down_10n', 'lateral_2n5')
@@ -141,3 +142,37 @@ def test_schema_1_collections_are_unchanged() -> None:
     trials = plan(config, {g: _scenario_ids(g) for g in config.grippers})
     assert len(trials) == 600 and all(t.hold_effort is None for t in trials)
     assert '/hold_' not in trials[0].trial_key
+
+
+# -- the re-collection under controller 1.1.0 (06B follow-up) --------------------
+
+INTERVAL = CONFIG / 'experience_collection_hold_interval.yaml'
+
+
+def test_the_recollection_declares_controller_1_1_0_and_passes_its_checks() -> None:
+    config = load_collection_config(INTERVAL)
+    assert (config.schema, config.status, config.split, config.repetitions) == (
+        SCHEMA_2,
+        'approved',
+        'development',
+        (0,),
+    )
+    assert (config.configuration, config.configuration_version) == (
+        'adaptive_controllers_interval.yaml',
+        '1.1.0',
+    )
+    adaptive = load_adaptive_config(CATALOG, CONFIG / config.configuration, CONFIG)
+    assert all(p.interval_from == INTERVAL_APPLIED for p in adaptive.controllers.values())
+    assert check(config, adaptive, BAND) == []
+    assert check(config, ADAPTIVE, BAND) != []  # not the 1.0.0 file
+
+
+def test_the_recollection_is_every_high_hold_cell_of_the_factorial() -> None:
+    factorial, again = load_collection_config(FACTORIAL), load_collection_config(INTERVAL)
+    high = {'franka_hand': 40.0, 'robotiq_2f85': 4.5}
+    for gripper, hold in high.items():
+        ids = {gripper: _scenario_ids(gripper)}
+        before = {t.trial_key for t in plan(factorial, ids) if t.hold_effort == hold}
+        after = plan(again, ids)
+        assert {t.trial_key for t in after} == before and len(after) == 90
+    assert again.expected_trials == 180
