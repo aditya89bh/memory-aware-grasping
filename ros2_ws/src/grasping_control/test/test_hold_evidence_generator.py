@@ -28,7 +28,7 @@ import sys
 from types import ModuleType
 from typing import Any
 
-REPOSITORY = Path(__file__).resolve().parents[1]
+REPOSITORY = Path(__file__).resolve().parents[4]
 
 
 def _module() -> ModuleType:
