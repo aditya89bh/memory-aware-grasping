@@ -1,0 +1,726 @@
+{
+ "schema": "closing-axis-feasibility/1",
+ "kind": "exposure",
+ "results": [
+  {
+   "gripper": "franka_hand",
+   "object": "box_s030_h050_m0080_f100",
+   "width_m": 0.03,
+   "exposed_below_fingertips_m": 0.014762034080508912,
+   "hits": {
+    "finger_back_pos": {
+     "distance_m": 0.09059941813276075,
+     "body": "left_finger"
+    },
+    "object_low_pos": {
+     "distance_m": 0.10499990656693477,
+     "body": "object"
+    },
+    "finger_back_neg": {
+     "distance_m": 0.09059945543604211,
+     "body": "right_finger"
+    },
+    "object_low_neg": {
+     "distance_m": 0.10500009343259274,
+     "body": "object"
+    }
+   }
+  },
+  {
+   "gripper": "franka_hand",
+   "object": "box_s030_h050_m0300_f050",
+   "width_m": 0.03,
+   "exposed_below_fingertips_m": 0.014762048954733653,
+   "hits": {
+    "finger_back_pos": {
+     "distance_m": 0.09059195375097125,
+     "body": "left_finger"
+    },
+    "object_low_pos": {
+     "distance_m": 0.10499989552711607,
+     "body": "object"
+    },
+    "finger_back_neg": {
+     "distance_m": 0.09059199405742241,
+     "body": "right_finger"
+    },
+    "object_low_neg": {
+     "distance_m": 0.10500010447226991,
+     "body": "object"
+    }
+   }
+  },
+  {
+   "gripper": "franka_hand",
+   "object": "box_s030_h050_m0300_f100",
+   "width_m": 0.03,
+   "exposed_below_fingertips_m": 0.014762048954733625,
+   "hits": {
+    "finger_back_pos": {
+     "distance_m": 0.09059195375097125,
+     "body": "left_finger"
+    },
+    "object_low_pos": {
+     "distance_m": 0.10499989552711607,
+     "body": "object"
+    },
+    "finger_back_neg": {
+     "distance_m": 0.09059199405742241,
+     "body": "right_finger"
+    },
+    "object_low_neg": {
+     "distance_m": 0.10500010447226991,
+     "body": "object"
+    }
+   }
+  },
+  {
+   "gripper": "franka_hand",
+   "object": "box_s050_h050_m0080_f050",
+   "width_m": 0.05,
+   "exposed_below_fingertips_m": 0.014761907619490588,
+   "hits": {
+    "finger_back_pos": {
+     "distance_m": 0.08059945738883556,
+     "body": "left_finger"
+    },
+    "object_low_pos": {
+     "distance_m": 0.09500003560407527,
+     "body": "object"
+    },
+    "finger_back_neg": {
+     "distance_m": 0.08059941618058426,
+     "body": "right_finger"
+    },
+    "object_low_neg": {
+     "distance_m": 0.09499996439589772,
+     "body": "object"
+    }
+   }
+  },
+  {
+   "gripper": "franka_hand",
+   "object": "cyl_s025_h060_m0050_f100",
+   "width_m": 0.025,
+   "exposed_below_fingertips_m": 0.019761916278828368,
+   "hits": {
+    "finger_back_pos": {
+     "distance_m": 0.09336060967633404,
+     "body": "left_finger"
+    },
+    "object_low_pos": {
+     "distance_m": 0.10749893101275829,
+     "body": "object"
+    },
+    "finger_back_neg": {
+     "distance_m": 0.09336019456919041,
+     "body": "right_finger"
+    },
+    "object_low_neg": {
+     "distance_m": 0.10750106923773328,
+     "body": "object"
+    }
+   }
+  },
+  {
+   "gripper": "franka_hand",
+   "object": "cyl_s040_h060_m0050_f050",
+   "width_m": 0.04,
+   "exposed_below_fingertips_m": 0.019762148232766646,
+   "hits": {
+    "finger_back_pos": {
+     "distance_m": 0.08577309696920846,
+     "body": "left_finger"
+    },
+    "object_low_pos": {
+     "distance_m": 0.10000003854445981,
+     "body": "object"
+    },
+    "finger_back_neg": {
+     "distance_m": 0.08577363687701782,
+     "body": "right_finger"
+    },
+    "object_low_neg": {
+     "distance_m": 0.09999996159419798,
+     "body": "object"
+    }
+   }
+  },
+  {
+   "gripper": "franka_hand",
+   "object": "cyl_s040_h060_m0050_f100",
+   "width_m": 0.04,
+   "exposed_below_fingertips_m": 0.01976261303467655,
+   "hits": {
+    "finger_back_pos": {
+     "distance_m": 0.0857738381429459,
+     "body": "left_finger"
+    },
+    "object_low_pos": {
+     "distance_m": 0.10000020141197807,
+     "body": "object"
+    },
+    "finger_back_neg": {
+     "distance_m": 0.08577275937824562,
+     "body": "right_finger"
+    },
+    "object_low_neg": {
+     "distance_m": 0.09999979860969778,
+     "body": "object"
+    }
+   }
+  },
+  {
+   "gripper": "franka_hand",
+   "object": "cyl_s040_h060_m0250_f050",
+   "width_m": 0.04,
+   "exposed_below_fingertips_m": 0.019761886019575348,
+   "hits": {
+    "finger_back_pos": {
+     "distance_m": 0.08575324464438734,
+     "body": "left_finger"
+    },
+    "object_low_pos": {
+     "distance_m": 0.09999980193516997,
+     "body": "object"
+    },
+    "finger_back_neg": {
+     "distance_m": 0.0857534547212671,
+     "body": "right_finger"
+    },
+    "object_low_neg": {
+     "distance_m": 0.10000019806483254,
+     "body": "object"
+    }
+   }
+  },
+  {
+   "gripper": "franka_hand",
+   "object": "cyl_s060_h060_m0050_f100",
+   "width_m": 0.06,
+   "exposed_below_fingertips_m": 0.019761881162376732,
+   "hits": {
+    "finger_back_pos": {
+     "distance_m": 0.07571440558205063,
+     "body": "left_finger"
+    },
+    "object_low_pos": {
+     "distance_m": 0.09000161923374561,
+     "body": "object"
+    },
+    "finger_back_neg": {
+     "distance_m": 0.07571514078497199,
+     "body": "right_finger"
+    },
+    "object_low_neg": {
+     "distance_m": 0.0899983809453246,
+     "body": "object"
+    }
+   }
+  },
+  {
+   "gripper": "franka_hand",
+   "object": "cyl_s060_h060_m0250_f100",
+   "width_m": 0.06,
+   "exposed_below_fingertips_m": 0.019761902119160207,
+   "hits": {
+    "finger_back_pos": {
+     "distance_m": 0.07569876976886157,
+     "body": "left_finger"
+    },
+    "object_low_pos": {
+     "distance_m": 0.08999998132025512,
+     "body": "object"
+    },
+    "finger_back_neg": {
+     "distance_m": 0.07569883414871854,
+     "body": "right_finger"
+    },
+    "object_low_neg": {
+     "distance_m": 0.09000001868376947,
+     "body": "object"
+    }
+   }
+  },
+  {
+   "gripper": "franka_hand",
+   "object": "cylinder_d30",
+   "width_m": 0.03,
+   "exposed_below_fingertips_m": 0.020157846357698378,
+   "hits": {
+    "finger_back_pos": {
+     "distance_m": 0.09152003614101337,
+     "body": "left_finger"
+    },
+    "object_low_pos": {
+     "distance_m": 0.10498954342842606,
+     "body": "object"
+    },
+    "finger_back_neg": {
+     "distance_m": 0.09151122551050193,
+     "body": "right_finger"
+    },
+    "object_low_neg": {
+     "distance_m": 0.10501051755077895,
+     "body": "object"
+    }
+   }
+  },
+  {
+   "gripper": "franka_hand",
+   "object": "cylinder_d70",
+   "width_m": 0.07,
+   "exposed_below_fingertips_m": 0.019884596023476253,
+   "hits": {
+    "finger_back_pos": {
+     "distance_m": 0.07110226824161538,
+     "body": "left_finger"
+    },
+    "object_low_pos": {
+     "distance_m": 0.08499667972142895,
+     "body": "object"
+    },
+    "finger_back_neg": {
+     "distance_m": 0.07109835896766648,
+     "body": "right_finger"
+    },
+    "object_low_neg": {
+     "distance_m": 0.0850033204394416,
+     "body": "object"
+    }
+   }
+  },
+  {
+   "gripper": "franka_hand",
+   "object": "diag_s030_h050_m0100_f080",
+   "width_m": 0.042426406871192854,
+   "exposed_below_fingertips_m": 0.014761935182789065,
+   "hits": {
+    "finger_back_pos": {
+     "distance_m": 0.08595671519992598,
+     "body": "left_finger"
+    },
+    "object_low_pos": {
+     "distance_m": 0.09878660198670902,
+     "body": "object"
+    },
+    "finger_back_neg": {
+     "distance_m": 0.08595671935047358,
+     "body": "right_finger"
+    },
+    "object_low_neg": {
+     "distance_m": 0.09878710141942432,
+     "body": "object"
+    }
+   }
+  },
+  {
+   "gripper": "franka_hand",
+   "object": "sph_s040_h040_m0100_f080",
+   "width_m": 0.04,
+   "exposed_below_fingertips_m": 0.009787279819186062,
+   "hits": {
+    "finger_back_pos": {
+     "distance_m": 0.08589091957251978,
+     "body": "left_finger"
+    },
+    "object_low_pos": {
+     "distance_m": 0.10498587240652657,
+     "body": "object"
+    },
+    "finger_back_neg": {
+     "distance_m": 0.08589091957251979,
+     "body": "right_finger"
+    },
+    "object_low_neg": {
+     "distance_m": 0.10498587240652657,
+     "body": "object"
+    }
+   }
+  },
+  {
+   "gripper": "franka_hand",
+   "object": "tall_s035_h070_m0150_f070",
+   "width_m": 0.035,
+   "exposed_below_fingertips_m": 0.024761693501113652,
+   "hits": {
+    "finger_back_pos": {
+     "distance_m": 0.08827741038532748,
+     "body": "left_finger"
+    },
+    "object_low_pos": {
+     "distance_m": 0.10250029271500401,
+     "body": "object"
+    },
+    "finger_back_neg": {
+     "distance_m": 0.0882782703091431,
+     "body": "right_finger"
+    },
+    "object_low_neg": {
+     "distance_m": 0.10249970809533719,
+     "body": "object"
+    }
+   }
+  },
+  {
+   "gripper": "robotiq_2f85",
+   "object": "box_s030_h050_m0080_f100",
+   "width_m": 0.03,
+   "exposed_below_fingertips_m": -0.0059014863599904654,
+   "hits": {
+    "finger_back_pos": {
+     "distance_m": 0.09685548858338487,
+     "body": "right_pad"
+    },
+    "object_low_pos": {
+     "distance_m": -1.0,
+     "body": ""
+    },
+    "finger_back_neg": {
+     "distance_m": 0.0968555361988318,
+     "body": "left_pad"
+    },
+    "object_low_neg": {
+     "distance_m": -1.0,
+     "body": ""
+    }
+   }
+  },
+  {
+   "gripper": "robotiq_2f85",
+   "object": "box_s030_h050_m0300_f050",
+   "width_m": 0.03,
+   "exposed_below_fingertips_m": -0.005885223631853009,
+   "hits": {
+    "finger_back_pos": {
+     "distance_m": 0.09676262139100957,
+     "body": "right_pad"
+    },
+    "object_low_pos": {
+     "distance_m": -1.0,
+     "body": ""
+    },
+    "finger_back_neg": {
+     "distance_m": 0.09676261150568834,
+     "body": "left_pad"
+    },
+    "object_low_neg": {
+     "distance_m": -1.0,
+     "body": ""
+    }
+   }
+  },
+  {
+   "gripper": "robotiq_2f85",
+   "object": "box_s030_h050_m0300_f100",
+   "width_m": 0.03,
+   "exposed_below_fingertips_m": -0.005885221046994238,
+   "hits": {
+    "finger_back_pos": {
+     "distance_m": 0.09676261251953232,
+     "body": "right_pad"
+    },
+    "object_low_pos": {
+     "distance_m": -1.0,
+     "body": ""
+    },
+    "finger_back_neg": {
+     "distance_m": 0.09676262567160383,
+     "body": "left_pad"
+    },
+    "object_low_neg": {
+     "distance_m": -1.0,
+     "body": ""
+    }
+   }
+  },
+  {
+   "gripper": "robotiq_2f85",
+   "object": "box_s050_h050_m0080_f050",
+   "width_m": 0.05,
+   "exposed_below_fingertips_m": -0.002693964975969465,
+   "hits": {
+    "finger_back_pos": {
+     "distance_m": 0.0824304945314415,
+     "body": "right_follower"
+    },
+    "object_low_pos": {
+     "distance_m": -1.0,
+     "body": ""
+    },
+    "finger_back_neg": {
+     "distance_m": 0.08242952878362542,
+     "body": "left_follower"
+    },
+    "object_low_neg": {
+     "distance_m": -1.0,
+     "body": ""
+    }
+   }
+  },
+  {
+   "gripper": "robotiq_2f85",
+   "object": "cyl_s025_h060_m0050_f100",
+   "width_m": 0.025,
+   "exposed_below_fingertips_m": -0.02272635164629741,
+   "hits": {
+    "finger_back_pos": {
+     "distance_m": 0.09466939659848465,
+     "body": "right_follower"
+    },
+    "object_low_pos": {
+     "distance_m": -1.0,
+     "body": ""
+    },
+    "finger_back_neg": {
+     "distance_m": 0.09274291846822807,
+     "body": "left_follower"
+    },
+    "object_low_neg": {
+     "distance_m": -1.0,
+     "body": ""
+    }
+   }
+  },
+  {
+   "gripper": "robotiq_2f85",
+   "object": "cyl_s040_h060_m0050_f050",
+   "width_m": 0.04,
+   "exposed_below_fingertips_m": 0.001016098613999622,
+   "hits": {
+    "finger_back_pos": {
+     "distance_m": 0.08680649426330053,
+     "body": "right_follower"
+    },
+    "object_low_pos": {
+     "distance_m": -1.0,
+     "body": ""
+    },
+    "finger_back_neg": {
+     "distance_m": 0.08680037745790313,
+     "body": "left_follower"
+    },
+    "object_low_neg": {
+     "distance_m": -1.0,
+     "body": ""
+    }
+   }
+  },
+  {
+   "gripper": "robotiq_2f85",
+   "object": "cyl_s040_h060_m0050_f100",
+   "width_m": 0.04,
+   "exposed_below_fingertips_m": 0.0010160771574670435,
+   "hits": {
+    "finger_back_pos": {
+     "distance_m": 0.08680678124598601,
+     "body": "right_follower"
+    },
+    "object_low_pos": {
+     "distance_m": -1.0,
+     "body": ""
+    },
+    "finger_back_neg": {
+     "distance_m": 0.08680009207451563,
+     "body": "left_follower"
+    },
+    "object_low_neg": {
+     "distance_m": -1.0,
+     "body": ""
+    }
+   }
+  },
+  {
+   "gripper": "robotiq_2f85",
+   "object": "cyl_s040_h060_m0250_f050",
+   "width_m": 0.04,
+   "exposed_below_fingertips_m": 0.0010473655393750947,
+   "hits": {
+    "finger_back_pos": {
+     "distance_m": 0.0864355887285707,
+     "body": "right_follower"
+    },
+    "object_low_pos": {
+     "distance_m": -1.0,
+     "body": ""
+    },
+    "finger_back_neg": {
+     "distance_m": 0.08643555153266042,
+     "body": "left_follower"
+    },
+    "object_low_neg": {
+     "distance_m": -1.0,
+     "body": ""
+    }
+   }
+  },
+  {
+   "gripper": "robotiq_2f85",
+   "object": "cyl_s060_h060_m0050_f100",
+   "width_m": 0.06,
+   "exposed_below_fingertips_m": 0.006200302333494556,
+   "hits": {
+    "finger_back_pos": {
+     "distance_m": 0.07409483848305935,
+     "body": "right_follower"
+    },
+    "object_low_pos": {
+     "distance_m": 0.08999998779310919,
+     "body": "object"
+    },
+    "finger_back_neg": {
+     "distance_m": 0.07409484075728308,
+     "body": "left_follower"
+    },
+    "object_low_neg": {
+     "distance_m": 0.0900000122193801,
+     "body": "object"
+    }
+   }
+  },
+  {
+   "gripper": "robotiq_2f85",
+   "object": "cyl_s060_h060_m0250_f100",
+   "width_m": 0.06,
+   "exposed_below_fingertips_m": 0.006217555004342068,
+   "hits": {
+    "finger_back_pos": {
+     "distance_m": 0.07399780999558352,
+     "body": "right_follower"
+    },
+    "object_low_pos": {
+     "distance_m": 0.09000004205317155,
+     "body": "object"
+    },
+    "finger_back_neg": {
+     "distance_m": 0.07399764555932142,
+     "body": "left_follower"
+    },
+    "object_low_neg": {
+     "distance_m": 0.08999995857470827,
+     "body": "object"
+    }
+   }
+  },
+  {
+   "gripper": "robotiq_2f85",
+   "object": "cylinder_d30",
+   "width_m": 0.03,
+   "exposed_below_fingertips_m": -0.0006988370563018043,
+   "hits": {
+    "finger_back_pos": {
+     "distance_m": 0.09682981819516134,
+     "body": "right_pad"
+    },
+    "object_low_pos": {
+     "distance_m": -1.0,
+     "body": ""
+    },
+    "finger_back_neg": {
+     "distance_m": 0.09682981417596173,
+     "body": "left_pad"
+    },
+    "object_low_neg": {
+     "distance_m": -1.0,
+     "body": ""
+    }
+   }
+  },
+  {
+   "gripper": "robotiq_2f85",
+   "object": "cylinder_d70",
+   "width_m": 0.07,
+   "exposed_below_fingertips_m": 0.008728191960976461,
+   "hits": {
+    "finger_back_pos": {
+     "distance_m": 0.07564650458174474,
+     "body": "right_pad"
+    },
+    "object_low_pos": {
+     "distance_m": 0.08500483452539133,
+     "body": "object"
+    },
+    "finger_back_neg": {
+     "distance_m": 0.07565039601849868,
+     "body": "left_pad"
+    },
+    "object_low_neg": {
+     "distance_m": 0.08499517129005223,
+     "body": "object"
+    }
+   }
+  },
+  {
+   "gripper": "robotiq_2f85",
+   "object": "diag_s030_h050_m0100_f080",
+   "width_m": 0.042426406871192854,
+   "exposed_below_fingertips_m": -0.004194302920491444,
+   "hits": {
+    "finger_back_pos": {
+     "distance_m": 0.0875951649312287,
+     "body": "right_follower"
+    },
+    "object_low_pos": {
+     "distance_m": -1.0,
+     "body": ""
+    },
+    "finger_back_neg": {
+     "distance_m": 0.08759122542499828,
+     "body": "left_follower"
+    },
+    "object_low_neg": {
+     "distance_m": -1.0,
+     "body": ""
+    }
+   }
+  },
+  {
+   "gripper": "robotiq_2f85",
+   "object": "sph_s040_h040_m0100_f080",
+   "width_m": 0.04,
+   "exposed_below_fingertips_m": -0.010791832162606041,
+   "hits": {
+    "finger_back_pos": {
+     "distance_m": 0.09380901796779084,
+     "body": "right_follower"
+    },
+    "object_low_pos": {
+     "distance_m": -1.0,
+     "body": ""
+    },
+    "finger_back_neg": {
+     "distance_m": 0.09380901793337187,
+     "body": "left_follower"
+    },
+    "object_low_neg": {
+     "distance_m": -1.0,
+     "body": ""
+    }
+   }
+  },
+  {
+   "gripper": "robotiq_2f85",
+   "object": "tall_s035_h070_m0150_f070",
+   "width_m": 0.035,
+   "exposed_below_fingertips_m": 0.005656674403029499,
+   "hits": {
+    "finger_back_pos": {
+     "distance_m": 0.09185089443268694,
+     "body": "right_pad"
+    },
+    "object_low_pos": {
+     "distance_m": 0.10243790043479976,
+     "body": "object"
+    },
+    "finger_back_neg": {
+     "distance_m": 0.09175742679049215,
+     "body": "left_pad"
+    },
+    "object_low_neg": {
+     "distance_m": 0.10256205495941816,
+     "body": "object"
+    }
+   }
+  }
+ ]
+}

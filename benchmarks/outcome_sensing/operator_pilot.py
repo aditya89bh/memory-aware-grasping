@@ -65,6 +65,7 @@ from __future__ import annotations
 import argparse
 from collections.abc import Sequence
 import csv
+from dataclasses import replace
 from datetime import datetime
 import hashlib
 import importlib.util
@@ -76,6 +77,7 @@ import sys
 import tempfile
 import threading
 import time
+from typing import Any
 import zlib
 
 from grasping_control.application.adaptive_config import load_adaptive_config
@@ -144,6 +146,96 @@ LOAD_TEXT = {
     'down_10n': 'downward pull 10 N',
     'lateral_2n5': 'sideways push 2.5 N',
 }
+
+EXTENSION = 'operator-confirmation-pilot/1/extension'
+EXTENSION_SEED = 5092  # fixed before any extension trial ran
+EXTENSION_TAG = '-opx'  # scenario id suffix: extension trials never share a trial id
+# Designed categories (sealed): what each trial was chosen to show, from the
+# perturbations the targeted validation declared from its lasers-off design
+# pilot, never from the trial's own result. Two trials per category and gripper.
+CATEGORIES = ('retention', 'drop', 'displacement', 'ambiguous')
+_TEXT = {
+    'down': 'downward pull {} N',
+    'free': 'sideways push {} N (along the open side of the hand)',
+    'closing': 'push {} N toward one finger',
+    'tilt': 'tilting torque {} N m with a 5 N downward pull',
+    'yaw': 'twisting torque about the vertical {} N m with a 5 N downward pull',
+}
+
+
+def load_text(load: str) -> str:
+    """Return the operator's description of a load (no outcome information)."""
+    if load in LOAD_TEXT:
+        return LOAD_TEXT[load]
+    family, _, magnitude = load.partition('_')
+    if family in _TEXT and magnitude:
+        number = magnitude.removesuffix('nm').removesuffix('n').replace('p', '.')
+        return _TEXT[family].format(number)
+    return load
+
+
+def _targeted() -> object:
+    """Return the targeted validation module (its declared perturbations)."""
+    name = 'outcome_sensing_targeted_validation'
+    if name not in sys.modules:
+        spec = importlib.util.spec_from_file_location(name, HERE / 'targeted_validation.py')
+        assert spec is not None and spec.loader is not None
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[name] = module
+        spec.loader.exec_module(module)
+    return sys.modules[name]
+
+
+def extension_design(gripper: str) -> dict[str, list[str]]:
+    """Return, per category, the two loads (perturbation names or 'reference')."""
+    targeted: Any = _targeted()
+    declared = targeted.declared_perturbations()[gripper]
+
+    def family(name: str) -> list[Any]:
+        return sorted((p for p in declared if p.family == name), key=lambda p: p.magnitude)
+
+    return {
+        'retention': ['reference', 'reference'],
+        # the largest declared downward pull: chosen to remove the object
+        'drop': [family('down')[-1].name, family('down')[-1].name],
+        # the largest declared pushes along the free and the closing axis
+        'displacement': [family('free')[-1].name, family('closing')[-1].name],
+        # the smaller declared twist (the candidate below the pilot's
+        # failing magnitude, or the smallest that failed): near the boundary
+        'ambiguous': [family('tilt')[0].name, family('yaw')[0].name],
+    }
+
+
+def choose_extension(
+    grippers: Sequence[str], used: dict[str, set[str]]
+) -> list[tuple[str, Scenario, float, str]]:
+    """Return the extension trials: (pilot id, scenario, effort, category), ids from P17."""
+    targeted: Any = _targeted()
+    rng = random.Random(EXTENSION_SEED)
+    chosen: list[tuple[Scenario, float, str]] = []
+    for gripper in grippers:
+        objects = sorted({s.object_name for s in validate.development_scenarios(gripper)})
+        fresh = [o for o in objects if o not in used.get(gripper, set())]
+        others = [o for o in objects if o in used.get(gripper, set())]
+        rng.shuffle(fresh)
+        rng.shuffle(others)
+        pool = fresh + others  # objects not yet in the pilot first
+        design = extension_design(gripper)
+        slots = [(c, load) for c in CATEGORIES for load in design[c]]
+        for (category, load), object_name in zip(slots, pool[: len(slots)], strict=True):
+            base = targeted.reference_scenario(gripper, object_name)
+            if load == 'reference':
+                scenario = replace(base, scenario_id=f'{base.scenario_id}{EXTENSION_TAG}')
+            else:
+                perturbation = next(
+                    p for p in targeted.declared_perturbations()[gripper] if p.name == load
+                )
+                scenario = targeted.perturbed(base, perturbation, EXTENSION_TAG)
+            chosen.append((scenario, rng.choice(validate.EFFORT_GRID[gripper]), category))
+    first = 17
+    order = list(range(len(chosen)))
+    rng.shuffle(order)
+    return [(f'P{first + order[i]:02d}', s, e, c) for i, (s, e, c) in enumerate(chosen)]
 
 
 def choose(grippers: Sequence[str]) -> list[tuple[str, Scenario, float]]:
@@ -221,7 +313,7 @@ def phase_at(stamp: float, events: dict[str, float], load: str) -> str:
     if stamp < events['load_start']:
         return 'support removed'
     if stamp < events['load_end']:
-        return f'load applied: {LOAD_TEXT.get(load, load)}'
+        return f'load applied: {load_text(load)}'
     if stamp <= events['trial_end']:
         return 'after the load'
     return 'end of trial'
@@ -301,26 +393,15 @@ def _tree_modified() -> bool | None:
     return bool(status.strip())
 
 
-def record(output: Path, grippers: Sequence[str]) -> dict[str, object]:
-    """Run the pilot trials and write the package and the sealed files."""
-    package, sealed = output / 'package', output / 'sealed'
-    package.mkdir(parents=True, exist_ok=True)
-    sealed.mkdir(parents=True, exist_ok=True)
-    scenarios = load_scenarios(V2_FILE)
-    catalog = load_capabilities()
-    config = load_adaptive_config(catalog, bench.DEFAULT_ADAPTIVE_CONFIG)
-    trials = choose(grippers)
-    metadata = run_metadata(
-        [Path(V2_FILE), bench.DEFAULT_ADAPTIVE_CONFIG],
-        seed=scenarios.seed,
-        repository=REPOSITORY,
-        extra={
-            'harness': 'benchmarks/outcome_sensing/operator_pilot.py',
-            'pilot': PILOT,
-            'role': 'application',
-        },
-    )
-    recorder = TrialRecorder(sealed / 'application.jsonl', metadata)
+def _record_trials(
+    trials: Sequence[tuple[str, Scenario, float]],
+    scenarios: object,
+    config: object,
+    recorder: TrialRecorder,
+    package: Path,
+    sealed: Path,
+) -> tuple[list[dict[str, object]], list[dict[str, object]], list[dict[str, object]], list[str]]:
+    """Run and record ``trials``; return manifest entries, sealed map, launches, problems."""
     entries: list[dict[str, object]] = []
     sealed_map: list[dict[str, object]] = []
     launches: list[dict[str, object]] = []
@@ -377,7 +458,7 @@ def record(output: Path, grippers: Sequence[str]) -> dict[str, object]:
                 {
                     'pilot_id': pilot_id,
                     'gripper': gripper,
-                    'load': LOAD_TEXT.get(scenario.load.name, scenario.load.name),
+                    'load': load_text(scenario.load.name),
                     **recording,
                 }
             )
@@ -386,6 +467,32 @@ def record(output: Path, grippers: Sequence[str]) -> dict[str, object]:
             )
     finally:
         rclpy.utilities.try_shutdown()
+    return entries, sealed_map, launches, problems
+
+
+def record(output: Path, grippers: Sequence[str]) -> dict[str, object]:
+    """Run the pilot trials and write the package and the sealed files."""
+    package, sealed = output / 'package', output / 'sealed'
+    package.mkdir(parents=True, exist_ok=True)
+    sealed.mkdir(parents=True, exist_ok=True)
+    scenarios = load_scenarios(V2_FILE)
+    catalog = load_capabilities()
+    config = load_adaptive_config(catalog, bench.DEFAULT_ADAPTIVE_CONFIG)
+    trials = choose(grippers)
+    metadata = run_metadata(
+        [Path(V2_FILE), bench.DEFAULT_ADAPTIVE_CONFIG],
+        seed=scenarios.seed,
+        repository=REPOSITORY,
+        extra={
+            'harness': 'benchmarks/outcome_sensing/operator_pilot.py',
+            'pilot': PILOT,
+            'role': 'application',
+        },
+    )
+    recorder = TrialRecorder(sealed / 'application.jsonl', metadata)
+    entries, sealed_map, launches, problems = _record_trials(
+        trials, scenarios, config, recorder, package, sealed
+    )
     entries.sort(key=lambda e: str(e['pilot_id']))
     manifest: dict[str, object] = {
         'pilot': PILOT,
@@ -401,15 +508,7 @@ def record(output: Path, grippers: Sequence[str]) -> dict[str, object]:
         },
         'criterion': CRITERION.to_dict(),
     }
-    (package / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
-    (package / 'INSTRUCTIONS.md').write_text(
-        (HERE / 'operator_instructions.md').read_text(encoding='utf-8'), encoding='utf-8'
-    )
-    with (package / 'annotations_template.csv').open('w', encoding='utf-8', newline='') as stream:
-        writer = csv.writer(stream)
-        writer.writerow(COLUMNS)
-        for entry in entries:
-            writer.writerow([entry['pilot_id'], '', '', '', '', '', ''])
+    write_package(package, manifest)
     sealed_record = {
         'pilot': PILOT,
         'map': sorted(sealed_map, key=lambda e: str(e['pilot_id'])),
@@ -421,6 +520,171 @@ def record(output: Path, grippers: Sequence[str]) -> dict[str, object]:
         json.dumps(sealed_record, indent=2, default=str) + '\n', encoding='utf-8'
     )
     return manifest
+
+
+def write_package(package: Path, manifest: dict[str, object]) -> None:
+    """Write the manifest, the instructions and the blank annotation template."""
+    (package / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+    (package / 'INSTRUCTIONS.md').write_text(
+        (HERE / 'operator_instructions.md').read_text(encoding='utf-8'), encoding='utf-8'
+    )
+    trials = manifest['trials']
+    assert isinstance(trials, list)
+    with (package / 'annotations_template.csv').open('w', encoding='utf-8', newline='') as stream:
+        writer = csv.writer(stream)
+        writer.writerow(COLUMNS)
+        for entry in trials:
+            writer.writerow([entry['pilot_id'], '', '', '', '', '', ''])
+
+
+def extend(output: Path, grippers: Sequence[str]) -> dict[str, object]:
+    """Record the extension trials (P17 on) into an existing pilot package."""
+    package, sealed = output / 'package', output / 'sealed'
+    manifest: dict[str, object] = json.loads(
+        (package / 'manifest.json').read_text(encoding='utf-8')
+    )
+    sealed_record = json.loads((sealed / 'pilot_map.json').read_text(encoding='utf-8'))
+    if 'extension' in manifest:
+        raise SystemExit('the pilot is already extended')
+    if (output / 'annotations.csv').exists() or (output / 'confirmations.jsonl').exists():
+        raise SystemExit('the pilot has annotations: extend a new pilot instead')
+    used: dict[str, set[str]] = {}
+    for entry in sealed_record['map']:
+        gripper, object_name = str(entry['trial_id']).split('-')[1:3]
+        used.setdefault(gripper, set()).add(object_name)
+    planned = choose_extension(grippers, used)
+    scenarios = load_scenarios(V2_FILE)
+    catalog = load_capabilities()
+    config = load_adaptive_config(catalog, bench.DEFAULT_ADAPTIVE_CONFIG)
+    metadata = run_metadata(
+        [Path(V2_FILE), bench.DEFAULT_ADAPTIVE_CONFIG, _targeted_pilot()],
+        seed=scenarios.seed,
+        repository=REPOSITORY,
+        extra={
+            'harness': 'benchmarks/outcome_sensing/operator_pilot.py',
+            'pilot': EXTENSION,
+            'role': 'application',
+        },
+    )
+    recorder = TrialRecorder(sealed / 'application.jsonl', metadata)
+    entries, sealed_map, launches, problems = _record_trials(
+        [(pid, scenario, effort) for pid, scenario, effort, _ in planned],
+        scenarios,
+        config,
+        recorder,
+        package,
+        sealed,
+    )
+    category = {pid: c for pid, _, _, c in planned}
+    for item in sealed_map:
+        item['category'] = category[str(item['pilot_id'])]
+        item['part'] = EXTENSION
+    previous = manifest['trials']
+    assert isinstance(previous, list)
+    manifest['trials'] = sorted([*previous, *entries], key=lambda e: str(e['pilot_id']))
+    manifest['extension'] = {
+        'pilot': EXTENSION,
+        'pilot_ids': sorted(str(e['pilot_id']) for e in entries),
+        'commit': metadata.get('git_commit'),
+        'tree_modified': _tree_modified(),
+        'seed': EXTENSION_SEED,
+    }
+    write_package(package, manifest)
+    sealed_record['map'] = sorted(
+        [*sealed_record['map'], *sealed_map], key=lambda e: str(e['pilot_id'])
+    )
+    sealed_record['extension'] = {
+        'launches': launches,
+        'problems': problems,
+        'design': {g: extension_design(g) for g in grippers},
+        'metadata': metadata,
+    }
+    (sealed / 'pilot_map.json').write_text(
+        json.dumps(sealed_record, indent=2, default=str) + '\n', encoding='utf-8'
+    )
+    return manifest
+
+
+def _targeted_pilot() -> Path:
+    """Return the design pilot results the extension's loads come from."""
+    targeted: Any = _targeted()
+    return Path(targeted.PILOT_RESULTS)
+
+
+PACKAGE_KEYS = frozenset({'pilot', 'status', 'trials', 'provenance', 'criterion', 'extension'})
+TRIAL_KEYS = frozenset(
+    {
+        'pilot_id',
+        'gripper',
+        'load',
+        'video',
+        'video_sha256',
+        'contact_sheet',
+        'contact_sheet_sha256',
+        'frames',
+        'fps',
+        'duration_s',
+    }
+)
+SEALED_WORDS = (
+    'retained',
+    'lost_during',
+    'excessive_displacement',
+    'no_contact',
+    'bench success',
+    'bench failure',
+    'initial_effort',
+    'category',
+    'trial_id',
+)
+
+
+def audit_package(output: Path) -> list[str]:
+    """Return what in the operator package could reveal a sealed result (empty: blind)."""
+    package = output / 'package'
+    sealed = json.loads((output / 'sealed' / 'pilot_map.json').read_text(encoding='utf-8'))
+    manifest = json.loads((package / 'manifest.json').read_text(encoding='utf-8'))
+    findings: list[str] = []
+    if set(manifest) - PACKAGE_KEYS:
+        findings.append(f'manifest keys {sorted(set(manifest) - PACKAGE_KEYS)}')
+    ids = [str(t['pilot_id']) for t in manifest['trials']]
+    if sorted(ids) != sorted(str(e['pilot_id']) for e in sealed['map']):
+        findings.append('the manifest and the sealed map list different trials')
+    expected = {'INSTRUCTIONS.md', 'annotations_template.csv', 'manifest.json'}
+    for trial in manifest['trials']:
+        if set(trial) - TRIAL_KEYS:
+            findings.append(f'{trial["pilot_id"]}: keys {sorted(set(trial) - TRIAL_KEYS)}')
+        for name, digest in (
+            (trial['video'], trial['video_sha256']),
+            (trial['contact_sheet'], trial['contact_sheet_sha256']),
+        ):
+            expected.add(name)
+            path = package / name
+            if not path.is_file() or _sha256(path) != digest:
+                findings.append(f'{name}: missing or not the recorded file')
+    extra = sorted({p.name for p in package.iterdir()} - expected)
+    if extra:
+        findings.append(f'unexpected files {extra}')
+    # Sealed values: trial ids, object names, efforts and evaluator labels.
+    secrets = {str(e['trial_id']) for e in sealed['map']}
+    secrets |= {str(e['trial_id']).split('-')[2] for e in sealed['map']}
+    texts = {
+        name: (package / name).read_text(encoding='utf-8')
+        for name in ('INSTRUCTIONS.md', 'annotations_template.csv', 'manifest.json')
+    }
+    for name, text in texts.items():
+        for word in (*sorted(secrets), *SEALED_WORDS):
+            if word in text:
+                findings.append(f'{name} mentions {word!r}')
+    with (package / 'annotations_template.csv').open(encoding='utf-8', newline='') as stream:
+        rows = list(csv.reader(stream))
+    if tuple(rows[0]) != COLUMNS or sorted(r[0] for r in rows[1:]) != sorted(ids):
+        findings.append('the template does not list every trial once')
+    if any(any(cell for cell in r[1:]) for r in rows[1:]):
+        findings.append('the template is not blank')
+    if manifest['status'] != 'awaiting annotation':
+        findings.append(f'status {manifest["status"]!r}')
+    return findings
 
 
 class AnnotationError(ValueError):
@@ -577,6 +841,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     recording = commands.add_parser('record')
     recording.add_argument('--output', type=Path, required=True)
     recording.add_argument('--gripper', action='append', default=[])
+    extending = commands.add_parser('extend')
+    extending.add_argument('--output', type=Path, required=True)
+    extending.add_argument('--gripper', action='append', default=[])
+    auditing = commands.add_parser('audit')
+    auditing.add_argument('output', type=Path)
     ingesting = commands.add_parser('ingest')
     ingesting.add_argument('output', type=Path)
     ingesting.add_argument('annotations', type=Path)
@@ -586,6 +855,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         trials = manifest['trials']
         count = len(trials) if isinstance(trials, list) else 0
         print(f'{count} pilot trials recorded; awaiting annotation')
+    elif args.command == 'extend':
+        manifest = extend(args.output, args.gripper or sorted(validate.EFFORT_GRID))
+        trials = manifest['trials']
+        count = len(trials) if isinstance(trials, list) else 0
+        print(f'{count} pilot trials in the package; awaiting annotation')
+    elif args.command == 'audit':
+        findings = audit_package(args.output)
+        print('\n'.join(findings) if findings else 'the package is blind')
+        return 1 if findings else 0
     else:
         result = ingest(args.output, args.annotations)
         print(json.dumps(result, indent=1))

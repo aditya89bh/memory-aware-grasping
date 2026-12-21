@@ -1,0 +1,5 @@
+schema: experiment-approval/1
+status: approved
+conditions: [E1]
+reference: "assignment 06A (Comparative Evaluation), scope item 1: execute E1 using the existing frozen experiment manifest"
+manifest: results/memory_aware_experiment/frozen/experiment_manifest.json

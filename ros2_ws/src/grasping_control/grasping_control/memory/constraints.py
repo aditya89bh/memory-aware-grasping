@@ -40,6 +40,14 @@ back to the baseline. It is never clipped or merged with baseline
 values: the result would be a combination no trial ran. Only these
 initial parameters are ever recommended; safety limits, adjustment
 budgets, recovery and deadlines are outside the tuple and unchanged.
+
+Under a schema 2 selection configuration (``memory_selection_v2.yaml``,
+06B C04; ``memory-parameter-constraints/2``) the initial effort and the
+target holding effort are bounded **separately**, each by its own
+explicit range for the baseline's gripper, in the baseline's native
+unit, intersected with the frozen effort range. A disabled bound (no
+validated evidence) keeps the baseline value, as does every other
+parameter. The tuple is still rejected whole, never clipped.
 """
 
 from __future__ import annotations
@@ -48,9 +56,10 @@ from dataclasses import dataclass, fields
 import math
 
 from grasping_control.memory.parameters import Baseline, ParameterTuple, RECOMMENDABLE
-from grasping_control.memory.selection_config import SelectionConfig
+from grasping_control.memory.selection_config import EffortBounds, SelectionConfig
 
 CONSTRAINTS_VERSION = 'memory-parameter-constraints/1'
+CONSTRAINTS_VERSION_2 = 'memory-parameter-constraints/2'
 _UNITS = ('effort_unit', 'speed_unit')
 
 
@@ -109,10 +118,11 @@ def constrain(
     candidate: ParameterTuple | None, baseline: Baseline, config: SelectionConfig
 ) -> ConstraintResult:
     """Return the checks of ``candidate`` against the validated limits."""
+    version = CONSTRAINTS_VERSION_2 if config.bounds else CONSTRAINTS_VERSION
     if candidate is None:
-        return ConstraintResult(None, ())
+        return ConstraintResult(None, (), version)
     base = baseline.parameters
-    band = config.eligibility['initial_effort_band']
+    band = config.eligibility.get('initial_effort_band', 0.0)
     checks = []
     for unit in _UNITS:
         expected, actual = getattr(base, unit), getattr(candidate, unit)
@@ -128,15 +138,21 @@ def constrain(
         )
     for name in (f.name for f in fields(ParameterTuple) if f.name not in _UNITS):
         expected, actual = getattr(base, name), getattr(candidate, name)
-        if name in config.bounded:
+        bound = config.bounds.get(name)
+        if bound is not None and bound.enabled:
+            checks.append(ranged(name, expected, actual, bound, baseline))
+            continue
+        if not config.bounds and name in config.bounded:
             checks.append(_bounded(name, expected, actual, band, baseline))
             continue
         retained = _same(expected, actual)
-        why = (
-            'no approved bound: the baseline value is retained'
-            if name in RECOMMENDABLE
-            else 'not recommendable: the baseline value is retained'
-        )
+        if bound is not None:
+            why = f'bound disabled ({bound.evidence}): the baseline value is retained'
+        elif name in RECOMMENDABLE:
+            why = 'no approved bound: the baseline value is retained'
+        else:
+            why = 'not recommendable: the baseline value is retained'
+
         checks.append(
             ParameterCheck(
                 name,
@@ -147,7 +163,41 @@ def constrain(
                 why if retained else f'{why}; the tuple differs ({actual!r} != {expected!r})',
             )
         )
-    return ConstraintResult(candidate, tuple(checks))
+    return ConstraintResult(candidate, tuple(checks), version)
+
+
+def ranged(
+    name: str,
+    expected: float | None,
+    actual: float | None,
+    bound: EffortBounds,
+    baseline: Baseline,
+) -> ParameterCheck:
+    """Check ``actual`` against an explicit schema 2 range for the baseline's gripper."""
+    effort = baseline.parameters.effort_unit
+    limits = bound.ranges.get(baseline.gripper)
+    if limits is None:
+        return ParameterCheck(
+            name, expected, actual, 'explicit range', False, f'no range for {baseline.gripper}'
+        )
+    if limits.unit != effort:
+        return ParameterCheck(
+            name,
+            expected,
+            actual,
+            'explicit range',
+            False,
+            f'the range is in {limits.unit}, the baseline in {effort}',
+        )
+    if actual is None:
+        return ParameterCheck(name, expected, actual, 'explicit range', False, 'value unknown')
+    low = max(limits.minimum, baseline.effort_min)
+    high = min(limits.maximum, baseline.effort_max)
+    tolerance = 1e-9 * max(1.0, abs(actual))
+    ok = low - tolerance <= actual <= high + tolerance
+    constraint = f'explicit range [{low:g}, {high:g}] {effort}'
+    reason = 'within the explicit range' if ok else f'{actual:g} is outside [{low:g}, {high:g}]'
+    return ParameterCheck(name, expected, actual, constraint, ok, reason)
 
 
 def _bounded(

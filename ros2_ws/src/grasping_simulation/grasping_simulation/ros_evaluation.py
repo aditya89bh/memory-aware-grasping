@@ -415,6 +415,7 @@ class RosEvaluator:
         force_n: tuple[float, float, float],
         window_s: float,
         segment_s: float = LOAD_SEGMENT_S,
+        torque_nm: tuple[float, float, float] = (0.0, 0.0, 0.0),
     ) -> tuple[SegmentedLoad, ObjectSample]:
         """
         Start a segmented load (``SegmentedLoad``) and return at once.
@@ -425,7 +426,7 @@ class RosEvaluator:
         start = self.latest()
         if start is None:
             raise RuntimeError('no object odometry yet')
-        load = SegmentedLoad(force_n, start.orientation, window_s, segment_s)
+        load = SegmentedLoad(force_n, start.orientation, window_s, segment_s, torque_nm)
         return load.start(), start
 
     def wait_load(self, load: SegmentedLoad, timeout: float = 30.0) -> SegmentedLoadRecord:
@@ -452,12 +453,20 @@ def wrench_request(
     )
 
 
-def _wrench(body_force: NDArray[np.float64], duration_s: float) -> ExternalWrench:
+def _wrench(
+    body_force: NDArray[np.float64],
+    duration_s: float,
+    body_torque: NDArray[np.float64] | None = None,
+) -> ExternalWrench:
     wrench = ExternalWrench()
     wrench.wrench.header.frame_id = OBJECT_BODY
     wrench.wrench.wrench.force.x = float(body_force[0])
     wrench.wrench.wrench.force.y = float(body_force[1])
     wrench.wrench.wrench.force.z = float(body_force[2])
+    if body_torque is not None:
+        wrench.wrench.wrench.torque.x = float(body_torque[0])
+        wrench.wrench.wrench.torque.y = float(body_torque[1])
+        wrench.wrench.wrench.torque.z = float(body_torque[2])
     seconds = math.floor(duration_s)
     wrench.duration = Duration(sec=seconds, nanosec=round((duration_s - seconds) * 1e9))
     return wrench
@@ -485,14 +494,26 @@ class SegmentedLoad:
         orientation: NDArray[np.float64],
         window_s: float,
         segment_s: float = LOAD_SEGMENT_S,
+        torque_nm: tuple[float, float, float] = (0.0, 0.0, 0.0),
     ) -> None:
-        """Prepare the load; ``orientation`` is the object's (w, x, y, z)."""
+        """
+        Prepare the load; ``orientation`` is the object's (w, x, y, z).
+
+        ``torque_nm`` (world frame, about the object's centre of mass) is
+        turned into the object's frame like the force; it is zero for every
+        scenario load, and only the targeted sensor validation (05C) sets it.
+        """
         if window_s <= 0.0:
             raise ValueError('the load window must be positive')
         if segment_s < MIN_LOAD_SEGMENT_S:
             raise ValueError(f'segments shorter than {MIN_LOAD_SEGMENT_S} s are not supported')
         self._force = tuple(float(value) for value in force_n)
         self._body_force = _rotate_into_body(np.array(force_n, dtype=np.float64), orientation)
+        self._body_torque = (
+            _rotate_into_body(np.array(torque_nm, dtype=np.float64), orientation)
+            if any(torque_nm)
+            else None
+        )
         self._window = window_s
         self._segment = segment_s
         self._segments: list[LoadSegment] = []
@@ -557,7 +578,9 @@ class SegmentedLoad:
                 future = client.call_async(
                     ApplyExternalWrench.Request(
                         wrenches=ExternalWrenchArray(
-                            external_wrenches=[_wrench(self._body_force, duration)]
+                            external_wrenches=[
+                                _wrench(self._body_force, duration, self._body_torque)
+                            ]
                         )
                     )
                 )

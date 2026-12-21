@@ -32,6 +32,8 @@ MUJOCO_LOG.TXT
 *.sqlite3
 *.db
 *.db-journal
+*.sqlite-wal
+*.sqlite-shm
 rosbag2_*/
 *.mcap
 

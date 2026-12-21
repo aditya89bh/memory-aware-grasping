@@ -42,7 +42,12 @@ gripper session over the gateway:
   (``--memory-config``, default memory_selection.yaml). Its decisions are
   recorded in ``memory_decisions.jsonl``, never in the history. It needs
   explicit task inputs (``--task-inputs``): the declared object and
-  environment the advisor compares, never the simulator's.
+  environment the advisor compares, never the simulator's. With
+  ``--eligibility-policy`` (05F C12) the advisor decides under that
+  versioned policy (memory_eligibility_sim_supervised.yaml:
+  memory-eligibility/2+sim-supervised, which also counts the history's
+  valid offline supervisory labels of past trials); without it, under
+  memory-eligibility/1.
 
 - ``adaptive_matched_fixed`` (05B C15): the frozen adaptive controller
   with one initial effort per gripper, chosen once before any trial from
@@ -118,6 +123,8 @@ from grasping_control.capabilities import load_capabilities
 from grasping_control.memory import matched
 from grasping_control.memory.advisor import MemoryAdvisor
 from grasping_control.memory.context import ContextSource, ContextValue
+from grasping_control.memory.eligibility_policy import EligibilityPolicy, load_eligibility_policy
+from grasping_control.memory.evidence_quality import EvidenceQualityIndex
 from grasping_control.memory.freeze import FrozenHistory, open_frozen
 from grasping_control.memory.recording import ExperienceRecorder
 from grasping_control.memory.selection_config import load_selection_config, SelectionConfig
@@ -208,6 +215,9 @@ class Memory:
     history: FrozenHistory
     selection: SelectionConfig
     decisions: JsonlDecisionLog
+    policy: EligibilityPolicy | None = None  # None: memory-eligibility/1
+    # 06B step 3: the frozen histories of the holding-effort decision.
+    hold_sources: tuple[FrozenHistory, ...] = ()
 
     @classmethod
     def open(
@@ -216,13 +226,45 @@ class Memory:
         selection: Path | None,
         decisions: Path,
         audit: SqliteExperienceStore | None = None,
+        policy: Path | None = None,
+        hold_histories: Sequence[Path] = (),
     ) -> Memory:
-        """Verify and open ``history`` read-only; refuse an unfrozen one."""
+        """
+        Verify and open ``history`` read-only; refuse an unfrozen one.
+
+        ``hold_histories`` are the further frozen histories of the
+        holding-effort decision (06B step 3); ``history`` is always one of
+        its sources. They are used only with a selection that declares a
+        holding-effort rule and a policy carrying a hold index.
+        """
+        config = load_selection_config(selection)
+        eligibility = None if policy is None else load_eligibility_policy(policy)
+        if eligibility is not None:
+            eligibility.check(config)  # the policy pins its selection configuration
+        if hold_histories and (
+            config.hold is None or eligibility is None or eligibility.hold is None
+        ):
+            raise SystemExit('hold histories need a holding-effort rule and a hold index')
+        if config.hold is not None and not hold_histories:
+            raise SystemExit('the holding-effort rule needs its hold histories (--hold-history)')
+        gripper = _history_gripper(history)
+        if any(_history_gripper(h) != gripper for h in hold_histories):
+            raise SystemExit('a hold history serves only its own gripper')
+        main = open_frozen(history)
+        holds = tuple(open_frozen(h) for h in hold_histories)
         return cls(
-            open_frozen(history),
-            load_selection_config(selection),
+            main,
+            config,
             JsonlDecisionLog(decisions, audit),
+            eligibility,
+            (main, *holds) if holds else (),
         )
+
+    def close(self) -> None:
+        """Close every frozen view."""
+        self.history.close()
+        for view in self.hold_sources[1:]:
+            view.close()
 
     def record(self) -> dict[str, object]:
         """Return the run's provenance of the memory."""
@@ -233,7 +275,13 @@ class Memory:
                 for k in ('schema', 'database', 'collection', 'software_revision', 'frozen_at')
             },
             'selection': self.selection.identity(),
+            'eligibility_policy': (
+                {'version': 'memory-eligibility/1'}
+                if self.policy is None
+                else self.policy.identity()
+            ),
             'decisions': str(self.decisions.path),
+            'hold_histories_sha256': [h.sha256 for h in self.hold_sources],
         }
 
 
@@ -296,6 +344,8 @@ def start_roles(
                 BACKEND,
                 DEPLOYMENT,
                 log=memory.decisions,
+                policy=memory.policy,
+                hold_sources=memory.hold_sources,
             )
             controller = MemoryAwareController(controller, advisor)
     else:
@@ -395,7 +445,9 @@ def run_scenario(
     before = held
     events['support_removed'] = held.stamp
     evaluator.remove_support()
-    load, start = evaluator.start_load(scenario.load.force_n, criteria.window_s, LOAD_SEGMENT_S)
+    load, start = evaluator.start_load(
+        scenario.load.force_n, criteria.window_s, LOAD_SEGMENT_S, scenario.load.torque_nm
+    )
     events['load_start'] = start.stamp
     record: SegmentedLoadRecord = evaluator.wait_load(load, 60.0)
     events['load_end'] = record.end
@@ -525,6 +577,8 @@ def run(
     history: Path | None = None,
     memory_config: Path | None = None,
     inputs_path: Path | None = None,
+    eligibility_policy: Path | None = None,
+    hold_histories: Sequence[Path] = (),
 ) -> dict[str, object]:
     """
     Run ``chosen`` with ``policy`` (one launch per gripper and object).
@@ -532,7 +586,8 @@ def run(
     With ``experience_db``, each finished application record is also stored
     as an experience (optional, C37); nothing about it reaches the policy.
     The memory-aware policy reads the frozen ``history`` (never written)
-    with ``memory_config`` and needs the task inputs ``inputs_path``.
+    with ``memory_config`` and needs the task inputs ``inputs_path``;
+    ``hold_histories`` are its further frozen holding-effort histories.
     """
     output.mkdir(parents=True, exist_ok=True)
     scenarios = load_scenarios(V2_FILE)
@@ -558,12 +613,34 @@ def run(
         if inputs_path is None:
             raise SystemExit('the memory-aware policy needs --task-inputs')
         memory = Memory.open(
-            history, memory_config, output / 'memory_decisions.jsonl', evaluation_store
+            history,
+            memory_config,
+            output / 'memory_decisions.jsonl',
+            evaluation_store,
+            eligibility_policy,
+            hold_histories,
         )
+        if experience_db is not None and any(
+            experience_db.resolve() == h.resolve() for h in hold_histories
+        ):
+            raise SystemExit('the evaluation never writes to a hold history')
         files.append(Path(memory.selection.source))
+        if memory.policy is not None:
+            files.append(Path(memory.policy.source))
+    elif hold_histories:
+        raise SystemExit('only the memory-aware policy reads hold histories')
+    elif eligibility_policy is not None and policy != MATCHED:
+        raise SystemExit('only the memory-aware and matched policies take an eligibility policy')
     if policy == MATCHED:
         assert history is not None
-        choice = matched_choice(history, config_path)
+        quality = None
+        if eligibility_policy is not None:
+            # refuse a malformed policy; count its evidence as the memory arm does
+            quality = load_eligibility_policy(eligibility_policy).quality
+            files.append(eligibility_policy)
+        choice = matched_choice(
+            history, config_path, supervised=eligibility_policy is not None, quality=quality
+        )
         (output / 'matched_choice.json').write_text(
             json.dumps(choice.to_record(), indent=2) + '\n', encoding='utf-8'
         )
@@ -643,7 +720,7 @@ def run(
         if experiences is not None:
             experiences.store.close()
         if memory is not None:
-            memory.history.close()
+            memory.close()
     summary: dict[str, object] = {
         'benchmark': BENCHMARK,
         'policy': policy,
@@ -678,8 +755,19 @@ def _comparator(policy: str) -> str:
     return {CONVENTIONAL: COMPARATOR, MATCHED: matched.COMPARATOR}.get(policy, '')
 
 
-def matched_choice(history: Path, config_path: Path) -> matched.MatchedChoice:
-    """Choose the matched comparator's effort once, from the frozen history."""
+def matched_choice(
+    history: Path,
+    config_path: Path,
+    supervised: bool = False,
+    quality: EvidenceQualityIndex | None = None,
+) -> matched.MatchedChoice:
+    """
+    Choose the matched comparator's effort once, from the frozen history.
+
+    ``supervised``: count successes as the memory-aware arm does under
+    memory-eligibility/2+sim-supervised (05F C15); ``quality``: and only
+    qualified trials, as under memory-eligibility/3+evidence-quality (06B).
+    """
     gripper = _history_gripper(history)
     collection = load_collection_config()
     grid = collection.grippers[gripper]
@@ -688,7 +776,14 @@ def matched_choice(history: Path, config_path: Path) -> matched.MatchedChoice:
         raise SystemExit('the adaptive baseline is not the collection grid baseline')
     with open_frozen(history) as view:
         return matched.choose_from_history(
-            view, gripper, grid.initial_efforts, grid.baseline, grid.unit, view.sha256
+            view,
+            gripper,
+            grid.initial_efforts,
+            grid.baseline,
+            grid.unit,
+            view.sha256,
+            supervised=supervised,
+            quality=quality,
         )
 
 
@@ -730,7 +825,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument('--history', type=Path, default=None, help='frozen history (memory_aware)')
     parser.add_argument('--memory-config', type=Path, default=None)
+    parser.add_argument('--eligibility-policy', type=Path, default=None)
     parser.add_argument('--task-inputs', type=Path, default=None)
+    parser.add_argument('--hold-history', type=Path, action='append', default=[])
     arguments = parser.parse_args(argv)
     if os.environ.get('ROS_DOMAIN_ID', '0') in ('', '0'):
         print('set ROS_DOMAIN_ID to a domain of its own', file=sys.stderr)
@@ -752,7 +849,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         experience_db=arguments.experience_db,
         history=arguments.history,
         memory_config=arguments.memory_config,
+        eligibility_policy=arguments.eligibility_policy,
         inputs_path=arguments.task_inputs,
+        hold_histories=arguments.hold_history,
     )
     print(json.dumps({k: v for k, v in summary.items() if k != 'description'}))
     return 0  # release problems are recorded in run.json and load.jsonl

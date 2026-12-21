@@ -1,0 +1,198 @@
+{
+  "code_trees": {
+    "benchmarks/adaptive_grasping": "7f861fd5d2416fa4e11405ba6079cf56374cdcb4",
+    "benchmarks/experience_collection": "0d3dc16de8e53899fca402f3b7a3d7d334189175",
+    "benchmarks/memory_aware_experiment": "fe9277739ca45e7c7dd494116c20adfe8cb7ac7f",
+    "ros2_ws/src/grasping_control": "a5bd61a5640bf474ee777141be768c5a62ff949a",
+    "ros2_ws/src/grasping_simulation": "a6e866d51098bf96f4a1662f339276c008fc30b2"
+  },
+  "conditions": [
+    "E2"
+  ],
+  "content_sha256": "cf5e11f47651fc433bf63b78c1b259dcb2e7fd378e462748a486f5abbec0bcc1",
+  "created_at": 1797327421.7633433,
+  "files": [
+    {
+      "path": "ros2_ws/src/grasping_control/config/experience_collection_sim_supervised.yaml",
+      "role": "collection_and_labelling_config",
+      "sha256": "d7ffd5c5d9862182fa564ef7b6029efdfe6d4222bc241f92b141ea5deb97c131",
+      "size_bytes": 2793
+    },
+    {
+      "path": "ros2_ws/src/grasping_control/config/memory_selection.yaml",
+      "role": "memory_selection_config",
+      "sha256": "cd1e70bdd7c68ad81d3e787adb2f07a56f16c5867d4cc21866ab67b5c830e3fe",
+      "size_bytes": 6456
+    },
+    {
+      "path": "ros2_ws/src/grasping_control/config/memory_eligibility_sim_supervised.yaml",
+      "role": "eligibility_policy",
+      "sha256": "923bc4aecbb18eacdea511887d6cdbf88ca5c062ccb136c0b710bca9330d0d70",
+      "size_bytes": 1903
+    },
+    {
+      "path": "ros2_ws/src/grasping_control/config/adaptive_controllers.yaml",
+      "role": "adaptive_config",
+      "sha256": "fb8678f0ab15beb6400334c7063a1e15862e1541b36378dba96caeebf8dee6f9",
+      "size_bytes": 6576
+    },
+    {
+      "path": "ros2_ws/src/grasping_simulation/config/experimental_scenarios_v2.yaml",
+      "role": "scenarios",
+      "sha256": "da5ca32f54264e1b6a7f32b19bbc407fdbaff16c84fb20ccc658d4bc6bb3237b",
+      "size_bytes": 5114
+    },
+    {
+      "path": "benchmarks/experience_collection/task_inputs_v2.yaml",
+      "role": "task_inputs",
+      "sha256": "20388373c3a29aa8580dfbd003efa25ff4e699ef28e0d88f29726d57883ff2f5",
+      "size_bytes": 20785
+    },
+    {
+      "path": "benchmarks/experience_collection/labelling.py",
+      "role": "labelling_code",
+      "sha256": "a3c2ecd74a8d925e417d00c285e4770dc9d22c500f9243a6ee9edfac39dca4df",
+      "size_bytes": 13925
+    },
+    {
+      "path": "benchmarks/experience_collection/collect.py",
+      "role": "collection_code",
+      "sha256": "730740f01951cb3cee00d50066d6fbf7de35103990c2269dc16b9394390fab5a",
+      "size_bytes": 26411
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/franka_hand/application.jsonl.gz",
+      "role": "raw:franka_hand",
+      "sha256": "2c19122c0482120bd5c1131b6000ca8f73d6a9617751a887790960d8871b7613",
+      "size_bytes": 3834516
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/franka_hand/evaluation_v2.jsonl",
+      "role": "raw:franka_hand",
+      "sha256": "03019246aa155a6fbe9c7c27f9015a478a0a06571837feb8335828be6c19315c",
+      "size_bytes": 368803
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/franka_hand/load.jsonl",
+      "role": "raw:franka_hand",
+      "sha256": "5317d71f584694d5eb9027a0c039ba024a5813799c880c67fe2630ab61604317",
+      "size_bytes": 112831
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/franka_hand/attempts.jsonl",
+      "role": "raw:franka_hand",
+      "sha256": "2f0139bb19bda8b7235dd64599cdb89e1d4362d1391fb8b70f4c802ea2980c2f",
+      "size_bytes": 46940
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/franka_hand/labelling.jsonl",
+      "role": "raw:franka_hand",
+      "sha256": "0f5b6089b0125eac5d8fa481f753e535a5a4757d0339fb8a8225c931286bf50a",
+      "size_bytes": 127645
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/franka_hand/run.json",
+      "role": "raw:franka_hand",
+      "sha256": "d03d4adbcb219602232bb240a1ee6546ed7892a14b2ac2d7049a7e5a0a4c634a",
+      "size_bytes": 6492
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/franka_hand/runs.jsonl",
+      "role": "raw:franka_hand",
+      "sha256": "00ac82a947d57e5859caa6bd7570292adb872b3b8227fdec357c8e4eacb99fa1",
+      "size_bytes": 5572
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/franka_hand/experience.sqlite.gz",
+      "role": "history:franka_hand",
+      "sha256": "b18208bded9eabbc113f39b5e8f5d83f1d817208ae069411eb96557111994b9c",
+      "size_bytes": 322660
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/franka_hand/experience.sqlite.frozen.json",
+      "role": "history:franka_hand",
+      "sha256": "6a3358a7d15bdafccf9424de3aafbbf92e8640b449c986226e9df80ac333c659",
+      "size_bytes": 3451
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/robotiq_2f85/application.jsonl.gz",
+      "role": "raw:robotiq_2f85",
+      "sha256": "abf6b4dd6845224d1c79505271a76cab66bb2c188ff89654eecc228cc8d140b0",
+      "size_bytes": 3464929
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/robotiq_2f85/evaluation_v2.jsonl",
+      "role": "raw:robotiq_2f85",
+      "sha256": "31617098e170ca40905f4680ab21f06f764d8fbf3599172594aad68893e63726",
+      "size_bytes": 369531
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/robotiq_2f85/load.jsonl",
+      "role": "raw:robotiq_2f85",
+      "sha256": "c30f923e6e11f96297f4cdaa38de1e0eef3f959b6aff730ff0cc9b8ef8319820",
+      "size_bytes": 111569
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/robotiq_2f85/attempts.jsonl",
+      "role": "raw:robotiq_2f85",
+      "sha256": "c0db40ba13ab07b9b443d24a7fda8054f559a723ea1c8b5ceff35ad01ed0c871",
+      "size_bytes": 47319
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/robotiq_2f85/labelling.jsonl",
+      "role": "raw:robotiq_2f85",
+      "sha256": "78f47ed29a861255172072be908f179542beda1c8f20d6b3e89f15f9ead47ea6",
+      "size_bytes": 129942
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/robotiq_2f85/run.json",
+      "role": "raw:robotiq_2f85",
+      "sha256": "fd888472bc30f5651168165b7c39bf766842ef46eb63f96365f5256e355c2fad",
+      "size_bytes": 4401
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/robotiq_2f85/runs.jsonl",
+      "role": "raw:robotiq_2f85",
+      "sha256": "97368a70799fe1c23161ef249f79cfe0480d4cc23c49f09d6ce2f3bd0dfca4e0",
+      "size_bytes": 3619
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/robotiq_2f85/experience.sqlite.gz",
+      "role": "history:robotiq_2f85",
+      "sha256": "098f82032e629c0839bc60cbabf653437b2727bdbac4b9116f6a7de5180cfe7e",
+      "size_bytes": 327072
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/robotiq_2f85/experience.sqlite.frozen.json",
+      "role": "history:robotiq_2f85",
+      "sha256": "5aa00bb2bafd9932e7080b5074a0fb5ac52df70b1d17f2326e586dcdcbff3be2",
+      "size_bytes": 3716
+    }
+  ],
+  "histories": {
+    "franka_hand": {
+      "compressed": "results/experience_collection/sim_supervised_v1/franka_hand/experience.sqlite.gz",
+      "database": "results/experience_collection/sim_supervised_v1/franka_hand/experience.sqlite",
+      "experiences": 295,
+      "label_ids_sha256": "f2a15d157cdc8795049a72ed05fd3741f0bd46e077123e9f5eb4a0f01da10cec",
+      "sha256": "bd0bae439196ff0b850ea936563746dd7019dc3a28eb5a40b8aef22b132abcf5",
+      "supervisory_labels": 295,
+      "usable_labels": 292
+    },
+    "robotiq_2f85": {
+      "compressed": "results/experience_collection/sim_supervised_v1/robotiq_2f85/experience.sqlite.gz",
+      "database": "results/experience_collection/sim_supervised_v1/robotiq_2f85/experience.sqlite",
+      "experiences": 300,
+      "label_ids_sha256": "99ee6626431bddd28c5a41d54acf36963776b61f841a9e3eefc7280387d74368",
+      "sha256": "96e0fff4f5f4439d098fcdbfa667109d58fc22d021d76fa00e382acf7cdd5b30",
+      "supervisory_labels": 300,
+      "usable_labels": 294
+    }
+  },
+  "purpose": "frozen inputs of the comparative experiment (E2); read-only",
+  "schema": "experiment-manifest/1",
+  "software_revision": {
+    "commit": "a9cc87dba9ed0a2b1e6d01e2e54a75725a001a5e",
+    "tree_modified": false
+  }
+}

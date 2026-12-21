@@ -1,0 +1,319 @@
+{
+  "groups": {
+    "criterion_development": {
+      "FN_false_failure": 0,
+      "FP_false_success": 0,
+      "TN": 0,
+      "TP": 52,
+      "bench_failure_verdicts_on_grasp_trials": 2,
+      "bench_verdicts": {
+        "failure": 2,
+        "success": 52,
+        "unknown": 4
+      },
+      "empty_closure_bench": {
+        "unknown": 2
+      },
+      "empty_closure_reference": {
+        "invalid_placement": 2
+      },
+      "empty_closures": 2,
+      "grasp_trials": 56,
+      "invalid_evaluation_bench": {
+        "failure": 2
+      },
+      "invalid_evaluations": 2,
+      "trials": 58,
+      "unknown_on_valid_failure": 0,
+      "unknown_on_valid_success": 2,
+      "valid_failure_classes": {},
+      "valid_failure_objects": {},
+      "valid_reference_failures": 0,
+      "valid_reference_successes": 54
+    },
+    "criterion_development/franka_hand": {
+      "FN_false_failure": 0,
+      "FP_false_success": 0,
+      "TN": 0,
+      "TP": 26,
+      "bench_failure_verdicts_on_grasp_trials": 2,
+      "bench_verdicts": {
+        "failure": 2,
+        "success": 26,
+        "unknown": 1
+      },
+      "empty_closure_bench": {
+        "unknown": 1
+      },
+      "empty_closure_reference": {
+        "invalid_placement": 1
+      },
+      "empty_closures": 1,
+      "grasp_trials": 28,
+      "invalid_evaluation_bench": {
+        "failure": 2
+      },
+      "invalid_evaluations": 2,
+      "trials": 29,
+      "unknown_on_valid_failure": 0,
+      "unknown_on_valid_success": 0,
+      "valid_failure_classes": {},
+      "valid_failure_objects": {},
+      "valid_reference_failures": 0,
+      "valid_reference_successes": 26
+    },
+    "criterion_development/robotiq_2f85": {
+      "FN_false_failure": 0,
+      "FP_false_success": 0,
+      "TN": 0,
+      "TP": 26,
+      "bench_failure_verdicts_on_grasp_trials": 0,
+      "bench_verdicts": {
+        "success": 26,
+        "unknown": 3
+      },
+      "empty_closure_bench": {
+        "unknown": 1
+      },
+      "empty_closure_reference": {
+        "invalid_placement": 1
+      },
+      "empty_closures": 1,
+      "grasp_trials": 28,
+      "invalid_evaluation_bench": {},
+      "invalid_evaluations": 0,
+      "trials": 29,
+      "unknown_on_valid_failure": 0,
+      "unknown_on_valid_success": 2,
+      "valid_failure_classes": {},
+      "valid_failure_objects": {},
+      "valid_reference_failures": 0,
+      "valid_reference_successes": 28
+    },
+    "criterion_validation": {
+      "FN_false_failure": 0,
+      "FP_false_success": 0,
+      "TN": 7,
+      "TP": 55,
+      "bench_failure_verdicts_on_grasp_trials": 9,
+      "bench_verdicts": {
+        "failure": 9,
+        "success": 55,
+        "unknown": 2
+      },
+      "empty_closure_bench": {
+        "unknown": 2
+      },
+      "empty_closure_reference": {
+        "invalid_placement": 2
+      },
+      "empty_closures": 2,
+      "grasp_trials": 64,
+      "invalid_evaluation_bench": {
+        "failure": 2
+      },
+      "invalid_evaluations": 2,
+      "trials": 66,
+      "unknown_on_valid_failure": 0,
+      "unknown_on_valid_success": 0,
+      "valid_failure_classes": {
+        "excessive_displacement": 6,
+        "lost_during_grasp": 1
+      },
+      "valid_failure_objects": {
+        "franka_hand/box_s030_h050_m0300_f050": 1,
+        "robotiq_2f85/cyl_s025_h060_m0050_f100": 2,
+        "robotiq_2f85/sph_s040_h040_m0100_f080": 4
+      },
+      "valid_reference_failures": 7,
+      "valid_reference_successes": 55
+    },
+    "criterion_validation/franka_hand": {
+      "FN_false_failure": 0,
+      "FP_false_success": 0,
+      "TN": 1,
+      "TP": 31,
+      "bench_failure_verdicts_on_grasp_trials": 1,
+      "bench_verdicts": {
+        "failure": 1,
+        "success": 31,
+        "unknown": 1
+      },
+      "empty_closure_bench": {
+        "unknown": 1
+      },
+      "empty_closure_reference": {
+        "invalid_placement": 1
+      },
+      "empty_closures": 1,
+      "grasp_trials": 32,
+      "invalid_evaluation_bench": {},
+      "invalid_evaluations": 0,
+      "trials": 33,
+      "unknown_on_valid_failure": 0,
+      "unknown_on_valid_success": 0,
+      "valid_failure_classes": {
+        "excessive_displacement": 1
+      },
+      "valid_failure_objects": {
+        "franka_hand/box_s030_h050_m0300_f050": 1
+      },
+      "valid_reference_failures": 1,
+      "valid_reference_successes": 31
+    },
+    "criterion_validation/robotiq_2f85": {
+      "FN_false_failure": 0,
+      "FP_false_success": 0,
+      "TN": 6,
+      "TP": 24,
+      "bench_failure_verdicts_on_grasp_trials": 8,
+      "bench_verdicts": {
+        "failure": 8,
+        "success": 24,
+        "unknown": 1
+      },
+      "empty_closure_bench": {
+        "unknown": 1
+      },
+      "empty_closure_reference": {
+        "invalid_placement": 1
+      },
+      "empty_closures": 1,
+      "grasp_trials": 32,
+      "invalid_evaluation_bench": {
+        "failure": 2
+      },
+      "invalid_evaluations": 2,
+      "trials": 33,
+      "unknown_on_valid_failure": 0,
+      "unknown_on_valid_success": 0,
+      "valid_failure_classes": {
+        "excessive_displacement": 5,
+        "lost_during_grasp": 1
+      },
+      "valid_failure_objects": {
+        "robotiq_2f85/cyl_s025_h060_m0050_f100": 2,
+        "robotiq_2f85/sph_s040_h040_m0100_f080": 4
+      },
+      "valid_reference_failures": 6,
+      "valid_reference_successes": 24
+    },
+    "franka_hand": {
+      "FN_false_failure": 0,
+      "FP_false_success": 0,
+      "TN": 1,
+      "TP": 57,
+      "bench_failure_verdicts_on_grasp_trials": 3,
+      "bench_verdicts": {
+        "failure": 3,
+        "success": 57,
+        "unknown": 2
+      },
+      "empty_closure_bench": {
+        "unknown": 2
+      },
+      "empty_closure_reference": {
+        "invalid_placement": 2
+      },
+      "empty_closures": 2,
+      "grasp_trials": 60,
+      "invalid_evaluation_bench": {
+        "failure": 2
+      },
+      "invalid_evaluations": 2,
+      "trials": 62,
+      "unknown_on_valid_failure": 0,
+      "unknown_on_valid_success": 0,
+      "valid_failure_classes": {
+        "excessive_displacement": 1
+      },
+      "valid_failure_objects": {
+        "franka_hand/box_s030_h050_m0300_f050": 1
+      },
+      "valid_reference_failures": 1,
+      "valid_reference_successes": 57
+    },
+    "robotiq_2f85": {
+      "FN_false_failure": 0,
+      "FP_false_success": 0,
+      "TN": 6,
+      "TP": 50,
+      "bench_failure_verdicts_on_grasp_trials": 8,
+      "bench_verdicts": {
+        "failure": 8,
+        "success": 50,
+        "unknown": 4
+      },
+      "empty_closure_bench": {
+        "unknown": 2
+      },
+      "empty_closure_reference": {
+        "invalid_placement": 2
+      },
+      "empty_closures": 2,
+      "grasp_trials": 60,
+      "invalid_evaluation_bench": {
+        "failure": 2
+      },
+      "invalid_evaluations": 2,
+      "trials": 62,
+      "unknown_on_valid_failure": 0,
+      "unknown_on_valid_success": 2,
+      "valid_failure_classes": {
+        "excessive_displacement": 5,
+        "lost_during_grasp": 1
+      },
+      "valid_failure_objects": {
+        "robotiq_2f85/cyl_s025_h060_m0050_f100": 2,
+        "robotiq_2f85/sph_s040_h040_m0100_f080": 4
+      },
+      "valid_reference_failures": 6,
+      "valid_reference_successes": 52
+    }
+  },
+  "notes": [
+    "Empty closures are the trials criterion v2 labels invalid_placement: the 05B tables listed them once as \"invalid placements\" and once as \"empty closures\"; they are the same 4 trials.",
+    "The 05B figure \"9 valid failures\" is the number of bench failure verdicts on grasp trials of the criterion_validation subset (7 reference-valid failures and 2 invalid evaluations), as counted by the C08 failure latency and invalid-observation tallies. Reference-valid failures: 7 in all.",
+    "The development subset has no reference-valid failure; its 2 bench failures are both invalid evaluations."
+  ],
+  "reconciliation": "bench-laser-validation-reconciliation/1",
+  "source": "results/outcome_sensing/validation",
+  "total": {
+    "FN_false_failure": 0,
+    "FP_false_success": 0,
+    "TN": 7,
+    "TP": 107,
+    "bench_failure_verdicts_on_grasp_trials": 11,
+    "bench_verdicts": {
+      "failure": 11,
+      "success": 107,
+      "unknown": 6
+    },
+    "empty_closure_bench": {
+      "unknown": 4
+    },
+    "empty_closure_reference": {
+      "invalid_placement": 4
+    },
+    "empty_closures": 4,
+    "grasp_trials": 120,
+    "invalid_evaluation_bench": {
+      "failure": 4
+    },
+    "invalid_evaluations": 4,
+    "trials": 124,
+    "unknown_on_valid_failure": 0,
+    "unknown_on_valid_success": 2,
+    "valid_failure_classes": {
+      "excessive_displacement": 6,
+      "lost_during_grasp": 1
+    },
+    "valid_failure_objects": {
+      "franka_hand/box_s030_h050_m0300_f050": 1,
+      "robotiq_2f85/cyl_s025_h060_m0050_f100": 2,
+      "robotiq_2f85/sph_s040_h040_m0100_f080": 4
+    },
+    "valid_reference_failures": 7,
+    "valid_reference_successes": 109
+  }
+}

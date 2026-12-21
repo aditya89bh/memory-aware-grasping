@@ -1,0 +1,5 @@
+schema: experiment-approval/1
+status: approved
+conditions: [D06B]
+reference: "assignment 06B (Memory Decision Authority and Historical Evidence Quality), C07: development experiments on development scenarios only (development split, repetition 1), paired, comparing the conventional, adaptive, matched fixed-effort and revised memory-aware controllers"
+manifest: results/memory_decision_authority/frozen_D06B/experiment_manifest.json

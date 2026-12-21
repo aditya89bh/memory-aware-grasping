@@ -14,8 +14,10 @@ please do not look for, ask for or use any other result about these trials
   2. *grasping*: the gripper closes on the object;
   3. *support removed*: the support is taken away; only the fingers hold
      the object;
-  4. *load applied*: a pull or push acts on the object for about 1 s
-     (downward or sideways, as stated);
+  4. *load applied*: a pull, a push or a twist acts on the object for about
+     1 s, as stated in the band and in `manifest.json` (downward, sideways,
+     toward one finger, or a tilting or twisting torque; loads differ
+     between trials, and some are much larger than others);
   5. *after the load*: 0.5 s without load;
   6. *end of trial*.
 - `Pxx_contact_sheet.png`: four still frames of the same trial (rest,

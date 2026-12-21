@@ -1,0 +1,14 @@
+franka_hand {"hold_levels": [20.0, 30.0, 40.0], "baseline_trials_from_history": 60, "contexts": 60, "complete": 36, "incomplete": 24, "retention_patterns_low_base_high": {"RRR": 34, "xRR": 2}, "hold_choice_changes_retention": 2, "lowest_retaining_hold": {"20": 34, "30": 2}}
+  A e20 h20: 56/60 retained, 0 truncated, final {'20': 60}
+  A e20 h40: 56/60 retained, 23 truncated, final {'20': 2, '30': 21, '40': 37}
+  B e16 h20: 11/15 retained, 0 truncated, final {'20': 15}
+  B e16 h40: 14/15 retained, 14 truncated, final {'26': 4, '36': 10, '40': 1}
+  B e24 h20: 11/15 retained, 0 truncated, final {'20': 15}
+  B e24 h40: 13/15 retained, 6 truncated, final {'24': 1, '34': 5, '40': 9}
+robotiq_2f85 {"hold_levels": [2.5, 3.5, 4.5], "baseline_trials_from_history": 60, "contexts": 60, "complete": 29, "incomplete": 31, "retention_patterns_low_base_high": {"RRR": 29}, "hold_choice_changes_retention": 0, "lowest_retaining_hold": {"2.5": 29}}
+  A e2.5 h2.5: 52/60 retained, 0 truncated, final {'2.5': 60}
+  A e2.5 h4.5: 52/60 retained, 29 truncated, final {'2.5': 2, '3.5': 27, '4.5': 31}
+  B e2 h2.5: 13/15 retained, 0 truncated, final {'2.5': 15}
+  B e2 h4.5: 13/15 retained, 15 truncated, final {'3': 9, '4': 6}
+  B e3 h2.5: 13/15 retained, 0 truncated, final {'2.5': 15}
+  B e3 h4.5: 13/15 retained, 8 truncated, final {'4': 8, '4.5': 7}

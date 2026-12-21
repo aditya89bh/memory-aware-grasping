@@ -131,9 +131,13 @@ def review_negative_evidence(
     for entry in selection.eligibility.entries:
         if not entry.comparable:
             continue
-        evidence = entry.ranked.trial.resolution.evidence_class
+        evidence = entry.evidence
         if entry.role == NEGATIVE:
-            kind = 'comparable confirmed failure'
+            kind = (
+                'comparable simulation-supervised failure'
+                if evidence is EvidenceClass.SUPERVISED_FAILURE
+                else 'comparable confirmed failure'
+            )
         elif evidence is EvidenceClass.UNRESOLVED_CONFLICT:
             kind = 'comparable unresolved conflicting evidence'
         elif evidence is EvidenceClass.INDIRECT_NEGATIVE:

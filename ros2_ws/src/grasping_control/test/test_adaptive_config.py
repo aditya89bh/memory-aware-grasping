@@ -20,10 +20,13 @@
 """The versioned adaptive controller configuration (04B C13)."""
 
 import copy
+from dataclasses import replace
 from pathlib import Path
 
 from grasping_control.application.adaptive_config import (
     AdaptiveConfigError,
+    INTERVAL_APPLIED,
+    INTERVAL_SENT,
     load_adaptive_config,
     parse_adaptive_config,
 )
@@ -37,6 +40,7 @@ CONFIG = Path(__file__).resolve().parents[1] / 'config'
 CATALOG = load_capabilities(CONFIG / 'capabilities.yaml', load_limits(CONFIG / 'grippers.yaml'))
 FILE = CONFIG / 'adaptive_controllers_seed.yaml'
 FROZEN = CONFIG / 'adaptive_controllers.yaml'
+INTERVAL = CONFIG / 'adaptive_controllers_interval.yaml'
 DATA = yaml.safe_load(FILE.read_text())
 GRIPPERS = ['franka_hand', 'robotiq_2f85']
 
@@ -134,3 +138,59 @@ def test_a_robotiq_effort_is_never_a_franka_effort() -> None:
     with pytest.raises(AdaptiveConfigError, match='cannot be executed'):
         franka = {'value': 2.5, 'unit': 'N', 'quantity': 'actuator_tendon_force_limit'}
         _parse({'contact.effort': franka, 'hold.effort': franka}, index=1)
+
+
+# -- schema 2: what min_interval_s is timed from (06B follow-up) ----------------
+
+
+def test_schema_1_files_time_the_interval_from_the_request() -> None:
+    for path in (FILE, FROZEN):
+        config = load_adaptive_config(CATALOG, path, CONFIG)
+        assert all(p.interval_from == INTERVAL_SENT for p in config.controllers.values())
+
+
+def test_the_interval_file_is_the_frozen_one_but_for_the_interval_basis() -> None:
+    frozen = load_adaptive_config(CATALOG, FROZEN, CONFIG)
+    revised = load_adaptive_config(CATALOG, INTERVAL, CONFIG)
+    assert (revised.schema, revised.version, revised.status) == (
+        'adaptive-grasp-config/2',
+        '1.1.0',
+        'frozen',
+    )
+    assert (frozen.version, frozen.schema) == ('1.0.0', 'adaptive-grasp-config/1')
+    assert revised.controllers.keys() == frozen.controllers.keys()
+    for key, parameters in revised.controllers.items():
+        assert parameters.interval_from == INTERVAL_APPLIED
+        assert replace(parameters, interval_from=INTERVAL_SENT) == frozen.controllers[key]
+    assert (revised.sensing_calibration, revised.base_profiles, revised.category_widths_m) == (
+        frozen.sensing_calibration,
+        frozen.base_profiles,
+        frozen.category_widths_m,
+    )
+
+
+def _interval_data() -> dict[str, object]:
+    return yaml.safe_load(INTERVAL.read_text())  # type: ignore[no-any-return]
+
+
+@pytest.mark.parametrize(
+    ('schema', 'value', 'message'),
+    [
+        ('adaptive-grasp-config/1', INTERVAL_APPLIED, 'unknown'),  # schema 1 cannot state it
+        ('adaptive-grasp-config/2', None, 'missing'),  # schema 2 must
+        ('adaptive-grasp-config/2', 'answered', 'adjustment_interval_from must be'),
+        ('adaptive-grasp-config/3', INTERVAL_APPLIED, 'schema must be'),
+    ],
+)
+def test_the_interval_basis_is_declared_by_schema(
+    schema: str, value: str | None, message: str
+) -> None:
+    data = _interval_data()
+    data['schema'] = schema
+    for entry in data['controllers']:  # type: ignore[attr-defined]
+        if value is None:
+            del entry['adjustment_interval_from']
+        else:
+            entry['adjustment_interval_from'] = value
+    with pytest.raises(AdaptiveConfigError, match=message):
+        parse_adaptive_config(data, CATALOG, CONFIG)

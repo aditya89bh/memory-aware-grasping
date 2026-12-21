@@ -1,0 +1,48 @@
+# Eligibility policy memory-eligibility/4+evidence-quality+hold (06B step 3),
+# memory-eligibility-policy/2. Loaded by
+# grasping_control.memory.eligibility_policy.
+#
+# Everything of memory-eligibility/3+evidence-quality, with two changes:
+#
+# - quality: rule evidence-quality/2. Under controller 1.0.0 most trials
+#   at the low initial efforts never reached their target holding effort
+#   (the adjustment-interval defect fixed in controller 1.1.0); such a
+#   level is now `not_at_target` and its sweep is incomplete, so it
+#   cannot support an initial-effort recommendation.
+# - hold: the holding-effort evidence index (hold-evidence-quality/1)
+#   read by the separate holding-effort decision (memory-hold/1). It
+#   names, by SHA-256, the frozen histories it was built from: the
+#   600-trial collection (baseline level), the holding-effort factorial
+#   (low level) and its re-collection under controller 1.1.0 (high
+#   level). Superseded factorial high-level trials are not evidence.
+#
+# Both indexes are generated offline from the collection plans, attempt
+# records and labelling records; both are pinned by SHA-256. The frozen
+# histories and every earlier policy file are unchanged.
+#
+# Status development: used only in the 06B step 3 paired development
+# evaluation (D06C), with selection configuration 3.0.0.
+
+schema: memory-eligibility-policy/2
+version: memory-eligibility/4+evidence-quality+hold
+status: development
+
+selections:
+  - file: memory_selection_v3.yaml
+    version: 3.0.0
+    sha256: 3f156e6348125a4803a668a2314bd6b661206e8ee5d7094ae4a6d1ce199b01c4
+
+evidence:
+  confirmed: true
+  simulation_supervised:
+    label_schema: offline-supervisory-label/1
+    label_source: offline-mujoco-evaluator
+    criterion_versions: [evaluator-retention/2]
+  quality:
+    rule: evidence-quality/2
+    index: memory_evidence_quality_sim_supervised_v2.json
+    sha256: cae6dafcfdb1431eb001974039a0ce6c09598542314492c41735c6c8c12f98b5
+  hold:
+    rule: hold-evidence-quality/1
+    index: memory_hold_evidence_sim_supervised_v1.json
+    sha256: 9bd175e06ae11554a995e5e0fee7651d4675f61f58be2c7d576060779320863a

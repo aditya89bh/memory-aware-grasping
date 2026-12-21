@@ -533,6 +533,10 @@ delivery delay.
   Robotiq. No `lost_during_load` case and no Franka grasp loss occurred.
   The failure path is therefore only lightly exercised, and the false
   success rate is bounded only weakly (0 of 9 failures).
+  **Corrected in 05C (section 9):** 124 trials, of which 120 grasp trials
+  and 4 empty closures; 7 reference-valid failures (6 Robotiq, 4 of them
+  the sphere), so 0 false successes in 7. The 9 were bench failure
+  verdicts, 2 of them on invalid evaluations.
 - Agreement with v2 is consistency with a simulator-side reference, not
   physical accuracy: the bench lasers are a simulated sensor model.
 - Retention between 5 mm along an unmeasured axis (the closing axis) or a
@@ -604,3 +608,451 @@ recording ran from a working tree that also held the uncommitted pilot
 harness and operator camera, committed together with the recordings in
 the pilot's commit. The harness now also records whether the tree was
 modified.
+
+### 8.1 Extension (05C C07 and C08): 32 trials, awaiting annotation
+
+The 16 trials above hold one valid failure, too few to test whether an
+operator sees failures. 05C adds 16 trials, **P17 to P32**, to the same
+package (`operator_pilot.py extend`, seed 5092):
+
+- 8 per gripper, on 8 different development objects per gripper. Objects
+  not yet in the pilot come first; none is repeated within a gripper.
+- Each trial was designed to show one of four categories, two trials per
+  category and gripper:
+  - *retention*: the scenario's reference load;
+  - *drop*: the largest declared downward pull;
+  - *displacement*: the largest declared pushes along the free axis and
+    along the closing axis;
+  - *ambiguous*: the smallest declared tilt and yaw, near the magnitude
+    at which the design pilot began to fail.
+- The loads are the perturbations the targeted validation declared from
+  its lasers-off design pilot (section 10.2). No extension trial was chosen
+  or kept because of its own result.
+- Initial effort: drawn from the collection grid. Each trial ran in its
+  own launch, with the bench lasers and the operator camera as above.
+- Pilot ids P17 to P32 are shuffled, so the order reveals nothing.
+
+**Blindness.** The designed category, the trial id, the object, the effort
+and every evaluator or bench result are in `sealed/pilot_map.json` and
+the sealed records only. The package gives, per trial, the gripper, a
+neutral description of the load ("push 40 N toward one finger") and the
+file checksums. `INSTRUCTIONS.md` now also describes pushes toward a
+finger and twisting loads. `operator_pilot.py audit` checks that the
+package is blind:
+- only the expected files are present, and their checksums match;
+- the manifest has only whitelisted fields;
+- no trial id, object name, effort, designed category or evaluator label
+  appears in any file;
+- the template is blank and lists every trial once;
+- the status is *awaiting annotation*.
+
+The 32-trial package passes the audit. Unlike the first 16, the
+extension's composition by evaluator label is not stated here: it stays
+sealed until annotations are submitted, and is reported with the
+agreement (`agreement.json`) after ingestion.
+
+**Status: awaiting annotation.** No annotator was available in 05C. No
+annotation was made or simulated, and no operator confirmation exists.
+Annotating the package is for the project owner to arrange. An
+annotator receives `package/` only, and `annotations.csv` must list all
+32 trials.
+
+**Provenance.**
+- The extension ran from `d18b044` with the committed harness, unchanged
+  since `e9aa2c8`.
+- The manifest records `tree_modified: true` because `extend` checks the
+  tree after recording, when its own appends to the tracked `sealed/`
+  records already differ from the commit. No source file was modified.
+- Three extension trials ended with the release refused after the object
+  was lost. As every pilot trial has its own launch, this affected no
+  other trial.
+
+## 9. Reconciliation of the C08 counts (05C)
+
+The 05B documents gave the C08 validation as "124 grasp trials" with
+"9 valid failures", while the result tables (section 7.1) show TN 0 and 7
+for the two subsets. `benchmarks/outcome_sensing/reconcile_validation.py`
+recounts every trial once from the raw files (`sensing.jsonl`, the bench
+verdicts; `evaluation_v2.jsonl`, the offline reference) and writes
+`results/outcome_sensing/validation/reconciliation.json`. No recorded file
+changes.
+
+| | development | validation | total |
+|---|---|---|---|
+| trials | 58 | 66 | 124 |
+| grasp trials | 56 | 64 | 120 |
+| empty closures | 2 | 2 | 4 |
+| reference-valid successes | 54 | 55 | 109 |
+| reference-valid failures | 0 | 7 | 7 |
+| invalid evaluations (grasp trials) | 2 | 2 | 4 |
+| bench unknown | 4 | 2 | 6 |
+| TP / TN | 52 / 0 | 55 / 7 | 107 / 7 |
+| false successes / false failures | 0 / 0 | 0 / 0 | 0 / 0 |
+
+Per gripper: Franka 57 valid successes and 1 valid failure; Robotiq 52 and
+6. The bench unknowns are the 4 empty closures and 2 valid successes in
+the development subset (the harness artefact of section 7.1).
+
+**The discrepancy, resolved.**
+
+1. *"9 valid failures"* is the number of bench **failure verdicts** on
+   grasp trials of the validation subset, as the C08 analysis counted them
+   in its failure latency (`n: 9`) and invalid-observation tallies
+   (`failure->failure: 9`). Two of the nine are trials criterion v2 labels
+   `invalid_evaluation` (non-physical simulation), which have no reference.
+   Reference-valid failures: **7** (one Franka `excessive_displacement`;
+   Robotiq: 4 `excessive_displacement` of `sph_s040_h040_m0100_f080`, one
+   `excessive_displacement` and one `lost_during_grasp` of
+   `cyl_s025_h060_m0050_f100`). The false-success bound of C08 is therefore
+   0 of 7, not 0 of 9.
+2. *"124 grasp trials"* counts the 4 empty closures; grasp trials: 120.
+3. *Invalid placements and empty closures* (section 7.1) are the same 4
+   trials: criterion v2 labels an empty closure `invalid_placement`.
+
+The tables of section 7.1 were right; the summary sentences were not. The
+05B results document and the protocol now point here.
+
+
+## 10. Targeted failure validation protocol (05C)
+
+Declared before any validation trial ran. Version
+`bench-laser-failure-validation/1`; harness
+`benchmarks/outcome_sensing/targeted_validation.py`, analysis
+`benchmarks/outcome_sensing/analyse_targeted.py`. **Development only:**
+the development objects of scenario set v2 (15 per gripper, the two
+excluded capsules removed); no validation-split or reserved object is run.
+These trials enter no experience history.
+
+### 10.1 What is unchanged
+
+- Criterion `bench-laser-retention/1` and its parameters (digest
+  `b1659e58…`), sensor model `laser-displacement-model/1`, calibration
+  `bench-laser-calibration/1`. Nothing about them changes in 05C, whatever
+  the results.
+- Separation as in C08 (section 7): the criterion sees only the bench's
+  observations and task events; criterion v2 and the evaluator's
+  trajectory summary are written after the verdict, into `offline/`, and
+  compared only by the analysis.
+- The policy: the frozen adaptive controller 1.0.0, with a seeded initial
+  effort of the collection grid (seed 6002), as in C08.
+
+### 10.2 Perturbations (natural failures)
+
+Failures are produced by external loads on the held object, applied by
+the evaluator's wrench plugin like every scenario load. They are
+physically plausible disturbances, not sensor faults:
+
+| family | load (world frame) | failure mode it targets |
+|---|---|---|
+| `down` | force straight down | loss during external loading; excessive vertical displacement |
+| `free` | force along the free axis (the beams' axis) | excessive horizontal displacement, observed axis |
+| `closing` | force along the closing axis | motion along the axis no beam measures |
+| `tilt` | torque about the closing axis, with the 5 N reference load | rotation about the pads' pivot |
+| `yaw` | torque about the vertical, with the 5 N reference load | rotation in the horizontal plane |
+
+`tilt` and `yaw` add the scenario set's reference load (5 N down), so the
+object is twisted while loaded (criterion v2 records a load magnitude).
+The torque support is new and only used here: `SegmentedLoad` and
+`Load` default to zero torque, so every scenario load is unchanged.
+
+**Magnitudes (design pilot).** `design-pilot` ran 15 candidates (`down`
+20/40/80 N, `free` and `closing` 10/20/40 N, `tilt` and `yaw`
+0.25/0.5/1 N*m) on 3 development objects per gripper (seed 6001) **with
+the bench lasers off**: there was no sensor observation and no bench
+verdict, only criterion v2's label. Rule, fixed before the pilot ran
+(`choose_perturbations`): per gripper and family, the *failing* magnitude
+is the smallest candidate with a reference-valid failure on at least 2 of
+the 3 objects (the largest candidate otherwise); the *boundary* magnitude
+is the candidate just below it. Both run on every development object.
+Data: `results/outcome_sensing/targeted_validation/design_pilot/`
+(`pilot.jsonl`, `pilot_summary.json`, `launch.log.gz`). Provenance: the
+pilot ran from a working tree at `a896d52` (the recorded commit) holding
+the uncommitted harness and torque support of this commit; the first
+attempt stopped at its first torque candidate (criterion v2 needs a
+positive load magnitude), which is why `tilt` and `yaw` carry the 5 N
+reference load, and the pilot was rerun from the start.
+
+Pilot results (criterion v2 label per pilot object: R retained, D excessive displacement, L lost during load, I invalid evaluation) and the chosen magnitudes (**failing**, *boundary*):
+
+| family | Franka (cyl_s040, cylinder_d70, diag_s030) | Robotiq (box_s030, diag_s030, sph_s040) |
+|---|---|---|
+| `down` | **20 N: D/R/L**; 40 N: I/L/L; 80 N: L/L/L | 20 N: R/R/D; *40 N: R/R/D*; **80 N: L/L/L** |
+| `free` | 10 N: R/R/R; *20 N: R/R/R*; **40 N: L/L/L** | 10 N: R/R/D; *20 N: R/R/D*; **40 N: D/R/D** |
+| `closing` | 10 N: R/R/R; *20 N: R/R/R*; **40 N: D/D/D** | 10 N: R/R/D; *20 N: R/R/D*; **40 N: R/R/D** |
+| `tilt` | *0.25 N*m: R/R/R*; **0.5 N*m: L/D/R**; 1 N*m: L/L/L | 0.25 N*m: R/R/D; *0.5 N*m: R/R/D*; **1 N*m: R/R/L** |
+| `yaw` | 0.25 N*m: R/R/R; *0.5 N*m: R/R/R*; **1 N*m: L/R/L** | 0.25 N*m: R/R/D; *0.5 N*m: R/R/D*; **1 N*m: R/D/L** |
+
+Chosen: Franka `down_20n`, `free_20n`, `free_40n`, `closing_20n`, `closing_40n`, `tilt_0p25nm`, `tilt_0p5nm`, `yaw_0p5nm`, `yaw_1nm` (9; `down` fails at the smallest candidate, so it has no boundary magnitude); Robotiq `down_40n`, `down_80n`, `free_20n`, `free_40n`, `closing_20n`, `closing_40n`, `tilt_0p5nm`, `tilt_1nm`, `yaw_0p5nm`, `yaw_1nm` (10; `closing` and `tilt` reached no failure on two objects, so their largest candidates were taken). With 15 objects per gripper: 285 natural grasp trials. The Robotiq holds much harder than the Franka at the same loads; only the sphere failed under most candidates.
+
+### 10.3 Other cases
+
+- **Empty closures** (natural): 3 per gripper (objects drawn with seed
+  6002), the object placed outside the grasp volume as in C08. Criterion v2
+  labels these `invalid_placement`; the bench must not confirm success.
+- **Occluder runs** (fault injection, physical): an opaque plate across
+  one beam, 60 mm from its sensor, present from the start of the launch
+  (`sensing_occluder:=<beam>`; no contact, see `retention_sensors`). Per
+  gripper and beam, 3 objects (seed 6002), each with the reference load
+  (expected retained) and the `down` failing perturbation (expected lost).
+  24 trials. These are identified as fault injection and never pooled with
+  the natural trials.
+- **Offline faults** (fault injection, derived from every natural grasp
+  recording; the recorded files are not changed):
+
+| fault | change to the recorded observations |
+|---|---|
+| `bottom_beam_removed`, `side_beam_removed` | every observation of that beam dropped |
+| `outage_at_load_start` | both beams silent for 0.2 s from the load start |
+| `side_outage_at_support_removal` | side beam silent for 0.5 s from support removal |
+| `cut_at_load_end`, `cut_at_support_removal` | the stream ends there |
+| `delayed_delivery` | from the load start, every observation arrives 0.5 s later than recorded; the monitor decides 0.2 s after the trial end, so late ones are missing |
+| `wrong_calibration_side` | the side beam reports calibration `bench-laser-calibration/0` |
+| `uncalibrated_after_support_removal` | both beams report `uncalibrated` (no value) from support removal |
+| `bottom_occluded_during_load`, `side_occluded_during_load` | from the load start, that beam reads the plate (59 mm) |
+
+### 10.4 Beam-path check
+
+`grasping_control.experimental.outcome.beam_path`, `bench-beam-path/1`. A
+beam occluded from before its reference measures the occluder and stays
+"within" whatever the object does; the criterion cannot see this. The
+check compares each beam's reference with the distance the calibrated
+bench geometry predicts for the **declared** object (task inputs: shape,
+depth along the free axis, height, width) and fails beyond 3 mm. It uses
+no simulator state and no evaluator data. Before the validation it was
+checked on the C08 recordings only: all 118 grasp trials with a reference
+pass, with residuals of at most 0.16 mm; the 2 without a reference fail.
+It is evaluated on every validation trial, and the authorisation policy
+(if any) requires it.
+
+### 10.5 Counting and acceptance gates
+
+Reference: criterion v2. A *valid failure* is a natural grasp trial v2
+labels `lost_during_grasp`, `lost_during_support_removal`,
+`lost_during_load` or `excessive_displacement`; a *valid success* one it
+labels `retained`. `invalid_evaluation` and `invalid_placement` have no
+reference: reported separately, never counted as correct or wrong.
+
+So that repeated failures of one object cannot dominate, the gate counts
+at most **4 valid failures per gripper and object** (15 objects: at most 60
+per gripper); every failure is still reported.
+
+The provisional gates of the 05C brief, made operational:
+
+| gate | rule |
+|---|---|
+| G1 failures | at least 60 counted valid failures, at least 20 per gripper |
+| G2 false success | zero natural valid failures confirmed as success |
+| G3 invalid and missing data | no offline fault of the abstaining kind (all but the two occlusions) turns a verdict into success or gives a false success; every occluder run fails the beam-path check; no empty closure is a success; invalid evaluations are reported, not trusted |
+| G4 successes | at least 90 % of valid successes confirmed as success, pooled over this validation's natural trials and C08 (both also reported alone) |
+| G5 systematic misclassification | every disagreement explained physically; none that would confirm success wrongly inside the proposed scope; a cluster (3 or more of one gripper and failure mode) in the unsafe direction fails the gate |
+| G6 leakage | the monitor subscribes only bench topics and the criterion is called with the bench observations and task events alone (code and tests); the bench records hold no evaluator field; the reference files are separate (`offline/`) |
+
+Rates come with exact (Clopper-Pearson) 95 % intervals. The analysis
+(`analyse_targeted.py`, with the offline faults and the beam-path check)
+and the gates (`authorisation_assessment.py`) are committed with this
+protocol, before the validation runs.
+
+**Smoke run.** Before this commit, the harness ran once on one Franka
+object (`cyl_s025_h060_m0050_f100`: its 9 perturbations, an empty closure
+and the 4 occluder runs) into a scratch directory, to check that it and
+the analysis run end to end. Its trials are discarded; nothing in the
+protocol changed after it.
+
+The gates are experimental acceptance gates for this simulation
+experiment, not a safety certification and not evidence of real-world
+sensor accuracy. If a gate fails, the sensor is not authorised, and
+nothing is tuned against this data to pass it.
+
+## 11. Targeted failure validation results (05C C05)
+
+Run from `826c9c0` exactly as declared in section 10 (no change after the
+run started): 315 trials in 95 launches, both grippers, exit status 0;
+66 trials ended with the release refused after the object was lost and
+were followed by a relaunch, as declared. Raw records:
+`results/outcome_sensing/targeted_validation/` (bench monitor records
+`sensing.jsonl` and `observations.jsonl.gz`; evaluator records apart in
+`offline/`). Analysis: `analyse_targeted.py` writes `analysis.json`. All
+figures below are from that file; the analysis is offline and the
+evaluator was read only after the bench verdicts were recorded.
+
+### 11.1 Natural trials: confusion matrix
+
+285 perturbed grasps and 6 empty closures (291 natural trials). Reference:
+criterion v2. Rows: reference; columns: bench verdict.
+
+| | bench success | bench failure | bench unknown |
+|---|---|---|---|
+| reference success (`retained`) | 136 | 4 | 0 |
+| reference failure | **4** | 135 | 0 |
+
+Without a reference, reported separately and never counted as correct or
+wrong:
+
+- 6 `invalid_evaluation` (v2 marks the simulation non-physical during the
+  grasp: joint excursion above 0.1 rad or peak object speed above
+  2.5 m/s; 4 Franka, 2 Robotiq): the bench said failure on all 6.
+- 6 empty closures (`invalid_placement`): the bench said **unknown** on all
+  6 (`reference_insufficient` on both beams: nothing to measure).
+
+| rate (exact 95 % interval) | all | Franka | Robotiq |
+|---|---|---|---|
+| false success (failures confirmed as success) | 4/139 = 2.9 % (0.8 to 7.2 %) | 4/84 = 4.8 % (1.3 to 11.7 %) | 0/55 (0 to 6.5 %) |
+| false failure (successes reported as failure) | 4/140 = 2.9 % (0.8 to 7.2 %) | 4/47 = 8.5 % (2.4 to 20.4 %) | 0/93 (0 to 3.9 %) |
+| failures detected | 135/139 = 97.1 % (92.8 to 99.2 %) | 80/84 = 95.2 % | 55/55 = 100 % |
+| successes confirmed | 136/140 = 97.1 % (92.8 to 99.2 %) | 43/47 = 91.5 % | 93/93 = 100 % |
+| unknown (valid references) | 0/279 (0 to 1.3 %) | 0/131 | 0/148 |
+
+By failure mode (natural, valid references; reference failures confirmed
+as success, and reference successes reported as failure):
+
+| mode | Franka failures (as success) | Franka successes (as failure) | Robotiq failures (as success) | Robotiq successes (as failure) |
+|---|---|---|---|---|
+| down | 6 (0) | 9 (0) | 21 (0) | 8 (0) |
+| free | 21 (0) | 9 (0) | 13 (0) | 17 (0) |
+| closing | 15 (**4**) | 14 (0) | 5 (0) | 25 (0) |
+| tilt | 21 (0) | 7 (**4**) | 8 (0) | 21 (0) |
+| yaw | 21 (0) | 8 (0) | 8 (0) | 22 (0) |
+
+By v2 class: `lost_during_load` 98/98 detected, `lost_during_grasp` 7/7,
+`excessive_displacement` 30/34 (the 4 misses below), `retained` 136/140.
+
+Valid failures came from all 30 objects (1 to 10 per object; the largest,
+Robotiq `sph_s040_h040_m0100_f080`, 10). Counted with the cap of 4 per
+object: 100 (Franka 60, Robotiq 40).
+
+### 11.2 Disagreements and their physical explanation
+
+All 8 disagreements are Franka; Robotiq has none.
+
+**False successes (unsafe direction): Franka, push of 40 N along the
+closing axis.** On 4 objects (`box_s050_h050_m0080_f050`,
+`cyl_s060_h060_m0050_f100`, `cyl_s060_h060_m0250_f100`, `cylinder_d70`)
+the push moved the object 9.9 to 20.6 mm along the closing axis (y) and
+less than 0.2 mm along x and z (evaluator trajectory); v2 labels them
+`excessive_displacement` (load displacement 9.3 to 15.5 mm, above 5 mm).
+The beams saw 0.3 to 0.6 mm (bottom) and 0.1 to 4.0 mm (side), below the
+5 mm tolerance, so the bench said success. Neither beam is aligned with the closing axis.
+The bottom beam measures the vertical distance to the object's underside, which a
+horizontal translation of a flat-bottomed object does not change. The side
+beam lies along the free axis. A cylinder moving across it by d changes
+its range only by r - sqrt(r^2 - d^2): 2.3 to 4.0 mm here for 10 to 15 mm
+of motion. For a box face it changes nothing (0.1 mm). **Motion along the
+closing axis is not observable with this beam layout.** This is a
+systematic, geometric blind spot, not noise. The Franka's closing-axis
+pushes moved objects without dropping them; the Robotiq's moved them
+less or dropped them, which both beams see, so the Robotiq does not show
+it here. Nothing in the beam geometry rules out the same blind spot on
+the Robotiq.
+
+**False failures (conservative direction): Franka, tilting torque of
+0.25 N m.** On 4 objects (`box_s030_h050_m0080_f100`,
+`cyl_s025_h060_m0050_f100`, `cyl_s060_h060_m0250_f100`, `cylinder_d70`)
+the object rotated in the grasp while its centre moved at most 4.3 mm,
+which v2, a criterion on the centre's translation, labels `retained`. The
+bottom beam, 10 mm off the axis along the free axis, sees the underside
+tilt: 9.1 to 16.5 mm, so the bench said failure. The two criteria
+disagree on what retention means for a rotation. Neither is wrong about
+the physics, and this error refuses a success; it never confirms one.
+
+### 11.3 Injected faults (separate from natural failures)
+
+*Occluder* (a 16 x 16 mm plate on one beam 60 mm from its emitter, in its
+own launch; 3 objects per gripper and beam, the reference load and the
+failing downward pull): 24 runs. With the plate the bench's verdicts
+matched the reference (6 failures detected, 18 successes), because the
+plate's fixed range moves with nothing. **All 24 failed the beam-path
+check** (`bench-beam-path/1`: the reference range differs from the range
+the declared object predicts), so the 18 bench successes are refused
+before they could confirm anything. On the 285 natural grasps, the check
+passed for every trial (largest residual 0.17 mm bottom, 0.13 mm side).
+
+*Offline faults* (the recorded observations modified, the criterion
+rerun; 285 natural grasps each): no fault turned any verdict into a
+success and none produced a false success. Missing beams, observation
+cuts at support removal or load end, an outage at load start, a side
+outage at support removal, observations delivered 0.5 s late, a wrong
+calibration version, and observations uncalibrated after support removal
+turned every success into **unknown**. Failures stayed failure where the
+failure was observed before the fault, otherwise unknown. The two
+simulated occlusions during the load (the beam reading a fixed 59 mm)
+turned every success into failure, which is a conservative outcome.
+
+### 11.4 Latency and gaps
+
+- Failure decision after support removal: median 0.094 s, maximum 1.20 s
+  (145 failures).
+- Bench failure onset relative to the evaluator's: median +0.010 s,
+  range -0.040 to +0.312 s (141).
+- Delivery delay, worst per trial: median 0.022 s, maximum 0.188 s.
+- A success is available at the trial's end plus the delivery delay.
+- Largest gap between valid samples: at most 0.040 s in every success.
+  Gaps up to 1.68 s occur only in failures, after the object left the
+  beam and the rangefinder returned no range. They are what a drop looks
+  like, not an observation fault.
+
+### 11.5 Unobservable conditions
+
+- Motion along the closing axis (both grippers' beam layouts): the cause
+  of every false success.
+- Rotation about the closing axis that leaves the centre in place: reported
+  as failure by the bottom beam. Rotation about the vertical (yaw):
+  failures were detected (29/29) because the yaw loads also moved or
+  dropped the objects. A pure yaw of a round object would not be seen.
+- Nothing is observable with an empty hand (empty closures: unknown).
+- An obstruction that stays still (occluder) is not distinguishable from
+  a held object by the criterion; only the beam-path check refuses it.
+
+### 11.6 Scope of these results
+
+Simulation only: rendered physics, a modelled rangefinder with the noise
+and dropouts of `bench-laser-model`, the 15 development objects per
+gripper, repetition 0. No accuracy claim about physical sensors follows.
+
+
+## 12. Authorisation assessment (05C C06): not authorised
+
+`authorisation_assessment.py --c08 results/outcome_sensing/validation`
+applied the gates of section 10.5, unchanged, to the targeted validation
+and the reconciled C08 counts (`authorisation_assessment.json`):
+
+| gate | result | evidence |
+|---|---|---|
+| G1 failures | pass | 100 counted valid failures (cap 4 per object): Franka 60, Robotiq 40; 139 raw, from all 30 objects |
+| G2 false success | **fail** | 4 of 139 valid failures confirmed as success (2.9 %, exact 95 % 0.8 to 7.2 %); Franka 4/84, Robotiq 0/55 |
+| G3 invalid and missing data | pass | no offline fault produced or created a success; all 24 occluder runs failed the beam-path check; all 6 empty closures unknown; 6 invalid evaluations reported apart |
+| G4 successes | pass | pooled 243/249 = 97.6 % (94.8 to 99.1 %); targeted 136/140, C08 107/109 |
+| G5 systematic misclassification | **fail** | one unsafe cluster: Franka `closing_40n`, 4 trials, explained (section 11.2) but not resolved: the beam layout cannot observe closing-axis motion |
+| G6 leakage | pass | no evaluator field in the bench records; evaluator files apart; the monitor subscribes the bench topics only |
+
+**Decision: `task:bench_laser_monitor` with criterion
+`bench-laser-retention/1` is not authorised as a confirmation source,
+for any gripper or scenario.** No threshold, tolerance, beam, criterion
+or gate was changed after the results; nothing was tuned against this
+data.
+
+A narrower scope chosen after the results (Robotiq only) is not
+authorised either. Its 40 counted failures are below G1's 60. Its beams
+have the same closing-axis blind spot, which the Robotiq's perturbations
+here happened not to expose. And choosing the scope from the validation's
+results would be tuning against them.
+
+**Blocker.** A retention confirmation must see the object's motion in
+every direction the task can push it. With two beams (vertical, and
+horizontal along the free axis), translation along the closing axis is
+unobservable, and on the Franka a 40 N closing-axis push moves objects
+10 to 21 mm without dropping them. Removing the blocker needs a change
+of sensing, for example a beam or other measurement along the closing
+axis, followed by a new declared validation on new trials. It cannot
+come from a change of threshold. That is a design decision for the
+project owner and is outside 05C.
+
+**Consequences in 05C.** No source is authorised, so:
+- C09 and C10 (the authorisation policy and its tests) are not
+  implemented;
+- the collection pilot and the full 600-trial collection (C12, C13) do
+  not run;
+- there is no history for C14 to C16 to analyse or freeze;
+- no confirmation of any kind enters an experience database.
+
+Work that does not depend on the authorisation continues: the operator
+pilot package and the collection configuration.

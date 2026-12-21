@@ -1,0 +1,92 @@
+# Holding-effort re-collection under adaptive controller 1.1.0 (06B follow-up),
+# experience-collection-config/2, mode simulation-supervised.
+#
+# APPROVED by the project owner on 2026-12-16, in reply to the factorial
+# report ("Approve controller fix": fix the adjustment-interval mismatch as
+# a new controller version, then re-run the cells that were cut short).
+# Development split only; it is not the final comparative evaluation.
+#
+# Why: in the factorial (experience_collection_hold_factorial.yaml,
+# results/experience_collection/sim_supervised_hold_v1) the gateway refused
+# the second hold step of 85 trials as too_soon, because controller 1.0.0
+# timed its minimum interval from the request and the gateway from the
+# application. Controller 1.1.0 (adaptive_controllers_interval.yaml) times
+# it from the applied answer; every other value is 1.0.0's.
+#
+# What runs: every cell whose holding effort takes more than one step, i.e.
+# all of the factorial's high-hold cells, whether or not a trial in them was
+# cut short (re-running only the truncated trials would select on outcome):
+#   franka_hand   Stage A initial 20 x hold 40 N on every context;
+#                 Stage B initial 16, 24 x hold 40 N on down_10n
+#   robotiq_2f85  Stage A initial 2.5 x hold 4.5 N*m on every context;
+#                 Stage B initial 2.0, 3.0 x hold 4.5 N*m on down_10n
+# 90 trials per gripper, 180 in all. The low-hold cells (20 N, 2.5 N*m) are
+# not re-run: from any initial effort of the grid they take a single step,
+# which controller 1.1.0 executes identically (test_adaptive_controller:
+# test_a_single_step_hold_is_the_same_under_either_basis).
+#
+# Everything else is the factorial's: scenario set v2, development split,
+# repetition 0, task inputs, order seed, offline supervision (criterion v2).
+# The trials are recorded into their own databases
+# (results/experience_collection/sim_supervised_hold_v2/<gripper>/); no
+# frozen history is written.
+
+schema: experience-collection-config/2
+version: 1.0.0
+mode: simulation-supervised
+status: approved
+
+approval:
+  reference: project owner approval of the controller fix and re-collection of the cut-short factorial cells (memory-decision-authority-results.md section 9.4), 2026-12-16
+  scope: development split only; repetition 0; no validation or reserved scenarios
+
+policy:
+  controller: adaptive
+  configuration: adaptive_controllers_interval.yaml
+  configuration_version: 1.1.0
+  configuration_sha256: de8ad97a876c6071640a15f57991b84201a16650536cec79894d588415afc77f
+  varied: [initial_effort, hold_effort]
+
+scenarios:
+  set: experimental_scenarios_v2.yaml
+  split: development
+  repetitions: [0]
+
+order:
+  seed: 2026
+
+supervision:
+  process: offline-supervision/1
+  label_schema: offline-supervisory-label/1
+  label_source: offline-mujoco-evaluator
+  criterion_version: evaluator-retention/2
+
+grippers:
+  franka_hand:
+    unit: N
+    quantity: actuator_tendon_force_limit
+    baseline: 20.0
+    hold_baseline: 30.0
+    cells:
+      - stage: A
+        initial_efforts: [20.0]
+        hold_efforts: [40.0]
+      - stage: B
+        loads: [down_10n]
+        initial_efforts: [16.0, 24.0]
+        hold_efforts: [40.0]
+  robotiq_2f85:
+    unit: N*m
+    quantity: driver_torque_limit
+    baseline: 2.5
+    hold_baseline: 3.5
+    cells:
+      - stage: A
+        initial_efforts: [2.5]
+        hold_efforts: [4.5]
+      - stage: B
+        loads: [down_10n]
+        initial_efforts: [2.0, 3.0]
+        hold_efforts: [4.5]
+
+expected_trials: 180

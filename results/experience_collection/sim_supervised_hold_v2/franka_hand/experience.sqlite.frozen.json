@@ -1,0 +1,157 @@
+{
+  "collection": {
+    "approval": {
+      "reference": "project owner approval of the controller fix and re-collection of the cut-short factorial cells (memory-decision-authority-results.md section 9.4), 2026-12-16",
+      "scope": "development split only; repetition 0; no validation or reserved scenarios"
+    },
+    "configuration": "adaptive_controllers_interval.yaml",
+    "configuration_sha256": "de8ad97a876c6071640a15f57991b84201a16650536cec79894d588415afc77f",
+    "configuration_version": "1.1.0",
+    "expected_trials": 180,
+    "grippers": {
+      "franka_hand": {
+        "baseline": 20.0,
+        "cells": [
+          {
+            "hold_efforts": [
+              40.0
+            ],
+            "initial_efforts": [
+              20.0
+            ],
+            "loads": null,
+            "stage": "A"
+          },
+          {
+            "hold_efforts": [
+              40.0
+            ],
+            "initial_efforts": [
+              16.0,
+              24.0
+            ],
+            "loads": [
+              "down_10n"
+            ],
+            "stage": "B"
+          }
+        ],
+        "hold_baseline": 30.0,
+        "initial_efforts": [
+          16.0,
+          20.0,
+          24.0
+        ],
+        "quantity": "actuator_tendon_force_limit",
+        "unit": "N"
+      },
+      "robotiq_2f85": {
+        "baseline": 2.5,
+        "cells": [
+          {
+            "hold_efforts": [
+              4.5
+            ],
+            "initial_efforts": [
+              2.5
+            ],
+            "loads": null,
+            "stage": "A"
+          },
+          {
+            "hold_efforts": [
+              4.5
+            ],
+            "initial_efforts": [
+              2.0,
+              3.0
+            ],
+            "loads": [
+              "down_10n"
+            ],
+            "stage": "B"
+          }
+        ],
+        "hold_baseline": 3.5,
+        "initial_efforts": [
+          2.0,
+          2.5,
+          3.0
+        ],
+        "quantity": "driver_torque_limit",
+        "unit": "N*m"
+      }
+    },
+    "mode": "simulation-supervised",
+    "order_seed": 2026,
+    "repetitions": [
+      0
+    ],
+    "scenario_set": "experimental_scenarios_v2.yaml",
+    "schema": "experience-collection-config/2",
+    "sha256": "83eb40316a3946cb75b09c6097d9f53ea6f0654e36867c301a339da4cfa08c77",
+    "split": "development",
+    "status": "approved",
+    "supervision": {
+      "criterion_version": "evaluator-retention/2",
+      "label_schema": "offline-supervisory-label/1",
+      "label_source": "offline-mujoco-evaluator",
+      "process": "offline-supervision/1"
+    },
+    "version": "1.0.0"
+  },
+  "confirmation_refusals": 0,
+  "database": "experience.sqlite",
+  "db_schema_version": 6,
+  "evaluation_outcomes": "none: a frozen history receives nothing",
+  "frozen_at": 1797393537.0759199,
+  "schema": "experience-history-freeze/1",
+  "sha256": "d98d7530d8ac6b85ec633c12bb8a7ca6c86b4ae9b2dc4c53a56fc84cc74dcd0c",
+  "size_bytes": 897024,
+  "software_revision": {
+    "commit": "23973d4570786a01b1f709e0d21df0a01b8fe9ec",
+    "tree_modified": false
+  },
+  "summary": {
+    "cells": {
+      "franka_hand": {
+        "16": {
+          "class:none": 15,
+          "experiences": 15,
+          "label:unknown": 15,
+          "supervised:failure": 1,
+          "supervised:success": 14
+        },
+        "20": {
+          "class:none": 58,
+          "experiences": 58,
+          "label:unknown": 58,
+          "supervised:invalid": 1,
+          "supervised:success": 57
+        },
+        "24": {
+          "class:none": 15,
+          "experiences": 15,
+          "label:unknown": 15,
+          "supervised:success": 15
+        }
+      }
+    },
+    "confirmation_sources": {},
+    "confirmations": 0,
+    "experiences": 88,
+    "supervision": {
+      "criterion_versions": [
+        "evaluator-retention/2"
+      ],
+      "hardware_observations": 0,
+      "label_ids_sha256": "ff94b18afffb011aae625553fbb96dc0b630729238d932b7932d0eff9ddbe918",
+      "label_sources": [
+        "offline-mujoco-evaluator"
+      ],
+      "labels": 88,
+      "last_stored_at": 1797393533.2925146,
+      "usable": 87
+    }
+  }
+}

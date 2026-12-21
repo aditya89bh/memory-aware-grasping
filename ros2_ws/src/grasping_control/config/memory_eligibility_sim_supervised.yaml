@@ -1,0 +1,42 @@
+# Eligibility policy memory-eligibility/2+sim-supervised (05F C11, ADR 0006),
+# memory-eligibility-policy/1. Loaded by
+# grasping_control.memory.eligibility_policy.
+#
+# The ONLY change from memory-eligibility/1 needed to permit simulation-
+# supervised outcomes: a past trial with no confirmed evidence may count
+# by its valid offline supervisory label (offline-supervisory-label/1,
+# criterion v2, from the offline MuJoCo evaluator), as
+# supervised_success (it may support) or supervised_failure (comparable
+# negative evidence, under the unchanged negative-evidence rule).
+# Everything else is memory_selection.yaml 1.0.0, pinned below by its
+# SHA-256 and unchanged: similarity 0.75, coverage 0.70, at least 3
+# supporting trials among the top k = 5, initial effort within +/-20 % of
+# the frozen baseline and within its effort range, the medoid selection,
+# the conflict radius, the bounds and the conservative fallback.
+#
+# Unchanged as well:
+# - confirmed evidence takes precedence: a trial with a confirmed outcome
+#   is judged on it; indirect or conflicting confirmation evidence keeps
+#   its reason (the label never overrides it);
+# - an invalid evaluation, a label of the current trial, and a label stored
+#   or generated after the decision never count (as-of history);
+# - the application's own outcome (normally unknown) is never changed.
+#
+# memory-eligibility/1 (confirmations only) stays the default; this policy
+# applies only when a decision names this file.
+
+schema: memory-eligibility-policy/1
+version: memory-eligibility/2+sim-supervised
+status: frozen
+
+selection:
+  file: memory_selection.yaml
+  version: 1.0.0
+  sha256: cd1e70bdd7c68ad81d3e787adb2f07a56f16c5867d4cc21866ab67b5c830e3fe
+
+evidence:
+  confirmed: true
+  simulation_supervised:
+    label_schema: offline-supervisory-label/1
+    label_source: offline-mujoco-evaluator
+    criterion_versions: [evaluator-retention/2]

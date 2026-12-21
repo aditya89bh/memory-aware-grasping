@@ -1,0 +1,679 @@
+{
+  "analysis": "hold-factorial-analysis/2",
+  "factorial": "/home/user/maga-mac/results/experience_collection/sim_supervised_hold_v1",
+  "grippers": {
+    "franka_hand": {
+      "trials": 180,
+      "cells": {
+        "A e20 h20": {
+          "trials": 60,
+          "retained": 56,
+          "physical_failures": 4,
+          "invalid_evaluations": 0,
+          "classifications": {
+            "lost_during_load": 4,
+            "retained": 56
+          },
+          "final_effort": {
+            "20": 60
+          },
+          "truncated": 0,
+          "refused_adjustments": {},
+          "adjustments": 0,
+          "recovery_required": 4,
+          "mean_duration_s": 3.4155884899999855
+        },
+        "A e20 h40": {
+          "trials": 60,
+          "retained": 57,
+          "physical_failures": 0,
+          "invalid_evaluations": 3,
+          "classifications": {
+            "invalid_evaluation": 3,
+            "retained": 57
+          },
+          "final_effort": {
+            "20": 2,
+            "40": 58
+          },
+          "truncated": 2,
+          "refused_adjustments": {},
+          "adjustments": 116,
+          "recovery_required": 2,
+          "mean_duration_s": 3.4175178156333192
+        },
+        "B e16 h20": {
+          "trials": 15,
+          "retained": 11,
+          "physical_failures": 4,
+          "invalid_evaluations": 0,
+          "classifications": {
+            "lost_during_load": 4,
+            "retained": 11
+          },
+          "final_effort": {
+            "20": 15
+          },
+          "truncated": 0,
+          "refused_adjustments": {},
+          "adjustments": 15,
+          "recovery_required": 4,
+          "mean_duration_s": 3.2742752272666396
+        },
+        "B e16 h40": {
+          "trials": 15,
+          "retained": 14,
+          "physical_failures": 1,
+          "invalid_evaluations": 0,
+          "classifications": {
+            "excessive_displacement": 1,
+            "retained": 14
+          },
+          "final_effort": {
+            "40": 15
+          },
+          "truncated": 0,
+          "refused_adjustments": {},
+          "adjustments": 45,
+          "recovery_required": 0,
+          "mean_duration_s": 3.457849184733383
+        },
+        "B e24 h20": {
+          "trials": 15,
+          "retained": 11,
+          "physical_failures": 3,
+          "invalid_evaluations": 1,
+          "classifications": {
+            "invalid_evaluation": 1,
+            "lost_during_load": 3,
+            "retained": 11
+          },
+          "final_effort": {
+            "20": 15
+          },
+          "truncated": 0,
+          "refused_adjustments": {},
+          "adjustments": 15,
+          "recovery_required": 4,
+          "mean_duration_s": 3.3273621567333294
+        },
+        "B e24 h40": {
+          "trials": 15,
+          "retained": 15,
+          "physical_failures": 0,
+          "invalid_evaluations": 0,
+          "classifications": {
+            "retained": 15
+          },
+          "final_effort": {
+            "40": 15
+          },
+          "truncated": 0,
+          "refused_adjustments": {},
+          "adjustments": 30,
+          "recovery_required": 0,
+          "mean_duration_s": 3.4307215108666393
+        }
+      },
+      "all": {
+        "trials": 180,
+        "retained": 164,
+        "physical_failures": 12,
+        "invalid_evaluations": 4,
+        "classifications": {
+          "excessive_displacement": 1,
+          "invalid_evaluation": 4,
+          "lost_during_load": 11,
+          "retained": 164
+        },
+        "final_effort": {
+          "20": 92,
+          "40": 88
+        },
+        "truncated": 2,
+        "refused_adjustments": {},
+        "adjustments": 221,
+        "recovery_required": 14,
+        "mean_duration_s": 3.4018861085111007
+      },
+      "stage_a_sweeps": {
+        "hold_levels": [
+          20.0,
+          30.0,
+          40.0
+        ],
+        "baseline_trials_from_history": 60,
+        "contexts": 60,
+        "complete": 55,
+        "incomplete": {
+          "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_10n": [
+            "30: invalid_evaluation"
+          ],
+          "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-down_5n": [
+            "30: invalid_evaluation",
+            "40: invalid_evaluation",
+            "40: target not reached"
+          ],
+          "v2-franka_hand-cyl_s040_h060_m0050_f050-r0-lateral_2n5": [
+            "30: invalid_evaluation",
+            "30: target not reached"
+          ],
+          "v2-franka_hand-cyl_s040_h060_m0050_f100-r0-down_10n": [
+            "40: invalid_evaluation",
+            "40: target not reached"
+          ],
+          "v2-franka_hand-cyl_s040_h060_m0250_f050-r0-down_2n5": [
+            "40: invalid_evaluation"
+          ]
+        },
+        "retention_patterns_low_base_high": {
+          "RRR": 52,
+          "xRR": 3
+        },
+        "hold_choice_changes_retention": 3,
+        "lowest_retaining_hold": {
+          "20": 52,
+          "30": 3
+        }
+      },
+      "recollection": {
+        "trials": 90,
+        "replaced": 90,
+        "not_in_factorial": [],
+        "cells": {
+          "A e20 h40": {
+            "factorial": {
+              "trials": 60,
+              "retained": 56,
+              "physical_failures": 0,
+              "invalid_evaluations": 4,
+              "classifications": {
+                "invalid_evaluation": 4,
+                "retained": 56
+              },
+              "final_effort": {
+                "20": 2,
+                "30": 21,
+                "40": 37
+              },
+              "truncated": 23,
+              "refused_adjustments": {
+                "None": 1,
+                "too_soon": 20
+              },
+              "adjustments": 116,
+              "recovery_required": 3,
+              "mean_duration_s": 3.4101373650833295
+            },
+            "recollection": {
+              "trials": 60,
+              "retained": 57,
+              "physical_failures": 0,
+              "invalid_evaluations": 3,
+              "classifications": {
+                "invalid_evaluation": 3,
+                "retained": 57
+              },
+              "final_effort": {
+                "20": 2,
+                "40": 58
+              },
+              "truncated": 2,
+              "refused_adjustments": {},
+              "adjustments": 116,
+              "recovery_required": 2,
+              "mean_duration_s": 3.4175178156333192
+            },
+            "classification_changes": {
+              "invalid_evaluation -> retained": 3,
+              "retained -> invalid_evaluation": 2
+            },
+            "unchanged": 55
+          },
+          "B e16 h40": {
+            "factorial": {
+              "trials": 15,
+              "retained": 14,
+              "physical_failures": 1,
+              "invalid_evaluations": 0,
+              "classifications": {
+                "excessive_displacement": 1,
+                "retained": 14
+              },
+              "final_effort": {
+                "26": 4,
+                "36": 10,
+                "40": 1
+              },
+              "truncated": 14,
+              "refused_adjustments": {
+                "too_soon": 14
+              },
+              "adjustments": 41,
+              "recovery_required": 0,
+              "mean_duration_s": 3.48249221553336
+            },
+            "recollection": {
+              "trials": 15,
+              "retained": 14,
+              "physical_failures": 1,
+              "invalid_evaluations": 0,
+              "classifications": {
+                "excessive_displacement": 1,
+                "retained": 14
+              },
+              "final_effort": {
+                "40": 15
+              },
+              "truncated": 0,
+              "refused_adjustments": {},
+              "adjustments": 45,
+              "recovery_required": 0,
+              "mean_duration_s": 3.457849184733383
+            },
+            "classification_changes": {},
+            "unchanged": 15
+          },
+          "B e24 h40": {
+            "factorial": {
+              "trials": 15,
+              "retained": 13,
+              "physical_failures": 0,
+              "invalid_evaluations": 2,
+              "classifications": {
+                "invalid_evaluation": 2,
+                "retained": 13
+              },
+              "final_effort": {
+                "24": 1,
+                "34": 5,
+                "40": 9
+              },
+              "truncated": 6,
+              "refused_adjustments": {
+                "too_soon": 5
+              },
+              "adjustments": 28,
+              "recovery_required": 2,
+              "mean_duration_s": 3.3281017725333184
+            },
+            "recollection": {
+              "trials": 15,
+              "retained": 15,
+              "physical_failures": 0,
+              "invalid_evaluations": 0,
+              "classifications": {
+                "retained": 15
+              },
+              "final_effort": {
+                "40": 15
+              },
+              "truncated": 0,
+              "refused_adjustments": {},
+              "adjustments": 30,
+              "recovery_required": 0,
+              "mean_duration_s": 3.4307215108666393
+            },
+            "classification_changes": {
+              "invalid_evaluation -> retained": 2
+            },
+            "unchanged": 13
+          }
+        }
+      }
+    },
+    "robotiq_2f85": {
+      "trials": 180,
+      "cells": {
+        "A e2.5 h2.5": {
+          "trials": 60,
+          "retained": 52,
+          "physical_failures": 6,
+          "invalid_evaluations": 2,
+          "classifications": {
+            "excessive_displacement": 4,
+            "invalid_evaluation": 2,
+            "lost_during_grasp": 2,
+            "retained": 52
+          },
+          "final_effort": {
+            "2.5": 60
+          },
+          "truncated": 0,
+          "refused_adjustments": {},
+          "adjustments": 0,
+          "recovery_required": 5,
+          "mean_duration_s": 2.8838912664833325
+        },
+        "A e2.5 h4.5": {
+          "trials": 60,
+          "retained": 52,
+          "physical_failures": 8,
+          "invalid_evaluations": 0,
+          "classifications": {
+            "excessive_displacement": 4,
+            "lost_during_grasp": 4,
+            "retained": 52
+          },
+          "final_effort": {
+            "3.5": 5,
+            "4.5": 55
+          },
+          "truncated": 5,
+          "refused_adjustments": {
+            "None": 1
+          },
+          "adjustments": 116,
+          "recovery_required": 5,
+          "mean_duration_s": 2.8885693938499872
+        },
+        "B e2 h2.5": {
+          "trials": 15,
+          "retained": 13,
+          "physical_failures": 2,
+          "invalid_evaluations": 0,
+          "classifications": {
+            "excessive_displacement": 1,
+            "lost_during_grasp": 1,
+            "retained": 13
+          },
+          "final_effort": {
+            "2.5": 15
+          },
+          "truncated": 0,
+          "refused_adjustments": {},
+          "adjustments": 15,
+          "recovery_required": 2,
+          "mean_duration_s": 2.893760854199983
+        },
+        "B e2 h4.5": {
+          "trials": 15,
+          "retained": 13,
+          "physical_failures": 2,
+          "invalid_evaluations": 0,
+          "classifications": {
+            "excessive_displacement": 1,
+            "lost_during_grasp": 1,
+            "retained": 13
+          },
+          "final_effort": {
+            "3": 1,
+            "4": 1,
+            "4.5": 13
+          },
+          "truncated": 2,
+          "refused_adjustments": {},
+          "adjustments": 42,
+          "recovery_required": 2,
+          "mean_duration_s": 2.8889696905333646
+        },
+        "B e3 h2.5": {
+          "trials": 15,
+          "retained": 13,
+          "physical_failures": 1,
+          "invalid_evaluations": 1,
+          "classifications": {
+            "excessive_displacement": 1,
+            "invalid_evaluation": 1,
+            "retained": 13
+          },
+          "final_effort": {
+            "2.5": 15
+          },
+          "truncated": 0,
+          "refused_adjustments": {},
+          "adjustments": 15,
+          "recovery_required": 0,
+          "mean_duration_s": 2.8872006758666657
+        },
+        "B e3 h4.5": {
+          "trials": 15,
+          "retained": 13,
+          "physical_failures": 1,
+          "invalid_evaluations": 1,
+          "classifications": {
+            "excessive_displacement": 1,
+            "invalid_evaluation": 1,
+            "retained": 13
+          },
+          "final_effort": {
+            "4.5": 15
+          },
+          "truncated": 0,
+          "refused_adjustments": {},
+          "adjustments": 30,
+          "recovery_required": 0,
+          "mean_duration_s": 2.8797082637333156
+        }
+      },
+      "all": {
+        "trials": 180,
+        "retained": 156,
+        "physical_failures": 20,
+        "invalid_evaluations": 4,
+        "classifications": {
+          "excessive_displacement": 12,
+          "invalid_evaluation": 4,
+          "lost_during_grasp": 8,
+          "retained": 156
+        },
+        "final_effort": {
+          "2.5": 90,
+          "3": 1,
+          "3.5": 5,
+          "4": 1,
+          "4.5": 83
+        },
+        "truncated": 7,
+        "refused_adjustments": {
+          "None": 1
+        },
+        "adjustments": 218,
+        "recovery_required": 14,
+        "mean_duration_s": 2.8866235104722175
+      },
+      "stage_a_sweeps": {
+        "hold_levels": [
+          2.5,
+          3.5,
+          4.5
+        ],
+        "baseline_trials_from_history": 60,
+        "contexts": 60,
+        "complete": 52,
+        "incomplete": {
+          "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_10n": [
+            "3.5: invalid_evaluation"
+          ],
+          "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_2n5": [
+            "3.5: invalid_evaluation",
+            "4.5: target not reached"
+          ],
+          "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-down_5n": [
+            "2.5: invalid_evaluation",
+            "3.5: invalid_evaluation"
+          ],
+          "v2-robotiq_2f85-cyl_s025_h060_m0050_f100-r0-lateral_2n5": [
+            "2.5: invalid_evaluation",
+            "3.5: invalid_evaluation",
+            "4.5: target not reached"
+          ],
+          "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_10n": [
+            "4.5: target not reached"
+          ],
+          "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_2n5": [
+            "3.5: target not reached"
+          ],
+          "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_5n": [
+            "4.5: target not reached"
+          ],
+          "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-lateral_2n5": [
+            "4.5: target not reached"
+          ]
+        },
+        "retention_patterns_low_base_high": {
+          "RRR": 52
+        },
+        "hold_choice_changes_retention": 0,
+        "lowest_retaining_hold": {
+          "2.5": 52
+        }
+      },
+      "recollection": {
+        "trials": 90,
+        "replaced": 90,
+        "not_in_factorial": [],
+        "cells": {
+          "A e2.5 h4.5": {
+            "factorial": {
+              "trials": 60,
+              "retained": 52,
+              "physical_failures": 6,
+              "invalid_evaluations": 2,
+              "classifications": {
+                "excessive_displacement": 6,
+                "invalid_evaluation": 2,
+                "retained": 52
+              },
+              "final_effort": {
+                "2.5": 2,
+                "3.5": 27,
+                "4.5": 31
+              },
+              "truncated": 29,
+              "refused_adjustments": {
+                "None": 2,
+                "too_soon": 24
+              },
+              "adjustments": 115,
+              "recovery_required": 6,
+              "mean_duration_s": 2.8634022357333415
+            },
+            "recollection": {
+              "trials": 60,
+              "retained": 52,
+              "physical_failures": 8,
+              "invalid_evaluations": 0,
+              "classifications": {
+                "excessive_displacement": 4,
+                "lost_during_grasp": 4,
+                "retained": 52
+              },
+              "final_effort": {
+                "3.5": 5,
+                "4.5": 55
+              },
+              "truncated": 5,
+              "refused_adjustments": {
+                "None": 1
+              },
+              "adjustments": 116,
+              "recovery_required": 5,
+              "mean_duration_s": 2.8885693938499872
+            },
+            "classification_changes": {
+              "excessive_displacement -> lost_during_grasp": 2,
+              "invalid_evaluation -> lost_during_grasp": 2
+            },
+            "unchanged": 56
+          },
+          "B e2 h4.5": {
+            "factorial": {
+              "trials": 15,
+              "retained": 13,
+              "physical_failures": 2,
+              "invalid_evaluations": 0,
+              "classifications": {
+                "excessive_displacement": 1,
+                "lost_during_grasp": 1,
+                "retained": 13
+              },
+              "final_effort": {
+                "3": 9,
+                "4": 6
+              },
+              "truncated": 15,
+              "refused_adjustments": {
+                "too_soon": 14
+              },
+              "adjustments": 35,
+              "recovery_required": 2,
+              "mean_duration_s": 2.9054836813333624
+            },
+            "recollection": {
+              "trials": 15,
+              "retained": 13,
+              "physical_failures": 2,
+              "invalid_evaluations": 0,
+              "classifications": {
+                "excessive_displacement": 1,
+                "lost_during_grasp": 1,
+                "retained": 13
+              },
+              "final_effort": {
+                "3": 1,
+                "4": 1,
+                "4.5": 13
+              },
+              "truncated": 2,
+              "refused_adjustments": {},
+              "adjustments": 42,
+              "recovery_required": 2,
+              "mean_duration_s": 2.8889696905333646
+            },
+            "classification_changes": {},
+            "unchanged": 15
+          },
+          "B e3 h4.5": {
+            "factorial": {
+              "trials": 15,
+              "retained": 13,
+              "physical_failures": 2,
+              "invalid_evaluations": 0,
+              "classifications": {
+                "excessive_displacement": 1,
+                "lost_during_grasp": 1,
+                "retained": 13
+              },
+              "final_effort": {
+                "4": 8,
+                "4.5": 7
+              },
+              "truncated": 8,
+              "refused_adjustments": {
+                "too_soon": 8
+              },
+              "adjustments": 30,
+              "recovery_required": 0,
+              "mean_duration_s": 2.879184844399985
+            },
+            "recollection": {
+              "trials": 15,
+              "retained": 13,
+              "physical_failures": 1,
+              "invalid_evaluations": 1,
+              "classifications": {
+                "excessive_displacement": 1,
+                "invalid_evaluation": 1,
+                "retained": 13
+              },
+              "final_effort": {
+                "4.5": 15
+              },
+              "truncated": 0,
+              "refused_adjustments": {},
+              "adjustments": 30,
+              "recovery_required": 0,
+              "mean_duration_s": 2.8797082637333156
+            },
+            "classification_changes": {
+              "lost_during_grasp -> invalid_evaluation": 1
+            },
+            "unchanged": 14
+          }
+        }
+      }
+    }
+  },
+  "recollection": "results/experience_collection/sim_supervised_hold_v2"
+}

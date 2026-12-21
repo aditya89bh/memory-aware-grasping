@@ -118,9 +118,10 @@ from grasping_control.memory.store import (
     IntegrityError,
     StoreError,
 )
+from grasping_control.memory.supervision import StoredLabel, SupervisionError, SupervisoryLabel
 
 APPLICATION = 'grasping_control.memory'
-DB_SCHEMA_VERSION = 5
+DB_SCHEMA_VERSION = 6
 BUSY_TIMEOUT_MS = 5000
 
 # Version 1: the experiences table and its indexes.
@@ -343,11 +344,43 @@ def _migrate_v5(connection: sqlite3.Connection, _now: float) -> None:
         connection.execute(statement)
 
 
+# Version 6 (05E C03): offline supervisory outcome labels (supervision.py), a
+# record kind of their own: not experiences' outcomes, not confirmations. One
+# label per experience; append-only.
+MIGRATION_V6 = (
+    """CREATE TABLE supervisory_labels (
+        label_id TEXT PRIMARY KEY,
+        experience_id TEXT NOT NULL UNIQUE REFERENCES experiences (experience_id),
+        trial_ref TEXT NOT NULL,
+        label_source TEXT NOT NULL,
+        criterion_version TEXT NOT NULL,
+        supervisory_outcome TEXT CHECK (supervisory_outcome IN ('success', 'failure')),
+        evaluation_valid INTEGER NOT NULL CHECK (evaluation_valid IN (0, 1)),
+        generated_at REAL NOT NULL,
+        stored_at REAL NOT NULL,
+        content_sha256 TEXT NOT NULL,
+        payload TEXT NOT NULL,
+        CHECK ((evaluation_valid = 1) = (supervisory_outcome IS NOT NULL))
+    )""",
+    'CREATE INDEX supervisory_labels_trial ON supervisory_labels (trial_ref)',
+    """CREATE TRIGGER supervisory_labels_no_update BEFORE UPDATE ON supervisory_labels
+        BEGIN SELECT RAISE(ABORT, 'supervisory labels are append-only'); END""",
+    """CREATE TRIGGER supervisory_labels_no_delete BEFORE DELETE ON supervisory_labels
+        BEGIN SELECT RAISE(ABORT, 'supervisory labels are append-only'); END""",
+)
+
+
+def _migrate_v6(connection: sqlite3.Connection, _now: float) -> None:
+    for statement in MIGRATION_V6:
+        connection.execute(statement)
+
+
 MIGRATIONS: dict[int, Callable[[sqlite3.Connection, float], None]] = {
     2: _migrate_v2,
     3: _migrate_v3,
     4: _migrate_v4,
     5: _migrate_v5,
+    6: _migrate_v6,
 }
 
 
@@ -925,6 +958,83 @@ class SqliteExperienceStore:
             )
             for a, b, c, d, e, f in rows
         ]
+
+    # -- offline supervisory labels (05E C03) ----------------------------------------
+
+    def submit_supervisory_label(self, label: SupervisoryLabel) -> InsertStatus:
+        """
+        Store one offline supervisory label of a stored experience, append-only.
+
+        Return INSERTED, or ALREADY_STORED for the identical label. Raise
+        SupervisionError for a label of an unknown experience, of another
+        trial reference, or for a second, different label of the same
+        experience (labels are never replaced).
+        """
+        payload = canonical_json(label.to_dict())
+        digest = hashlib.sha256(payload.encode('utf-8')).hexdigest()
+        with self._lock, self._transaction('supervisory-label'):
+            row = self._db.execute(
+                'SELECT trial_ref FROM experiences WHERE experience_id = ?',
+                (label.experience_id,),
+            ).fetchone()
+            if row is None:
+                raise SupervisionError(f'{label.experience_id} is not a stored experience')
+            if row[0] != label.trial_ref:
+                raise SupervisionError(f'{label.label_id} names another trial reference')
+            stored = self._db.execute(
+                'SELECT label_id FROM supervisory_labels WHERE experience_id = ?',
+                (label.experience_id,),
+            ).fetchone()
+            if stored is not None:
+                if stored[0] == label.label_id:
+                    return InsertStatus.ALREADY_STORED
+                raise SupervisionError(
+                    f'{label.experience_id} already has the label {stored[0]}; '
+                    'labels are never replaced'
+                )
+            outcome = label.supervisory_outcome
+            self._db.execute(
+                'INSERT INTO supervisory_labels (label_id, experience_id, trial_ref, '
+                'label_source, criterion_version, supervisory_outcome, evaluation_valid, '
+                'generated_at, stored_at, content_sha256, payload) '
+                'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                (
+                    label.label_id,
+                    label.experience_id,
+                    label.trial_ref,
+                    label.label_source,
+                    label.criterion_version,
+                    None if outcome is None else outcome.value,
+                    int(label.evaluation_valid),
+                    label.generated_at,
+                    self._clock(),
+                    digest,
+                    payload,
+                ),
+            )
+        return InsertStatus.INSERTED
+
+    def supervisory_labels(self, stored_by: float | None = None) -> Sequence[StoredLabel]:
+        """Return the stored supervisory labels, verified, in storage order (as of a time)."""
+        where, parameters = (
+            ('', []) if stored_by is None else (' WHERE stored_at <= ?', [stored_by])
+        )
+        with self._lock:
+            rows = self._read(
+                'SELECT label_id, content_sha256, payload, stored_at '
+                f'FROM supervisory_labels{where} ORDER BY stored_at, rowid',
+                parameters,
+            )
+        result = []
+        for label_id, content_sha256, payload, stored_at in rows:
+            text = str(payload)
+            if hashlib.sha256(text.encode('utf-8')).hexdigest() != content_sha256:
+                raise IntegrityError(f'supervisory label {label_id}: content hash mismatch')
+            label = SupervisoryLabel.from_dict(json.loads(text))
+            if label.label_id != label_id:
+                raise IntegrityError(f'supervisory label {label_id}: id mismatch')
+            result.append(StoredLabel(label, float(str(stored_at))))
+        return result
 
     # -- the decision audit trail (05A C20) ------------------------------------------
 

@@ -251,3 +251,40 @@ def test_operator_view_plugin_streams_only_the_operator_camera() -> None:
     text = yaml.safe_dump(data)
     assert scenes.OPERATOR_CAMERA in text and '/operator_view/color' in text
     assert 'evaluator' not in text and '/policy' not in text
+
+
+@pytest.mark.parametrize('gripper', sorted(scenes.GRIPPERS))
+@pytest.mark.parametrize('beam', ['laser_bottom', 'laser_side'])
+def test_an_occluder_blocks_only_its_beam(gripper: str, beam: str, tmp_path: Path) -> None:
+    """The 05C fault injection: the occluded beam sees the plate, the other the object."""
+    clear = _readings(gripper, tmp_path / 'clear')
+    path = scenes.write_scene(
+        gripper,
+        OBJECT,
+        tmp_path / 'occluded',
+        actuation='force_pid',
+        removable_support=True,
+        support='anchored',
+        bench_sensors=True,
+        bench_occluder=beam,
+    )
+    assert path.name.endswith(f'_occluded_{beam}.xml')
+    model = mujoco.MjModel.from_xml_path(str(path))
+    data = mujoco.MjData(model)
+    mujoco.mj_forward(model, data)
+    plate = retention_sensors.OCCLUDER_DISTANCE_M - retention_sensors.OCCLUDER_HALF_SIZE_M[2]
+    for other in retention_sensors.BEAMS[gripper]:
+        reading = float(data.sensor(other.sensor()).data[0])
+        expected = plate if other.name == beam else clear[other.sensor()]
+        assert reading == pytest.approx(expected, abs=1e-4)
+    # The plate occludes light only: no contact with the object or the gripper.
+    geom = model.geom(f'bench_occluder_{beam}')
+    assert (int(geom.contype[0]), int(geom.conaffinity[0])) == (0, 0)
+
+
+def test_an_occluder_needs_the_bench_and_a_known_beam() -> None:
+    with pytest.raises(ValueError, match='needs bench_sensors'):
+        scenes.scene_xml('franka_hand', OBJECT, bench_occluder='laser_side')
+    with pytest.raises(ValueError, match='no bench beam'):
+        retention_sensors.occluder_element('franka_hand', 'laser_top')
+    assert 'occluder' not in _scene_xml('franka_hand', bench_sensors=True)

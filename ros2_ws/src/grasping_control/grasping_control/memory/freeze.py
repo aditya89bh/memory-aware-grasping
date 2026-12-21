@@ -63,6 +63,7 @@ from grasping_control.memory.ingestion import freeze_manifest_path
 from grasping_control.memory.outcome import resolve
 from grasping_control.memory.sqlite_store import SqliteExperienceStore, StoredConfirmation
 from grasping_control.memory.store import ExperienceFilter
+from grasping_control.memory.supervision import StoredLabel
 
 SCHEMA = 'experience-history-freeze/1'
 
@@ -85,9 +86,20 @@ def _effort_key(value: float | None) -> str:
 
 
 def summarise(
-    experiences: Sequence[Experience], confirmations: Sequence[StoredConfirmation]
+    experiences: Sequence[Experience],
+    confirmations: Sequence[StoredConfirmation],
+    labels: Sequence[StoredLabel] = (),
 ) -> dict[str, object]:
-    """Return the counts a freeze manifest records."""
+    """
+    Return the counts a freeze manifest records.
+
+    With offline supervisory labels (05F C14), each cell also counts the
+    supervisory outcomes (``supervised:success``, ``supervised:failure``,
+    ``supervised:invalid``, ``supervised:unlabelled``), and the summary
+    records the labels' count and a digest of their ids; a history without
+    labels is summarised exactly as before.
+    """
+    by_label = {stored.label.experience_id: stored.label for stored in labels}
     by_trial: dict[str, list[StoredConfirmation]] = defaultdict(list)
     for stored in confirmations:
         by_trial[stored.confirmation.trial_ref].append(stored)
@@ -101,6 +113,16 @@ def summarise(
         cell['experiences'] += 1
         cell[f'class:{resolution.evidence_class.value}'] += 1
         cell[f'label:{resolution.label.value}'] += 1
+        if labels:
+            label = by_label.get(experience.experience_id)
+            outcome = (
+                'unlabelled'
+                if label is None
+                else label.supervisory_outcome.value
+                if label.supervisory_outcome is not None
+                else 'invalid'
+            )
+            cell[f'supervised:{outcome}'] += 1
     sources: dict[str, dict[str, object]] = {}
     for stored in confirmations:
         confirmation = stored.confirmation
@@ -130,6 +152,22 @@ def summarise(
         },
         'confirmation_sources': dict(sorted(sources.items())),
         'confirmations': len(confirmations),
+        **({'supervision': _supervision(labels)} if labels else {}),
+    }
+
+
+def _supervision(labels: Sequence[StoredLabel]) -> dict[str, object]:
+    ids = sorted(stored.label.label_id for stored in labels)
+    sources = sorted({stored.label.label_source for stored in labels})
+    criteria = sorted({stored.label.criterion_version for stored in labels})
+    return {
+        'labels': len(labels),
+        'usable': sum(stored.label.usable for stored in labels),
+        'label_ids_sha256': hashlib.sha256('\n'.join(ids).encode('utf-8')).hexdigest(),
+        'label_sources': sources,
+        'criterion_versions': criteria,
+        'last_stored_at': max(stored.stored_at for stored in labels),
+        'hardware_observations': sum(stored.label.hardware_observation for stored in labels),
     }
 
 
@@ -162,6 +200,7 @@ def freeze(
     with SqliteExperienceStore(database) as store:
         experiences = list(store.find(ExperienceFilter()))
         confirmations = list(store.confirmations())
+        labels = list(store.supervisory_labels())
         refusals = len(store.confirmation_rejections())
         schema = store.db_schema_version
     _checkpoint(database)
@@ -176,7 +215,7 @@ def freeze(
         'collection': dict(collection),
         'software_revision': dict(revision),
         'frozen_at': clock(),
-        'summary': summarise(experiences, confirmations),
+        'summary': summarise(experiences, confirmations, labels),
         'confirmation_refusals': refusals,
         'evaluation_outcomes': 'none: a frozen history receives nothing',
     }
@@ -257,6 +296,14 @@ class FrozenHistory:
     ) -> Sequence[StoredConfirmation]:
         """Return the stored confirmations."""
         return self._store.confirmations(trial_ref, stored_by)
+
+    def supervisory_labels(self, stored_by: float | None = None) -> Sequence[StoredLabel]:
+        """Return the stored offline supervisory labels (read-only)."""
+        return self._store.supervisory_labels(stored_by)
+
+    def submit_supervisory_label(self, label: object) -> None:
+        """Refuse: a frozen history receives no label."""
+        raise FrozenHistoryError('a frozen history receives no supervisory label')
 
     def insert(self, experience: Experience) -> None:
         """Refuse: a frozen history receives no experience."""

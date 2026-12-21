@@ -49,12 +49,25 @@ and the initial and holding efforts must lie within its effort range;
 otherwise it falls back. The trial records the advice, its source
 (``memory`` or ``adaptive_frozen``) and the decision reference, and the
 memory-aware execution record wraps the adaptive one unchanged.
+
+Effort authority (06B C05): a recommended tuple sets both the initial
+effort (the closing command's effort limit) and the target holding effort
+(the target of the adaptive controller's existing contact-confirmed hold
+rule). The holding effort is reached only through that rule: bounded
+steps through the gateway's adjustment service, at the frozen
+``max_step``, ``min_interval_s``, ``max_adjustments`` and
+``adjustment_deadline_s``; a refused or unanswered adjustment stops the
+rule exactly as in the adaptive controller, and nothing is retried,
+released or re-grasped. Record schema ``memory-aware-execution-record/2``
+adds ``effort_authority``: for each effort, the frozen baseline value,
+the value the trial ran and where it came from (``memory`` or
+``baseline``). Everything else in the record is as in schema 1.
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from typing import Protocol
 
 from grasping_control.application.adaptive import AdaptiveController, AdaptiveTrial
@@ -69,7 +82,8 @@ from grasping_control.application.records import GraspRecord, ObservationSnapsho
 from grasping_control.application.selection import Selection, TaskContext
 from grasping_control.application.session import GripperSession
 
-RECORD_SCHEMA = 'memory-aware-execution-record/1'
+RECORD_SCHEMA = 'memory-aware-execution-record/2'
+EFFORTS = ('initial_effort', 'hold_effort')
 MEMORY, BASELINE = 'memory', 'adaptive_frozen'
 
 
@@ -167,6 +181,8 @@ class MemoryAwareTrial:
     description: PolicyDescription
     advice: Advice
     source: str  # memory or adaptive_frozen: where the initial parameters came from
+    # effort -> {baseline, executed, unit, source} (06B C05)
+    efforts: Mapping[str, Mapping[str, object]] = field(default_factory=dict)
 
     @property
     def selection(self) -> Selection | None:
@@ -197,6 +213,7 @@ class MemoryAwareTrial:
                 'decision_ref': self.advice.decision_ref if self.source == MEMORY else None,
             },
             'memory_decision': dict(self.advice.record()),
+            'effort_authority': {k: dict(v) for k, v in self.efforts.items()},
         }
 
 
@@ -245,7 +262,30 @@ class MemoryAwareController:
             'memory_decision_ref': (advice.decision_ref or '') if source == MEMORY else '',
         }
         record = replace(trial.record, provenance=provenance)
-        return MemoryAwareTrial(trial, record, description, advice, source)
+        efforts = self._efforts(controller.config)
+        return MemoryAwareTrial(trial, record, description, advice, source, efforts)
+
+    def _efforts(self, ran: AdaptiveConfig) -> dict[str, dict[str, object]]:
+        """Return, per effort, the frozen value, the value run and its source."""
+        session = self.adaptive.session.get_capabilities()
+        try:
+            frozen = self.adaptive.config.parameters(session.gripper_id, session.backend_id)
+            used = ran.parameters(session.gripper_id, session.backend_id)
+        except KeyError:
+            return {}
+        values = {
+            'initial_effort': (frozen.contact_effort, used.contact_effort),
+            'hold_effort': (frozen.hold_effort, used.hold_effort),
+        }
+        return {
+            name: {
+                'baseline': base.value,
+                'executed': run.value,
+                'unit': run.unit,
+                'source': 'memory' if abs(run.value - base.value) > 1e-12 else 'baseline',
+            }
+            for name, (base, run) in values.items()
+        }
 
     def _advice(self, context: TaskContext) -> Advice:
         if self.advisor is None:

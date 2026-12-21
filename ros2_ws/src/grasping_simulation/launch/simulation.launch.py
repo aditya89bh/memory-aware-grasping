@@ -141,6 +141,9 @@ def _launch_setup(context: LaunchContext) -> list[LaunchDescriptionEntity]:
     if experimental_sensing and not object_name:
         raise ValueError('experimental_sensing needs an object')
     sensing_seed = int(LaunchConfiguration('sensing_seed').perform(context))
+    sensing_occluder = LaunchConfiguration('sensing_occluder').perform(context)
+    if sensing_occluder and not experimental_sensing:
+        raise ValueError('sensing_occluder needs experimental_sensing')
     operator_view = _flag(LaunchConfiguration('operator_view').perform(context))
     if operator_view and not object_name:
         raise ValueError('operator_view needs an object')
@@ -159,6 +162,7 @@ def _launch_setup(context: LaunchContext) -> list[LaunchDescriptionEntity]:
             support=support,
             bench_sensors=experimental_sensing,
             operator_view=operator_view,
+            bench_occluder=sensing_occluder,
         )
         mujoco_model = str(scene)
     elif not mujoco_model and actuation != 'servo':
@@ -331,6 +335,12 @@ def generate_launch_description() -> LaunchDescription:
                 'sensing_seed',
                 default_value='0',
                 description='Seed of the experimental sensor model noise',
+            ),
+            DeclareLaunchArgument(
+                'sensing_occluder',
+                default_value='',
+                description='EXPERIMENTAL fault injection: occlude this bench beam '
+                '(laser_bottom or laser_side; targeted sensor validation only)',
             ),
             DeclareLaunchArgument(
                 'operator_view',

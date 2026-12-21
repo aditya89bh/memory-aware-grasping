@@ -1,0 +1,83 @@
+# Adaptive grasp controller configuration 1.1.0 (grasping_control.application.adaptive_config).
+#
+# Every value is the frozen 1.0.0's (adaptive_controllers.yaml, which stays
+# the default and is not changed); see that file's header for the meaning of
+# each key. Nothing was tuned: no trial informed any value here.
+#
+# The one change is schema 2's adjustment_interval_from (06B follow-up):
+#   sent     min_interval_s is timed from when the controller sent the
+#            previous adjustment (1.0.0; the only behaviour of schema 1)
+#   applied  timed from when the controller saw the gateway's answer that the
+#            previous adjustment was applied
+#
+# Why: the gateway times its own minimum interval from when it applied the
+# previous adjustment. Under "sent" a second step could reach it 0.02-0.1 s
+# after that and was refused (too_soon), which stopped the hold rule. In the
+# holding-effort factorial (results/experience_collection/sim_supervised_hold_v1)
+# 85 of the 360 trials ended short of their target hold this way. A
+# single-step hold (1.0.0's 20 -> 30 N, 2.5 -> 3.5 N*m) never meets a second
+# check and so behaves identically under both. The answer is seen only after
+# the gateway applied the adjustment, so under "applied" the controller's
+# interval is never shorter than the gateway's. Units, ranges, step, interval,
+# budget, deadlines and recovery are unchanged; the gateway keeps its
+# authority and still refuses anything outside its limits.
+#
+schema: adaptive-grasp-config/2
+version: 1.1.0
+status: frozen
+sensing_calibration: sensing-calibration-v1
+base_profiles: conventional-grasp-profiles/1 0.3.0
+category_widths_m: {small: 0.040, medium: 0.060, large: 0.075}
+
+controllers:
+  - gripper: franka_hand
+    backend: trajectory
+    open_aperture_m: {default: 0.08, small: 0.06, medium: 0.08, large: 0.08}
+    close_target_aperture_m: 0.0
+    approach:
+      speed: {value: 0.1, unit: m/s, quantity: finger_reference_speed}
+      until_margin_m: 0.01
+    contact:
+      speed: {value: 0.05, unit: m/s, quantity: finger_reference_speed}
+      effort: {value: 20.0, unit: N, quantity: actuator_tendon_force_limit}
+    hold:
+      effort: {value: 30.0, unit: N, quantity: actuator_tendon_force_limit}
+    effort_range: {min: 10.0, max: 40.0}
+    max_step: 10.0
+    min_interval_s: 0.1
+    adjustment_interval_from: applied
+    max_adjustments: 4
+    adjustment_deadline_s: 0.5
+    contact_detection: {stall_window_s: 0.05, stall_motion_tolerance: 5.0e-5, target_tolerance: 0.002, velocity_drop_fraction: 0.5, velocity_confirm_samples: 2}
+    loss: {loss_motion: 0.005, loss_velocity: 0.2, velocity_confirm_samples: 2}
+    observation: {period_s: 0.01, settle_s: 0.1, window_s: 1.0}
+    max_invalid_observations: 10
+    execution_deadline_s: 5.0
+    max_duration_s: 15.0
+    recovery: report_unresolved
+
+  - gripper: robotiq_2f85
+    backend: trajectory
+    open_aperture_m: {default: 0.085, small: 0.06, medium: 0.08, large: 0.085}
+    close_target_aperture_m: 0.0
+    approach:
+      speed: {value: 1.5, unit: rad/s, quantity: driver_reference_speed}
+      until_margin_m: null
+    contact:
+      speed: {value: 1.5, unit: rad/s, quantity: driver_reference_speed}
+      effort: {value: 2.5, unit: N*m, quantity: driver_torque_limit}
+    hold:
+      effort: {value: 3.5, unit: N*m, quantity: driver_torque_limit}
+    effort_range: {min: 1.0, max: 5.0}
+    max_step: 1.0
+    min_interval_s: 0.1
+    adjustment_interval_from: applied
+    max_adjustments: 4
+    adjustment_deadline_s: 0.5
+    contact_detection: {stall_window_s: 0.05, stall_motion_tolerance: 0.0025, target_tolerance: 0.01, velocity_drop_fraction: 0.5, velocity_confirm_samples: 2}
+    loss: {loss_motion: 0.1, loss_velocity: 0.5, velocity_confirm_samples: 2}
+    observation: {period_s: 0.01, settle_s: 0.1, window_s: 1.0}
+    max_invalid_observations: 10
+    execution_deadline_s: 5.0
+    max_duration_s: 15.0
+    recovery: report_unresolved

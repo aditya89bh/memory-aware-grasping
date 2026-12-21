@@ -1,0 +1,1 @@
+{"trial_id": "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-down_5n", "trigger_stamp": 6.239999999, "load_delay_s": 0.2, "force_n": [0.0, 0.0, -5.0], "window_s": 1.0, "segment_s": 0.05, "start": 6.485999999000001, "end": 7.547999999000001, "segments": 20, "covered_s": 0.9999999999999998, "max_gap_s": 0.0, "total_gap_s": 0.0, "complete": true, "error": "", "release_problem": ""}

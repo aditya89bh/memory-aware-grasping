@@ -31,6 +31,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import replace
+import hashlib
 from pathlib import Path
 
 from confirmation_fixtures import synthetic_confirmation
@@ -44,12 +45,13 @@ from grasping_control.memory.context import (
     object_context,
 )
 from grasping_control.memory.experience import Experience, ParameterSet
-from grasping_control.memory.history import HistoricalTrial, HistorySnapshot
+from grasping_control.memory.history import finished_by, HistoricalTrial, HistorySnapshot
 from grasping_control.memory.outcome import resolve
 from grasping_control.memory.parameters import Baseline
 from grasping_control.memory.retrieval import RetrievalResult, retrieve
 from grasping_control.memory.scoring import GraspQuery
 from grasping_control.memory.selection_config import load_selection_config
+from grasping_control.memory.supervision import outcome_of, SupervisoryLabel
 from test_adaptive_controller import CATALOG, CONFIG
 
 FROZEN = load_adaptive_config(CATALOG, CONFIG / 'adaptive_controllers.yaml', CONFIG)
@@ -162,3 +164,28 @@ def retrieved(
 ) -> RetrievalResult:
     """Return the retrieval of ``entries`` for the fixture query."""
     return retrieve(the_query or query(gripper), history(entries, gripper), SELECTION)
+
+
+def supervisory(
+    experience: Experience,
+    classification: str = 'retained',
+    generated_at: float | None = None,
+) -> SupervisoryLabel:
+    """Return an offline supervisory label of ``experience`` (criterion v2 ``classification``)."""
+    outcome, reason = outcome_of(classification)
+    return SupervisoryLabel(
+        experience_id=experience.experience_id,
+        trial_ref=experience.trial_ref,
+        trial_record_sha256=str(experience.provenance['source_sha256']),
+        evaluation_sha256=hashlib.sha256(
+            f'{experience.experience_id}:{classification}'.encode()
+        ).hexdigest(),
+        application_outcome=experience.outcome.label.value,
+        supervisory_outcome=outcome,
+        reference_classification=classification,
+        evaluation_valid=outcome is not None,
+        invalid_reason=reason,
+        criterion_version='evaluator-retention/2',
+        generated_at=finished_by(experience) + 60.0 if generated_at is None else generated_at,
+        provenance={'labelling_config_version': 'test'},
+    )

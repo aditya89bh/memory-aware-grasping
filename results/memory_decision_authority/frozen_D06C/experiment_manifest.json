@@ -1,0 +1,472 @@
+{
+  "code_trees": {
+    "benchmarks/adaptive_grasping": "fc793c2588dae4b980b5473e2b8e1af7231c5d5b",
+    "benchmarks/experience_collection": "088002c32443135c99d09ef2a8bafa2d37b305e4",
+    "benchmarks/memory_aware_experiment": "61fbc572f6de758cf426a687d3814dc2af45e88d",
+    "ros2_ws/src/grasping_control": "c5f317e7b133a6c1cd6d75ded1be09ff290a6055",
+    "ros2_ws/src/grasping_simulation": "a6e866d51098bf96f4a1662f339276c008fc30b2"
+  },
+  "conditions": [
+    "D06C"
+  ],
+  "content_sha256": "89c1857d109a10ac1cb54bb70e69125b2bee7828dce3f7db14c492f0142513dc",
+  "created_at": 1797426980.5169303,
+  "files": [
+    {
+      "path": "ros2_ws/src/grasping_control/config/experience_collection_sim_supervised.yaml",
+      "role": "collection_and_labelling_config",
+      "sha256": "d7ffd5c5d9862182fa564ef7b6029efdfe6d4222bc241f92b141ea5deb97c131",
+      "size_bytes": 2793
+    },
+    {
+      "path": "ros2_ws/src/grasping_control/config/memory_selection.yaml",
+      "role": "memory_selection_config",
+      "sha256": "cd1e70bdd7c68ad81d3e787adb2f07a56f16c5867d4cc21866ab67b5c830e3fe",
+      "size_bytes": 6456
+    },
+    {
+      "path": "ros2_ws/src/grasping_control/config/memory_eligibility_sim_supervised.yaml",
+      "role": "eligibility_policy",
+      "sha256": "923bc4aecbb18eacdea511887d6cdbf88ca5c062ccb136c0b710bca9330d0d70",
+      "size_bytes": 1903
+    },
+    {
+      "path": "ros2_ws/src/grasping_control/config/adaptive_controllers.yaml",
+      "role": "adaptive_config",
+      "sha256": "fb8678f0ab15beb6400334c7063a1e15862e1541b36378dba96caeebf8dee6f9",
+      "size_bytes": 6576
+    },
+    {
+      "path": "ros2_ws/src/grasping_simulation/config/experimental_scenarios_v2.yaml",
+      "role": "scenarios",
+      "sha256": "da5ca32f54264e1b6a7f32b19bbc407fdbaff16c84fb20ccc658d4bc6bb3237b",
+      "size_bytes": 5114
+    },
+    {
+      "path": "benchmarks/experience_collection/task_inputs_v1.yaml",
+      "role": "task_inputs",
+      "sha256": "8629d5a831b2d61c3b29aad244f68bd5849fe0a9dd7424b0fcca0cede7f9598d",
+      "size_bytes": 10846
+    },
+    {
+      "path": "benchmarks/experience_collection/labelling.py",
+      "role": "labelling_code",
+      "sha256": "a3c2ecd74a8d925e417d00c285e4770dc9d22c500f9243a6ee9edfac39dca4df",
+      "size_bytes": 13925
+    },
+    {
+      "path": "benchmarks/experience_collection/collect.py",
+      "role": "collection_code",
+      "sha256": "c8e1e478ff2c4961ce55801b80a9f3e15384c7e1910bcdd9d884497572be352c",
+      "size_bytes": 27278
+    },
+    {
+      "path": "ros2_ws/src/grasping_control/config/memory_selection_v3.yaml",
+      "role": "memory_selection_config",
+      "sha256": "3f156e6348125a4803a668a2314bd6b661206e8ee5d7094ae4a6d1ce199b01c4",
+      "size_bytes": 3881
+    },
+    {
+      "path": "ros2_ws/src/grasping_control/config/memory_eligibility_hold.yaml",
+      "role": "eligibility_policy",
+      "sha256": "e063ccdb7cae684d811df8c67e7c39de34820c53542461248d48444ac6bda115",
+      "size_bytes": 2118
+    },
+    {
+      "path": "ros2_ws/src/grasping_control/config/memory_evidence_quality_sim_supervised_v2.json",
+      "role": "evidence_quality_index",
+      "sha256": "cae6dafcfdb1431eb001974039a0ce6c09598542314492c41735c6c8c12f98b5",
+      "size_bytes": 94120
+    },
+    {
+      "path": "ros2_ws/src/grasping_control/config/memory_hold_evidence_sim_supervised_v1.json",
+      "role": "hold_evidence_index",
+      "sha256": "9bd175e06ae11554a995e5e0fee7651d4675f61f58be2c7d576060779320863a",
+      "size_bytes": 94238
+    },
+    {
+      "path": "ros2_ws/src/grasping_control/config/adaptive_controllers_interval.yaml",
+      "role": "adaptive_config",
+      "sha256": "de8ad97a876c6071640a15f57991b84201a16650536cec79894d588415afc77f",
+      "size_bytes": 3935
+    },
+    {
+      "path": "ros2_ws/src/grasping_control/config/adaptive_controllers_reduced_hold.yaml",
+      "role": "adaptive_config_reduced_hold",
+      "sha256": "db0778a7ec87adaee42e012d2bc0d27e0908172d0adabf3178bfac984e73d7c9",
+      "size_bytes": 3287
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/franka_hand/application.jsonl.gz",
+      "role": "raw:franka_hand",
+      "sha256": "2c19122c0482120bd5c1131b6000ca8f73d6a9617751a887790960d8871b7613",
+      "size_bytes": 3834516
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/franka_hand/evaluation_v2.jsonl",
+      "role": "raw:franka_hand",
+      "sha256": "03019246aa155a6fbe9c7c27f9015a478a0a06571837feb8335828be6c19315c",
+      "size_bytes": 368803
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/franka_hand/load.jsonl",
+      "role": "raw:franka_hand",
+      "sha256": "5317d71f584694d5eb9027a0c039ba024a5813799c880c67fe2630ab61604317",
+      "size_bytes": 112831
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/franka_hand/attempts.jsonl",
+      "role": "raw:franka_hand",
+      "sha256": "2f0139bb19bda8b7235dd64599cdb89e1d4362d1391fb8b70f4c802ea2980c2f",
+      "size_bytes": 46940
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/franka_hand/labelling.jsonl",
+      "role": "raw:franka_hand",
+      "sha256": "0f5b6089b0125eac5d8fa481f753e535a5a4757d0339fb8a8225c931286bf50a",
+      "size_bytes": 127645
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/franka_hand/run.json",
+      "role": "raw:franka_hand",
+      "sha256": "d03d4adbcb219602232bb240a1ee6546ed7892a14b2ac2d7049a7e5a0a4c634a",
+      "size_bytes": 6492
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/franka_hand/runs.jsonl",
+      "role": "raw:franka_hand",
+      "sha256": "00ac82a947d57e5859caa6bd7570292adb872b3b8227fdec357c8e4eacb99fa1",
+      "size_bytes": 5572
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/franka_hand/experience.sqlite.gz",
+      "role": "history:franka_hand",
+      "sha256": "b18208bded9eabbc113f39b5e8f5d83f1d817208ae069411eb96557111994b9c",
+      "size_bytes": 322660
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/franka_hand/experience.sqlite.frozen.json",
+      "role": "history:franka_hand",
+      "sha256": "6a3358a7d15bdafccf9424de3aafbbf92e8640b449c986226e9df80ac333c659",
+      "size_bytes": 3451
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v1/franka_hand/application.jsonl.gz",
+      "role": "hold_raw:franka_hand",
+      "sha256": "8bc009174dc3ec16d34be7d3cd4b491959eb4b99a5c11b6e0d659c1879afbe06",
+      "size_bytes": 2231402
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v1/franka_hand/evaluation_v2.jsonl",
+      "role": "hold_raw:franka_hand",
+      "sha256": "17cc016a913e353e0a403c66ab615bec2d5362da575a3efb66158ee8d8bf28af",
+      "size_bytes": 222368
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v1/franka_hand/load.jsonl",
+      "role": "hold_raw:franka_hand",
+      "sha256": "6cec477dca0ffef3c4d6d69c9a9eaaa6595dcc47ba595fd363502052993a9f7d",
+      "size_bytes": 71168
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v1/franka_hand/attempts.jsonl",
+      "role": "hold_raw:franka_hand",
+      "sha256": "4092c27f57eff16877b1f64aaa1655fbd1adcf0839faa525646eed5db2ae2b87",
+      "size_bytes": 28756
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v1/franka_hand/labelling.jsonl",
+      "role": "hold_raw:franka_hand",
+      "sha256": "78581d959d26c220b7131bbecdda98ebebb5c4449a0d4f39890a7a14dbf1257a",
+      "size_bytes": 77786
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v1/franka_hand/run.json",
+      "role": "hold_raw:franka_hand",
+      "sha256": "e10b23634bec4ce768960341b9bc8ded857def2ad062d84b7b8a338386b218ad",
+      "size_bytes": 12049
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v1/franka_hand/runs.jsonl",
+      "role": "hold_raw:franka_hand",
+      "sha256": "ff809e16f09b30e413b5efddc1e895579fcbc5a89f7b1f9fb018fce384ff2700",
+      "size_bytes": 10155
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v1/franka_hand/experience.sqlite.gz",
+      "role": "hold_history:franka_hand",
+      "sha256": "d99c1f75b7295a3b55917ffdc78d786b96f46e0fba823e39f4537d047915a4d9",
+      "size_bytes": 196092
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v1/franka_hand/experience.sqlite.frozen.json",
+      "role": "hold_history:franka_hand",
+      "sha256": "de243806c458884f4d49a633df20785b9cef1a23633a3878781b34aad7dbc778",
+      "size_bytes": 4387
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v2/franka_hand/application.jsonl.gz",
+      "role": "hold_raw:franka_hand",
+      "sha256": "a3f937f62aa748f07287b9e823b62571c1cd4d92e9d709803755225f33dc1737",
+      "size_bytes": 1243518
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v2/franka_hand/evaluation_v2.jsonl",
+      "role": "hold_raw:franka_hand",
+      "sha256": "da4816673b8c6efaf4e7e4a3d54375f08ceb861ce746ceda209b684fe741b15e",
+      "size_bytes": 110913
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v2/franka_hand/load.jsonl",
+      "role": "hold_raw:franka_hand",
+      "sha256": "8dcadf0bf081072abab3318594b8f0e57a80eb6bbc5ad8cd34210711d510fc7c",
+      "size_bytes": 34424
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v2/franka_hand/attempts.jsonl",
+      "role": "hold_raw:franka_hand",
+      "sha256": "35228b1ac18e72e5cf1c3346f2a8f855843e26ae7294c8c6686285d660cf892c",
+      "size_bytes": 14313
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v2/franka_hand/labelling.jsonl",
+      "role": "hold_raw:franka_hand",
+      "sha256": "c227c863fe7afb101bbf6a85dc68d0360e4aa10ede4aec21bf26bdf984f063c4",
+      "size_bytes": 38524
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v2/franka_hand/run.json",
+      "role": "hold_raw:franka_hand",
+      "sha256": "086a47fd1ab4c8ac933f1262950d0252ec79412a3d5314cc8878e990ae1e30b0",
+      "size_bytes": 6604
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v2/franka_hand/runs.jsonl",
+      "role": "hold_raw:franka_hand",
+      "sha256": "7fc55218aac5c9ee913b586633d88d569438b37bd74305a16e16e5df088048c8",
+      "size_bytes": 5104
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v2/franka_hand/experience.sqlite.gz",
+      "role": "hold_history:franka_hand",
+      "sha256": "f18f0f0b2fe0b03fc0c8ba948a6d1a83c0a2d99f1d5acd90f7ae80383f4cb10e",
+      "size_bytes": 99217
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v2/franka_hand/experience.sqlite.frozen.json",
+      "role": "hold_history:franka_hand",
+      "sha256": "f56692530e53566321e5dbc0f49b2cbed78144a8657a2380089fe05bd10ac043",
+      "size_bytes": 4136
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/robotiq_2f85/application.jsonl.gz",
+      "role": "raw:robotiq_2f85",
+      "sha256": "abf6b4dd6845224d1c79505271a76cab66bb2c188ff89654eecc228cc8d140b0",
+      "size_bytes": 3464929
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/robotiq_2f85/evaluation_v2.jsonl",
+      "role": "raw:robotiq_2f85",
+      "sha256": "31617098e170ca40905f4680ab21f06f764d8fbf3599172594aad68893e63726",
+      "size_bytes": 369531
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/robotiq_2f85/load.jsonl",
+      "role": "raw:robotiq_2f85",
+      "sha256": "c30f923e6e11f96297f4cdaa38de1e0eef3f959b6aff730ff0cc9b8ef8319820",
+      "size_bytes": 111569
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/robotiq_2f85/attempts.jsonl",
+      "role": "raw:robotiq_2f85",
+      "sha256": "c0db40ba13ab07b9b443d24a7fda8054f559a723ea1c8b5ceff35ad01ed0c871",
+      "size_bytes": 47319
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/robotiq_2f85/labelling.jsonl",
+      "role": "raw:robotiq_2f85",
+      "sha256": "78f47ed29a861255172072be908f179542beda1c8f20d6b3e89f15f9ead47ea6",
+      "size_bytes": 129942
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/robotiq_2f85/run.json",
+      "role": "raw:robotiq_2f85",
+      "sha256": "fd888472bc30f5651168165b7c39bf766842ef46eb63f96365f5256e355c2fad",
+      "size_bytes": 4401
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/robotiq_2f85/runs.jsonl",
+      "role": "raw:robotiq_2f85",
+      "sha256": "97368a70799fe1c23161ef249f79cfe0480d4cc23c49f09d6ce2f3bd0dfca4e0",
+      "size_bytes": 3619
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/robotiq_2f85/experience.sqlite.gz",
+      "role": "history:robotiq_2f85",
+      "sha256": "098f82032e629c0839bc60cbabf653437b2727bdbac4b9116f6a7de5180cfe7e",
+      "size_bytes": 327072
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_v1/robotiq_2f85/experience.sqlite.frozen.json",
+      "role": "history:robotiq_2f85",
+      "sha256": "5aa00bb2bafd9932e7080b5074a0fb5ac52df70b1d17f2326e586dcdcbff3be2",
+      "size_bytes": 3716
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v1/robotiq_2f85/application.jsonl.gz",
+      "role": "hold_raw:robotiq_2f85",
+      "sha256": "4be78a1e1b7662abe5bf7cdd7cbe8312cf117833fc99ffcfb98473ca51c7b198",
+      "size_bytes": 2037144
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v1/robotiq_2f85/evaluation_v2.jsonl",
+      "role": "hold_raw:robotiq_2f85",
+      "sha256": "33276786ba76553bd96d9668645c8562ae0dbe5bb0eeffeec626165d63dfa751",
+      "size_bytes": 222617
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v1/robotiq_2f85/load.jsonl",
+      "role": "hold_raw:robotiq_2f85",
+      "sha256": "b781fa425cbba83f27a65f3b9296f21d1835343cf692698eb4f75ff40d4c57f5",
+      "size_bytes": 67913
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v1/robotiq_2f85/attempts.jsonl",
+      "role": "hold_raw:robotiq_2f85",
+      "sha256": "c709866e5b2ca4d60e44de5b673bbc0fe5421c217e245720a68c16b9a6d5c86b",
+      "size_bytes": 29119
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v1/robotiq_2f85/labelling.jsonl",
+      "role": "hold_raw:robotiq_2f85",
+      "sha256": "81dbedaa62167e24054a85ab7c0de987ea9767b381c451c1a08d3b6463111080",
+      "size_bytes": 78847
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v1/robotiq_2f85/run.json",
+      "role": "hold_raw:robotiq_2f85",
+      "sha256": "f3839e4dffcab30d186dbb4b0ec25f7531b7ca9b1e9576858eb8bb5ff35ec60a",
+      "size_bytes": 5731
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v1/robotiq_2f85/runs.jsonl",
+      "role": "hold_raw:robotiq_2f85",
+      "sha256": "371623f22f990188bcc0a8d511452b06627da5b3372db2c606e39369f7368dbd",
+      "size_bytes": 4235
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v1/robotiq_2f85/experience.sqlite.gz",
+      "role": "hold_history:robotiq_2f85",
+      "sha256": "94be2091147f485f63522f746bc09fb3da8d42e31a72d917b86747314f22c454",
+      "size_bytes": 197223
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v1/robotiq_2f85/experience.sqlite.frozen.json",
+      "role": "hold_history:robotiq_2f85",
+      "sha256": "854e5aa45689a97ddb93cf1187933eb3e2318c505baa95b6f8dcf8ab8468c576",
+      "size_bytes": 4349
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v2/robotiq_2f85/application.jsonl.gz",
+      "role": "hold_raw:robotiq_2f85",
+      "sha256": "f3a296c4070ff5a1b73419a6d876b77aa51c74b2ebbe280acf41fa29c49f51e2",
+      "size_bytes": 1111797
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v2/robotiq_2f85/evaluation_v2.jsonl",
+      "role": "hold_raw:robotiq_2f85",
+      "sha256": "58ebb3b761c33c3aec9a0fa8cc5a1907d8642ac5a0774c4116c857b6d8e69c1d",
+      "size_bytes": 111278
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v2/robotiq_2f85/load.jsonl",
+      "role": "hold_raw:robotiq_2f85",
+      "sha256": "c88874ef44de80ce5b7bbcf2c314f8a0f2233ed8a485d25af49ba820c7a27688",
+      "size_bytes": 34166
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v2/robotiq_2f85/attempts.jsonl",
+      "role": "hold_raw:robotiq_2f85",
+      "sha256": "c735371175c8e99c9900d02909bb4c6b1df08a4887d5145159f8ade5e9b74d17",
+      "size_bytes": 14509
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v2/robotiq_2f85/labelling.jsonl",
+      "role": "hold_raw:robotiq_2f85",
+      "sha256": "adbc6ae1bad2f6daa17d398fc710b5cbae6df38640d5fbde0ec9539e54e612b4",
+      "size_bytes": 39351
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v2/robotiq_2f85/run.json",
+      "role": "hold_raw:robotiq_2f85",
+      "sha256": "36bc70e034d61ddaca89cbaefc1118195f66fb72dc6bc85aec7d4ac5c9b5cda8",
+      "size_bytes": 5742
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v2/robotiq_2f85/runs.jsonl",
+      "role": "hold_raw:robotiq_2f85",
+      "sha256": "26b1663becfdcd3fccf8f5d08b72eeeee60e5af092739fc9e089581f7b137410",
+      "size_bytes": 4302
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v2/robotiq_2f85/experience.sqlite.gz",
+      "role": "hold_history:robotiq_2f85",
+      "sha256": "33a42cbd129f4bf56d8fa22163fb71767826bfb4d880737d94f5c52bb12036a0",
+      "size_bytes": 101609
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v2/robotiq_2f85/experience.sqlite.frozen.json",
+      "role": "hold_history:robotiq_2f85",
+      "sha256": "b731c9111ed41ccec9b3413cdd556cf79d3a233c7326b811a782b2b9fc0b4c52",
+      "size_bytes": 4286
+    }
+  ],
+  "histories": {
+    "franka_hand": {
+      "compressed": "results/experience_collection/sim_supervised_v1/franka_hand/experience.sqlite.gz",
+      "database": "results/experience_collection/sim_supervised_v1/franka_hand/experience.sqlite",
+      "experiences": 295,
+      "label_ids_sha256": "f2a15d157cdc8795049a72ed05fd3741f0bd46e077123e9f5eb4a0f01da10cec",
+      "sha256": "bd0bae439196ff0b850ea936563746dd7019dc3a28eb5a40b8aef22b132abcf5",
+      "supervisory_labels": 295,
+      "usable_labels": 292
+    },
+    "robotiq_2f85": {
+      "compressed": "results/experience_collection/sim_supervised_v1/robotiq_2f85/experience.sqlite.gz",
+      "database": "results/experience_collection/sim_supervised_v1/robotiq_2f85/experience.sqlite",
+      "experiences": 300,
+      "label_ids_sha256": "99ee6626431bddd28c5a41d54acf36963776b61f841a9e3eefc7280387d74368",
+      "sha256": "96e0fff4f5f4439d098fcdbfa667109d58fc22d021d76fa00e382acf7cdd5b30",
+      "supervisory_labels": 300,
+      "usable_labels": 294
+    }
+  },
+  "hold_histories": {
+    "franka_hand": [
+      {
+        "database": "results/experience_collection/sim_supervised_hold_v1/franka_hand/experience.sqlite",
+        "sha256": "93ebf5ee4233416e3a756f604199282e345e085d344523ee784cd412da96b9a0"
+      },
+      {
+        "database": "results/experience_collection/sim_supervised_hold_v2/franka_hand/experience.sqlite",
+        "sha256": "d98d7530d8ac6b85ec633c12bb8a7ca6c86b4ae9b2dc4c53a56fc84cc74dcd0c"
+      }
+    ],
+    "robotiq_2f85": [
+      {
+        "database": "results/experience_collection/sim_supervised_hold_v1/robotiq_2f85/experience.sqlite",
+        "sha256": "6aa481131ed8defedbf3f8073c921a336a03a7c7895787662e833ad437ec6da2"
+      },
+      {
+        "database": "results/experience_collection/sim_supervised_hold_v2/robotiq_2f85/experience.sqlite",
+        "sha256": "bd28a2209c320e31001538999adc24cc09887dee3ae41845a5c5c6e1772b9445"
+      }
+    ]
+  },
+  "purpose": "frozen inputs of the comparative experiment (D06C); read-only",
+  "schema": "experiment-manifest/1",
+  "software_revision": {
+    "commit": "d4a5b89e17979fef45148c752d2bec36309eb9db",
+    "tree_modified": false
+  }
+}

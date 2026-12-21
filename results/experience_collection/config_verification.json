@@ -1,0 +1,81 @@
+{
+  "verification": "experience-collection-config-verification/1",
+  "problems": [],
+  "collection": {
+    "schema": "experience-collection-config/1",
+    "version": "1.0.0",
+    "status": "declared",
+    "sha256": "802e5dc09d9d7dc304cac005ea122283067d392a579e7b18ae3bed0da60f2677",
+    "configuration": "adaptive_controllers.yaml",
+    "configuration_version": "1.0.0",
+    "configuration_sha256": "fb8678f0ab15beb6400334c7063a1e15862e1541b36378dba96caeebf8dee6f9",
+    "scenario_set": "experimental_scenarios_v2.yaml",
+    "split": "development",
+    "repetitions": [
+      0
+    ],
+    "order_seed": 2026,
+    "grippers": {
+      "franka_hand": {
+        "unit": "N",
+        "quantity": "actuator_tendon_force_limit",
+        "baseline": 20.0,
+        "initial_efforts": [
+          16.0,
+          18.0,
+          20.0,
+          22.0,
+          24.0
+        ]
+      },
+      "robotiq_2f85": {
+        "unit": "N*m",
+        "quantity": "driver_torque_limit",
+        "baseline": 2.5,
+        "initial_efforts": [
+          2.0,
+          2.25,
+          2.5,
+          2.75,
+          3.0
+        ]
+      }
+    },
+    "expected_trials": 600
+  },
+  "planned_trials": 600,
+  "planned_per_gripper": {
+    "franka_hand": 300,
+    "robotiq_2f85": 300
+  },
+  "scenarios_per_gripper": {
+    "franka_hand": 60,
+    "robotiq_2f85": 60
+  },
+  "memory_selection": {
+    "version": "1.0.0",
+    "status": "provisionally_frozen",
+    "sha256": "cd1e70bdd7c68ad81d3e787adb2f07a56f16c5867d4cc21866ab67b5c830e3fe",
+    "eligibility": {
+      "min_similarity": 0.75,
+      "min_coverage": 0.7,
+      "min_confirmed_successes": 3.0,
+      "initial_effort_band": 0.2
+    },
+    "retrieval_k": 5
+  },
+  "adaptive": {
+    "version": "1.0.0",
+    "status": "frozen",
+    "sha256": "fb8678f0ab15beb6400334c7063a1e15862e1541b36378dba96caeebf8dee6f9"
+  },
+  "sha256": {
+    "experience_collection.yaml": "802e5dc09d9d7dc304cac005ea122283067d392a579e7b18ae3bed0da60f2677",
+    "adaptive_controllers.yaml": "fb8678f0ab15beb6400334c7063a1e15862e1541b36378dba96caeebf8dee6f9",
+    "memory_selection.yaml": "cd1e70bdd7c68ad81d3e787adb2f07a56f16c5867d4cc21866ab67b5c830e3fe",
+    "experimental_scenarios_v2.yaml": "da5ca32f54264e1b6a7f32b19bbc407fdbaff16c84fb20ccc658d4bc6bb3237b",
+    "task_inputs_v1.yaml": "8629d5a831b2d61c3b29aad244f68bd5849fe0a9dd7424b0fcca0cede7f9598d"
+  },
+  "confirmation_source_authorised": false,
+  "collection_may_run": false
+}

@@ -228,6 +228,10 @@ The development-only validation:
 - no disagreement with a valid criterion v2 label;
 - only 9 valid failures.
 
+Corrected in 05C: 124 trials, 120 of them grasp trials and 4 empty
+closures; 7 reference-valid failures (`outcome-sensing-investigation.md`,
+section 9).
+
 It also prepared an operator pilot, which awaits annotation.
 
 **Neither source is authorised.** The blocker in this section remains: no

@@ -1,0 +1,3184 @@
+{
+  "analysis": "bench-laser-failure-validation/1/analysis",
+  "disagreements": [
+    {
+      "beams": {
+        "laser_bottom": {
+          "left_path_samples": 0,
+          "max_abs_displacement_m": 0.012133703703703702,
+          "verdict": "exceeded"
+        },
+        "laser_side": {
+          "left_path_samples": 0,
+          "max_abs_displacement_m": 0.011686153846153832,
+          "verdict": "exceeded"
+        }
+      },
+      "bench": "failure",
+      "bench_reasons": [
+        "exceeded:bench/franka_hand/laser_bottom",
+        "exceeded:bench/franka_hand/laser_side"
+      ],
+      "case": "grasp",
+      "evaluator_max_xyz_m": [
+        -0.0023779362783720804,
+        7.511246359829635e-07,
+        -0.003555938072199699
+      ],
+      "initial_effort": 16.0,
+      "trial_id": "v2-franka_hand-box_s030_h050_m0080_f100-r0-tilt_0p25nm",
+      "v2": "retained",
+      "v2_grasp_displacement_m": 8.787827258976127e-07,
+      "v2_load_displacement_m": 0.004266249192410671,
+      "v2_reason": "within every tolerance"
+    },
+    {
+      "beams": {
+        "laser_bottom": {
+          "left_path_samples": 0,
+          "max_abs_displacement_m": 0.0004147619047619039,
+          "verdict": "within"
+        },
+        "laser_side": {
+          "left_path_samples": 0,
+          "max_abs_displacement_m": 9.333333333333416e-05,
+          "verdict": "within"
+        }
+      },
+      "bench": "success",
+      "bench_reasons": [],
+      "case": "grasp",
+      "evaluator_max_xyz_m": [
+        7.373962991454465e-08,
+        0.020639151862903386,
+        -8.012195068213268e-06
+      ],
+      "initial_effort": 18.0,
+      "trial_id": "v2-franka_hand-box_s050_h050_m0080_f050-r0-closing_40n",
+      "v2": "excessive_displacement",
+      "v2_grasp_displacement_m": 1.3313465693497061e-07,
+      "v2_load_displacement_m": 0.015500158980008892,
+      "v2_reason": "load_displacement_m 0.0155002 > 0.005"
+    },
+    {
+      "beams": {
+        "laser_bottom": {
+          "left_path_samples": 0,
+          "max_abs_displacement_m": 0.016513461538461532,
+          "verdict": "exceeded"
+        },
+        "laser_side": {
+          "left_path_samples": 0,
+          "max_abs_displacement_m": 0.00037259259259259103,
+          "verdict": "within"
+        }
+      },
+      "bench": "failure",
+      "bench_reasons": [
+        "exceeded:bench/franka_hand/laser_bottom"
+      ],
+      "case": "grasp",
+      "evaluator_max_xyz_m": [
+        -9.115634993687096e-05,
+        3.8354678219480807e-08,
+        -0.00036872882230978843
+      ],
+      "initial_effort": 24.0,
+      "trial_id": "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-tilt_0p25nm",
+      "v2": "retained",
+      "v2_grasp_displacement_m": 3.39657813197766e-06,
+      "v2_load_displacement_m": 0.0003340626283823191,
+      "v2_reason": "within every tolerance"
+    },
+    {
+      "beams": {
+        "laser_bottom": {
+          "left_path_samples": 0,
+          "max_abs_displacement_m": 0.00036296296296295383,
+          "verdict": "within"
+        },
+        "laser_side": {
+          "left_path_samples": 0,
+          "max_abs_displacement_m": 0.003967692307692311,
+          "verdict": "within"
+        }
+      },
+      "bench": "success",
+      "bench_reasons": [],
+      "case": "grasp",
+      "evaluator_max_xyz_m": [
+        -4.3672773889672204e-07,
+        0.014855428601025147,
+        -7.202483890800249e-05
+      ],
+      "initial_effort": 18.0,
+      "trial_id": "v2-franka_hand-cyl_s060_h060_m0050_f100-r0-closing_40n",
+      "v2": "excessive_displacement",
+      "v2_grasp_displacement_m": 1.4602571997370373e-06,
+      "v2_load_displacement_m": 0.009321069464362305,
+      "v2_reason": "load_displacement_m 0.00932107 > 0.005"
+    },
+    {
+      "beams": {
+        "laser_bottom": {
+          "left_path_samples": 0,
+          "max_abs_displacement_m": 0.000326153846153851,
+          "verdict": "within"
+        },
+        "laser_side": {
+          "left_path_samples": 0,
+          "max_abs_displacement_m": 0.003467307692307686,
+          "verdict": "within"
+        }
+      },
+      "bench": "success",
+      "bench_reasons": [],
+      "case": "grasp",
+      "evaluator_max_xyz_m": [
+        -6.766084275481267e-06,
+        0.013566423235528752,
+        -5.590650354722615e-05
+      ],
+      "initial_effort": 22.0,
+      "trial_id": "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-closing_40n",
+      "v2": "excessive_displacement",
+      "v2_grasp_displacement_m": 4.06556089994882e-07,
+      "v2_load_displacement_m": 0.010447154856313852,
+      "v2_reason": "load_displacement_m 0.0104472 > 0.005"
+    },
+    {
+      "beams": {
+        "laser_bottom": {
+          "left_path_samples": 0,
+          "max_abs_displacement_m": 0.009104583333333333,
+          "verdict": "exceeded"
+        },
+        "laser_side": {
+          "left_path_samples": 0,
+          "max_abs_displacement_m": 0.0036619999999999986,
+          "verdict": "within"
+        }
+      },
+      "bench": "failure",
+      "bench_reasons": [
+        "exceeded:bench/franka_hand/laser_bottom"
+      ],
+      "case": "grasp",
+      "evaluator_max_xyz_m": [
+        -0.00010611667667489346,
+        3.417112904465616e-07,
+        -0.0016698715064261682
+      ],
+      "initial_effort": 22.0,
+      "trial_id": "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-tilt_0p25nm",
+      "v2": "retained",
+      "v2_grasp_displacement_m": 4.787334163451779e-07,
+      "v2_load_displacement_m": 0.001658002988713258,
+      "v2_reason": "within every tolerance"
+    },
+    {
+      "beams": {
+        "laser_bottom": {
+          "left_path_samples": 0,
+          "max_abs_displacement_m": 0.0005672000000000177,
+          "verdict": "within"
+        },
+        "laser_side": {
+          "left_path_samples": 0,
+          "max_abs_displacement_m": 0.002303600000000003,
+          "verdict": "within"
+        }
+      },
+      "bench": "success",
+      "bench_reasons": [],
+      "case": "grasp",
+      "evaluator_max_xyz_m": [
+        -0.00013352695270030297,
+        0.009925989958822327,
+        -6.308573800431483e-05
+      ],
+      "initial_effort": 16.0,
+      "trial_id": "v2-franka_hand-cylinder_d70-r0-closing_40n",
+      "v2": "excessive_displacement",
+      "v2_grasp_displacement_m": 2.128209473461368e-06,
+      "v2_load_displacement_m": 0.006131357261737363,
+      "v2_reason": "load_displacement_m 0.00613136 > 0.005"
+    },
+    {
+      "beams": {
+        "laser_bottom": {
+          "left_path_samples": 0,
+          "max_abs_displacement_m": 0.012306538461538452,
+          "verdict": "exceeded"
+        },
+        "laser_side": {
+          "left_path_samples": 0,
+          "max_abs_displacement_m": 0.005506923076923083,
+          "verdict": "exceeded"
+        }
+      },
+      "bench": "failure",
+      "bench_reasons": [
+        "exceeded:bench/franka_hand/laser_bottom",
+        "exceeded:bench/franka_hand/laser_side"
+      ],
+      "case": "grasp",
+      "evaluator_max_xyz_m": [
+        -0.0006223524913110694,
+        1.5181897716392308e-06,
+        -0.0030730898115721716
+      ],
+      "initial_effort": 24.0,
+      "trial_id": "v2-franka_hand-cylinder_d70-r0-tilt_0p25nm",
+      "v2": "retained",
+      "v2_grasp_displacement_m": 9.020466277842104e-06,
+      "v2_load_displacement_m": 0.0029996474857179683,
+      "v2_reason": "within every tolerance"
+    }
+  ],
+  "empty_closures": [
+    {
+      "bench": "unknown",
+      "reasons": [
+        "reference_insufficient:bench/franka_hand/laser_bottom",
+        "reference_insufficient:bench/franka_hand/laser_side"
+      ],
+      "trial_id": "v2-franka_hand-box_s050_h050_m0080_f050-r0-down_5n-empty",
+      "v2": "invalid_placement"
+    },
+    {
+      "bench": "unknown",
+      "reasons": [
+        "reference_insufficient:bench/franka_hand/laser_bottom",
+        "reference_insufficient:bench/franka_hand/laser_side"
+      ],
+      "trial_id": "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-down_5n-empty",
+      "v2": "invalid_placement"
+    },
+    {
+      "bench": "unknown",
+      "reasons": [
+        "reference_insufficient:bench/franka_hand/laser_bottom",
+        "reference_insufficient:bench/franka_hand/laser_side"
+      ],
+      "trial_id": "v2-franka_hand-cylinder_d30-r0-down_5n-empty",
+      "v2": "invalid_placement"
+    },
+    {
+      "bench": "unknown",
+      "reasons": [
+        "reference_insufficient:bench/robotiq_2f85/laser_bottom",
+        "reference_insufficient:bench/robotiq_2f85/laser_side"
+      ],
+      "trial_id": "v2-robotiq_2f85-box_s030_h050_m0300_f050-r0-down_5n-empty",
+      "v2": "invalid_placement"
+    },
+    {
+      "bench": "unknown",
+      "reasons": [
+        "reference_insufficient:bench/robotiq_2f85/laser_bottom",
+        "reference_insufficient:bench/robotiq_2f85/laser_side"
+      ],
+      "trial_id": "v2-robotiq_2f85-cyl_s060_h060_m0050_f100-r0-down_5n-empty",
+      "v2": "invalid_placement"
+    },
+    {
+      "bench": "unknown",
+      "reasons": [
+        "reference_insufficient:bench/robotiq_2f85/laser_bottom",
+        "reference_insufficient:bench/robotiq_2f85/laser_side"
+      ],
+      "trial_id": "v2-robotiq_2f85-diag_s030_h050_m0100_f080-r0-down_5n-empty",
+      "v2": "invalid_placement"
+    }
+  ],
+  "gaps_s": {
+    "laser_bottom": {
+      "max": 1.6720000000000006,
+      "median": 0.02999999999999936,
+      "min": 0.019999999999999574,
+      "n": 285
+    },
+    "laser_side": {
+      "max": 1.6799999999999997,
+      "median": 0.02800000000000047,
+      "min": 0.019999999999999574,
+      "n": 285
+    }
+  },
+  "latency": {
+    "failure_decision_after_support_removal_s": {
+      "max": 1.202,
+      "median": 0.09399999999999942,
+      "min": 0.0,
+      "n": 145
+    },
+    "failure_onset_vs_evaluator_s": {
+      "max": 0.31200000000000117,
+      "median": 0.009999999999999787,
+      "min": -0.040000000000000924,
+      "n": 141
+    },
+    "max_delivery_delay_per_trial_s": {
+      "max": 0.18799999999999972,
+      "median": 0.021999999999998465,
+      "min": 0.008000000000002672,
+      "n": 291
+    },
+    "success_available": "at trial end plus the delivery delay"
+  },
+  "natural": {
+    "failure_detected": {
+      "exact95": [
+        0.927959763336778,
+        0.9921047199606479
+      ],
+      "k": 135,
+      "n": 139,
+      "rate": 0.9712230215827338
+    },
+    "false_failure": {
+      "exact95": [
+        0.007838493891051346,
+        0.07153719832852218
+      ],
+      "k": 4,
+      "n": 140,
+      "rate": 0.02857142857142857
+    },
+    "false_success": {
+      "exact95": [
+        0.007895280039352082,
+        0.07204023666322196
+      ],
+      "k": 4,
+      "n": 139,
+      "rate": 0.02877697841726619
+    },
+    "grasp_trials": 285,
+    "invalid_evaluation_bench": {
+      "failure": 6
+    },
+    "invalid_evaluations": 6,
+    "matrix": {
+      "reference_failure": {
+        "failure": 135,
+        "success": 4,
+        "unknown": 0
+      },
+      "reference_success": {
+        "failure": 4,
+        "success": 136,
+        "unknown": 0
+      }
+    },
+    "success_correct": {
+      "exact95": [
+        0.9284628016714778,
+        0.9921615061089486
+      ],
+      "k": 136,
+      "n": 140,
+      "rate": 0.9714285714285714
+    },
+    "trials": 291,
+    "unknown": {
+      "exact95": [
+        0.0,
+        0.013134766250119834
+      ],
+      "k": 0,
+      "n": 279,
+      "rate": 0.0
+    },
+    "unknown_on_failures": {
+      "exact95": [
+        0.0,
+        0.026189644434205628
+      ],
+      "k": 0,
+      "n": 139,
+      "rate": 0.0
+    },
+    "unknown_on_successes": {
+      "exact95": [
+        0.0,
+        0.02600502935129262
+      ],
+      "k": 0,
+      "n": 140,
+      "rate": 0.0
+    },
+    "v2_classes": {
+      "excessive_displacement": {
+        "failure": 30,
+        "success": 4
+      },
+      "invalid_evaluation": {
+        "failure": 6
+      },
+      "invalid_placement": {
+        "unknown": 6
+      },
+      "lost_during_grasp": {
+        "failure": 7
+      },
+      "lost_during_load": {
+        "failure": 98
+      },
+      "retained": {
+        "failure": 4,
+        "success": 136
+      }
+    },
+    "valid_failures": 139,
+    "valid_successes": 140
+  },
+  "natural_by_gripper": {
+    "franka_hand": {
+      "failure_detected": {
+        "exact95": [
+          0.8825430286281704,
+          0.9868749277295028
+        ],
+        "k": 80,
+        "n": 84,
+        "rate": 0.9523809523809523
+      },
+      "false_failure": {
+        "exact95": [
+          0.023677092103897734,
+          0.20379269641253367
+        ],
+        "k": 4,
+        "n": 47,
+        "rate": 0.0851063829787234
+      },
+      "false_success": {
+        "exact95": [
+          0.013125072270497251,
+          0.11745697137182959
+        ],
+        "k": 4,
+        "n": 84,
+        "rate": 0.047619047619047616
+      },
+      "grasp_trials": 135,
+      "invalid_evaluation_bench": {
+        "failure": 4
+      },
+      "invalid_evaluations": 4,
+      "matrix": {
+        "reference_failure": {
+          "failure": 80,
+          "success": 4,
+          "unknown": 0
+        },
+        "reference_success": {
+          "failure": 4,
+          "success": 43,
+          "unknown": 0
+        }
+      },
+      "success_correct": {
+        "exact95": [
+          0.7962073035874664,
+          0.9763229078961022
+        ],
+        "k": 43,
+        "n": 47,
+        "rate": 0.9148936170212766
+      },
+      "trials": 138,
+      "unknown": {
+        "exact95": [
+          0.0,
+          0.027766605110036424
+        ],
+        "k": 0,
+        "n": 131,
+        "rate": 0.0
+      },
+      "unknown_on_failures": {
+        "exact95": [
+          0.0,
+          0.04296491962956511
+        ],
+        "k": 0,
+        "n": 84,
+        "rate": 0.0
+      },
+      "unknown_on_successes": {
+        "exact95": [
+          0.0,
+          0.07548573369105854
+        ],
+        "k": 0,
+        "n": 47,
+        "rate": 0.0
+      },
+      "v2_classes": {
+        "excessive_displacement": {
+          "failure": 20,
+          "success": 4
+        },
+        "invalid_evaluation": {
+          "failure": 4
+        },
+        "invalid_placement": {
+          "unknown": 3
+        },
+        "lost_during_load": {
+          "failure": 60
+        },
+        "retained": {
+          "failure": 4,
+          "success": 43
+        }
+      },
+      "valid_failures": 84,
+      "valid_successes": 47
+    },
+    "robotiq_2f85": {
+      "failure_detected": {
+        "exact95": [
+          0.9351292391745754,
+          1.0
+        ],
+        "k": 55,
+        "n": 55,
+        "rate": 1.0
+      },
+      "false_failure": {
+        "exact95": [
+          0.0,
+          0.0388889985342758
+        ],
+        "k": 0,
+        "n": 93,
+        "rate": 0.0
+      },
+      "false_success": {
+        "exact95": [
+          0.0,
+          0.06487076082542459
+        ],
+        "k": 0,
+        "n": 55,
+        "rate": 0.0
+      },
+      "grasp_trials": 150,
+      "invalid_evaluation_bench": {
+        "failure": 2
+      },
+      "invalid_evaluations": 2,
+      "matrix": {
+        "reference_failure": {
+          "failure": 55,
+          "success": 0,
+          "unknown": 0
+        },
+        "reference_success": {
+          "failure": 0,
+          "success": 93,
+          "unknown": 0
+        }
+      },
+      "success_correct": {
+        "exact95": [
+          0.9611110014657243,
+          1.0
+        ],
+        "k": 93,
+        "n": 93,
+        "rate": 1.0
+      },
+      "trials": 153,
+      "unknown": {
+        "exact95": [
+          0.0,
+          0.024616801578984326
+        ],
+        "k": 0,
+        "n": 148,
+        "rate": 0.0
+      },
+      "unknown_on_failures": {
+        "exact95": [
+          0.0,
+          0.06487076082542459
+        ],
+        "k": 0,
+        "n": 55,
+        "rate": 0.0
+      },
+      "unknown_on_successes": {
+        "exact95": [
+          0.0,
+          0.0388889985342758
+        ],
+        "k": 0,
+        "n": 93,
+        "rate": 0.0
+      },
+      "v2_classes": {
+        "excessive_displacement": {
+          "failure": 10
+        },
+        "invalid_evaluation": {
+          "failure": 2
+        },
+        "invalid_placement": {
+          "unknown": 3
+        },
+        "lost_during_grasp": {
+          "failure": 7
+        },
+        "lost_during_load": {
+          "failure": 38
+        },
+        "retained": {
+          "success": 93
+        }
+      },
+      "valid_failures": 55,
+      "valid_successes": 93
+    }
+  },
+  "natural_by_gripper_and_mode": {
+    "franka_hand/closing": {
+      "failure_detected": {
+        "exact95": [
+          0.44899675896302893,
+          0.9221284537089565
+        ],
+        "k": 11,
+        "n": 15,
+        "rate": 0.7333333333333333
+      },
+      "false_failure": {
+        "exact95": [
+          0.0,
+          0.2316357616501165
+        ],
+        "k": 0,
+        "n": 14,
+        "rate": 0.0
+      },
+      "false_success": {
+        "exact95": [
+          0.07787154629104359,
+          0.551003241036971
+        ],
+        "k": 4,
+        "n": 15,
+        "rate": 0.26666666666666666
+      },
+      "grasp_trials": 30,
+      "invalid_evaluation_bench": {
+        "failure": 1
+      },
+      "invalid_evaluations": 1,
+      "matrix": {
+        "reference_failure": {
+          "failure": 11,
+          "success": 4,
+          "unknown": 0
+        },
+        "reference_success": {
+          "failure": 0,
+          "success": 14,
+          "unknown": 0
+        }
+      },
+      "success_correct": {
+        "exact95": [
+          0.7683642383498834,
+          1.0
+        ],
+        "k": 14,
+        "n": 14,
+        "rate": 1.0
+      },
+      "trials": 30,
+      "unknown": {
+        "exact95": [
+          0.0,
+          0.11944486906950275
+        ],
+        "k": 0,
+        "n": 29,
+        "rate": 0.0
+      },
+      "unknown_on_failures": {
+        "exact95": [
+          0.0,
+          0.21801936091053403
+        ],
+        "k": 0,
+        "n": 15,
+        "rate": 0.0
+      },
+      "unknown_on_successes": {
+        "exact95": [
+          0.0,
+          0.2316357616501165
+        ],
+        "k": 0,
+        "n": 14,
+        "rate": 0.0
+      },
+      "v2_classes": {
+        "excessive_displacement": {
+          "failure": 10,
+          "success": 4
+        },
+        "invalid_evaluation": {
+          "failure": 1
+        },
+        "lost_during_load": {
+          "failure": 1
+        },
+        "retained": {
+          "success": 14
+        }
+      },
+      "valid_failures": 15,
+      "valid_successes": 14
+    },
+    "franka_hand/down": {
+      "failure_detected": {
+        "exact95": [
+          0.5407418735600993,
+          1.0
+        ],
+        "k": 6,
+        "n": 6,
+        "rate": 1.0
+      },
+      "false_failure": {
+        "exact95": [
+          0.0,
+          0.3362671168799428
+        ],
+        "k": 0,
+        "n": 9,
+        "rate": 0.0
+      },
+      "false_success": {
+        "exact95": [
+          0.0,
+          0.4592581264399004
+        ],
+        "k": 0,
+        "n": 6,
+        "rate": 0.0
+      },
+      "grasp_trials": 15,
+      "invalid_evaluation_bench": {},
+      "invalid_evaluations": 0,
+      "matrix": {
+        "reference_failure": {
+          "failure": 6,
+          "success": 0,
+          "unknown": 0
+        },
+        "reference_success": {
+          "failure": 0,
+          "success": 9,
+          "unknown": 0
+        }
+      },
+      "success_correct": {
+        "exact95": [
+          0.6637328831200568,
+          1.0
+        ],
+        "k": 9,
+        "n": 9,
+        "rate": 1.0
+      },
+      "trials": 15,
+      "unknown": {
+        "exact95": [
+          0.0,
+          0.21801936091053403
+        ],
+        "k": 0,
+        "n": 15,
+        "rate": 0.0
+      },
+      "unknown_on_failures": {
+        "exact95": [
+          0.0,
+          0.4592581264399004
+        ],
+        "k": 0,
+        "n": 6,
+        "rate": 0.0
+      },
+      "unknown_on_successes": {
+        "exact95": [
+          0.0,
+          0.3362671168799428
+        ],
+        "k": 0,
+        "n": 9,
+        "rate": 0.0
+      },
+      "v2_classes": {
+        "excessive_displacement": {
+          "failure": 1
+        },
+        "lost_during_load": {
+          "failure": 5
+        },
+        "retained": {
+          "success": 9
+        }
+      },
+      "valid_failures": 6,
+      "valid_successes": 9
+    },
+    "franka_hand/free": {
+      "failure_detected": {
+        "exact95": [
+          0.8389023847809203,
+          1.0
+        ],
+        "k": 21,
+        "n": 21,
+        "rate": 1.0
+      },
+      "false_failure": {
+        "exact95": [
+          0.0,
+          0.3362671168799428
+        ],
+        "k": 0,
+        "n": 9,
+        "rate": 0.0
+      },
+      "false_success": {
+        "exact95": [
+          0.0,
+          0.16109761521907956
+        ],
+        "k": 0,
+        "n": 21,
+        "rate": 0.0
+      },
+      "grasp_trials": 30,
+      "invalid_evaluation_bench": {},
+      "invalid_evaluations": 0,
+      "matrix": {
+        "reference_failure": {
+          "failure": 21,
+          "success": 0,
+          "unknown": 0
+        },
+        "reference_success": {
+          "failure": 0,
+          "success": 9,
+          "unknown": 0
+        }
+      },
+      "success_correct": {
+        "exact95": [
+          0.6637328831200568,
+          1.0
+        ],
+        "k": 9,
+        "n": 9,
+        "rate": 1.0
+      },
+      "trials": 30,
+      "unknown": {
+        "exact95": [
+          0.0,
+          0.11570330822202773
+        ],
+        "k": 0,
+        "n": 30,
+        "rate": 0.0
+      },
+      "unknown_on_failures": {
+        "exact95": [
+          0.0,
+          0.16109761521907956
+        ],
+        "k": 0,
+        "n": 21,
+        "rate": 0.0
+      },
+      "unknown_on_successes": {
+        "exact95": [
+          0.0,
+          0.3362671168799428
+        ],
+        "k": 0,
+        "n": 9,
+        "rate": 0.0
+      },
+      "v2_classes": {
+        "excessive_displacement": {
+          "failure": 1
+        },
+        "lost_during_load": {
+          "failure": 20
+        },
+        "retained": {
+          "success": 9
+        }
+      },
+      "valid_failures": 21,
+      "valid_successes": 9
+    },
+    "franka_hand/tilt": {
+      "failure_detected": {
+        "exact95": [
+          0.8389023847809203,
+          1.0
+        ],
+        "k": 21,
+        "n": 21,
+        "rate": 1.0
+      },
+      "false_failure": {
+        "exact95": [
+          0.18405156764008318,
+          0.9010117215574922
+        ],
+        "k": 4,
+        "n": 7,
+        "rate": 0.5714285714285714
+      },
+      "false_success": {
+        "exact95": [
+          0.0,
+          0.16109761521907956
+        ],
+        "k": 0,
+        "n": 21,
+        "rate": 0.0
+      },
+      "grasp_trials": 30,
+      "invalid_evaluation_bench": {
+        "failure": 2
+      },
+      "invalid_evaluations": 2,
+      "matrix": {
+        "reference_failure": {
+          "failure": 21,
+          "success": 0,
+          "unknown": 0
+        },
+        "reference_success": {
+          "failure": 4,
+          "success": 3,
+          "unknown": 0
+        }
+      },
+      "success_correct": {
+        "exact95": [
+          0.09898827844250785,
+          0.8159484323599169
+        ],
+        "k": 3,
+        "n": 7,
+        "rate": 0.42857142857142855
+      },
+      "trials": 30,
+      "unknown": {
+        "exact95": [
+          0.0,
+          0.12343611850026387
+        ],
+        "k": 0,
+        "n": 28,
+        "rate": 0.0
+      },
+      "unknown_on_failures": {
+        "exact95": [
+          0.0,
+          0.16109761521907956
+        ],
+        "k": 0,
+        "n": 21,
+        "rate": 0.0
+      },
+      "unknown_on_successes": {
+        "exact95": [
+          0.0,
+          0.4096163972250034
+        ],
+        "k": 0,
+        "n": 7,
+        "rate": 0.0
+      },
+      "v2_classes": {
+        "excessive_displacement": {
+          "failure": 5
+        },
+        "invalid_evaluation": {
+          "failure": 2
+        },
+        "lost_during_load": {
+          "failure": 16
+        },
+        "retained": {
+          "failure": 4,
+          "success": 3
+        }
+      },
+      "valid_failures": 21,
+      "valid_successes": 7
+    },
+    "franka_hand/yaw": {
+      "failure_detected": {
+        "exact95": [
+          0.8389023847809203,
+          1.0
+        ],
+        "k": 21,
+        "n": 21,
+        "rate": 1.0
+      },
+      "false_failure": {
+        "exact95": [
+          0.0,
+          0.3694166475528192
+        ],
+        "k": 0,
+        "n": 8,
+        "rate": 0.0
+      },
+      "false_success": {
+        "exact95": [
+          0.0,
+          0.16109761521907956
+        ],
+        "k": 0,
+        "n": 21,
+        "rate": 0.0
+      },
+      "grasp_trials": 30,
+      "invalid_evaluation_bench": {
+        "failure": 1
+      },
+      "invalid_evaluations": 1,
+      "matrix": {
+        "reference_failure": {
+          "failure": 21,
+          "success": 0,
+          "unknown": 0
+        },
+        "reference_success": {
+          "failure": 0,
+          "success": 8,
+          "unknown": 0
+        }
+      },
+      "success_correct": {
+        "exact95": [
+          0.6305833524471809,
+          1.0
+        ],
+        "k": 8,
+        "n": 8,
+        "rate": 1.0
+      },
+      "trials": 30,
+      "unknown": {
+        "exact95": [
+          0.0,
+          0.11944486906950275
+        ],
+        "k": 0,
+        "n": 29,
+        "rate": 0.0
+      },
+      "unknown_on_failures": {
+        "exact95": [
+          0.0,
+          0.16109761521907956
+        ],
+        "k": 0,
+        "n": 21,
+        "rate": 0.0
+      },
+      "unknown_on_successes": {
+        "exact95": [
+          0.0,
+          0.3694166475528192
+        ],
+        "k": 0,
+        "n": 8,
+        "rate": 0.0
+      },
+      "v2_classes": {
+        "excessive_displacement": {
+          "failure": 3
+        },
+        "invalid_evaluation": {
+          "failure": 1
+        },
+        "lost_during_load": {
+          "failure": 18
+        },
+        "retained": {
+          "success": 8
+        }
+      },
+      "valid_failures": 21,
+      "valid_successes": 8
+    },
+    "robotiq_2f85/closing": {
+      "failure_detected": {
+        "exact95": [
+          0.4781762498950183,
+          1.0
+        ],
+        "k": 5,
+        "n": 5,
+        "rate": 1.0
+      },
+      "false_failure": {
+        "exact95": [
+          0.0,
+          0.13718517153071247
+        ],
+        "k": 0,
+        "n": 25,
+        "rate": 0.0
+      },
+      "false_success": {
+        "exact95": [
+          0.0,
+          0.5218237501049814
+        ],
+        "k": 0,
+        "n": 5,
+        "rate": 0.0
+      },
+      "grasp_trials": 30,
+      "invalid_evaluation_bench": {},
+      "invalid_evaluations": 0,
+      "matrix": {
+        "reference_failure": {
+          "failure": 5,
+          "success": 0,
+          "unknown": 0
+        },
+        "reference_success": {
+          "failure": 0,
+          "success": 25,
+          "unknown": 0
+        }
+      },
+      "success_correct": {
+        "exact95": [
+          0.8628148284692874,
+          1.0
+        ],
+        "k": 25,
+        "n": 25,
+        "rate": 1.0
+      },
+      "trials": 30,
+      "unknown": {
+        "exact95": [
+          0.0,
+          0.11570330822202773
+        ],
+        "k": 0,
+        "n": 30,
+        "rate": 0.0
+      },
+      "unknown_on_failures": {
+        "exact95": [
+          0.0,
+          0.5218237501049814
+        ],
+        "k": 0,
+        "n": 5,
+        "rate": 0.0
+      },
+      "unknown_on_successes": {
+        "exact95": [
+          0.0,
+          0.13718517153071247
+        ],
+        "k": 0,
+        "n": 25,
+        "rate": 0.0
+      },
+      "v2_classes": {
+        "excessive_displacement": {
+          "failure": 3
+        },
+        "lost_during_grasp": {
+          "failure": 2
+        },
+        "retained": {
+          "success": 25
+        }
+      },
+      "valid_failures": 5,
+      "valid_successes": 25
+    },
+    "robotiq_2f85/down": {
+      "failure_detected": {
+        "exact95": [
+          0.8389023847809203,
+          1.0
+        ],
+        "k": 21,
+        "n": 21,
+        "rate": 1.0
+      },
+      "false_failure": {
+        "exact95": [
+          0.0,
+          0.3694166475528192
+        ],
+        "k": 0,
+        "n": 8,
+        "rate": 0.0
+      },
+      "false_success": {
+        "exact95": [
+          0.0,
+          0.16109761521907956
+        ],
+        "k": 0,
+        "n": 21,
+        "rate": 0.0
+      },
+      "grasp_trials": 30,
+      "invalid_evaluation_bench": {
+        "failure": 1
+      },
+      "invalid_evaluations": 1,
+      "matrix": {
+        "reference_failure": {
+          "failure": 21,
+          "success": 0,
+          "unknown": 0
+        },
+        "reference_success": {
+          "failure": 0,
+          "success": 8,
+          "unknown": 0
+        }
+      },
+      "success_correct": {
+        "exact95": [
+          0.6305833524471809,
+          1.0
+        ],
+        "k": 8,
+        "n": 8,
+        "rate": 1.0
+      },
+      "trials": 30,
+      "unknown": {
+        "exact95": [
+          0.0,
+          0.11944486906950275
+        ],
+        "k": 0,
+        "n": 29,
+        "rate": 0.0
+      },
+      "unknown_on_failures": {
+        "exact95": [
+          0.0,
+          0.16109761521907956
+        ],
+        "k": 0,
+        "n": 21,
+        "rate": 0.0
+      },
+      "unknown_on_successes": {
+        "exact95": [
+          0.0,
+          0.3694166475528192
+        ],
+        "k": 0,
+        "n": 8,
+        "rate": 0.0
+      },
+      "v2_classes": {
+        "excessive_displacement": {
+          "failure": 1
+        },
+        "invalid_evaluation": {
+          "failure": 1
+        },
+        "lost_during_grasp": {
+          "failure": 1
+        },
+        "lost_during_load": {
+          "failure": 19
+        },
+        "retained": {
+          "success": 8
+        }
+      },
+      "valid_failures": 21,
+      "valid_successes": 8
+    },
+    "robotiq_2f85/free": {
+      "failure_detected": {
+        "exact95": [
+          0.7529473619995288,
+          1.0
+        ],
+        "k": 13,
+        "n": 13,
+        "rate": 1.0
+      },
+      "false_failure": {
+        "exact95": [
+          0.0,
+          0.1950643229690932
+        ],
+        "k": 0,
+        "n": 17,
+        "rate": 0.0
+      },
+      "false_success": {
+        "exact95": [
+          0.0,
+          0.2470526380004709
+        ],
+        "k": 0,
+        "n": 13,
+        "rate": 0.0
+      },
+      "grasp_trials": 30,
+      "invalid_evaluation_bench": {},
+      "invalid_evaluations": 0,
+      "matrix": {
+        "reference_failure": {
+          "failure": 13,
+          "success": 0,
+          "unknown": 0
+        },
+        "reference_success": {
+          "failure": 0,
+          "success": 17,
+          "unknown": 0
+        }
+      },
+      "success_correct": {
+        "exact95": [
+          0.8049356770309066,
+          1.0
+        ],
+        "k": 17,
+        "n": 17,
+        "rate": 1.0
+      },
+      "trials": 30,
+      "unknown": {
+        "exact95": [
+          0.0,
+          0.11570330822202773
+        ],
+        "k": 0,
+        "n": 30,
+        "rate": 0.0
+      },
+      "unknown_on_failures": {
+        "exact95": [
+          0.0,
+          0.2470526380004709
+        ],
+        "k": 0,
+        "n": 13,
+        "rate": 0.0
+      },
+      "unknown_on_successes": {
+        "exact95": [
+          0.0,
+          0.1950643229690932
+        ],
+        "k": 0,
+        "n": 17,
+        "rate": 0.0
+      },
+      "v2_classes": {
+        "excessive_displacement": {
+          "failure": 4
+        },
+        "lost_during_grasp": {
+          "failure": 1
+        },
+        "lost_during_load": {
+          "failure": 8
+        },
+        "retained": {
+          "success": 17
+        }
+      },
+      "valid_failures": 13,
+      "valid_successes": 17
+    },
+    "robotiq_2f85/tilt": {
+      "failure_detected": {
+        "exact95": [
+          0.6305833524471809,
+          1.0
+        ],
+        "k": 8,
+        "n": 8,
+        "rate": 1.0
+      },
+      "false_failure": {
+        "exact95": [
+          0.0,
+          0.16109761521907956
+        ],
+        "k": 0,
+        "n": 21,
+        "rate": 0.0
+      },
+      "false_success": {
+        "exact95": [
+          0.0,
+          0.3694166475528192
+        ],
+        "k": 0,
+        "n": 8,
+        "rate": 0.0
+      },
+      "grasp_trials": 30,
+      "invalid_evaluation_bench": {
+        "failure": 1
+      },
+      "invalid_evaluations": 1,
+      "matrix": {
+        "reference_failure": {
+          "failure": 8,
+          "success": 0,
+          "unknown": 0
+        },
+        "reference_success": {
+          "failure": 0,
+          "success": 21,
+          "unknown": 0
+        }
+      },
+      "success_correct": {
+        "exact95": [
+          0.8389023847809203,
+          1.0
+        ],
+        "k": 21,
+        "n": 21,
+        "rate": 1.0
+      },
+      "trials": 30,
+      "unknown": {
+        "exact95": [
+          0.0,
+          0.11944486906950275
+        ],
+        "k": 0,
+        "n": 29,
+        "rate": 0.0
+      },
+      "unknown_on_failures": {
+        "exact95": [
+          0.0,
+          0.3694166475528192
+        ],
+        "k": 0,
+        "n": 8,
+        "rate": 0.0
+      },
+      "unknown_on_successes": {
+        "exact95": [
+          0.0,
+          0.16109761521907956
+        ],
+        "k": 0,
+        "n": 21,
+        "rate": 0.0
+      },
+      "v2_classes": {
+        "excessive_displacement": {
+          "failure": 1
+        },
+        "invalid_evaluation": {
+          "failure": 1
+        },
+        "lost_during_grasp": {
+          "failure": 1
+        },
+        "lost_during_load": {
+          "failure": 6
+        },
+        "retained": {
+          "success": 21
+        }
+      },
+      "valid_failures": 8,
+      "valid_successes": 21
+    },
+    "robotiq_2f85/yaw": {
+      "failure_detected": {
+        "exact95": [
+          0.6305833524471809,
+          1.0
+        ],
+        "k": 8,
+        "n": 8,
+        "rate": 1.0
+      },
+      "false_failure": {
+        "exact95": [
+          0.0,
+          0.15437251281557457
+        ],
+        "k": 0,
+        "n": 22,
+        "rate": 0.0
+      },
+      "false_success": {
+        "exact95": [
+          0.0,
+          0.3694166475528192
+        ],
+        "k": 0,
+        "n": 8,
+        "rate": 0.0
+      },
+      "grasp_trials": 30,
+      "invalid_evaluation_bench": {},
+      "invalid_evaluations": 0,
+      "matrix": {
+        "reference_failure": {
+          "failure": 8,
+          "success": 0,
+          "unknown": 0
+        },
+        "reference_success": {
+          "failure": 0,
+          "success": 22,
+          "unknown": 0
+        }
+      },
+      "success_correct": {
+        "exact95": [
+          0.8456274871844254,
+          1.0
+        ],
+        "k": 22,
+        "n": 22,
+        "rate": 1.0
+      },
+      "trials": 30,
+      "unknown": {
+        "exact95": [
+          0.0,
+          0.11570330822202773
+        ],
+        "k": 0,
+        "n": 30,
+        "rate": 0.0
+      },
+      "unknown_on_failures": {
+        "exact95": [
+          0.0,
+          0.3694166475528192
+        ],
+        "k": 0,
+        "n": 8,
+        "rate": 0.0
+      },
+      "unknown_on_successes": {
+        "exact95": [
+          0.0,
+          0.15437251281557457
+        ],
+        "k": 0,
+        "n": 22,
+        "rate": 0.0
+      },
+      "v2_classes": {
+        "excessive_displacement": {
+          "failure": 1
+        },
+        "lost_during_grasp": {
+          "failure": 2
+        },
+        "lost_during_load": {
+          "failure": 5
+        },
+        "retained": {
+          "success": 22
+        }
+      },
+      "valid_failures": 8,
+      "valid_successes": 22
+    }
+  },
+  "natural_by_mode": {
+    "closing": {
+      "failure_detected": {
+        "exact95": [
+          0.5633859970033317,
+          0.9426660029499672
+        ],
+        "k": 16,
+        "n": 20,
+        "rate": 0.8
+      },
+      "false_failure": {
+        "exact95": [
+          0.0,
+          0.09025110096033434
+        ],
+        "k": 0,
+        "n": 39,
+        "rate": 0.0
+      },
+      "false_success": {
+        "exact95": [
+          0.05733399705003278,
+          0.4366140029966684
+        ],
+        "k": 4,
+        "n": 20,
+        "rate": 0.2
+      },
+      "grasp_trials": 60,
+      "invalid_evaluation_bench": {
+        "failure": 1
+      },
+      "invalid_evaluations": 1,
+      "matrix": {
+        "reference_failure": {
+          "failure": 16,
+          "success": 4,
+          "unknown": 0
+        },
+        "reference_success": {
+          "failure": 0,
+          "success": 39,
+          "unknown": 0
+        }
+      },
+      "success_correct": {
+        "exact95": [
+          0.9097488990396656,
+          1.0
+        ],
+        "k": 39,
+        "n": 39,
+        "rate": 1.0
+      },
+      "trials": 60,
+      "unknown": {
+        "exact95": [
+          0.0,
+          0.06060890095033983
+        ],
+        "k": 0,
+        "n": 59,
+        "rate": 0.0
+      },
+      "unknown_on_failures": {
+        "exact95": [
+          0.0,
+          0.1684334709830853
+        ],
+        "k": 0,
+        "n": 20,
+        "rate": 0.0
+      },
+      "unknown_on_successes": {
+        "exact95": [
+          0.0,
+          0.09025110096033434
+        ],
+        "k": 0,
+        "n": 39,
+        "rate": 0.0
+      },
+      "v2_classes": {
+        "excessive_displacement": {
+          "failure": 13,
+          "success": 4
+        },
+        "invalid_evaluation": {
+          "failure": 1
+        },
+        "lost_during_grasp": {
+          "failure": 2
+        },
+        "lost_during_load": {
+          "failure": 1
+        },
+        "retained": {
+          "success": 39
+        }
+      },
+      "valid_failures": 20,
+      "valid_successes": 39
+    },
+    "down": {
+      "failure_detected": {
+        "exact95": [
+          0.8722971323845676,
+          1.0
+        ],
+        "k": 27,
+        "n": 27,
+        "rate": 1.0
+      },
+      "false_failure": {
+        "exact95": [
+          0.0,
+          0.1950643229690932
+        ],
+        "k": 0,
+        "n": 17,
+        "rate": 0.0
+      },
+      "false_success": {
+        "exact95": [
+          0.0,
+          0.12770286761543231
+        ],
+        "k": 0,
+        "n": 27,
+        "rate": 0.0
+      },
+      "grasp_trials": 45,
+      "invalid_evaluation_bench": {
+        "failure": 1
+      },
+      "invalid_evaluations": 1,
+      "matrix": {
+        "reference_failure": {
+          "failure": 27,
+          "success": 0,
+          "unknown": 0
+        },
+        "reference_success": {
+          "failure": 0,
+          "success": 17,
+          "unknown": 0
+        }
+      },
+      "success_correct": {
+        "exact95": [
+          0.8049356770309066,
+          1.0
+        ],
+        "k": 17,
+        "n": 17,
+        "rate": 1.0
+      },
+      "trials": 45,
+      "unknown": {
+        "exact95": [
+          0.0,
+          0.08041993976357592
+        ],
+        "k": 0,
+        "n": 44,
+        "rate": 0.0
+      },
+      "unknown_on_failures": {
+        "exact95": [
+          0.0,
+          0.12770286761543231
+        ],
+        "k": 0,
+        "n": 27,
+        "rate": 0.0
+      },
+      "unknown_on_successes": {
+        "exact95": [
+          0.0,
+          0.1950643229690932
+        ],
+        "k": 0,
+        "n": 17,
+        "rate": 0.0
+      },
+      "v2_classes": {
+        "excessive_displacement": {
+          "failure": 2
+        },
+        "invalid_evaluation": {
+          "failure": 1
+        },
+        "lost_during_grasp": {
+          "failure": 1
+        },
+        "lost_during_load": {
+          "failure": 24
+        },
+        "retained": {
+          "success": 17
+        }
+      },
+      "valid_failures": 27,
+      "valid_successes": 17
+    },
+    "free": {
+      "failure_detected": {
+        "exact95": [
+          0.8971820757409874,
+          1.0
+        ],
+        "k": 34,
+        "n": 34,
+        "rate": 1.0
+      },
+      "false_failure": {
+        "exact95": [
+          0.0,
+          0.13227460449775413
+        ],
+        "k": 0,
+        "n": 26,
+        "rate": 0.0
+      },
+      "false_success": {
+        "exact95": [
+          0.0,
+          0.10281792425901265
+        ],
+        "k": 0,
+        "n": 34,
+        "rate": 0.0
+      },
+      "grasp_trials": 60,
+      "invalid_evaluation_bench": {},
+      "invalid_evaluations": 0,
+      "matrix": {
+        "reference_failure": {
+          "failure": 34,
+          "success": 0,
+          "unknown": 0
+        },
+        "reference_success": {
+          "failure": 0,
+          "success": 26,
+          "unknown": 0
+        }
+      },
+      "success_correct": {
+        "exact95": [
+          0.8677253955022459,
+          1.0
+        ],
+        "k": 26,
+        "n": 26,
+        "rate": 1.0
+      },
+      "trials": 60,
+      "unknown": {
+        "exact95": [
+          0.0,
+          0.05962949228616693
+        ],
+        "k": 0,
+        "n": 60,
+        "rate": 0.0
+      },
+      "unknown_on_failures": {
+        "exact95": [
+          0.0,
+          0.10281792425901265
+        ],
+        "k": 0,
+        "n": 34,
+        "rate": 0.0
+      },
+      "unknown_on_successes": {
+        "exact95": [
+          0.0,
+          0.13227460449775413
+        ],
+        "k": 0,
+        "n": 26,
+        "rate": 0.0
+      },
+      "v2_classes": {
+        "excessive_displacement": {
+          "failure": 5
+        },
+        "lost_during_grasp": {
+          "failure": 1
+        },
+        "lost_during_load": {
+          "failure": 28
+        },
+        "retained": {
+          "success": 26
+        }
+      },
+      "valid_failures": 34,
+      "valid_successes": 26
+    },
+    "tilt": {
+      "failure_detected": {
+        "exact95": [
+          0.8805551309304971,
+          1.0
+        ],
+        "k": 29,
+        "n": 29,
+        "rate": 1.0
+      },
+      "false_failure": {
+        "exact95": [
+          0.04033563079709129,
+          0.3266526693157953
+        ],
+        "k": 4,
+        "n": 28,
+        "rate": 0.14285714285714285
+      },
+      "false_success": {
+        "exact95": [
+          0.0,
+          0.11944486906950275
+        ],
+        "k": 0,
+        "n": 29,
+        "rate": 0.0
+      },
+      "grasp_trials": 60,
+      "invalid_evaluation_bench": {
+        "failure": 3
+      },
+      "invalid_evaluations": 3,
+      "matrix": {
+        "reference_failure": {
+          "failure": 29,
+          "success": 0,
+          "unknown": 0
+        },
+        "reference_success": {
+          "failure": 4,
+          "success": 24,
+          "unknown": 0
+        }
+      },
+      "success_correct": {
+        "exact95": [
+          0.6733473306842046,
+          0.9596643692029088
+        ],
+        "k": 24,
+        "n": 28,
+        "rate": 0.8571428571428571
+      },
+      "trials": 60,
+      "unknown": {
+        "exact95": [
+          0.0,
+          0.06266748091448487
+        ],
+        "k": 0,
+        "n": 57,
+        "rate": 0.0
+      },
+      "unknown_on_failures": {
+        "exact95": [
+          0.0,
+          0.11944486906950275
+        ],
+        "k": 0,
+        "n": 29,
+        "rate": 0.0
+      },
+      "unknown_on_successes": {
+        "exact95": [
+          0.0,
+          0.12343611850026387
+        ],
+        "k": 0,
+        "n": 28,
+        "rate": 0.0
+      },
+      "v2_classes": {
+        "excessive_displacement": {
+          "failure": 6
+        },
+        "invalid_evaluation": {
+          "failure": 3
+        },
+        "lost_during_grasp": {
+          "failure": 1
+        },
+        "lost_during_load": {
+          "failure": 22
+        },
+        "retained": {
+          "failure": 4,
+          "success": 24
+        }
+      },
+      "valid_failures": 29,
+      "valid_successes": 28
+    },
+    "yaw": {
+      "failure_detected": {
+        "exact95": [
+          0.8805551309304971,
+          1.0
+        ],
+        "k": 29,
+        "n": 29,
+        "rate": 1.0
+      },
+      "false_failure": {
+        "exact95": [
+          0.0,
+          0.11570330822202773
+        ],
+        "k": 0,
+        "n": 30,
+        "rate": 0.0
+      },
+      "false_success": {
+        "exact95": [
+          0.0,
+          0.11944486906950275
+        ],
+        "k": 0,
+        "n": 29,
+        "rate": 0.0
+      },
+      "grasp_trials": 60,
+      "invalid_evaluation_bench": {
+        "failure": 1
+      },
+      "invalid_evaluations": 1,
+      "matrix": {
+        "reference_failure": {
+          "failure": 29,
+          "success": 0,
+          "unknown": 0
+        },
+        "reference_success": {
+          "failure": 0,
+          "success": 30,
+          "unknown": 0
+        }
+      },
+      "success_correct": {
+        "exact95": [
+          0.884296691777972,
+          1.0
+        ],
+        "k": 30,
+        "n": 30,
+        "rate": 1.0
+      },
+      "trials": 60,
+      "unknown": {
+        "exact95": [
+          0.0,
+          0.06060890095033983
+        ],
+        "k": 0,
+        "n": 59,
+        "rate": 0.0
+      },
+      "unknown_on_failures": {
+        "exact95": [
+          0.0,
+          0.11944486906950275
+        ],
+        "k": 0,
+        "n": 29,
+        "rate": 0.0
+      },
+      "unknown_on_successes": {
+        "exact95": [
+          0.0,
+          0.11570330822202773
+        ],
+        "k": 0,
+        "n": 30,
+        "rate": 0.0
+      },
+      "v2_classes": {
+        "excessive_displacement": {
+          "failure": 4
+        },
+        "invalid_evaluation": {
+          "failure": 1
+        },
+        "lost_during_grasp": {
+          "failure": 2
+        },
+        "lost_during_load": {
+          "failure": 23
+        },
+        "retained": {
+          "success": 30
+        }
+      },
+      "valid_failures": 29,
+      "valid_successes": 30
+    }
+  },
+  "natural_by_v2_class": {
+    "excessive_displacement": {
+      "failure_detected": {
+        "exact95": [
+          0.7254965128576445,
+          0.9669983196635303
+        ],
+        "k": 30,
+        "n": 34,
+        "rate": 0.8823529411764706
+      },
+      "false_failure": {
+        "exact95": null,
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "false_success": {
+        "exact95": [
+          0.03300168033646961,
+          0.2745034871423554
+        ],
+        "k": 4,
+        "n": 34,
+        "rate": 0.11764705882352941
+      },
+      "grasp_trials": 34,
+      "invalid_evaluation_bench": {},
+      "invalid_evaluations": 0,
+      "matrix": {
+        "reference_failure": {
+          "failure": 30,
+          "success": 4,
+          "unknown": 0
+        },
+        "reference_success": {
+          "failure": 0,
+          "success": 0,
+          "unknown": 0
+        }
+      },
+      "success_correct": {
+        "exact95": null,
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "trials": 34,
+      "unknown": {
+        "exact95": [
+          0.0,
+          0.10281792425901265
+        ],
+        "k": 0,
+        "n": 34,
+        "rate": 0.0
+      },
+      "unknown_on_failures": {
+        "exact95": [
+          0.0,
+          0.10281792425901265
+        ],
+        "k": 0,
+        "n": 34,
+        "rate": 0.0
+      },
+      "unknown_on_successes": {
+        "exact95": null,
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "v2_classes": {
+        "excessive_displacement": {
+          "failure": 30,
+          "success": 4
+        }
+      },
+      "valid_failures": 34,
+      "valid_successes": 0
+    },
+    "invalid_evaluation": {
+      "failure_detected": {
+        "exact95": null,
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "false_failure": {
+        "exact95": null,
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "false_success": {
+        "exact95": null,
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "grasp_trials": 6,
+      "invalid_evaluation_bench": {
+        "failure": 6
+      },
+      "invalid_evaluations": 6,
+      "matrix": {
+        "reference_failure": {
+          "failure": 0,
+          "success": 0,
+          "unknown": 0
+        },
+        "reference_success": {
+          "failure": 0,
+          "success": 0,
+          "unknown": 0
+        }
+      },
+      "success_correct": {
+        "exact95": null,
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "trials": 6,
+      "unknown": {
+        "exact95": null,
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "unknown_on_failures": {
+        "exact95": null,
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "unknown_on_successes": {
+        "exact95": null,
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "v2_classes": {
+        "invalid_evaluation": {
+          "failure": 6
+        }
+      },
+      "valid_failures": 0,
+      "valid_successes": 0
+    },
+    "lost_during_grasp": {
+      "failure_detected": {
+        "exact95": [
+          0.5903836027749965,
+          1.0
+        ],
+        "k": 7,
+        "n": 7,
+        "rate": 1.0
+      },
+      "false_failure": {
+        "exact95": null,
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "false_success": {
+        "exact95": [
+          0.0,
+          0.4096163972250034
+        ],
+        "k": 0,
+        "n": 7,
+        "rate": 0.0
+      },
+      "grasp_trials": 7,
+      "invalid_evaluation_bench": {},
+      "invalid_evaluations": 0,
+      "matrix": {
+        "reference_failure": {
+          "failure": 7,
+          "success": 0,
+          "unknown": 0
+        },
+        "reference_success": {
+          "failure": 0,
+          "success": 0,
+          "unknown": 0
+        }
+      },
+      "success_correct": {
+        "exact95": null,
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "trials": 7,
+      "unknown": {
+        "exact95": [
+          0.0,
+          0.4096163972250034
+        ],
+        "k": 0,
+        "n": 7,
+        "rate": 0.0
+      },
+      "unknown_on_failures": {
+        "exact95": [
+          0.0,
+          0.4096163972250034
+        ],
+        "k": 0,
+        "n": 7,
+        "rate": 0.0
+      },
+      "unknown_on_successes": {
+        "exact95": null,
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "v2_classes": {
+        "lost_during_grasp": {
+          "failure": 7
+        }
+      },
+      "valid_failures": 7,
+      "valid_successes": 0
+    },
+    "lost_during_load": {
+      "failure_detected": {
+        "exact95": [
+          0.9630580129648072,
+          1.0
+        ],
+        "k": 98,
+        "n": 98,
+        "rate": 1.0
+      },
+      "false_failure": {
+        "exact95": null,
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "false_success": {
+        "exact95": [
+          0.0,
+          0.03694198703519286
+        ],
+        "k": 0,
+        "n": 98,
+        "rate": 0.0
+      },
+      "grasp_trials": 98,
+      "invalid_evaluation_bench": {},
+      "invalid_evaluations": 0,
+      "matrix": {
+        "reference_failure": {
+          "failure": 98,
+          "success": 0,
+          "unknown": 0
+        },
+        "reference_success": {
+          "failure": 0,
+          "success": 0,
+          "unknown": 0
+        }
+      },
+      "success_correct": {
+        "exact95": null,
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "trials": 98,
+      "unknown": {
+        "exact95": [
+          0.0,
+          0.03694198703519286
+        ],
+        "k": 0,
+        "n": 98,
+        "rate": 0.0
+      },
+      "unknown_on_failures": {
+        "exact95": [
+          0.0,
+          0.03694198703519286
+        ],
+        "k": 0,
+        "n": 98,
+        "rate": 0.0
+      },
+      "unknown_on_successes": {
+        "exact95": null,
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "v2_classes": {
+        "lost_during_load": {
+          "failure": 98
+        }
+      },
+      "valid_failures": 98,
+      "valid_successes": 0
+    },
+    "retained": {
+      "failure_detected": {
+        "exact95": null,
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "false_failure": {
+        "exact95": [
+          0.007838493891051346,
+          0.07153719832852218
+        ],
+        "k": 4,
+        "n": 140,
+        "rate": 0.02857142857142857
+      },
+      "false_success": {
+        "exact95": null,
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "grasp_trials": 140,
+      "invalid_evaluation_bench": {},
+      "invalid_evaluations": 0,
+      "matrix": {
+        "reference_failure": {
+          "failure": 0,
+          "success": 0,
+          "unknown": 0
+        },
+        "reference_success": {
+          "failure": 4,
+          "success": 136,
+          "unknown": 0
+        }
+      },
+      "success_correct": {
+        "exact95": [
+          0.9284628016714778,
+          0.9921615061089486
+        ],
+        "k": 136,
+        "n": 140,
+        "rate": 0.9714285714285714
+      },
+      "trials": 140,
+      "unknown": {
+        "exact95": [
+          0.0,
+          0.02600502935129262
+        ],
+        "k": 0,
+        "n": 140,
+        "rate": 0.0
+      },
+      "unknown_on_failures": {
+        "exact95": null,
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "unknown_on_successes": {
+        "exact95": [
+          0.0,
+          0.02600502935129262
+        ],
+        "k": 0,
+        "n": 140,
+        "rate": 0.0
+      },
+      "v2_classes": {
+        "retained": {
+          "failure": 4,
+          "success": 136
+        }
+      },
+      "valid_failures": 0,
+      "valid_successes": 140
+    }
+  },
+  "occluder_disagreements": [],
+  "occluder_runs": {
+    "by_beam": {
+      "laser_bottom": {
+        "failure_detected": {
+          "exact95": [
+            0.2924017738212864,
+            1.0
+          ],
+          "k": 3,
+          "n": 3,
+          "rate": 1.0
+        },
+        "false_failure": {
+          "exact95": [
+            0.0,
+            0.3362671168799428
+          ],
+          "k": 0,
+          "n": 9,
+          "rate": 0.0
+        },
+        "false_success": {
+          "exact95": [
+            0.0,
+            0.7075982261787133
+          ],
+          "k": 0,
+          "n": 3,
+          "rate": 0.0
+        },
+        "grasp_trials": 12,
+        "invalid_evaluation_bench": {},
+        "invalid_evaluations": 0,
+        "matrix": {
+          "reference_failure": {
+            "failure": 3,
+            "success": 0,
+            "unknown": 0
+          },
+          "reference_success": {
+            "failure": 0,
+            "success": 9,
+            "unknown": 0
+          }
+        },
+        "success_correct": {
+          "exact95": [
+            0.6637328831200568,
+            1.0
+          ],
+          "k": 9,
+          "n": 9,
+          "rate": 1.0
+        },
+        "trials": 12,
+        "unknown": {
+          "exact95": [
+            0.0,
+            0.2646484693970511
+          ],
+          "k": 0,
+          "n": 12,
+          "rate": 0.0
+        },
+        "unknown_on_failures": {
+          "exact95": [
+            0.0,
+            0.7075982261787133
+          ],
+          "k": 0,
+          "n": 3,
+          "rate": 0.0
+        },
+        "unknown_on_successes": {
+          "exact95": [
+            0.0,
+            0.3362671168799428
+          ],
+          "k": 0,
+          "n": 9,
+          "rate": 0.0
+        },
+        "v2_classes": {
+          "lost_during_load": {
+            "failure": 3
+          },
+          "retained": {
+            "success": 9
+          }
+        },
+        "valid_failures": 3,
+        "valid_successes": 9
+      },
+      "laser_side": {
+        "failure_detected": {
+          "exact95": [
+            0.2924017738212864,
+            1.0
+          ],
+          "k": 3,
+          "n": 3,
+          "rate": 1.0
+        },
+        "false_failure": {
+          "exact95": [
+            0.0,
+            0.3362671168799428
+          ],
+          "k": 0,
+          "n": 9,
+          "rate": 0.0
+        },
+        "false_success": {
+          "exact95": [
+            0.0,
+            0.7075982261787133
+          ],
+          "k": 0,
+          "n": 3,
+          "rate": 0.0
+        },
+        "grasp_trials": 12,
+        "invalid_evaluation_bench": {},
+        "invalid_evaluations": 0,
+        "matrix": {
+          "reference_failure": {
+            "failure": 3,
+            "success": 0,
+            "unknown": 0
+          },
+          "reference_success": {
+            "failure": 0,
+            "success": 9,
+            "unknown": 0
+          }
+        },
+        "success_correct": {
+          "exact95": [
+            0.6637328831200568,
+            1.0
+          ],
+          "k": 9,
+          "n": 9,
+          "rate": 1.0
+        },
+        "trials": 12,
+        "unknown": {
+          "exact95": [
+            0.0,
+            0.2646484693970511
+          ],
+          "k": 0,
+          "n": 12,
+          "rate": 0.0
+        },
+        "unknown_on_failures": {
+          "exact95": [
+            0.0,
+            0.7075982261787133
+          ],
+          "k": 0,
+          "n": 3,
+          "rate": 0.0
+        },
+        "unknown_on_successes": {
+          "exact95": [
+            0.0,
+            0.3362671168799428
+          ],
+          "k": 0,
+          "n": 9,
+          "rate": 0.0
+        },
+        "v2_classes": {
+          "excessive_displacement": {
+            "failure": 1
+          },
+          "lost_during_load": {
+            "failure": 2
+          },
+          "retained": {
+            "success": 9
+          }
+        },
+        "valid_failures": 3,
+        "valid_successes": 9
+      }
+    },
+    "summary": {
+      "failure_detected": {
+        "exact95": [
+          0.5407418735600993,
+          1.0
+        ],
+        "k": 6,
+        "n": 6,
+        "rate": 1.0
+      },
+      "false_failure": {
+        "exact95": [
+          0.0,
+          0.1853019681378522
+        ],
+        "k": 0,
+        "n": 18,
+        "rate": 0.0
+      },
+      "false_success": {
+        "exact95": [
+          0.0,
+          0.4592581264399004
+        ],
+        "k": 0,
+        "n": 6,
+        "rate": 0.0
+      },
+      "grasp_trials": 24,
+      "invalid_evaluation_bench": {},
+      "invalid_evaluations": 0,
+      "matrix": {
+        "reference_failure": {
+          "failure": 6,
+          "success": 0,
+          "unknown": 0
+        },
+        "reference_success": {
+          "failure": 0,
+          "success": 18,
+          "unknown": 0
+        }
+      },
+      "success_correct": {
+        "exact95": [
+          0.8146980318621477,
+          1.0
+        ],
+        "k": 18,
+        "n": 18,
+        "rate": 1.0
+      },
+      "trials": 24,
+      "unknown": {
+        "exact95": [
+          0.0,
+          0.1424735977225256
+        ],
+        "k": 0,
+        "n": 24,
+        "rate": 0.0
+      },
+      "unknown_on_failures": {
+        "exact95": [
+          0.0,
+          0.4592581264399004
+        ],
+        "k": 0,
+        "n": 6,
+        "rate": 0.0
+      },
+      "unknown_on_successes": {
+        "exact95": [
+          0.0,
+          0.1853019681378522
+        ],
+        "k": 0,
+        "n": 18,
+        "rate": 0.0
+      },
+      "v2_classes": {
+        "excessive_displacement": {
+          "failure": 1
+        },
+        "lost_during_load": {
+          "failure": 5
+        },
+        "retained": {
+          "success": 18
+        }
+      },
+      "valid_failures": 6,
+      "valid_successes": 18
+    },
+    "trials": [
+      {
+        "bench": "success",
+        "family": "reference",
+        "occluder": "laser_bottom",
+        "reference": "success",
+        "trial_id": "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-down_5n-occluded_laser_bottom",
+        "v2": "retained"
+      },
+      {
+        "bench": "success",
+        "family": "down",
+        "occluder": "laser_bottom",
+        "reference": "success",
+        "trial_id": "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-down_20n-occluded_laser_bottom",
+        "v2": "retained"
+      },
+      {
+        "bench": "success",
+        "family": "reference",
+        "occluder": "laser_bottom",
+        "reference": "success",
+        "trial_id": "v2-franka_hand-sph_s040_h040_m0100_f080-r0-down_5n-occluded_laser_bottom",
+        "v2": "retained"
+      },
+      {
+        "bench": "success",
+        "family": "down",
+        "occluder": "laser_bottom",
+        "reference": "success",
+        "trial_id": "v2-franka_hand-sph_s040_h040_m0100_f080-r0-down_20n-occluded_laser_bottom",
+        "v2": "retained"
+      },
+      {
+        "bench": "success",
+        "family": "reference",
+        "occluder": "laser_bottom",
+        "reference": "success",
+        "trial_id": "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_5n-occluded_laser_bottom",
+        "v2": "retained"
+      },
+      {
+        "bench": "failure",
+        "family": "down",
+        "occluder": "laser_bottom",
+        "reference": "failure",
+        "trial_id": "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_20n-occluded_laser_bottom",
+        "v2": "lost_during_load"
+      },
+      {
+        "bench": "success",
+        "family": "reference",
+        "occluder": "laser_side",
+        "reference": "success",
+        "trial_id": "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-down_5n-occluded_laser_side",
+        "v2": "retained"
+      },
+      {
+        "bench": "success",
+        "family": "down",
+        "occluder": "laser_side",
+        "reference": "success",
+        "trial_id": "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-down_20n-occluded_laser_side",
+        "v2": "retained"
+      },
+      {
+        "bench": "success",
+        "family": "reference",
+        "occluder": "laser_side",
+        "reference": "success",
+        "trial_id": "v2-franka_hand-sph_s040_h040_m0100_f080-r0-down_5n-occluded_laser_side",
+        "v2": "retained"
+      },
+      {
+        "bench": "success",
+        "family": "down",
+        "occluder": "laser_side",
+        "reference": "success",
+        "trial_id": "v2-franka_hand-sph_s040_h040_m0100_f080-r0-down_20n-occluded_laser_side",
+        "v2": "retained"
+      },
+      {
+        "bench": "success",
+        "family": "reference",
+        "occluder": "laser_side",
+        "reference": "success",
+        "trial_id": "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_5n-occluded_laser_side",
+        "v2": "retained"
+      },
+      {
+        "bench": "failure",
+        "family": "down",
+        "occluder": "laser_side",
+        "reference": "failure",
+        "trial_id": "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_20n-occluded_laser_side",
+        "v2": "lost_during_load"
+      },
+      {
+        "bench": "success",
+        "family": "reference",
+        "occluder": "laser_bottom",
+        "reference": "success",
+        "trial_id": "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_5n-occluded_laser_bottom",
+        "v2": "retained"
+      },
+      {
+        "bench": "failure",
+        "family": "down",
+        "occluder": "laser_bottom",
+        "reference": "failure",
+        "trial_id": "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_40n-occluded_laser_bottom",
+        "v2": "lost_during_load"
+      },
+      {
+        "bench": "success",
+        "family": "reference",
+        "occluder": "laser_bottom",
+        "reference": "success",
+        "trial_id": "v2-robotiq_2f85-cylinder_d30-r0-down_5n-occluded_laser_bottom",
+        "v2": "retained"
+      },
+      {
+        "bench": "success",
+        "family": "down",
+        "occluder": "laser_bottom",
+        "reference": "success",
+        "trial_id": "v2-robotiq_2f85-cylinder_d30-r0-down_40n-occluded_laser_bottom",
+        "v2": "retained"
+      },
+      {
+        "bench": "success",
+        "family": "reference",
+        "occluder": "laser_bottom",
+        "reference": "success",
+        "trial_id": "v2-robotiq_2f85-cylinder_d70-r0-down_5n-occluded_laser_bottom",
+        "v2": "retained"
+      },
+      {
+        "bench": "failure",
+        "family": "down",
+        "occluder": "laser_bottom",
+        "reference": "failure",
+        "trial_id": "v2-robotiq_2f85-cylinder_d70-r0-down_40n-occluded_laser_bottom",
+        "v2": "lost_during_load"
+      },
+      {
+        "bench": "success",
+        "family": "reference",
+        "occluder": "laser_side",
+        "reference": "success",
+        "trial_id": "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_5n-occluded_laser_side",
+        "v2": "retained"
+      },
+      {
+        "bench": "failure",
+        "family": "down",
+        "occluder": "laser_side",
+        "reference": "failure",
+        "trial_id": "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_40n-occluded_laser_side",
+        "v2": "lost_during_load"
+      },
+      {
+        "bench": "success",
+        "family": "reference",
+        "occluder": "laser_side",
+        "reference": "success",
+        "trial_id": "v2-robotiq_2f85-cylinder_d30-r0-down_5n-occluded_laser_side",
+        "v2": "retained"
+      },
+      {
+        "bench": "success",
+        "family": "down",
+        "occluder": "laser_side",
+        "reference": "success",
+        "trial_id": "v2-robotiq_2f85-cylinder_d30-r0-down_40n-occluded_laser_side",
+        "v2": "retained"
+      },
+      {
+        "bench": "success",
+        "family": "reference",
+        "occluder": "laser_side",
+        "reference": "success",
+        "trial_id": "v2-robotiq_2f85-cylinder_d70-r0-down_5n-occluded_laser_side",
+        "v2": "retained"
+      },
+      {
+        "bench": "failure",
+        "family": "down",
+        "occluder": "laser_side",
+        "reference": "failure",
+        "trial_id": "v2-robotiq_2f85-cylinder_d70-r0-down_40n-occluded_laser_side",
+        "v2": "excessive_displacement"
+      }
+    ]
+  },
+  "offline_faults": {
+    "bottom_beam_removed": {
+      "became_success": [],
+      "false_success": [],
+      "transitions": {
+        "failure->failure": 139,
+        "failure->unknown": 6,
+        "success->unknown": 140
+      }
+    },
+    "bottom_occluded_during_load": {
+      "became_success": [],
+      "false_success": [],
+      "transitions": {
+        "failure->failure": 145,
+        "success->failure": 140
+      }
+    },
+    "cut_at_load_end": {
+      "became_success": [],
+      "false_success": [],
+      "transitions": {
+        "failure->failure": 143,
+        "failure->unknown": 2,
+        "success->unknown": 140
+      }
+    },
+    "cut_at_support_removal": {
+      "became_success": [],
+      "false_success": [],
+      "transitions": {
+        "failure->unknown": 145,
+        "success->unknown": 140
+      }
+    },
+    "delayed_delivery": {
+      "became_success": [],
+      "false_success": [],
+      "transitions": {
+        "failure->failure": 145,
+        "success->unknown": 140
+      }
+    },
+    "outage_at_load_start": {
+      "became_success": [],
+      "false_success": [],
+      "transitions": {
+        "failure->failure": 145,
+        "success->unknown": 140
+      }
+    },
+    "side_beam_removed": {
+      "became_success": [],
+      "false_success": [],
+      "transitions": {
+        "failure->failure": 136,
+        "failure->unknown": 9,
+        "success->unknown": 140
+      }
+    },
+    "side_occluded_during_load": {
+      "became_success": [],
+      "false_success": [],
+      "transitions": {
+        "failure->failure": 145,
+        "success->failure": 140
+      }
+    },
+    "side_outage_at_support_removal": {
+      "became_success": [],
+      "false_success": [],
+      "transitions": {
+        "failure->failure": 145,
+        "success->unknown": 140
+      }
+    },
+    "uncalibrated_after_support_removal": {
+      "became_success": [],
+      "false_success": [],
+      "transitions": {
+        "failure->unknown": 145,
+        "success->unknown": 140
+      }
+    },
+    "wrong_calibration_side": {
+      "became_success": [],
+      "false_success": [],
+      "transitions": {
+        "failure->failure": 136,
+        "failure->unknown": 9,
+        "success->unknown": 140
+      }
+    }
+  },
+  "path_check": {
+    "by_group": {
+      "fault_occluder/laser_bottom": {
+        "failed/failure": 3,
+        "failed/success": 9
+      },
+      "fault_occluder/laser_side": {
+        "failed/failure": 3,
+        "failed/success": 9
+      },
+      "natural/-": {
+        "passed/failure": 145,
+        "passed/success": 140
+      }
+    },
+    "check": "bench-beam-path/1",
+    "natural_abs_residual_m": {
+      "laser_bottom": {
+        "max": 0.0001658333333333234,
+        "median": 5.479999999999374e-05,
+        "min": 3.448275861933636e-07,
+        "n": 285
+      },
+      "laser_side": {
+        "max": 0.00013041666666666063,
+        "median": 9.000000000000674e-05,
+        "min": 5.692307692307941e-05,
+        "n": 285
+      }
+    },
+    "refused_successes": [
+      "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-down_5n-occluded_laser_bottom",
+      "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-down_20n-occluded_laser_bottom",
+      "v2-franka_hand-sph_s040_h040_m0100_f080-r0-down_5n-occluded_laser_bottom",
+      "v2-franka_hand-sph_s040_h040_m0100_f080-r0-down_20n-occluded_laser_bottom",
+      "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_5n-occluded_laser_bottom",
+      "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-down_5n-occluded_laser_side",
+      "v2-franka_hand-cyl_s025_h060_m0050_f100-r0-down_20n-occluded_laser_side",
+      "v2-franka_hand-sph_s040_h040_m0100_f080-r0-down_5n-occluded_laser_side",
+      "v2-franka_hand-sph_s040_h040_m0100_f080-r0-down_20n-occluded_laser_side",
+      "v2-franka_hand-tall_s035_h070_m0150_f070-r0-down_5n-occluded_laser_side",
+      "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_5n-occluded_laser_bottom",
+      "v2-robotiq_2f85-cylinder_d30-r0-down_5n-occluded_laser_bottom",
+      "v2-robotiq_2f85-cylinder_d30-r0-down_40n-occluded_laser_bottom",
+      "v2-robotiq_2f85-cylinder_d70-r0-down_5n-occluded_laser_bottom",
+      "v2-robotiq_2f85-box_s050_h050_m0080_f050-r0-down_5n-occluded_laser_side",
+      "v2-robotiq_2f85-cylinder_d30-r0-down_5n-occluded_laser_side",
+      "v2-robotiq_2f85-cylinder_d30-r0-down_40n-occluded_laser_side",
+      "v2-robotiq_2f85-cylinder_d70-r0-down_5n-occluded_laser_side"
+    ],
+    "tolerance_m": 0.003
+  },
+  "trials": 315,
+  "valid_failures_per_object": {
+    "franka_hand/box_s030_h050_m0080_f100": 4,
+    "franka_hand/box_s030_h050_m0300_f050": 8,
+    "franka_hand/box_s030_h050_m0300_f100": 4,
+    "franka_hand/box_s050_h050_m0080_f050": 7,
+    "franka_hand/cyl_s025_h060_m0050_f100": 5,
+    "franka_hand/cyl_s040_h060_m0050_f050": 6,
+    "franka_hand/cyl_s040_h060_m0050_f100": 4,
+    "franka_hand/cyl_s040_h060_m0250_f050": 8,
+    "franka_hand/cyl_s060_h060_m0050_f100": 5,
+    "franka_hand/cyl_s060_h060_m0250_f100": 4,
+    "franka_hand/cylinder_d30": 7,
+    "franka_hand/cylinder_d70": 4,
+    "franka_hand/diag_s030_h050_m0100_f080": 4,
+    "franka_hand/sph_s040_h040_m0100_f080": 6,
+    "franka_hand/tall_s035_h070_m0150_f070": 8,
+    "robotiq_2f85/box_s030_h050_m0080_f100": 2,
+    "robotiq_2f85/box_s030_h050_m0300_f050": 5,
+    "robotiq_2f85/box_s030_h050_m0300_f100": 1,
+    "robotiq_2f85/box_s050_h050_m0080_f050": 3,
+    "robotiq_2f85/cyl_s025_h060_m0050_f100": 8,
+    "robotiq_2f85/cyl_s040_h060_m0050_f050": 5,
+    "robotiq_2f85/cyl_s040_h060_m0050_f100": 1,
+    "robotiq_2f85/cyl_s040_h060_m0250_f050": 5,
+    "robotiq_2f85/cyl_s060_h060_m0050_f100": 1,
+    "robotiq_2f85/cyl_s060_h060_m0250_f100": 1,
+    "robotiq_2f85/cylinder_d30": 6,
+    "robotiq_2f85/cylinder_d70": 2,
+    "robotiq_2f85/diag_s030_h050_m0100_f080": 1,
+    "robotiq_2f85/sph_s040_h040_m0100_f080": 10,
+    "robotiq_2f85/tall_s035_h070_m0150_f070": 4
+  }
+}

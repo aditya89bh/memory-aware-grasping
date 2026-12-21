@@ -1,0 +1,74 @@
+# Simulation-supervised experience collection (05E C06, ADR 0006),
+# experience-collection-config/1, mode simulation-supervised.
+#
+# APPROVED by the 05E-05F assignment ("Scope Correction, Experience
+# Collection and Memory Activation", C06/C08) for the development split
+# only. This is a DISTINCT configuration: experience_collection.yaml (the
+# autonomous-confirmation collection, whose outcomes were to come from an
+# authorised confirmation source) stays as it was, declared and blocked.
+#
+# What is the same as experience_collection.yaml 1.0.0: the frozen adaptive
+# controller 1.0.0, the varied parameter (only the initial (contact)
+# effort), the grids (0.8 to 1.2 times the frozen baseline, inside the
+# memory's +/-20 % band), the scenarios (set v2, development split,
+# repetition 0: 60 per gripper), the task inputs
+# (benchmarks/experience_collection/task_inputs_v1.yaml) and the order
+# (scenario-file order; grid values shuffled with seed 2026 per scenario):
+# 300 trials per gripper, 600 in all.
+#
+# What differs is where the outcomes come from (supervision): after each
+# run, the offline labelling process (offline-supervision/1,
+# benchmarks/experience_collection/labelling.py) joins every completed
+# application record with the MuJoCo evaluator's criterion v2 result and
+# stores an offline-supervisory-label/1 beside the experience. Labels are
+# simulation supervision, never hardware observations; the application's
+# own outcome (normally unknown) is kept; invalid evaluations are labelled
+# as invalid and are never eligible. No runtime controller reads a label of
+# its own trial, a later label or any evaluator measurement.
+#
+# Simulation-supervised experience learning, not autonomous physical-world
+# experience collection.
+
+schema: experience-collection-config/1
+version: 1.0.0
+mode: simulation-supervised
+status: approved
+
+approval:
+  reference: assignment 05E-05F, tasks C06 and C08
+  scope: development split only; no validation or reserved scenarios
+
+policy:
+  controller: adaptive
+  configuration: adaptive_controllers.yaml
+  configuration_version: 1.0.0
+  configuration_sha256: fb8678f0ab15beb6400334c7063a1e15862e1541b36378dba96caeebf8dee6f9
+  varied: initial_effort
+
+scenarios:
+  set: experimental_scenarios_v2.yaml
+  split: development
+  repetitions: [0]
+
+order:
+  seed: 2026
+
+supervision:
+  process: offline-supervision/1
+  label_schema: offline-supervisory-label/1
+  label_source: offline-mujoco-evaluator
+  criterion_version: evaluator-retention/2
+
+grippers:
+  franka_hand:
+    unit: N
+    quantity: actuator_tendon_force_limit
+    baseline: 20.0
+    initial_efforts: [16.0, 18.0, 20.0, 22.0, 24.0]
+  robotiq_2f85:
+    unit: N*m
+    quantity: driver_torque_limit
+    baseline: 2.5
+    initial_efforts: [2.0, 2.25, 2.5, 2.75, 3.0]
+
+expected_trials: 600

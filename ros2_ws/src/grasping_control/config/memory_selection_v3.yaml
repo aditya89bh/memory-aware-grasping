@@ -1,0 +1,105 @@
+# Memory selection configuration 3.0.0 (06B step 3), memory-selection-config/3.
+# Loaded by grasping_control.memory.selection_config.
+#
+# Development status: declared before, and used only in, the 06B step 3
+# paired development evaluation (D06C), with the eligibility policy
+# memory-eligibility/4+evidence-quality+hold. memory_selection.yaml 1.0.0
+# and memory_selection_v2.yaml 2.0.0 are unchanged.
+#
+# Unchanged from 2.0.0: the similarity, k, the gates, the medoid, the
+# distance scales, the conflict radius and the initial-effort bound. The
+# initial effort is still decided from the 600-trial collection only, now
+# under evidence-quality/2 (a level never executed at its target holding
+# effort does not count).
+#
+# Changed:
+# - hold_effort: ENABLED, bounded by the declared hold levels of the
+#   holding-effort factorial and its re-collection under controller
+#   1.1.0 (20-40 N; 2.5-4.5 N*m), every development context executed at
+#   each level and labelled under criterion v2.
+# - hold_rule: the separate holding-effort decision
+#   (grasping_control.memory.hold, memory-hold/1). Over the pooled frozen
+#   histories named by the hold evidence index, the nearest `sweeps`
+#   complete hold sweeps within the gates are consulted (the same
+#   similarity and coverage gates as the initial effort); the lowest
+#   level at which every consulted sweep retained the object is
+#   recommended. A failure at a level in any consulted sweep vetoes that
+#   level. Fewer than `min_sweeps` sweeps, or no surviving level: the
+#   decision abstains and the baseline holding effort is kept.
+#
+# None of these values were chosen from evaluation outcomes; sweeps: 3
+# and min_sweeps: 2 mirror the existing minimum-support of three with a
+# tolerance of one missing sweep.
+
+schema: memory-selection-config/3
+version: 3.0.0
+status: development
+
+similarity:
+  weights:
+    grip_width_m: 0.25
+    mass_kg: 0.20
+    friction: 0.20
+    shape: 0.15
+    expected_load: 0.10
+    material: 0.05
+    category: 0.05
+  attributes:
+    grip_width_m: {kind: numeric, context: object, unit: m, scale: 0.04}
+    mass_kg: {kind: numeric, context: object, unit: kg, scale: 0.2}
+    friction: {kind: numeric, context: object, unit: '1', scale: 0.6}
+    shape: {kind: categorical, context: object}
+    expected_load: {kind: expected_load, context: environment, unit: N, scale: 10.0}
+    material: {kind: categorical, context: object}
+    category: {kind: categorical, context: object}
+
+retrieval:
+  k: 5
+
+eligibility:
+  min_similarity: 0.75
+  min_coverage: 0.70
+  min_confirmed_successes: 3
+
+selection:
+  method: similarity_weighted_medoid
+  distance_scales:
+    open_aperture_m: 0.20
+    approach_speed: 0.20
+    contact_speed: 0.20
+    initial_effort: 0.20
+    hold_effort: 0.20
+
+negative_evidence:
+  conflict_radius: 0.20
+
+constraints:
+  initial_effort:
+    enabled: true
+    evidence: >-
+      frozen simulation-supervised development collection
+      (experience_collection_sim_supervised.yaml 1.0.0): every development
+      context executed at these initial efforts and labelled under
+      evaluator-retention/2
+    ranges:
+      franka_hand: {unit: N, min: 16.0, max: 24.0}
+      robotiq_2f85: {unit: N*m, min: 2.0, max: 3.0}
+  hold_effort:
+    enabled: true
+    evidence: >-
+      frozen holding-effort factorial (experience_collection_hold_factorial.yaml
+      1.0.0, low levels) and its re-collection under controller 1.1.0
+      (experience_collection_hold_interval.yaml 1.0.0, high levels), with
+      the baseline level from the 600-trial collection; every level
+      labelled under evaluator-retention/2 (hold evidence index
+      hold-evidence-quality/1)
+    ranges:
+      franka_hand: {unit: N, min: 20.0, max: 40.0}
+      robotiq_2f85: {unit: N*m, min: 2.5, max: 4.5}
+
+hold_rule:
+  method: lowest_sufficient_hold
+  min_similarity: 0.75
+  min_coverage: 0.70
+  sweeps: 3
+  min_sweeps: 2

@@ -1,0 +1,1 @@
+{"trial_id": "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r0-down_5n", "trigger_stamp": 6.643999999, "load_delay_s": 0.2, "force_n": [0.0, 0.0, -5.0], "window_s": 1.0, "segment_s": 0.05, "start": 6.893999999, "end": 7.9539999990000005, "segments": 20, "covered_s": 0.9999999999999998, "max_gap_s": 0.0, "total_gap_s": 0.0, "complete": true, "error": "", "release_problem": ""}

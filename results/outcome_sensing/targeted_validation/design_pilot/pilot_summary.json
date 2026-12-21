@@ -1,0 +1,47 @@
+{
+  "pilot": "bench-laser-failure-validation/1/design-pilot",
+  "bench_lasers": false,
+  "seed": 6001,
+  "objects": {
+    "franka_hand": [
+      "cyl_s040_h060_m0050_f100",
+      "cylinder_d70",
+      "diag_s030_h050_m0100_f080"
+    ],
+    "robotiq_2f85": [
+      "box_s030_h050_m0080_f100",
+      "diag_s030_h050_m0100_f080",
+      "sph_s040_h040_m0100_f080"
+    ]
+  },
+  "candidates": [
+    "down_20n",
+    "down_40n",
+    "down_80n",
+    "free_10n",
+    "free_20n",
+    "free_40n",
+    "closing_10n",
+    "closing_20n",
+    "closing_40n",
+    "tilt_0p25nm",
+    "tilt_0p5nm",
+    "tilt_1nm",
+    "yaw_0p25nm",
+    "yaw_0p5nm",
+    "yaw_1nm"
+  ],
+  "trials": 90,
+  "metadata": {
+    "git_commit": "a896d52176e0e94bed31f6d578093bfb50dad980",
+    "python": "3.12.3",
+    "ros_distro": "jazzy",
+    "config_sha256": {
+      "/home/user/maga-mac/ros2_ws/src/grasping_simulation/config/experimental_scenarios_v2.yaml": "da5ca32f54264e1b6a7f32b19bbc407fdbaff16c84fb20ccc658d4bc6bb3237b",
+      "/home/user/maga-mac/ros2_ws/src/grasping_control/config/adaptive_controllers.yaml": "fb8678f0ab15beb6400334c7063a1e15862e1541b36378dba96caeebf8dee6f9"
+    },
+    "seed": 6001,
+    "harness": "benchmarks/outcome_sensing/targeted_validation.py",
+    "role": "bench-laser-failure-validation/1/design-pilot"
+  }
+}

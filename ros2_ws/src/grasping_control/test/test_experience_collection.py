@@ -45,6 +45,7 @@ import yaml
 CONFIG = Path(__file__).resolve().parents[1] / 'config'
 CATALOG = load_capabilities(CONFIG / 'capabilities.yaml', load_limits(CONFIG / 'grippers.yaml'))
 FILE = CONFIG / 'experience_collection.yaml'
+SIM_FILE = CONFIG / 'experience_collection_sim_supervised.yaml'
 ADAPTIVE = load_adaptive_config(CATALOG, CONFIG / 'adaptive_controllers.yaml', CONFIG)
 BAND = float(
     load_selection_config(CONFIG / 'memory_selection.yaml').eligibility['initial_effort_band']
@@ -55,9 +56,12 @@ def _scenario_ids(gripper: str, count: int = 60) -> list[str]:
     return [f'v2/{gripper}/object_{i:02d}/r0/load' for i in range(count)]
 
 
-def _variant(tmp_path: Path, change: dict[str, object]) -> Path:
-    data = yaml.safe_load(FILE.read_text(encoding='utf-8'))
+def _variant(tmp_path: Path, change: dict[str, object], base: Path = FILE) -> Path:
+    data = yaml.safe_load(base.read_text(encoding='utf-8'))
     for dotted, value in change.items():
+        if value is None:
+            data.pop(dotted)
+            continue
         target = data
         *keys, last = dotted.split('.')
         for key in keys:
@@ -199,3 +203,66 @@ def test_record_names_the_configuration() -> None:
     record = load_collection_config(FILE).to_record()
     assert record['schema'] == collection.SCHEMA
     assert record['configuration_sha256'] == ADAPTIVE.sha256
+
+
+# Simulation-supervised collection (05E C06) -------------------------------
+
+
+def test_the_simulation_supervised_collection_is_distinct_and_approved() -> None:
+    original, supervised = load_collection_config(FILE), load_collection_config(SIM_FILE)
+    assert (original.mode, original.status, original.supervision) == (
+        collection.AUTONOMOUS,
+        'declared',
+        None,
+    )
+    assert (supervised.mode, supervised.status) == (collection.SIM_SUPERVISED, 'approved')
+    assert supervised.supervision == collection.SUPERVISION
+    assert supervised.approval and 'C06' in supervised.approval['reference']
+    assert supervised.sha256 != original.sha256
+    # Same grid, policy, scenarios and order as the declared collection.
+    same = ('mode', 'status', 'supervision', 'approval', 'sha256', 'source')
+    assert replace(supervised, **{k: getattr(original, k) for k in same}) == original
+
+
+def test_the_simulation_supervised_grid_is_the_approved_600_trials() -> None:
+    config = load_collection_config(SIM_FILE)
+    assert check(config, ADAPTIVE, BAND) == []
+    assert (config.version, config.order_seed, config.repetitions) == ('1.0.0', 2026, (0,))
+    assert config.grippers['franka_hand'].initial_efforts == (16.0, 18.0, 20.0, 22.0, 24.0)
+    assert config.grippers['robotiq_2f85'].initial_efforts == (2.0, 2.25, 2.5, 2.75, 3.0)
+    assert (config.grippers['franka_hand'].unit, config.grippers['robotiq_2f85'].unit) == (
+        'N',
+        'N*m',
+    )
+    trials = plan(config, {g: _scenario_ids(g) for g in config.grippers})
+    assert len(trials) == config.expected_trials == 600
+    for gripper in config.grippers:
+        mine = [t for t in trials if t.gripper == gripper]
+        assert len(mine) == 300 and len({t.trial_key for t in mine}) == 300
+    record = config.to_record()
+    assert record['mode'] == collection.SIM_SUPERVISED
+    assert record['supervision'] == collection.SUPERVISION
+
+
+@pytest.mark.parametrize(
+    'change',
+    [
+        {'mode': 'autonomous-physical'},
+        {'supervision.criterion_version': 'evaluator-retention/1'},
+        {'supervision.label_source': 'hardware'},
+        {'supervision': None},
+        {'approval': None},  # approved without naming the approval
+        {'scenarios.split': 'reserved_evaluation'},
+    ],
+)
+def test_malformed_simulation_supervised_configurations_are_refused(
+    tmp_path: Path, change: dict[str, object]
+) -> None:
+    with pytest.raises(CollectionError):
+        load_collection_config(_variant(tmp_path, change, SIM_FILE))
+
+
+def test_an_autonomous_collection_cannot_carry_supervision(tmp_path: Path) -> None:
+    supervision = dict(collection.SUPERVISION)
+    with pytest.raises(CollectionError, match='no supervision'):
+        load_collection_config(_variant(tmp_path, {'supervision': supervision}))

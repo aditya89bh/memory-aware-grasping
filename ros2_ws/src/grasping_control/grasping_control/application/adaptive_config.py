@@ -33,6 +33,16 @@ checked when loaded:
   (``ContactConfig``, ``LossConfig``, ``VelocityConfig``: 50-100 Hz);
 - recovery is ``report_unresolved`` (no release or re-grasp of its own).
 
+Schema 2 (06B follow-up) adds one required key per controller,
+``adjustment_interval_from``: what ``min_interval_s`` is timed from. ``sent``
+(the only behaviour of schema 1, which may not state it) times it from when
+the controller sent the previous adjustment; ``applied`` from when it saw the
+gateway's answer that the previous adjustment was applied. The gateway times
+its own minimum interval from when it applied the previous adjustment, so
+under ``sent`` a second step can reach it too soon and be refused
+(``too_soon``); under ``applied`` it cannot, because the answer is seen only
+after the gateway applied the adjustment. Schema 1 files load unchanged.
+
 The file's SHA-256 is kept for provenance.
 """
 
@@ -55,6 +65,11 @@ from grasping_control.sensing.velocity import VelocityConfig
 import yaml
 
 SCHEMA = 'adaptive-grasp-config/1'
+SCHEMA_2 = 'adaptive-grasp-config/2'
+SCHEMAS = (SCHEMA, SCHEMA_2)
+INTERVAL_SENT = 'sent'  # min_interval_s from the previous adjustment's request (schema 1)
+INTERVAL_APPLIED = 'applied'  # from the answer that the previous one was applied
+INTERVAL_FROM = (INTERVAL_SENT, INTERVAL_APPLIED)
 STATUSES = ('seed', 'frozen')
 RECOVERY_ACTIONS = ('report_unresolved',)
 CONFIG_FILE = 'adaptive_controllers.yaml'
@@ -94,6 +109,7 @@ class AdaptiveParameters:
     execution_deadline_s: float
     max_duration_s: float
     recovery: str
+    interval_from: str = INTERVAL_SENT  # what min_interval_s is timed from
 
     @property
     def controller_id(self) -> str:
@@ -167,8 +183,9 @@ def parse_adaptive_config(
     """Return the checked configuration of ``data`` (a parsed file)."""
     if not isinstance(data, dict):
         raise AdaptiveConfigError('the configuration must be a mapping')
-    if data.get('schema') != SCHEMA:
-        raise AdaptiveConfigError(f'schema must be {SCHEMA!r}, not {data.get("schema")!r}')
+    schema = data.get('schema')
+    if schema not in SCHEMAS:
+        raise AdaptiveConfigError(f'schema must be one of {SCHEMAS}, not {schema!r}')
     for name in ('version', 'sensing_calibration', 'base_profiles'):
         if not isinstance(data.get(name), str) or not data[name]:
             raise AdaptiveConfigError(f'{name} is required')
@@ -183,7 +200,7 @@ def parse_adaptive_config(
         raise AdaptiveConfigError('controllers must be a non-empty list')
     controllers: dict[tuple[str, str], AdaptiveParameters] = {}
     for index, entry in enumerate(entries):
-        parameters = _parameters(entry, f'controller {index}')
+        parameters = _parameters(entry, f'controller {index}', str(schema))
         key = (parameters.gripper, parameters.backend)
         if key in controllers:
             raise AdaptiveConfigError(f'{parameters.controller_id}: defined twice')
@@ -196,6 +213,7 @@ def parse_adaptive_config(
         str(data['base_profiles']),
         category_widths,
         controllers,
+        schema=str(schema),
     )
 
 
@@ -229,11 +247,12 @@ _DETECTION = {
 }
 
 
-def _parameters(entry: object, where: str) -> AdaptiveParameters:
+def _parameters(entry: object, where: str, schema: str = SCHEMA) -> AdaptiveParameters:
     if not isinstance(entry, dict):
         raise AdaptiveConfigError(f'{where}: must be a mapping')
     entry = dict(entry)
-    missing, unknown = _FIELDS - set(entry), set(entry) - _FIELDS
+    fields = _FIELDS | {'adjustment_interval_from'} if schema == SCHEMA_2 else _FIELDS
+    missing, unknown = fields - set(entry), set(entry) - fields
     if missing or unknown:
         raise AdaptiveConfigError(f'{where}: missing {sorted(missing)}, unknown {sorted(unknown)}')
     where = f'{entry["gripper"]}/{entry["backend"]}'
@@ -258,6 +277,11 @@ def _parameters(entry: object, where: str) -> AdaptiveParameters:
         raise AdaptiveConfigError(f'{where}: open_aperture_m needs a {DEFAULT_CATEGORY!r} entry')
     if entry['recovery'] not in RECOVERY_ACTIONS:
         raise AdaptiveConfigError(f'{where}: recovery must be one of {RECOVERY_ACTIONS}')
+    interval_from = entry.get('adjustment_interval_from', INTERVAL_SENT)
+    if interval_from not in INTERVAL_FROM:
+        raise AdaptiveConfigError(
+            f'{where}: adjustment_interval_from must be one of {INTERVAL_FROM}'
+        )
     try:
         period = _positive(observation, 'period_s', where)
         contact_config = ContactConfig(
@@ -301,6 +325,7 @@ def _parameters(entry: object, where: str) -> AdaptiveParameters:
         _positive(entry, 'execution_deadline_s', where),
         _positive(entry, 'max_duration_s', where),
         str(entry['recovery']),
+        str(interval_from),
     )
     if set(hold) != {'effort'} or set(effort_range) != {'min', 'max'}:
         raise AdaptiveConfigError(f'{where}: hold needs effort; effort_range min and max')

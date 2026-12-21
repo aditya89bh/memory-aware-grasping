@@ -1,0 +1,394 @@
+[
+ {
+  "gripper": "franka_hand",
+  "case": "retrieval",
+  "trial_id": "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-down_5n",
+  "observations": {
+   "samples": 91,
+   "statuses": [
+    "measured"
+   ],
+   "aperture_m_first": 0.05978143451791462,
+   "aperture_m_last": 0.05977677837711164,
+   "note": "application-side aperture observations only; no evaluator data"
+  },
+  "context": {
+   "category": "medium",
+   "depth_m": 0.06,
+   "friction": 1.0,
+   "grip_width_m": 0.06,
+   "height_m": 0.06,
+   "mass_kg": 0.25,
+   "shape": "cylinder",
+   "width_m": 0.06,
+   "execution": "simulation",
+   "expected_load_direction": "down",
+   "expected_load_duration_s": 1.0,
+   "expected_load_n": 5.0,
+   "orientation": "upright",
+   "support": "anchored"
+  },
+  "decision_ref": "mdec-d8b462e08c684833bef1b55fd5c15505",
+  "retrieved": [
+   {
+    "experience_id": "exp-1e88792da9d0401c5472a7a16e8cd07b",
+    "similarity": 0.95,
+    "coverage": 0.95,
+    "role": "supporting",
+    "evidence": "supervised_success"
+   },
+   {
+    "experience_id": "exp-0b00c96ada118bfbd6a47f6fff4bcaa6",
+    "similarity": 0.95,
+    "coverage": 0.95,
+    "role": "supporting",
+    "evidence": "supervised_success"
+   },
+   {
+    "experience_id": "exp-91ea027c9932d39652f17c539404b72f",
+    "similarity": 0.95,
+    "coverage": 0.95,
+    "role": "supporting",
+    "evidence": "supervised_success"
+   },
+   {
+    "experience_id": "exp-1ab7682e3ad6d5fb4fb90656367e0126",
+    "similarity": 0.95,
+    "coverage": 0.95,
+    "role": "supporting",
+    "evidence": "supervised_success"
+   },
+   {
+    "experience_id": "exp-a43fe349d27c3ed01109026ce47d0199",
+    "similarity": 0.95,
+    "coverage": 0.95,
+    "role": "supporting",
+    "evidence": "supervised_success"
+   }
+  ],
+  "source": "memory",
+  "reasons": [
+   "5 independent successful trial(s) (confirmed or simulation-supervised) passed every gate; 3 needed among the top 5",
+   "observed tuple of exp-91ea027c9932d39652f17c539404b72f has the lowest similarity-weighted cost 0.57 among 5 supporting tuple(s)",
+   "0 negative finding(s), none in conflict with the selection"
+  ],
+  "baseline_initial_effort": 20.0,
+  "decided_initial_effort": 20.0,
+  "executed_grasp_command": {
+   "command_id": "v2-franka_hand-cyl_s060_h060_m0250_f100-r0-down_5n-grasp",
+   "effort": {
+    "quantity": "actuator_tendon_force_limit",
+    "unit": "N",
+    "value": 20.0
+   },
+   "speed": {
+    "quantity": "finger_reference_speed",
+    "unit": "m/s",
+    "value": 0.05
+   },
+   "status": "succeeded"
+  },
+  "application_outcome": {
+   "label": "unknown",
+   "reason": "no evidence about the object is available to the application; command completion, reached or stalled do not establish an outcome"
+  },
+  "offline_evaluation_kept_separate": {
+   "file": "franka_hand/retrieval/evaluation_v2.jsonl",
+   "classification": "retained",
+   "reason": "within every tolerance"
+  }
+ },
+ {
+  "gripper": "franka_hand",
+  "case": "fallback",
+  "trial_id": "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_10n",
+  "observations": {
+   "samples": 89,
+   "statuses": [
+    "measured"
+   ],
+   "aperture_m_first": 0.02999323241465017,
+   "aperture_m_last": 0.02998984870464787,
+   "note": "application-side aperture observations only; no evaluator data"
+  },
+  "context": {
+   "category": "small",
+   "depth_m": 0.03,
+   "friction": 0.5,
+   "grip_width_m": 0.03,
+   "height_m": 0.05,
+   "mass_kg": 0.3,
+   "shape": "box",
+   "width_m": 0.03,
+   "execution": "simulation",
+   "expected_load_direction": "down",
+   "expected_load_duration_s": 1.0,
+   "expected_load_n": 10.0,
+   "orientation": "upright",
+   "support": "anchored"
+  },
+  "decision_ref": "mdec-7fcbde7b85a5cf49045c6100e6efba78",
+  "retrieved": [
+   {
+    "experience_id": "exp-083295e70dd54e036393852ebb6af1b6",
+    "similarity": 0.95,
+    "coverage": 0.95,
+    "role": "supporting",
+    "evidence": "supervised_success"
+   },
+   {
+    "experience_id": "exp-73e824f4109b4aef5badf309026f641a",
+    "similarity": 0.95,
+    "coverage": 0.95,
+    "role": "negative",
+    "evidence": "supervised_failure"
+   },
+   {
+    "experience_id": "exp-f16dcdb8f77283af8dd9ce2fda3137fe",
+    "similarity": 0.95,
+    "coverage": 0.95,
+    "role": "supporting",
+    "evidence": "supervised_success"
+   },
+   {
+    "experience_id": "exp-7a4a076595afcea0c9291e5231fba7f0",
+    "similarity": 0.95,
+    "coverage": 0.95,
+    "role": "supporting",
+    "evidence": "supervised_success"
+   },
+   {
+    "experience_id": "exp-dac311b0e02498f1c82a2a1d528bad97",
+    "similarity": 0.95,
+    "coverage": 0.95,
+    "role": "negative",
+    "evidence": "supervised_failure"
+   }
+  ],
+  "source": "adaptive_frozen",
+  "reasons": [
+   "conflicting negative evidence: 1 conflicting negative finding(s): fall back to the baseline"
+  ],
+  "baseline_initial_effort": 20.0,
+  "decided_initial_effort": 20.0,
+  "executed_grasp_command": {
+   "command_id": "v2-franka_hand-box_s030_h050_m0300_f050-r0-down_10n-grasp",
+   "effort": {
+    "quantity": "actuator_tendon_force_limit",
+    "unit": "N",
+    "value": 20.0
+   },
+   "speed": {
+    "quantity": "finger_reference_speed",
+    "unit": "m/s",
+    "value": 0.05
+   },
+   "status": "succeeded"
+  },
+  "application_outcome": {
+   "label": "unknown",
+   "reason": "no evidence about the object is available to the application; command completion, reached or stalled do not establish an outcome"
+  },
+  "offline_evaluation_kept_separate": {
+   "file": "franka_hand/fallback/evaluation_v2.jsonl",
+   "classification": "retained",
+   "reason": "within every tolerance"
+  }
+ },
+ {
+  "gripper": "robotiq_2f85",
+  "case": "retrieval",
+  "trial_id": "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r0-down_5n",
+  "observations": {
+   "samples": 92,
+   "statuses": [
+    "estimated"
+   ],
+   "aperture_m_first": 0.0369560975291148,
+   "aperture_m_last": 0.03679150507821872,
+   "note": "application-side aperture observations only; no evaluator data"
+  },
+  "context": {
+   "category": "small",
+   "depth_m": 0.035,
+   "friction": 0.7,
+   "grip_width_m": 0.035,
+   "height_m": 0.07,
+   "mass_kg": 0.15,
+   "shape": "cylinder",
+   "width_m": 0.035,
+   "execution": "simulation",
+   "expected_load_direction": "down",
+   "expected_load_duration_s": 1.0,
+   "expected_load_n": 5.0,
+   "orientation": "upright",
+   "support": "anchored"
+  },
+  "decision_ref": "mdec-092fa87a4aa68faafb88056875239a0f",
+  "retrieved": [
+   {
+    "experience_id": "exp-57c0891b1305608e4d2ad8b95a209b4b",
+    "similarity": 0.95,
+    "coverage": 0.95,
+    "role": "supporting",
+    "evidence": "supervised_success"
+   },
+   {
+    "experience_id": "exp-380302bdf4375882c2144c2dc9fd5a04",
+    "similarity": 0.95,
+    "coverage": 0.95,
+    "role": "supporting",
+    "evidence": "supervised_success"
+   },
+   {
+    "experience_id": "exp-a78c1719a787e62c111acf4e39db0244",
+    "similarity": 0.95,
+    "coverage": 0.95,
+    "role": "rejected",
+    "evidence": null
+   },
+   {
+    "experience_id": "exp-065d1d5042448e872789c57275080606",
+    "similarity": 0.95,
+    "coverage": 0.95,
+    "role": "supporting",
+    "evidence": "supervised_success"
+   },
+   {
+    "experience_id": "exp-b5b7e94bcf1ba94226bd921820e0eac2",
+    "similarity": 0.95,
+    "coverage": 0.95,
+    "role": "supporting",
+    "evidence": "supervised_success"
+   }
+  ],
+  "source": "memory",
+  "reasons": [
+   "4 independent successful trial(s) (confirmed or simulation-supervised) passed every gate; 3 needed among the top 5",
+   "observed tuple of exp-57c0891b1305608e4d2ad8b95a209b4b has the lowest similarity-weighted cost 0.38 among 4 supporting tuple(s)",
+   "1 negative finding(s), none in conflict with the selection"
+  ],
+  "baseline_initial_effort": 2.5,
+  "decided_initial_effort": 2.25,
+  "executed_grasp_command": {
+   "command_id": "v2-robotiq_2f85-tall_s035_h070_m0150_f070-r0-down_5n-grasp",
+   "effort": {
+    "quantity": "driver_torque_limit",
+    "unit": "N*m",
+    "value": 2.25
+   },
+   "speed": {
+    "quantity": "driver_reference_speed",
+    "unit": "rad/s",
+    "value": 1.5
+   },
+   "status": "succeeded"
+  },
+  "application_outcome": {
+   "label": "unknown",
+   "reason": "no evidence about the object is available to the application; aperture readings are estimates; command completion, reached or stalled do not establish an outcome"
+  },
+  "offline_evaluation_kept_separate": {
+   "file": "robotiq_2f85/retrieval/evaluation_v2.jsonl",
+   "classification": "retained",
+   "reason": "within every tolerance"
+  }
+ },
+ {
+  "gripper": "robotiq_2f85",
+  "case": "fallback",
+  "trial_id": "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_5n",
+  "observations": {
+   "samples": 6,
+   "statuses": [
+    "estimated"
+   ],
+   "aperture_m_first": 0.002579019389299609,
+   "aperture_m_last": 0.002096777172049905,
+   "note": "application-side aperture observations only; no evaluator data"
+  },
+  "context": {
+   "category": "small",
+   "depth_m": 0.04,
+   "friction": 0.8,
+   "grip_width_m": 0.04,
+   "height_m": 0.04,
+   "mass_kg": 0.1,
+   "shape": "sphere",
+   "width_m": 0.04,
+   "execution": "simulation",
+   "expected_load_direction": "down",
+   "expected_load_duration_s": 1.0,
+   "expected_load_n": 5.0,
+   "orientation": "upright",
+   "support": "anchored"
+  },
+  "decision_ref": "mdec-fd494400f30a7fb965567b4eab853efd",
+  "retrieved": [
+   {
+    "experience_id": "exp-3d63460e65fa320116352cf713c7682f",
+    "similarity": 0.95,
+    "coverage": 0.95,
+    "role": "negative",
+    "evidence": "supervised_failure"
+   },
+   {
+    "experience_id": "exp-b30c34357f82e004a54d1df596d09b08",
+    "similarity": 0.95,
+    "coverage": 0.95,
+    "role": "rejected",
+    "evidence": null
+   },
+   {
+    "experience_id": "exp-433bb58989fdbb719e6d12416f844c7c",
+    "similarity": 0.95,
+    "coverage": 0.95,
+    "role": "negative",
+    "evidence": "supervised_failure"
+   },
+   {
+    "experience_id": "exp-367e0d50e5a3651d0c8688aa86d20a65",
+    "similarity": 0.95,
+    "coverage": 0.95,
+    "role": "rejected",
+    "evidence": null
+   },
+   {
+    "experience_id": "exp-eb26c002ad40695d6345a0136d33d827",
+    "similarity": 0.95,
+    "coverage": 0.95,
+    "role": "negative",
+    "evidence": "supervised_failure"
+   }
+  ],
+  "source": "adaptive_frozen",
+  "reasons": [
+   "insufficient evidence: 0 independent successful trial(s) (confirmed or simulation-supervised) passed every gate; 3 needed among the top 5"
+  ],
+  "baseline_initial_effort": 2.5,
+  "decided_initial_effort": 2.5,
+  "executed_grasp_command": {
+   "command_id": "v2-robotiq_2f85-sph_s040_h040_m0100_f080-r0-down_5n-grasp",
+   "effort": {
+    "quantity": "driver_torque_limit",
+    "unit": "N*m",
+    "value": 2.5
+   },
+   "speed": {
+    "quantity": "driver_reference_speed",
+    "unit": "rad/s",
+    "value": 1.5
+   },
+   "status": "succeeded"
+  },
+  "application_outcome": {
+   "label": "unknown",
+   "reason": "ended: potential_loss: closed_stop: the fingers closed 0.004308 rad past where they had stopped; the object may be lost, deformed or moved"
+  },
+  "offline_evaluation_kept_separate": {
+   "file": "robotiq_2f85/fallback/evaluation_v2.jsonl",
+   "classification": "excessive_displacement",
+   "reason": "grasp_displacement_m 0.0214445 > 0.005"
+  }
+ }
+]

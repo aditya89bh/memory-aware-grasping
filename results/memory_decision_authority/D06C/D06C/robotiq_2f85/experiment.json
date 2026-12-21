@@ -1,0 +1,858 @@
+{
+  "experiment": "memory-aware-paired-experiment/1",
+  "condition": "D06C",
+  "gripper": "robotiq_2f85",
+  "pipeline_check": false,
+  "note": "",
+  "policy_order": [
+    "conventional",
+    "adaptive",
+    "adaptive_reduced_hold",
+    "adaptive_matched_fixed",
+    "memory_aware"
+  ],
+  "adaptive_configs": {
+    "adaptive": {
+      "path": "/home/user/maga-d06c/ros2_ws/src/grasping_control/config/adaptive_controllers_interval.yaml",
+      "sha256": "de8ad97a876c6071640a15f57991b84201a16650536cec79894d588415afc77f"
+    },
+    "adaptive_reduced_hold": {
+      "path": "/home/user/maga-d06c/ros2_ws/src/grasping_control/config/adaptive_controllers_reduced_hold.yaml",
+      "sha256": "db0778a7ec87adaee42e012d2bc0d27e0908172d0adabf3178bfac984e73d7c9"
+    },
+    "adaptive_matched_fixed": {
+      "path": "/home/user/maga-d06c/ros2_ws/src/grasping_control/config/adaptive_controllers_interval.yaml",
+      "sha256": "de8ad97a876c6071640a15f57991b84201a16650536cec79894d588415afc77f"
+    },
+    "memory_aware": {
+      "path": "/home/user/maga-d06c/ros2_ws/src/grasping_control/config/adaptive_controllers_interval.yaml",
+      "sha256": "de8ad97a876c6071640a15f57991b84201a16650536cec79894d588415afc77f"
+    }
+  },
+  "history": {
+    "path": "results/experience_collection/sim_supervised_v1/robotiq_2f85/experience.sqlite",
+    "sha256": "96e0fff4f5f4439d098fcdbfa667109d58fc22d021d76fa00e382acf7cdd5b30"
+  },
+  "hold_histories": [
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v1/robotiq_2f85/experience.sqlite",
+      "sha256": "6aa481131ed8defedbf3f8073c921a336a03a7c7895787662e833ad437ec6da2"
+    },
+    {
+      "path": "results/experience_collection/sim_supervised_hold_v2/robotiq_2f85/experience.sqlite",
+      "sha256": "bd28a2209c320e31001538999adc24cc09887dee3ae41845a5c5c6e1772b9445"
+    }
+  ],
+  "eligibility_policy": "ros2_ws/src/grasping_control/config/memory_eligibility_hold.yaml",
+  "memory_config": "ros2_ws/src/grasping_control/config/memory_selection_v3.yaml",
+  "task_inputs": {
+    "path": "/home/user/maga-d06c/benchmarks/experience_collection/task_inputs_v1.yaml",
+    "sha256": "8629d5a831b2d61c3b29aad244f68bd5849fe0a9dd7424b0fcca0cede7f9598d"
+  },
+  "experiment_manifest": {
+    "path": "results/memory_decision_authority/frozen_D06C/experiment_manifest.json",
+    "content_sha256": "89c1857d109a10ac1cb54bb70e69125b2bee7828dce3f7db14c492f0142513dc"
+  },
+  "matched_choice": {
+    "comparator": "adaptive-matched-fixed-comparator/1",
+    "evidence": "confirmed or simulation-supervised, qualified trials only (memory-eligibility/3+evidence-quality)",
+    "gripper": "robotiq_2f85",
+    "unit": "N*m",
+    "baseline": 2.5,
+    "effort": 2.5,
+    "history_sha256": "96e0fff4f5f4439d098fcdbfa667109d58fc22d021d76fa00e382acf7cdd5b30",
+    "off_grid_trials": 0,
+    "unqualified_trials": 235,
+    "candidates": [
+      {
+        "effort": 2.0,
+        "trials": 13,
+        "confirmed_successes": 0,
+        "supervised_successes": 13,
+        "share": 1.0
+      },
+      {
+        "effort": 2.25,
+        "trials": 13,
+        "confirmed_successes": 0,
+        "supervised_successes": 13,
+        "share": 1.0
+      },
+      {
+        "effort": 2.5,
+        "trials": 13,
+        "confirmed_successes": 0,
+        "supervised_successes": 13,
+        "share": 1.0
+      },
+      {
+        "effort": 2.75,
+        "trials": 13,
+        "confirmed_successes": 0,
+        "supervised_successes": 13,
+        "share": 1.0
+      },
+      {
+        "effort": 3.0,
+        "trials": 13,
+        "confirmed_successes": 0,
+        "supervised_successes": 13,
+        "share": 1.0
+      }
+    ],
+    "rule": "highest confirmed-success share over all history trials (unknown in the denominator); ties: closest to baseline, then lower",
+    "context": "none: one value per gripper"
+  },
+  "groups": [
+    {
+      "condition": "D06C",
+      "gripper": "robotiq_2f85",
+      "object": "box_s030_h050_m0080_f100",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_reduced_hold",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/robotiq_2f85/box_s030_h050_m0080_f100/r1/down_5n",
+        "v2/robotiq_2f85/box_s030_h050_m0080_f100/r1/down_2n5",
+        "v2/robotiq_2f85/box_s030_h050_m0080_f100/r1/down_10n",
+        "v2/robotiq_2f85/box_s030_h050_m0080_f100/r1/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/conventional/box_s030_h050_m0080_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive/box_s030_h050_m0080_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_reduced_hold": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive_reduced_hold/box_s030_h050_m0080_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive_matched_fixed/box_s030_h050_m0080_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/memory_aware/box_s030_h050_m0080_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "D06C",
+      "gripper": "robotiq_2f85",
+      "object": "box_s030_h050_m0300_f050",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_reduced_hold",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/robotiq_2f85/box_s030_h050_m0300_f050/r1/down_5n",
+        "v2/robotiq_2f85/box_s030_h050_m0300_f050/r1/down_2n5",
+        "v2/robotiq_2f85/box_s030_h050_m0300_f050/r1/down_10n",
+        "v2/robotiq_2f85/box_s030_h050_m0300_f050/r1/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/conventional/box_s030_h050_m0300_f050",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive/box_s030_h050_m0300_f050",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_reduced_hold": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive_reduced_hold/box_s030_h050_m0300_f050",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive_matched_fixed/box_s030_h050_m0300_f050",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/memory_aware/box_s030_h050_m0300_f050",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "D06C",
+      "gripper": "robotiq_2f85",
+      "object": "box_s030_h050_m0300_f100",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_reduced_hold",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/robotiq_2f85/box_s030_h050_m0300_f100/r1/down_5n",
+        "v2/robotiq_2f85/box_s030_h050_m0300_f100/r1/down_2n5",
+        "v2/robotiq_2f85/box_s030_h050_m0300_f100/r1/down_10n",
+        "v2/robotiq_2f85/box_s030_h050_m0300_f100/r1/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/conventional/box_s030_h050_m0300_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive/box_s030_h050_m0300_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_reduced_hold": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive_reduced_hold/box_s030_h050_m0300_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive_matched_fixed/box_s030_h050_m0300_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/memory_aware/box_s030_h050_m0300_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "D06C",
+      "gripper": "robotiq_2f85",
+      "object": "box_s050_h050_m0080_f050",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_reduced_hold",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/robotiq_2f85/box_s050_h050_m0080_f050/r1/down_5n",
+        "v2/robotiq_2f85/box_s050_h050_m0080_f050/r1/down_2n5",
+        "v2/robotiq_2f85/box_s050_h050_m0080_f050/r1/down_10n",
+        "v2/robotiq_2f85/box_s050_h050_m0080_f050/r1/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/conventional/box_s050_h050_m0080_f050",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive/box_s050_h050_m0080_f050",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_reduced_hold": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive_reduced_hold/box_s050_h050_m0080_f050",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive_matched_fixed/box_s050_h050_m0080_f050",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/memory_aware/box_s050_h050_m0080_f050",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "D06C",
+      "gripper": "robotiq_2f85",
+      "object": "cyl_s025_h060_m0050_f100",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_reduced_hold",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/robotiq_2f85/cyl_s025_h060_m0050_f100/r1/down_5n",
+        "v2/robotiq_2f85/cyl_s025_h060_m0050_f100/r1/down_2n5",
+        "v2/robotiq_2f85/cyl_s025_h060_m0050_f100/r1/down_10n",
+        "v2/robotiq_2f85/cyl_s025_h060_m0050_f100/r1/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/conventional/cyl_s025_h060_m0050_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive/cyl_s025_h060_m0050_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_reduced_hold": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive_reduced_hold/cyl_s025_h060_m0050_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive_matched_fixed/cyl_s025_h060_m0050_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/memory_aware/cyl_s025_h060_m0050_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "D06C",
+      "gripper": "robotiq_2f85",
+      "object": "cyl_s040_h060_m0050_f050",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_reduced_hold",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/robotiq_2f85/cyl_s040_h060_m0050_f050/r1/down_5n",
+        "v2/robotiq_2f85/cyl_s040_h060_m0050_f050/r1/down_2n5",
+        "v2/robotiq_2f85/cyl_s040_h060_m0050_f050/r1/down_10n",
+        "v2/robotiq_2f85/cyl_s040_h060_m0050_f050/r1/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/conventional/cyl_s040_h060_m0050_f050",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive/cyl_s040_h060_m0050_f050",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_reduced_hold": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive_reduced_hold/cyl_s040_h060_m0050_f050",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive_matched_fixed/cyl_s040_h060_m0050_f050",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/memory_aware/cyl_s040_h060_m0050_f050",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "D06C",
+      "gripper": "robotiq_2f85",
+      "object": "cyl_s040_h060_m0050_f100",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_reduced_hold",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/robotiq_2f85/cyl_s040_h060_m0050_f100/r1/down_5n",
+        "v2/robotiq_2f85/cyl_s040_h060_m0050_f100/r1/down_2n5",
+        "v2/robotiq_2f85/cyl_s040_h060_m0050_f100/r1/down_10n",
+        "v2/robotiq_2f85/cyl_s040_h060_m0050_f100/r1/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/conventional/cyl_s040_h060_m0050_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive/cyl_s040_h060_m0050_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_reduced_hold": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive_reduced_hold/cyl_s040_h060_m0050_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive_matched_fixed/cyl_s040_h060_m0050_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/memory_aware/cyl_s040_h060_m0050_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "D06C",
+      "gripper": "robotiq_2f85",
+      "object": "cyl_s040_h060_m0250_f050",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_reduced_hold",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/robotiq_2f85/cyl_s040_h060_m0250_f050/r1/down_5n",
+        "v2/robotiq_2f85/cyl_s040_h060_m0250_f050/r1/down_2n5",
+        "v2/robotiq_2f85/cyl_s040_h060_m0250_f050/r1/down_10n",
+        "v2/robotiq_2f85/cyl_s040_h060_m0250_f050/r1/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/conventional/cyl_s040_h060_m0250_f050",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive/cyl_s040_h060_m0250_f050",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_reduced_hold": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive_reduced_hold/cyl_s040_h060_m0250_f050",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive_matched_fixed/cyl_s040_h060_m0250_f050",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/memory_aware/cyl_s040_h060_m0250_f050",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "D06C",
+      "gripper": "robotiq_2f85",
+      "object": "cyl_s060_h060_m0050_f100",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_reduced_hold",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/robotiq_2f85/cyl_s060_h060_m0050_f100/r1/down_5n",
+        "v2/robotiq_2f85/cyl_s060_h060_m0050_f100/r1/down_2n5",
+        "v2/robotiq_2f85/cyl_s060_h060_m0050_f100/r1/down_10n",
+        "v2/robotiq_2f85/cyl_s060_h060_m0050_f100/r1/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/conventional/cyl_s060_h060_m0050_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive/cyl_s060_h060_m0050_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_reduced_hold": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive_reduced_hold/cyl_s060_h060_m0050_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive_matched_fixed/cyl_s060_h060_m0050_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/memory_aware/cyl_s060_h060_m0050_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "D06C",
+      "gripper": "robotiq_2f85",
+      "object": "cyl_s060_h060_m0250_f100",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_reduced_hold",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/robotiq_2f85/cyl_s060_h060_m0250_f100/r1/down_5n",
+        "v2/robotiq_2f85/cyl_s060_h060_m0250_f100/r1/down_2n5",
+        "v2/robotiq_2f85/cyl_s060_h060_m0250_f100/r1/down_10n",
+        "v2/robotiq_2f85/cyl_s060_h060_m0250_f100/r1/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/conventional/cyl_s060_h060_m0250_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive/cyl_s060_h060_m0250_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_reduced_hold": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive_reduced_hold/cyl_s060_h060_m0250_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive_matched_fixed/cyl_s060_h060_m0250_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/memory_aware/cyl_s060_h060_m0250_f100",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "D06C",
+      "gripper": "robotiq_2f85",
+      "object": "cylinder_d30",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_reduced_hold",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/robotiq_2f85/cylinder_d30/r1/down_5n",
+        "v2/robotiq_2f85/cylinder_d30/r1/down_2n5",
+        "v2/robotiq_2f85/cylinder_d30/r1/down_10n",
+        "v2/robotiq_2f85/cylinder_d30/r1/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/conventional/cylinder_d30",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive/cylinder_d30",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_reduced_hold": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive_reduced_hold/cylinder_d30",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive_matched_fixed/cylinder_d30",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/memory_aware/cylinder_d30",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "D06C",
+      "gripper": "robotiq_2f85",
+      "object": "cylinder_d70",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_reduced_hold",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/robotiq_2f85/cylinder_d70/r1/down_5n",
+        "v2/robotiq_2f85/cylinder_d70/r1/down_2n5",
+        "v2/robotiq_2f85/cylinder_d70/r1/down_10n",
+        "v2/robotiq_2f85/cylinder_d70/r1/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/conventional/cylinder_d70",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive/cylinder_d70",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_reduced_hold": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive_reduced_hold/cylinder_d70",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive_matched_fixed/cylinder_d70",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/memory_aware/cylinder_d70",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "D06C",
+      "gripper": "robotiq_2f85",
+      "object": "diag_s030_h050_m0100_f080",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_reduced_hold",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/robotiq_2f85/diag_s030_h050_m0100_f080/r1/down_5n",
+        "v2/robotiq_2f85/diag_s030_h050_m0100_f080/r1/down_2n5",
+        "v2/robotiq_2f85/diag_s030_h050_m0100_f080/r1/down_10n",
+        "v2/robotiq_2f85/diag_s030_h050_m0100_f080/r1/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/conventional/diag_s030_h050_m0100_f080",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive/diag_s030_h050_m0100_f080",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_reduced_hold": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive_reduced_hold/diag_s030_h050_m0100_f080",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive_matched_fixed/diag_s030_h050_m0100_f080",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/memory_aware/diag_s030_h050_m0100_f080",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "D06C",
+      "gripper": "robotiq_2f85",
+      "object": "sph_s040_h040_m0100_f080",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_reduced_hold",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/robotiq_2f85/sph_s040_h040_m0100_f080/r1/down_5n",
+        "v2/robotiq_2f85/sph_s040_h040_m0100_f080/r1/down_2n5",
+        "v2/robotiq_2f85/sph_s040_h040_m0100_f080/r1/down_10n",
+        "v2/robotiq_2f85/sph_s040_h040_m0100_f080/r1/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/conventional/sph_s040_h040_m0100_f080",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive/sph_s040_h040_m0100_f080",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_reduced_hold": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive_reduced_hold/sph_s040_h040_m0100_f080",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive_matched_fixed/sph_s040_h040_m0100_f080",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/memory_aware/sph_s040_h040_m0100_f080",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "D06C",
+      "gripper": "robotiq_2f85",
+      "object": "tall_s035_h070_m0150_f070",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_reduced_hold",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/robotiq_2f85/tall_s035_h070_m0150_f070/r1/down_5n",
+        "v2/robotiq_2f85/tall_s035_h070_m0150_f070/r1/down_2n5",
+        "v2/robotiq_2f85/tall_s035_h070_m0150_f070/r1/down_10n",
+        "v2/robotiq_2f85/tall_s035_h070_m0150_f070/r1/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/conventional/tall_s035_h070_m0150_f070",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive/tall_s035_h070_m0150_f070",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_reduced_hold": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive_reduced_hold/tall_s035_h070_m0150_f070",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/adaptive_matched_fixed/tall_s035_h070_m0150_f070",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_decision_authority/D06C/D06C/robotiq_2f85/memory_aware/tall_s035_h070_m0150_f070",
+          "trials": 4,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    }
+  ]
+}

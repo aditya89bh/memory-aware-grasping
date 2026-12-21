@@ -1,0 +1,11 @@
+#0 v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_5n-e2.75: effort 2.75, recorded inserted
+#1 v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_5n-e3: effort 3, recorded inserted
+#2 v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_5n-e2.5: effort 2.5, recorded inserted
+#3 v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_5n-e2.25: effort 2.25, recorded inserted
+#4 v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_5n-e2: effort 2, recorded inserted
+#5 v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_2n5-e2.25: effort 2.25, recorded inserted
+#6 v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_2n5-e2.75: effort 2.75, recorded inserted
+#7 v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_2n5-e2: effort 2, recorded inserted
+#8 v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_2n5-e3: effort 3, recorded inserted
+#9 v2-robotiq_2f85-box_s030_h050_m0080_f100-r0-down_2n5-e2.5: effort 2.5, recorded inserted
+{"trials": 10, "already_recorded": 0, "recording_statuses": {"inserted": 10}, "problems": []}

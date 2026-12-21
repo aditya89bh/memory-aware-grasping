@@ -1,0 +1,778 @@
+{
+  "experiment": "memory-aware-paired-experiment/1",
+  "condition": "E1",
+  "gripper": "robotiq_2f85",
+  "pipeline_check": false,
+  "note": "",
+  "policy_order": [
+    "conventional",
+    "adaptive",
+    "adaptive_matched_fixed",
+    "memory_aware"
+  ],
+  "history": {
+    "path": "results/experience_collection/sim_supervised_v1/robotiq_2f85/experience.sqlite",
+    "sha256": "96e0fff4f5f4439d098fcdbfa667109d58fc22d021d76fa00e382acf7cdd5b30"
+  },
+  "eligibility_policy": "ros2_ws/src/grasping_control/config/memory_eligibility_sim_supervised.yaml",
+  "experiment_manifest": {
+    "path": "results/memory_aware_experiment/frozen/experiment_manifest.json",
+    "content_sha256": "e1fba6ee4d6271cf135001ab4d13f3311dfb6971a60a153f2983f3d252ef5619"
+  },
+  "matched_choice": {
+    "comparator": "adaptive-matched-fixed-comparator/1",
+    "evidence": "confirmed or simulation-supervised (memory-eligibility/2+sim-supervised)",
+    "gripper": "robotiq_2f85",
+    "unit": "N*m",
+    "baseline": 2.5,
+    "effort": 2.5,
+    "history_sha256": "96e0fff4f5f4439d098fcdbfa667109d58fc22d021d76fa00e382acf7cdd5b30",
+    "off_grid_trials": 0,
+    "candidates": [
+      {
+        "effort": 2.0,
+        "trials": 60,
+        "confirmed_successes": 0,
+        "supervised_successes": 52,
+        "share": 0.8666666666666667
+      },
+      {
+        "effort": 2.25,
+        "trials": 60,
+        "confirmed_successes": 0,
+        "supervised_successes": 52,
+        "share": 0.8666666666666667
+      },
+      {
+        "effort": 2.5,
+        "trials": 60,
+        "confirmed_successes": 0,
+        "supervised_successes": 52,
+        "share": 0.8666666666666667
+      },
+      {
+        "effort": 2.75,
+        "trials": 60,
+        "confirmed_successes": 0,
+        "supervised_successes": 52,
+        "share": 0.8666666666666667
+      },
+      {
+        "effort": 3.0,
+        "trials": 60,
+        "confirmed_successes": 0,
+        "supervised_successes": 51,
+        "share": 0.85
+      }
+    ],
+    "rule": "highest confirmed-success share over all history trials (unknown in the denominator); ties: closest to baseline, then lower",
+    "context": "none: one value per gripper"
+  },
+  "groups": [
+    {
+      "condition": "E1",
+      "gripper": "robotiq_2f85",
+      "object": "box_s030_h050_m0080_f100",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/robotiq_2f85/box_s030_h050_m0080_f100/r1/down_5n",
+        "v2/robotiq_2f85/box_s030_h050_m0080_f100/r1/down_2n5",
+        "v2/robotiq_2f85/box_s030_h050_m0080_f100/r1/down_10n",
+        "v2/robotiq_2f85/box_s030_h050_m0080_f100/r1/lateral_2n5",
+        "v2/robotiq_2f85/box_s030_h050_m0080_f100/r2/down_5n",
+        "v2/robotiq_2f85/box_s030_h050_m0080_f100/r2/down_2n5",
+        "v2/robotiq_2f85/box_s030_h050_m0080_f100/r2/down_10n",
+        "v2/robotiq_2f85/box_s030_h050_m0080_f100/r2/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/conventional/box_s030_h050_m0080_f100",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/adaptive/box_s030_h050_m0080_f100",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/adaptive_matched_fixed/box_s030_h050_m0080_f100",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/memory_aware/box_s030_h050_m0080_f100",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "E1",
+      "gripper": "robotiq_2f85",
+      "object": "box_s030_h050_m0300_f050",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/robotiq_2f85/box_s030_h050_m0300_f050/r1/down_5n",
+        "v2/robotiq_2f85/box_s030_h050_m0300_f050/r1/down_2n5",
+        "v2/robotiq_2f85/box_s030_h050_m0300_f050/r1/down_10n",
+        "v2/robotiq_2f85/box_s030_h050_m0300_f050/r1/lateral_2n5",
+        "v2/robotiq_2f85/box_s030_h050_m0300_f050/r2/down_5n",
+        "v2/robotiq_2f85/box_s030_h050_m0300_f050/r2/down_2n5",
+        "v2/robotiq_2f85/box_s030_h050_m0300_f050/r2/down_10n",
+        "v2/robotiq_2f85/box_s030_h050_m0300_f050/r2/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/conventional/box_s030_h050_m0300_f050",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/adaptive/box_s030_h050_m0300_f050",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/adaptive_matched_fixed/box_s030_h050_m0300_f050",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/memory_aware/box_s030_h050_m0300_f050",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "E1",
+      "gripper": "robotiq_2f85",
+      "object": "box_s030_h050_m0300_f100",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/robotiq_2f85/box_s030_h050_m0300_f100/r1/down_5n",
+        "v2/robotiq_2f85/box_s030_h050_m0300_f100/r1/down_2n5",
+        "v2/robotiq_2f85/box_s030_h050_m0300_f100/r1/down_10n",
+        "v2/robotiq_2f85/box_s030_h050_m0300_f100/r1/lateral_2n5",
+        "v2/robotiq_2f85/box_s030_h050_m0300_f100/r2/down_5n",
+        "v2/robotiq_2f85/box_s030_h050_m0300_f100/r2/down_2n5",
+        "v2/robotiq_2f85/box_s030_h050_m0300_f100/r2/down_10n",
+        "v2/robotiq_2f85/box_s030_h050_m0300_f100/r2/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/conventional/box_s030_h050_m0300_f100",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/adaptive/box_s030_h050_m0300_f100",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/adaptive_matched_fixed/box_s030_h050_m0300_f100",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/memory_aware/box_s030_h050_m0300_f100",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "E1",
+      "gripper": "robotiq_2f85",
+      "object": "box_s050_h050_m0080_f050",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/robotiq_2f85/box_s050_h050_m0080_f050/r1/down_5n",
+        "v2/robotiq_2f85/box_s050_h050_m0080_f050/r1/down_2n5",
+        "v2/robotiq_2f85/box_s050_h050_m0080_f050/r1/down_10n",
+        "v2/robotiq_2f85/box_s050_h050_m0080_f050/r1/lateral_2n5",
+        "v2/robotiq_2f85/box_s050_h050_m0080_f050/r2/down_5n",
+        "v2/robotiq_2f85/box_s050_h050_m0080_f050/r2/down_2n5",
+        "v2/robotiq_2f85/box_s050_h050_m0080_f050/r2/down_10n",
+        "v2/robotiq_2f85/box_s050_h050_m0080_f050/r2/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/conventional/box_s050_h050_m0080_f050",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/adaptive/box_s050_h050_m0080_f050",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/adaptive_matched_fixed/box_s050_h050_m0080_f050",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/memory_aware/box_s050_h050_m0080_f050",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "E1",
+      "gripper": "robotiq_2f85",
+      "object": "cyl_s025_h060_m0050_f100",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/robotiq_2f85/cyl_s025_h060_m0050_f100/r1/down_5n",
+        "v2/robotiq_2f85/cyl_s025_h060_m0050_f100/r1/down_2n5",
+        "v2/robotiq_2f85/cyl_s025_h060_m0050_f100/r1/down_10n",
+        "v2/robotiq_2f85/cyl_s025_h060_m0050_f100/r1/lateral_2n5",
+        "v2/robotiq_2f85/cyl_s025_h060_m0050_f100/r2/down_5n",
+        "v2/robotiq_2f85/cyl_s025_h060_m0050_f100/r2/down_2n5",
+        "v2/robotiq_2f85/cyl_s025_h060_m0050_f100/r2/down_10n",
+        "v2/robotiq_2f85/cyl_s025_h060_m0050_f100/r2/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/conventional/cyl_s025_h060_m0050_f100",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/adaptive/cyl_s025_h060_m0050_f100",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/adaptive_matched_fixed/cyl_s025_h060_m0050_f100",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/memory_aware/cyl_s025_h060_m0050_f100",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "E1",
+      "gripper": "robotiq_2f85",
+      "object": "cyl_s040_h060_m0050_f050",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/robotiq_2f85/cyl_s040_h060_m0050_f050/r1/down_5n",
+        "v2/robotiq_2f85/cyl_s040_h060_m0050_f050/r1/down_2n5",
+        "v2/robotiq_2f85/cyl_s040_h060_m0050_f050/r1/down_10n",
+        "v2/robotiq_2f85/cyl_s040_h060_m0050_f050/r1/lateral_2n5",
+        "v2/robotiq_2f85/cyl_s040_h060_m0050_f050/r2/down_5n",
+        "v2/robotiq_2f85/cyl_s040_h060_m0050_f050/r2/down_2n5",
+        "v2/robotiq_2f85/cyl_s040_h060_m0050_f050/r2/down_10n",
+        "v2/robotiq_2f85/cyl_s040_h060_m0050_f050/r2/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/conventional/cyl_s040_h060_m0050_f050",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/adaptive/cyl_s040_h060_m0050_f050",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/adaptive_matched_fixed/cyl_s040_h060_m0050_f050",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/memory_aware/cyl_s040_h060_m0050_f050",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "E1",
+      "gripper": "robotiq_2f85",
+      "object": "cyl_s040_h060_m0050_f100",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/robotiq_2f85/cyl_s040_h060_m0050_f100/r1/down_5n",
+        "v2/robotiq_2f85/cyl_s040_h060_m0050_f100/r1/down_2n5",
+        "v2/robotiq_2f85/cyl_s040_h060_m0050_f100/r1/down_10n",
+        "v2/robotiq_2f85/cyl_s040_h060_m0050_f100/r1/lateral_2n5",
+        "v2/robotiq_2f85/cyl_s040_h060_m0050_f100/r2/down_5n",
+        "v2/robotiq_2f85/cyl_s040_h060_m0050_f100/r2/down_2n5",
+        "v2/robotiq_2f85/cyl_s040_h060_m0050_f100/r2/down_10n",
+        "v2/robotiq_2f85/cyl_s040_h060_m0050_f100/r2/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/conventional/cyl_s040_h060_m0050_f100",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/adaptive/cyl_s040_h060_m0050_f100",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/adaptive_matched_fixed/cyl_s040_h060_m0050_f100",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/memory_aware/cyl_s040_h060_m0050_f100",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "E1",
+      "gripper": "robotiq_2f85",
+      "object": "cyl_s040_h060_m0250_f050",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/robotiq_2f85/cyl_s040_h060_m0250_f050/r1/down_5n",
+        "v2/robotiq_2f85/cyl_s040_h060_m0250_f050/r1/down_2n5",
+        "v2/robotiq_2f85/cyl_s040_h060_m0250_f050/r1/down_10n",
+        "v2/robotiq_2f85/cyl_s040_h060_m0250_f050/r1/lateral_2n5",
+        "v2/robotiq_2f85/cyl_s040_h060_m0250_f050/r2/down_5n",
+        "v2/robotiq_2f85/cyl_s040_h060_m0250_f050/r2/down_2n5",
+        "v2/robotiq_2f85/cyl_s040_h060_m0250_f050/r2/down_10n",
+        "v2/robotiq_2f85/cyl_s040_h060_m0250_f050/r2/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/conventional/cyl_s040_h060_m0250_f050",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/adaptive/cyl_s040_h060_m0250_f050",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/adaptive_matched_fixed/cyl_s040_h060_m0250_f050",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/memory_aware/cyl_s040_h060_m0250_f050",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "E1",
+      "gripper": "robotiq_2f85",
+      "object": "cyl_s060_h060_m0050_f100",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/robotiq_2f85/cyl_s060_h060_m0050_f100/r1/down_5n",
+        "v2/robotiq_2f85/cyl_s060_h060_m0050_f100/r1/down_2n5",
+        "v2/robotiq_2f85/cyl_s060_h060_m0050_f100/r1/down_10n",
+        "v2/robotiq_2f85/cyl_s060_h060_m0050_f100/r1/lateral_2n5",
+        "v2/robotiq_2f85/cyl_s060_h060_m0050_f100/r2/down_5n",
+        "v2/robotiq_2f85/cyl_s060_h060_m0050_f100/r2/down_2n5",
+        "v2/robotiq_2f85/cyl_s060_h060_m0050_f100/r2/down_10n",
+        "v2/robotiq_2f85/cyl_s060_h060_m0050_f100/r2/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/conventional/cyl_s060_h060_m0050_f100",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/adaptive/cyl_s060_h060_m0050_f100",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/adaptive_matched_fixed/cyl_s060_h060_m0050_f100",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/memory_aware/cyl_s060_h060_m0050_f100",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "E1",
+      "gripper": "robotiq_2f85",
+      "object": "cyl_s060_h060_m0250_f100",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/robotiq_2f85/cyl_s060_h060_m0250_f100/r1/down_5n",
+        "v2/robotiq_2f85/cyl_s060_h060_m0250_f100/r1/down_2n5",
+        "v2/robotiq_2f85/cyl_s060_h060_m0250_f100/r1/down_10n",
+        "v2/robotiq_2f85/cyl_s060_h060_m0250_f100/r1/lateral_2n5",
+        "v2/robotiq_2f85/cyl_s060_h060_m0250_f100/r2/down_5n",
+        "v2/robotiq_2f85/cyl_s060_h060_m0250_f100/r2/down_2n5",
+        "v2/robotiq_2f85/cyl_s060_h060_m0250_f100/r2/down_10n",
+        "v2/robotiq_2f85/cyl_s060_h060_m0250_f100/r2/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/conventional/cyl_s060_h060_m0250_f100",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/adaptive/cyl_s060_h060_m0250_f100",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/adaptive_matched_fixed/cyl_s060_h060_m0250_f100",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/memory_aware/cyl_s060_h060_m0250_f100",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "E1",
+      "gripper": "robotiq_2f85",
+      "object": "cylinder_d30",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/robotiq_2f85/cylinder_d30/r1/down_5n",
+        "v2/robotiq_2f85/cylinder_d30/r1/down_2n5",
+        "v2/robotiq_2f85/cylinder_d30/r1/down_10n",
+        "v2/robotiq_2f85/cylinder_d30/r1/lateral_2n5",
+        "v2/robotiq_2f85/cylinder_d30/r2/down_5n",
+        "v2/robotiq_2f85/cylinder_d30/r2/down_2n5",
+        "v2/robotiq_2f85/cylinder_d30/r2/down_10n",
+        "v2/robotiq_2f85/cylinder_d30/r2/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/conventional/cylinder_d30",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/adaptive/cylinder_d30",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/adaptive_matched_fixed/cylinder_d30",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/memory_aware/cylinder_d30",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "E1",
+      "gripper": "robotiq_2f85",
+      "object": "cylinder_d70",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/robotiq_2f85/cylinder_d70/r1/down_5n",
+        "v2/robotiq_2f85/cylinder_d70/r1/down_2n5",
+        "v2/robotiq_2f85/cylinder_d70/r1/down_10n",
+        "v2/robotiq_2f85/cylinder_d70/r1/lateral_2n5",
+        "v2/robotiq_2f85/cylinder_d70/r2/down_5n",
+        "v2/robotiq_2f85/cylinder_d70/r2/down_2n5",
+        "v2/robotiq_2f85/cylinder_d70/r2/down_10n",
+        "v2/robotiq_2f85/cylinder_d70/r2/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/conventional/cylinder_d70",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/adaptive/cylinder_d70",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/adaptive_matched_fixed/cylinder_d70",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/memory_aware/cylinder_d70",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "E1",
+      "gripper": "robotiq_2f85",
+      "object": "diag_s030_h050_m0100_f080",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/robotiq_2f85/diag_s030_h050_m0100_f080/r1/down_5n",
+        "v2/robotiq_2f85/diag_s030_h050_m0100_f080/r1/down_2n5",
+        "v2/robotiq_2f85/diag_s030_h050_m0100_f080/r1/down_10n",
+        "v2/robotiq_2f85/diag_s030_h050_m0100_f080/r1/lateral_2n5",
+        "v2/robotiq_2f85/diag_s030_h050_m0100_f080/r2/down_5n",
+        "v2/robotiq_2f85/diag_s030_h050_m0100_f080/r2/down_2n5",
+        "v2/robotiq_2f85/diag_s030_h050_m0100_f080/r2/down_10n",
+        "v2/robotiq_2f85/diag_s030_h050_m0100_f080/r2/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/conventional/diag_s030_h050_m0100_f080",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/adaptive/diag_s030_h050_m0100_f080",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/adaptive_matched_fixed/diag_s030_h050_m0100_f080",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/memory_aware/diag_s030_h050_m0100_f080",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "E1",
+      "gripper": "robotiq_2f85",
+      "object": "sph_s040_h040_m0100_f080",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/robotiq_2f85/sph_s040_h040_m0100_f080/r1/down_5n",
+        "v2/robotiq_2f85/sph_s040_h040_m0100_f080/r1/down_2n5",
+        "v2/robotiq_2f85/sph_s040_h040_m0100_f080/r1/down_10n",
+        "v2/robotiq_2f85/sph_s040_h040_m0100_f080/r1/lateral_2n5",
+        "v2/robotiq_2f85/sph_s040_h040_m0100_f080/r2/down_5n",
+        "v2/robotiq_2f85/sph_s040_h040_m0100_f080/r2/down_2n5",
+        "v2/robotiq_2f85/sph_s040_h040_m0100_f080/r2/down_10n",
+        "v2/robotiq_2f85/sph_s040_h040_m0100_f080/r2/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/conventional/sph_s040_h040_m0100_f080",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/adaptive/sph_s040_h040_m0100_f080",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/adaptive_matched_fixed/sph_s040_h040_m0100_f080",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/memory_aware/sph_s040_h040_m0100_f080",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    },
+    {
+      "condition": "E1",
+      "gripper": "robotiq_2f85",
+      "object": "tall_s035_h070_m0150_f070",
+      "policies": [
+        "conventional",
+        "adaptive",
+        "adaptive_matched_fixed",
+        "memory_aware"
+      ],
+      "pairs": [
+        "v2/robotiq_2f85/tall_s035_h070_m0150_f070/r1/down_5n",
+        "v2/robotiq_2f85/tall_s035_h070_m0150_f070/r1/down_2n5",
+        "v2/robotiq_2f85/tall_s035_h070_m0150_f070/r1/down_10n",
+        "v2/robotiq_2f85/tall_s035_h070_m0150_f070/r1/lateral_2n5",
+        "v2/robotiq_2f85/tall_s035_h070_m0150_f070/r2/down_5n",
+        "v2/robotiq_2f85/tall_s035_h070_m0150_f070/r2/down_2n5",
+        "v2/robotiq_2f85/tall_s035_h070_m0150_f070/r2/down_10n",
+        "v2/robotiq_2f85/tall_s035_h070_m0150_f070/r2/lateral_2n5"
+      ],
+      "runs": {
+        "conventional": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/conventional/tall_s035_h070_m0150_f070",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/adaptive/tall_s035_h070_m0150_f070",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "adaptive_matched_fixed": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/adaptive_matched_fixed/tall_s035_h070_m0150_f070",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        },
+        "memory_aware": {
+          "directory": "results/memory_aware_experiment/E1/E1/robotiq_2f85/memory_aware/tall_s035_h070_m0150_f070",
+          "trials": 8,
+          "problems": [],
+          "relaunches": 0
+        }
+      }
+    }
+  ]
+}

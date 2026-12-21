@@ -1,0 +1,1549 @@
+{
+ "tuning": "results/adaptive_grasping/tuning",
+ "frozen_adaptive": "ros2_ws/src/grasping_control/config/adaptive_controllers.yaml",
+ "criterion": "evaluator-retention/2",
+ "min_supporting_per_decision": 3,
+ "conditions": [
+  {
+   "gripper": "franka_hand",
+   "condition": "hold20-frozen",
+   "config_version": "0.1.0+tuning.franka_hand.hold20-frozen",
+   "config_status": "seed",
+   "config_sha256": "93aab95d7824d0c0058f2495b13c334808903e81bc95e1daff6d7af4a4e4f03d",
+   "software_commit": "f6bf785299902af2470c1328050ae2dd45be08e8",
+   "scenario_set": "v2",
+   "support": "anchored",
+   "retention_rule": "evaluator-retention/2",
+   "hold_effort": 20.0,
+   "initial_effort": 20.0,
+   "commanded_grasp_efforts": {
+    "20": 59
+   },
+   "trials_planned": 60,
+   "application_records": 60,
+   "evaluations": 60,
+   "load_records": 60,
+   "records_complete": true,
+   "criterion_versions": [
+    "evaluator-retention/2"
+   ],
+   "classifications": {
+    "invalid_evaluation": 2,
+    "lost_during_load": 3,
+    "retained": 55
+   },
+   "invalid_evaluations": 2,
+   "max_trials_per_task": 1,
+   "repetitions": [
+    "r0"
+   ],
+   "declared_context_keys": [
+    [
+     "object_category",
+     "release_after"
+    ]
+   ],
+   "similarity_attributes_in_records": [],
+   "gripper_backend": [
+    [
+     "franka_hand",
+     "trajectory"
+    ]
+   ],
+   "diagnostic_only": [
+    true
+   ],
+   "differs_from_frozen_besides_hold": [
+    "approach.until_margin_m",
+    "contact.speed.value"
+   ],
+   "matches_frozen_besides_hold": false,
+   "controller_fixes_after_run": {
+    "b81415e": "start each adaptive closing command from fingers at rest",
+    "d17010f": "arm stall detection only after closing-direction motion",
+    "6532af6": "count a repeated joint state as missing only once one was due"
+   },
+   "outcomes": {
+    "box_s030_h050_m0080_f100-r0-down_5n": "retained",
+    "box_s030_h050_m0080_f100-r0-down_2n5": "retained",
+    "box_s030_h050_m0080_f100-r0-down_10n": "retained",
+    "box_s030_h050_m0080_f100-r0-lateral_2n5": "retained",
+    "box_s030_h050_m0300_f050-r0-down_5n": "retained",
+    "box_s030_h050_m0300_f050-r0-down_2n5": "retained",
+    "box_s030_h050_m0300_f050-r0-down_10n": "lost_during_load",
+    "box_s030_h050_m0300_f050-r0-lateral_2n5": "retained",
+    "box_s030_h050_m0300_f100-r0-down_5n": "retained",
+    "box_s030_h050_m0300_f100-r0-down_2n5": "retained",
+    "box_s030_h050_m0300_f100-r0-down_10n": "retained",
+    "box_s030_h050_m0300_f100-r0-lateral_2n5": "retained",
+    "box_s050_h050_m0080_f050-r0-down_5n": "retained",
+    "box_s050_h050_m0080_f050-r0-down_2n5": "retained",
+    "box_s050_h050_m0080_f050-r0-down_10n": "lost_during_load",
+    "box_s050_h050_m0080_f050-r0-lateral_2n5": "retained",
+    "cyl_s025_h060_m0050_f100-r0-down_5n": "retained",
+    "cyl_s025_h060_m0050_f100-r0-down_2n5": "retained",
+    "cyl_s025_h060_m0050_f100-r0-down_10n": "retained",
+    "cyl_s025_h060_m0050_f100-r0-lateral_2n5": "retained",
+    "cyl_s040_h060_m0050_f050-r0-down_5n": "retained",
+    "cyl_s040_h060_m0050_f050-r0-down_2n5": "retained",
+    "cyl_s040_h060_m0050_f050-r0-down_10n": "lost_during_load",
+    "cyl_s040_h060_m0050_f050-r0-lateral_2n5": "invalid_evaluation",
+    "cyl_s040_h060_m0050_f100-r0-down_5n": "retained",
+    "cyl_s040_h060_m0050_f100-r0-down_2n5": "retained",
+    "cyl_s040_h060_m0050_f100-r0-down_10n": "retained",
+    "cyl_s040_h060_m0050_f100-r0-lateral_2n5": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_5n": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_2n5": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_10n": "invalid_evaluation",
+    "cyl_s040_h060_m0250_f050-r0-lateral_2n5": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_5n": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_2n5": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_10n": "retained",
+    "cyl_s060_h060_m0050_f100-r0-lateral_2n5": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_5n": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_2n5": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_10n": "retained",
+    "cyl_s060_h060_m0250_f100-r0-lateral_2n5": "retained",
+    "cylinder_d30-r0-down_5n": "retained",
+    "cylinder_d30-r0-down_2n5": "retained",
+    "cylinder_d30-r0-down_10n": "retained",
+    "cylinder_d30-r0-lateral_2n5": "retained",
+    "cylinder_d70-r0-down_5n": "retained",
+    "cylinder_d70-r0-down_2n5": "retained",
+    "cylinder_d70-r0-down_10n": "retained",
+    "cylinder_d70-r0-lateral_2n5": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_5n": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_2n5": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_10n": "retained",
+    "diag_s030_h050_m0100_f080-r0-lateral_2n5": "retained",
+    "sph_s040_h040_m0100_f080-r0-down_5n": "retained",
+    "sph_s040_h040_m0100_f080-r0-down_2n5": "retained",
+    "sph_s040_h040_m0100_f080-r0-down_10n": "retained",
+    "sph_s040_h040_m0100_f080-r0-lateral_2n5": "retained",
+    "tall_s035_h070_m0150_f070-r0-down_5n": "retained",
+    "tall_s035_h070_m0150_f070-r0-down_2n5": "retained",
+    "tall_s035_h070_m0150_f070-r0-down_10n": "retained",
+    "tall_s035_h070_m0150_f070-r0-lateral_2n5": "retained"
+   }
+  },
+  {
+   "gripper": "franka_hand",
+   "condition": "hold20-slow",
+   "config_version": "0.1.0+tuning.franka_hand.hold20-slow",
+   "config_status": "seed",
+   "config_sha256": "73c95e1abf584846833b2a3c2c3d62af4faead273fa7c41275068c07c934501f",
+   "software_commit": "f6bf785299902af2470c1328050ae2dd45be08e8",
+   "scenario_set": "v2",
+   "support": "anchored",
+   "retention_rule": "evaluator-retention/2",
+   "hold_effort": 20.0,
+   "initial_effort": 20.0,
+   "commanded_grasp_efforts": {
+    "20": 59
+   },
+   "trials_planned": 60,
+   "application_records": 60,
+   "evaluations": 60,
+   "load_records": 60,
+   "records_complete": true,
+   "criterion_versions": [
+    "evaluator-retention/2"
+   ],
+   "classifications": {
+    "invalid_evaluation": 1,
+    "lost_during_load": 4,
+    "retained": 55
+   },
+   "invalid_evaluations": 1,
+   "max_trials_per_task": 1,
+   "repetitions": [
+    "r0"
+   ],
+   "declared_context_keys": [
+    [
+     "object_category",
+     "release_after"
+    ]
+   ],
+   "similarity_attributes_in_records": [],
+   "gripper_backend": [
+    [
+     "franka_hand",
+     "trajectory"
+    ]
+   ],
+   "diagnostic_only": [
+    true
+   ],
+   "differs_from_frozen_besides_hold": [],
+   "matches_frozen_besides_hold": true,
+   "controller_fixes_after_run": {
+    "b81415e": "start each adaptive closing command from fingers at rest",
+    "d17010f": "arm stall detection only after closing-direction motion",
+    "6532af6": "count a repeated joint state as missing only once one was due"
+   },
+   "outcomes": {
+    "box_s030_h050_m0080_f100-r0-down_5n": "retained",
+    "box_s030_h050_m0080_f100-r0-down_2n5": "retained",
+    "box_s030_h050_m0080_f100-r0-down_10n": "retained",
+    "box_s030_h050_m0080_f100-r0-lateral_2n5": "retained",
+    "box_s030_h050_m0300_f050-r0-down_5n": "retained",
+    "box_s030_h050_m0300_f050-r0-down_2n5": "retained",
+    "box_s030_h050_m0300_f050-r0-down_10n": "lost_during_load",
+    "box_s030_h050_m0300_f050-r0-lateral_2n5": "retained",
+    "box_s030_h050_m0300_f100-r0-down_5n": "retained",
+    "box_s030_h050_m0300_f100-r0-down_2n5": "retained",
+    "box_s030_h050_m0300_f100-r0-down_10n": "retained",
+    "box_s030_h050_m0300_f100-r0-lateral_2n5": "retained",
+    "box_s050_h050_m0080_f050-r0-down_5n": "retained",
+    "box_s050_h050_m0080_f050-r0-down_2n5": "retained",
+    "box_s050_h050_m0080_f050-r0-down_10n": "lost_during_load",
+    "box_s050_h050_m0080_f050-r0-lateral_2n5": "retained",
+    "cyl_s025_h060_m0050_f100-r0-down_5n": "retained",
+    "cyl_s025_h060_m0050_f100-r0-down_2n5": "retained",
+    "cyl_s025_h060_m0050_f100-r0-down_10n": "retained",
+    "cyl_s025_h060_m0050_f100-r0-lateral_2n5": "retained",
+    "cyl_s040_h060_m0050_f050-r0-down_5n": "retained",
+    "cyl_s040_h060_m0050_f050-r0-down_2n5": "invalid_evaluation",
+    "cyl_s040_h060_m0050_f050-r0-down_10n": "lost_during_load",
+    "cyl_s040_h060_m0050_f050-r0-lateral_2n5": "retained",
+    "cyl_s040_h060_m0050_f100-r0-down_5n": "retained",
+    "cyl_s040_h060_m0050_f100-r0-down_2n5": "retained",
+    "cyl_s040_h060_m0050_f100-r0-down_10n": "retained",
+    "cyl_s040_h060_m0050_f100-r0-lateral_2n5": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_5n": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_2n5": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_10n": "lost_during_load",
+    "cyl_s040_h060_m0250_f050-r0-lateral_2n5": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_5n": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_2n5": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_10n": "retained",
+    "cyl_s060_h060_m0050_f100-r0-lateral_2n5": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_5n": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_2n5": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_10n": "retained",
+    "cyl_s060_h060_m0250_f100-r0-lateral_2n5": "retained",
+    "cylinder_d30-r0-down_5n": "retained",
+    "cylinder_d30-r0-down_2n5": "retained",
+    "cylinder_d30-r0-down_10n": "retained",
+    "cylinder_d30-r0-lateral_2n5": "retained",
+    "cylinder_d70-r0-down_5n": "retained",
+    "cylinder_d70-r0-down_2n5": "retained",
+    "cylinder_d70-r0-down_10n": "retained",
+    "cylinder_d70-r0-lateral_2n5": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_5n": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_2n5": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_10n": "retained",
+    "diag_s030_h050_m0100_f080-r0-lateral_2n5": "retained",
+    "sph_s040_h040_m0100_f080-r0-down_5n": "retained",
+    "sph_s040_h040_m0100_f080-r0-down_2n5": "retained",
+    "sph_s040_h040_m0100_f080-r0-down_10n": "retained",
+    "sph_s040_h040_m0100_f080-r0-lateral_2n5": "retained",
+    "tall_s035_h070_m0150_f070-r0-down_5n": "retained",
+    "tall_s035_h070_m0150_f070-r0-down_2n5": "retained",
+    "tall_s035_h070_m0150_f070-r0-down_10n": "retained",
+    "tall_s035_h070_m0150_f070-r0-lateral_2n5": "retained"
+   }
+  },
+  {
+   "gripper": "franka_hand",
+   "condition": "hold30-frozen",
+   "config_version": "0.1.0+tuning.franka_hand.hold30-frozen",
+   "config_status": "seed",
+   "config_sha256": "fa3998622b0ed3b5a1278995305d9df5f4455c5766b1b195f3a8b5a3d591cd2c",
+   "software_commit": "f6bf785299902af2470c1328050ae2dd45be08e8",
+   "scenario_set": "v2",
+   "support": "anchored",
+   "retention_rule": "evaluator-retention/2",
+   "hold_effort": 30.0,
+   "initial_effort": 20.0,
+   "commanded_grasp_efforts": {
+    "20": 58
+   },
+   "trials_planned": 60,
+   "application_records": 60,
+   "evaluations": 60,
+   "load_records": 60,
+   "records_complete": true,
+   "criterion_versions": [
+    "evaluator-retention/2"
+   ],
+   "classifications": {
+    "invalid_evaluation": 2,
+    "lost_during_load": 1,
+    "retained": 57
+   },
+   "invalid_evaluations": 2,
+   "max_trials_per_task": 1,
+   "repetitions": [
+    "r0"
+   ],
+   "declared_context_keys": [
+    [
+     "object_category",
+     "release_after"
+    ]
+   ],
+   "similarity_attributes_in_records": [],
+   "gripper_backend": [
+    [
+     "franka_hand",
+     "trajectory"
+    ]
+   ],
+   "diagnostic_only": [
+    true
+   ],
+   "differs_from_frozen_besides_hold": [
+    "approach.until_margin_m",
+    "contact.speed.value"
+   ],
+   "matches_frozen_besides_hold": false,
+   "controller_fixes_after_run": {
+    "b81415e": "start each adaptive closing command from fingers at rest",
+    "d17010f": "arm stall detection only after closing-direction motion",
+    "6532af6": "count a repeated joint state as missing only once one was due"
+   },
+   "outcomes": {
+    "box_s030_h050_m0080_f100-r0-down_5n": "retained",
+    "box_s030_h050_m0080_f100-r0-down_2n5": "retained",
+    "box_s030_h050_m0080_f100-r0-down_10n": "retained",
+    "box_s030_h050_m0080_f100-r0-lateral_2n5": "retained",
+    "box_s030_h050_m0300_f050-r0-down_5n": "retained",
+    "box_s030_h050_m0300_f050-r0-down_2n5": "retained",
+    "box_s030_h050_m0300_f050-r0-down_10n": "retained",
+    "box_s030_h050_m0300_f050-r0-lateral_2n5": "retained",
+    "box_s030_h050_m0300_f100-r0-down_5n": "retained",
+    "box_s030_h050_m0300_f100-r0-down_2n5": "retained",
+    "box_s030_h050_m0300_f100-r0-down_10n": "retained",
+    "box_s030_h050_m0300_f100-r0-lateral_2n5": "retained",
+    "box_s050_h050_m0080_f050-r0-down_5n": "retained",
+    "box_s050_h050_m0080_f050-r0-down_2n5": "retained",
+    "box_s050_h050_m0080_f050-r0-down_10n": "retained",
+    "box_s050_h050_m0080_f050-r0-lateral_2n5": "retained",
+    "cyl_s025_h060_m0050_f100-r0-down_5n": "retained",
+    "cyl_s025_h060_m0050_f100-r0-down_2n5": "retained",
+    "cyl_s025_h060_m0050_f100-r0-down_10n": "retained",
+    "cyl_s025_h060_m0050_f100-r0-lateral_2n5": "retained",
+    "cyl_s040_h060_m0050_f050-r0-down_5n": "invalid_evaluation",
+    "cyl_s040_h060_m0050_f050-r0-down_2n5": "invalid_evaluation",
+    "cyl_s040_h060_m0050_f050-r0-down_10n": "lost_during_load",
+    "cyl_s040_h060_m0050_f050-r0-lateral_2n5": "retained",
+    "cyl_s040_h060_m0050_f100-r0-down_5n": "retained",
+    "cyl_s040_h060_m0050_f100-r0-down_2n5": "retained",
+    "cyl_s040_h060_m0050_f100-r0-down_10n": "retained",
+    "cyl_s040_h060_m0050_f100-r0-lateral_2n5": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_5n": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_2n5": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_10n": "retained",
+    "cyl_s040_h060_m0250_f050-r0-lateral_2n5": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_5n": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_2n5": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_10n": "retained",
+    "cyl_s060_h060_m0050_f100-r0-lateral_2n5": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_5n": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_2n5": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_10n": "retained",
+    "cyl_s060_h060_m0250_f100-r0-lateral_2n5": "retained",
+    "cylinder_d30-r0-down_5n": "retained",
+    "cylinder_d30-r0-down_2n5": "retained",
+    "cylinder_d30-r0-down_10n": "retained",
+    "cylinder_d30-r0-lateral_2n5": "retained",
+    "cylinder_d70-r0-down_5n": "retained",
+    "cylinder_d70-r0-down_2n5": "retained",
+    "cylinder_d70-r0-down_10n": "retained",
+    "cylinder_d70-r0-lateral_2n5": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_5n": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_2n5": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_10n": "retained",
+    "diag_s030_h050_m0100_f080-r0-lateral_2n5": "retained",
+    "sph_s040_h040_m0100_f080-r0-down_5n": "retained",
+    "sph_s040_h040_m0100_f080-r0-down_2n5": "retained",
+    "sph_s040_h040_m0100_f080-r0-down_10n": "retained",
+    "sph_s040_h040_m0100_f080-r0-lateral_2n5": "retained",
+    "tall_s035_h070_m0150_f070-r0-down_5n": "retained",
+    "tall_s035_h070_m0150_f070-r0-down_2n5": "retained",
+    "tall_s035_h070_m0150_f070-r0-down_10n": "retained",
+    "tall_s035_h070_m0150_f070-r0-lateral_2n5": "retained"
+   }
+  },
+  {
+   "gripper": "franka_hand",
+   "condition": "hold30-slow",
+   "config_version": "0.1.0+tuning.franka_hand.hold30-slow",
+   "config_status": "seed",
+   "config_sha256": "9ef2131a6e59f366b551722daf4061a147d1969fcb94db16ee4e1a861db27028",
+   "software_commit": "f6bf785299902af2470c1328050ae2dd45be08e8",
+   "scenario_set": "v2",
+   "support": "anchored",
+   "retention_rule": "evaluator-retention/2",
+   "hold_effort": 30.0,
+   "initial_effort": 20.0,
+   "commanded_grasp_efforts": {
+    "20": 59
+   },
+   "trials_planned": 60,
+   "application_records": 60,
+   "evaluations": 60,
+   "load_records": 60,
+   "records_complete": true,
+   "criterion_versions": [
+    "evaluator-retention/2"
+   ],
+   "classifications": {
+    "invalid_evaluation": 1,
+    "retained": 59
+   },
+   "invalid_evaluations": 1,
+   "max_trials_per_task": 1,
+   "repetitions": [
+    "r0"
+   ],
+   "declared_context_keys": [
+    [
+     "object_category",
+     "release_after"
+    ]
+   ],
+   "similarity_attributes_in_records": [],
+   "gripper_backend": [
+    [
+     "franka_hand",
+     "trajectory"
+    ]
+   ],
+   "diagnostic_only": [
+    true
+   ],
+   "differs_from_frozen_besides_hold": [],
+   "matches_frozen_besides_hold": true,
+   "controller_fixes_after_run": {
+    "b81415e": "start each adaptive closing command from fingers at rest",
+    "d17010f": "arm stall detection only after closing-direction motion",
+    "6532af6": "count a repeated joint state as missing only once one was due"
+   },
+   "outcomes": {
+    "box_s030_h050_m0080_f100-r0-down_5n": "retained",
+    "box_s030_h050_m0080_f100-r0-down_2n5": "retained",
+    "box_s030_h050_m0080_f100-r0-down_10n": "retained",
+    "box_s030_h050_m0080_f100-r0-lateral_2n5": "retained",
+    "box_s030_h050_m0300_f050-r0-down_5n": "retained",
+    "box_s030_h050_m0300_f050-r0-down_2n5": "retained",
+    "box_s030_h050_m0300_f050-r0-down_10n": "retained",
+    "box_s030_h050_m0300_f050-r0-lateral_2n5": "retained",
+    "box_s030_h050_m0300_f100-r0-down_5n": "retained",
+    "box_s030_h050_m0300_f100-r0-down_2n5": "retained",
+    "box_s030_h050_m0300_f100-r0-down_10n": "retained",
+    "box_s030_h050_m0300_f100-r0-lateral_2n5": "retained",
+    "box_s050_h050_m0080_f050-r0-down_5n": "retained",
+    "box_s050_h050_m0080_f050-r0-down_2n5": "retained",
+    "box_s050_h050_m0080_f050-r0-down_10n": "retained",
+    "box_s050_h050_m0080_f050-r0-lateral_2n5": "retained",
+    "cyl_s025_h060_m0050_f100-r0-down_5n": "retained",
+    "cyl_s025_h060_m0050_f100-r0-down_2n5": "retained",
+    "cyl_s025_h060_m0050_f100-r0-down_10n": "retained",
+    "cyl_s025_h060_m0050_f100-r0-lateral_2n5": "retained",
+    "cyl_s040_h060_m0050_f050-r0-down_5n": "retained",
+    "cyl_s040_h060_m0050_f050-r0-down_2n5": "invalid_evaluation",
+    "cyl_s040_h060_m0050_f050-r0-down_10n": "retained",
+    "cyl_s040_h060_m0050_f050-r0-lateral_2n5": "retained",
+    "cyl_s040_h060_m0050_f100-r0-down_5n": "retained",
+    "cyl_s040_h060_m0050_f100-r0-down_2n5": "retained",
+    "cyl_s040_h060_m0050_f100-r0-down_10n": "retained",
+    "cyl_s040_h060_m0050_f100-r0-lateral_2n5": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_5n": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_2n5": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_10n": "retained",
+    "cyl_s040_h060_m0250_f050-r0-lateral_2n5": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_5n": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_2n5": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_10n": "retained",
+    "cyl_s060_h060_m0050_f100-r0-lateral_2n5": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_5n": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_2n5": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_10n": "retained",
+    "cyl_s060_h060_m0250_f100-r0-lateral_2n5": "retained",
+    "cylinder_d30-r0-down_5n": "retained",
+    "cylinder_d30-r0-down_2n5": "retained",
+    "cylinder_d30-r0-down_10n": "retained",
+    "cylinder_d30-r0-lateral_2n5": "retained",
+    "cylinder_d70-r0-down_5n": "retained",
+    "cylinder_d70-r0-down_2n5": "retained",
+    "cylinder_d70-r0-down_10n": "retained",
+    "cylinder_d70-r0-lateral_2n5": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_5n": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_2n5": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_10n": "retained",
+    "diag_s030_h050_m0100_f080-r0-lateral_2n5": "retained",
+    "sph_s040_h040_m0100_f080-r0-down_5n": "retained",
+    "sph_s040_h040_m0100_f080-r0-down_2n5": "retained",
+    "sph_s040_h040_m0100_f080-r0-down_10n": "retained",
+    "sph_s040_h040_m0100_f080-r0-lateral_2n5": "retained",
+    "tall_s035_h070_m0150_f070-r0-down_5n": "retained",
+    "tall_s035_h070_m0150_f070-r0-down_2n5": "retained",
+    "tall_s035_h070_m0150_f070-r0-down_10n": "retained",
+    "tall_s035_h070_m0150_f070-r0-lateral_2n5": "retained"
+   }
+  },
+  {
+   "gripper": "franka_hand",
+   "condition": "hold40-frozen",
+   "config_version": "0.1.0+tuning.franka_hand.hold40-frozen",
+   "config_status": "seed",
+   "config_sha256": "261eb7e1fa8403a57cfc11240d0e2d1dc71d1bf552bc2774a32dcdb8a024fd88",
+   "software_commit": "f6bf785299902af2470c1328050ae2dd45be08e8",
+   "scenario_set": "v2",
+   "support": "anchored",
+   "retention_rule": "evaluator-retention/2",
+   "hold_effort": 40.0,
+   "initial_effort": 20.0,
+   "commanded_grasp_efforts": {
+    "20": 57
+   },
+   "trials_planned": 60,
+   "application_records": 60,
+   "evaluations": 60,
+   "load_records": 60,
+   "records_complete": true,
+   "criterion_versions": [
+    "evaluator-retention/2"
+   ],
+   "classifications": {
+    "invalid_evaluation": 3,
+    "retained": 57
+   },
+   "invalid_evaluations": 3,
+   "max_trials_per_task": 1,
+   "repetitions": [
+    "r0"
+   ],
+   "declared_context_keys": [
+    [
+     "object_category",
+     "release_after"
+    ]
+   ],
+   "similarity_attributes_in_records": [],
+   "gripper_backend": [
+    [
+     "franka_hand",
+     "trajectory"
+    ]
+   ],
+   "diagnostic_only": [
+    true
+   ],
+   "differs_from_frozen_besides_hold": [
+    "approach.until_margin_m",
+    "contact.speed.value"
+   ],
+   "matches_frozen_besides_hold": false,
+   "controller_fixes_after_run": {
+    "b81415e": "start each adaptive closing command from fingers at rest",
+    "d17010f": "arm stall detection only after closing-direction motion",
+    "6532af6": "count a repeated joint state as missing only once one was due"
+   },
+   "outcomes": {
+    "box_s030_h050_m0080_f100-r0-down_5n": "retained",
+    "box_s030_h050_m0080_f100-r0-down_2n5": "retained",
+    "box_s030_h050_m0080_f100-r0-down_10n": "retained",
+    "box_s030_h050_m0080_f100-r0-lateral_2n5": "retained",
+    "box_s030_h050_m0300_f050-r0-down_5n": "retained",
+    "box_s030_h050_m0300_f050-r0-down_2n5": "retained",
+    "box_s030_h050_m0300_f050-r0-down_10n": "retained",
+    "box_s030_h050_m0300_f050-r0-lateral_2n5": "retained",
+    "box_s030_h050_m0300_f100-r0-down_5n": "retained",
+    "box_s030_h050_m0300_f100-r0-down_2n5": "retained",
+    "box_s030_h050_m0300_f100-r0-down_10n": "retained",
+    "box_s030_h050_m0300_f100-r0-lateral_2n5": "retained",
+    "box_s050_h050_m0080_f050-r0-down_5n": "retained",
+    "box_s050_h050_m0080_f050-r0-down_2n5": "retained",
+    "box_s050_h050_m0080_f050-r0-down_10n": "retained",
+    "box_s050_h050_m0080_f050-r0-lateral_2n5": "retained",
+    "cyl_s025_h060_m0050_f100-r0-down_5n": "retained",
+    "cyl_s025_h060_m0050_f100-r0-down_2n5": "retained",
+    "cyl_s025_h060_m0050_f100-r0-down_10n": "retained",
+    "cyl_s025_h060_m0050_f100-r0-lateral_2n5": "retained",
+    "cyl_s040_h060_m0050_f050-r0-down_5n": "invalid_evaluation",
+    "cyl_s040_h060_m0050_f050-r0-down_2n5": "invalid_evaluation",
+    "cyl_s040_h060_m0050_f050-r0-down_10n": "retained",
+    "cyl_s040_h060_m0050_f050-r0-lateral_2n5": "retained",
+    "cyl_s040_h060_m0050_f100-r0-down_5n": "retained",
+    "cyl_s040_h060_m0050_f100-r0-down_2n5": "invalid_evaluation",
+    "cyl_s040_h060_m0050_f100-r0-down_10n": "retained",
+    "cyl_s040_h060_m0050_f100-r0-lateral_2n5": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_5n": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_2n5": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_10n": "retained",
+    "cyl_s040_h060_m0250_f050-r0-lateral_2n5": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_5n": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_2n5": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_10n": "retained",
+    "cyl_s060_h060_m0050_f100-r0-lateral_2n5": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_5n": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_2n5": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_10n": "retained",
+    "cyl_s060_h060_m0250_f100-r0-lateral_2n5": "retained",
+    "cylinder_d30-r0-down_5n": "retained",
+    "cylinder_d30-r0-down_2n5": "retained",
+    "cylinder_d30-r0-down_10n": "retained",
+    "cylinder_d30-r0-lateral_2n5": "retained",
+    "cylinder_d70-r0-down_5n": "retained",
+    "cylinder_d70-r0-down_2n5": "retained",
+    "cylinder_d70-r0-down_10n": "retained",
+    "cylinder_d70-r0-lateral_2n5": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_5n": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_2n5": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_10n": "retained",
+    "diag_s030_h050_m0100_f080-r0-lateral_2n5": "retained",
+    "sph_s040_h040_m0100_f080-r0-down_5n": "retained",
+    "sph_s040_h040_m0100_f080-r0-down_2n5": "retained",
+    "sph_s040_h040_m0100_f080-r0-down_10n": "retained",
+    "sph_s040_h040_m0100_f080-r0-lateral_2n5": "retained",
+    "tall_s035_h070_m0150_f070-r0-down_5n": "retained",
+    "tall_s035_h070_m0150_f070-r0-down_2n5": "retained",
+    "tall_s035_h070_m0150_f070-r0-down_10n": "retained",
+    "tall_s035_h070_m0150_f070-r0-lateral_2n5": "retained"
+   }
+  },
+  {
+   "gripper": "franka_hand",
+   "condition": "hold40-slow",
+   "config_version": "0.1.0+tuning.franka_hand.hold40-slow",
+   "config_status": "seed",
+   "config_sha256": "30d00ad3b5c58ef7c7d4882b22cafb44d48e7f7ae1d76b6f6188f2a5c6dc33d8",
+   "software_commit": "f6bf785299902af2470c1328050ae2dd45be08e8",
+   "scenario_set": "v2",
+   "support": "anchored",
+   "retention_rule": "evaluator-retention/2",
+   "hold_effort": 40.0,
+   "initial_effort": 20.0,
+   "commanded_grasp_efforts": {
+    "20": 58
+   },
+   "trials_planned": 60,
+   "application_records": 60,
+   "evaluations": 60,
+   "load_records": 60,
+   "records_complete": true,
+   "criterion_versions": [
+    "evaluator-retention/2"
+   ],
+   "classifications": {
+    "invalid_evaluation": 2,
+    "lost_during_load": 1,
+    "retained": 57
+   },
+   "invalid_evaluations": 2,
+   "max_trials_per_task": 1,
+   "repetitions": [
+    "r0"
+   ],
+   "declared_context_keys": [
+    [
+     "object_category",
+     "release_after"
+    ]
+   ],
+   "similarity_attributes_in_records": [],
+   "gripper_backend": [
+    [
+     "franka_hand",
+     "trajectory"
+    ]
+   ],
+   "diagnostic_only": [
+    true
+   ],
+   "differs_from_frozen_besides_hold": [],
+   "matches_frozen_besides_hold": true,
+   "controller_fixes_after_run": {
+    "b81415e": "start each adaptive closing command from fingers at rest",
+    "d17010f": "arm stall detection only after closing-direction motion",
+    "6532af6": "count a repeated joint state as missing only once one was due"
+   },
+   "outcomes": {
+    "box_s030_h050_m0080_f100-r0-down_5n": "retained",
+    "box_s030_h050_m0080_f100-r0-down_2n5": "retained",
+    "box_s030_h050_m0080_f100-r0-down_10n": "retained",
+    "box_s030_h050_m0080_f100-r0-lateral_2n5": "retained",
+    "box_s030_h050_m0300_f050-r0-down_5n": "retained",
+    "box_s030_h050_m0300_f050-r0-down_2n5": "retained",
+    "box_s030_h050_m0300_f050-r0-down_10n": "retained",
+    "box_s030_h050_m0300_f050-r0-lateral_2n5": "retained",
+    "box_s030_h050_m0300_f100-r0-down_5n": "retained",
+    "box_s030_h050_m0300_f100-r0-down_2n5": "retained",
+    "box_s030_h050_m0300_f100-r0-down_10n": "retained",
+    "box_s030_h050_m0300_f100-r0-lateral_2n5": "retained",
+    "box_s050_h050_m0080_f050-r0-down_5n": "retained",
+    "box_s050_h050_m0080_f050-r0-down_2n5": "retained",
+    "box_s050_h050_m0080_f050-r0-down_10n": "retained",
+    "box_s050_h050_m0080_f050-r0-lateral_2n5": "retained",
+    "cyl_s025_h060_m0050_f100-r0-down_5n": "retained",
+    "cyl_s025_h060_m0050_f100-r0-down_2n5": "lost_during_load",
+    "cyl_s025_h060_m0050_f100-r0-down_10n": "retained",
+    "cyl_s025_h060_m0050_f100-r0-lateral_2n5": "retained",
+    "cyl_s040_h060_m0050_f050-r0-down_5n": "retained",
+    "cyl_s040_h060_m0050_f050-r0-down_2n5": "retained",
+    "cyl_s040_h060_m0050_f050-r0-down_10n": "retained",
+    "cyl_s040_h060_m0050_f050-r0-lateral_2n5": "invalid_evaluation",
+    "cyl_s040_h060_m0050_f100-r0-down_5n": "retained",
+    "cyl_s040_h060_m0050_f100-r0-down_2n5": "retained",
+    "cyl_s040_h060_m0050_f100-r0-down_10n": "retained",
+    "cyl_s040_h060_m0050_f100-r0-lateral_2n5": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_5n": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_2n5": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_10n": "retained",
+    "cyl_s040_h060_m0250_f050-r0-lateral_2n5": "invalid_evaluation",
+    "cyl_s060_h060_m0050_f100-r0-down_5n": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_2n5": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_10n": "retained",
+    "cyl_s060_h060_m0050_f100-r0-lateral_2n5": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_5n": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_2n5": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_10n": "retained",
+    "cyl_s060_h060_m0250_f100-r0-lateral_2n5": "retained",
+    "cylinder_d30-r0-down_5n": "retained",
+    "cylinder_d30-r0-down_2n5": "retained",
+    "cylinder_d30-r0-down_10n": "retained",
+    "cylinder_d30-r0-lateral_2n5": "retained",
+    "cylinder_d70-r0-down_5n": "retained",
+    "cylinder_d70-r0-down_2n5": "retained",
+    "cylinder_d70-r0-down_10n": "retained",
+    "cylinder_d70-r0-lateral_2n5": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_5n": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_2n5": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_10n": "retained",
+    "diag_s030_h050_m0100_f080-r0-lateral_2n5": "retained",
+    "sph_s040_h040_m0100_f080-r0-down_5n": "retained",
+    "sph_s040_h040_m0100_f080-r0-down_2n5": "retained",
+    "sph_s040_h040_m0100_f080-r0-down_10n": "retained",
+    "sph_s040_h040_m0100_f080-r0-lateral_2n5": "retained",
+    "tall_s035_h070_m0150_f070-r0-down_5n": "retained",
+    "tall_s035_h070_m0150_f070-r0-down_2n5": "retained",
+    "tall_s035_h070_m0150_f070-r0-down_10n": "retained",
+    "tall_s035_h070_m0150_f070-r0-lateral_2n5": "retained"
+   }
+  },
+  {
+   "gripper": "robotiq_2f85",
+   "condition": "hold2.5-frozen",
+   "config_version": "0.1.0+tuning.robotiq_2f85.hold2.5-frozen",
+   "config_status": "seed",
+   "config_sha256": "c7d6e25bfd6d06bc2c19af31cab1c07579b74fb3f0965a9187a72be9ba5bcb2b",
+   "software_commit": "f6bf785299902af2470c1328050ae2dd45be08e8",
+   "scenario_set": "v2",
+   "support": "anchored",
+   "retention_rule": "evaluator-retention/2",
+   "hold_effort": 2.5,
+   "initial_effort": 2.5,
+   "commanded_grasp_efforts": {
+    "2.5": 60
+   },
+   "trials_planned": 60,
+   "application_records": 60,
+   "evaluations": 60,
+   "load_records": 60,
+   "records_complete": true,
+   "criterion_versions": [
+    "evaluator-retention/2"
+   ],
+   "classifications": {
+    "excessive_displacement": 6,
+    "invalid_evaluation": 2,
+    "lost_during_grasp": 1,
+    "retained": 51
+   },
+   "invalid_evaluations": 2,
+   "max_trials_per_task": 1,
+   "repetitions": [
+    "r0"
+   ],
+   "declared_context_keys": [
+    [
+     "object_category",
+     "release_after"
+    ]
+   ],
+   "similarity_attributes_in_records": [],
+   "gripper_backend": [
+    [
+     "robotiq_2f85",
+     "trajectory"
+    ]
+   ],
+   "diagnostic_only": [
+    true
+   ],
+   "differs_from_frozen_besides_hold": [],
+   "matches_frozen_besides_hold": true,
+   "controller_fixes_after_run": {
+    "b81415e": "start each adaptive closing command from fingers at rest",
+    "d17010f": "arm stall detection only after closing-direction motion",
+    "6532af6": "count a repeated joint state as missing only once one was due"
+   },
+   "outcomes": {
+    "box_s030_h050_m0080_f100-r0-down_5n": "retained",
+    "box_s030_h050_m0080_f100-r0-down_2n5": "retained",
+    "box_s030_h050_m0080_f100-r0-down_10n": "retained",
+    "box_s030_h050_m0080_f100-r0-lateral_2n5": "retained",
+    "box_s030_h050_m0300_f050-r0-down_5n": "retained",
+    "box_s030_h050_m0300_f050-r0-down_2n5": "retained",
+    "box_s030_h050_m0300_f050-r0-down_10n": "retained",
+    "box_s030_h050_m0300_f050-r0-lateral_2n5": "retained",
+    "box_s030_h050_m0300_f100-r0-down_5n": "retained",
+    "box_s030_h050_m0300_f100-r0-down_2n5": "retained",
+    "box_s030_h050_m0300_f100-r0-down_10n": "retained",
+    "box_s030_h050_m0300_f100-r0-lateral_2n5": "retained",
+    "box_s050_h050_m0080_f050-r0-down_5n": "retained",
+    "box_s050_h050_m0080_f050-r0-down_2n5": "retained",
+    "box_s050_h050_m0080_f050-r0-down_10n": "retained",
+    "box_s050_h050_m0080_f050-r0-lateral_2n5": "retained",
+    "cyl_s025_h060_m0050_f100-r0-down_5n": "lost_during_grasp",
+    "cyl_s025_h060_m0050_f100-r0-down_2n5": "excessive_displacement",
+    "cyl_s025_h060_m0050_f100-r0-down_10n": "invalid_evaluation",
+    "cyl_s025_h060_m0050_f100-r0-lateral_2n5": "invalid_evaluation",
+    "cyl_s040_h060_m0050_f050-r0-down_5n": "retained",
+    "cyl_s040_h060_m0050_f050-r0-down_2n5": "retained",
+    "cyl_s040_h060_m0050_f050-r0-down_10n": "retained",
+    "cyl_s040_h060_m0050_f050-r0-lateral_2n5": "retained",
+    "cyl_s040_h060_m0050_f100-r0-down_5n": "retained",
+    "cyl_s040_h060_m0050_f100-r0-down_2n5": "retained",
+    "cyl_s040_h060_m0050_f100-r0-down_10n": "retained",
+    "cyl_s040_h060_m0050_f100-r0-lateral_2n5": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_5n": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_2n5": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_10n": "retained",
+    "cyl_s040_h060_m0250_f050-r0-lateral_2n5": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_5n": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_2n5": "excessive_displacement",
+    "cyl_s060_h060_m0050_f100-r0-down_10n": "retained",
+    "cyl_s060_h060_m0050_f100-r0-lateral_2n5": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_5n": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_2n5": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_10n": "retained",
+    "cyl_s060_h060_m0250_f100-r0-lateral_2n5": "retained",
+    "cylinder_d30-r0-down_5n": "retained",
+    "cylinder_d30-r0-down_2n5": "retained",
+    "cylinder_d30-r0-down_10n": "retained",
+    "cylinder_d30-r0-lateral_2n5": "retained",
+    "cylinder_d70-r0-down_5n": "retained",
+    "cylinder_d70-r0-down_2n5": "retained",
+    "cylinder_d70-r0-down_10n": "retained",
+    "cylinder_d70-r0-lateral_2n5": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_5n": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_2n5": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_10n": "retained",
+    "diag_s030_h050_m0100_f080-r0-lateral_2n5": "retained",
+    "sph_s040_h040_m0100_f080-r0-down_5n": "excessive_displacement",
+    "sph_s040_h040_m0100_f080-r0-down_2n5": "excessive_displacement",
+    "sph_s040_h040_m0100_f080-r0-down_10n": "excessive_displacement",
+    "sph_s040_h040_m0100_f080-r0-lateral_2n5": "excessive_displacement",
+    "tall_s035_h070_m0150_f070-r0-down_5n": "retained",
+    "tall_s035_h070_m0150_f070-r0-down_2n5": "retained",
+    "tall_s035_h070_m0150_f070-r0-down_10n": "retained",
+    "tall_s035_h070_m0150_f070-r0-lateral_2n5": "retained"
+   }
+  },
+  {
+   "gripper": "robotiq_2f85",
+   "condition": "hold2.5-slow",
+   "config_version": "0.1.0+tuning.robotiq_2f85.hold2.5-slow",
+   "config_status": "seed",
+   "config_sha256": "b818eb9958089217b14f435f24429a474f5b4d17f802fbc4e93a7da25a8d4641",
+   "software_commit": "f6bf785299902af2470c1328050ae2dd45be08e8",
+   "scenario_set": "v2",
+   "support": "anchored",
+   "retention_rule": "evaluator-retention/2",
+   "hold_effort": 2.5,
+   "initial_effort": 2.5,
+   "commanded_grasp_efforts": {
+    "2.5": 59
+   },
+   "trials_planned": 60,
+   "application_records": 60,
+   "evaluations": 60,
+   "load_records": 60,
+   "records_complete": true,
+   "criterion_versions": [
+    "evaluator-retention/2"
+   ],
+   "classifications": {
+    "excessive_displacement": 4,
+    "invalid_evaluation": 2,
+    "lost_during_grasp": 2,
+    "lost_during_load": 1,
+    "retained": 51
+   },
+   "invalid_evaluations": 2,
+   "max_trials_per_task": 1,
+   "repetitions": [
+    "r0"
+   ],
+   "declared_context_keys": [
+    [
+     "object_category",
+     "release_after"
+    ]
+   ],
+   "similarity_attributes_in_records": [],
+   "gripper_backend": [
+    [
+     "robotiq_2f85",
+     "trajectory"
+    ]
+   ],
+   "diagnostic_only": [
+    true
+   ],
+   "differs_from_frozen_besides_hold": [
+    "approach.until_margin_m",
+    "contact.speed.value"
+   ],
+   "matches_frozen_besides_hold": false,
+   "controller_fixes_after_run": {
+    "b81415e": "start each adaptive closing command from fingers at rest",
+    "d17010f": "arm stall detection only after closing-direction motion",
+    "6532af6": "count a repeated joint state as missing only once one was due"
+   },
+   "outcomes": {
+    "box_s030_h050_m0080_f100-r0-down_5n": "retained",
+    "box_s030_h050_m0080_f100-r0-down_2n5": "retained",
+    "box_s030_h050_m0080_f100-r0-down_10n": "retained",
+    "box_s030_h050_m0080_f100-r0-lateral_2n5": "retained",
+    "box_s030_h050_m0300_f050-r0-down_5n": "retained",
+    "box_s030_h050_m0300_f050-r0-down_2n5": "retained",
+    "box_s030_h050_m0300_f050-r0-down_10n": "retained",
+    "box_s030_h050_m0300_f050-r0-lateral_2n5": "retained",
+    "box_s030_h050_m0300_f100-r0-down_5n": "retained",
+    "box_s030_h050_m0300_f100-r0-down_2n5": "retained",
+    "box_s030_h050_m0300_f100-r0-down_10n": "retained",
+    "box_s030_h050_m0300_f100-r0-lateral_2n5": "retained",
+    "box_s050_h050_m0080_f050-r0-down_5n": "retained",
+    "box_s050_h050_m0080_f050-r0-down_2n5": "retained",
+    "box_s050_h050_m0080_f050-r0-down_10n": "retained",
+    "box_s050_h050_m0080_f050-r0-lateral_2n5": "retained",
+    "cyl_s025_h060_m0050_f100-r0-down_5n": "invalid_evaluation",
+    "cyl_s025_h060_m0050_f100-r0-down_2n5": "invalid_evaluation",
+    "cyl_s025_h060_m0050_f100-r0-down_10n": "lost_during_grasp",
+    "cyl_s025_h060_m0050_f100-r0-lateral_2n5": "lost_during_grasp",
+    "cyl_s040_h060_m0050_f050-r0-down_5n": "retained",
+    "cyl_s040_h060_m0050_f050-r0-down_2n5": "retained",
+    "cyl_s040_h060_m0050_f050-r0-down_10n": "retained",
+    "cyl_s040_h060_m0050_f050-r0-lateral_2n5": "retained",
+    "cyl_s040_h060_m0050_f100-r0-down_5n": "retained",
+    "cyl_s040_h060_m0050_f100-r0-down_2n5": "retained",
+    "cyl_s040_h060_m0050_f100-r0-down_10n": "retained",
+    "cyl_s040_h060_m0050_f100-r0-lateral_2n5": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_5n": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_2n5": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_10n": "retained",
+    "cyl_s040_h060_m0250_f050-r0-lateral_2n5": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_5n": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_2n5": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_10n": "retained",
+    "cyl_s060_h060_m0050_f100-r0-lateral_2n5": "lost_during_load",
+    "cyl_s060_h060_m0250_f100-r0-down_5n": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_2n5": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_10n": "retained",
+    "cyl_s060_h060_m0250_f100-r0-lateral_2n5": "retained",
+    "cylinder_d30-r0-down_5n": "retained",
+    "cylinder_d30-r0-down_2n5": "retained",
+    "cylinder_d30-r0-down_10n": "retained",
+    "cylinder_d30-r0-lateral_2n5": "retained",
+    "cylinder_d70-r0-down_5n": "retained",
+    "cylinder_d70-r0-down_2n5": "retained",
+    "cylinder_d70-r0-down_10n": "retained",
+    "cylinder_d70-r0-lateral_2n5": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_5n": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_2n5": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_10n": "retained",
+    "diag_s030_h050_m0100_f080-r0-lateral_2n5": "retained",
+    "sph_s040_h040_m0100_f080-r0-down_5n": "excessive_displacement",
+    "sph_s040_h040_m0100_f080-r0-down_2n5": "excessive_displacement",
+    "sph_s040_h040_m0100_f080-r0-down_10n": "excessive_displacement",
+    "sph_s040_h040_m0100_f080-r0-lateral_2n5": "excessive_displacement",
+    "tall_s035_h070_m0150_f070-r0-down_5n": "retained",
+    "tall_s035_h070_m0150_f070-r0-down_2n5": "retained",
+    "tall_s035_h070_m0150_f070-r0-down_10n": "retained",
+    "tall_s035_h070_m0150_f070-r0-lateral_2n5": "retained"
+   }
+  },
+  {
+   "gripper": "robotiq_2f85",
+   "condition": "hold3.5-frozen",
+   "config_version": "0.1.0+tuning.robotiq_2f85.hold3.5-frozen",
+   "config_status": "seed",
+   "config_sha256": "bc3a78cc28b2c32f249bc08343836eecf50635ffbc07e01d00a2ad6de3b9e7e8",
+   "software_commit": "f6bf785299902af2470c1328050ae2dd45be08e8",
+   "scenario_set": "v2",
+   "support": "anchored",
+   "retention_rule": "evaluator-retention/2",
+   "hold_effort": 3.5,
+   "initial_effort": 2.5,
+   "commanded_grasp_efforts": {
+    "2.5": 60
+   },
+   "trials_planned": 60,
+   "application_records": 60,
+   "evaluations": 60,
+   "load_records": 60,
+   "records_complete": true,
+   "criterion_versions": [
+    "evaluator-retention/2"
+   ],
+   "classifications": {
+    "excessive_displacement": 4,
+    "invalid_evaluation": 1,
+    "lost_during_grasp": 3,
+    "retained": 52
+   },
+   "invalid_evaluations": 1,
+   "max_trials_per_task": 1,
+   "repetitions": [
+    "r0"
+   ],
+   "declared_context_keys": [
+    [
+     "object_category",
+     "release_after"
+    ]
+   ],
+   "similarity_attributes_in_records": [],
+   "gripper_backend": [
+    [
+     "robotiq_2f85",
+     "trajectory"
+    ]
+   ],
+   "diagnostic_only": [
+    true
+   ],
+   "differs_from_frozen_besides_hold": [],
+   "matches_frozen_besides_hold": true,
+   "controller_fixes_after_run": {
+    "b81415e": "start each adaptive closing command from fingers at rest",
+    "d17010f": "arm stall detection only after closing-direction motion",
+    "6532af6": "count a repeated joint state as missing only once one was due"
+   },
+   "outcomes": {
+    "box_s030_h050_m0080_f100-r0-down_5n": "retained",
+    "box_s030_h050_m0080_f100-r0-down_2n5": "retained",
+    "box_s030_h050_m0080_f100-r0-down_10n": "retained",
+    "box_s030_h050_m0080_f100-r0-lateral_2n5": "retained",
+    "box_s030_h050_m0300_f050-r0-down_5n": "retained",
+    "box_s030_h050_m0300_f050-r0-down_2n5": "retained",
+    "box_s030_h050_m0300_f050-r0-down_10n": "retained",
+    "box_s030_h050_m0300_f050-r0-lateral_2n5": "retained",
+    "box_s030_h050_m0300_f100-r0-down_5n": "retained",
+    "box_s030_h050_m0300_f100-r0-down_2n5": "retained",
+    "box_s030_h050_m0300_f100-r0-down_10n": "retained",
+    "box_s030_h050_m0300_f100-r0-lateral_2n5": "retained",
+    "box_s050_h050_m0080_f050-r0-down_5n": "retained",
+    "box_s050_h050_m0080_f050-r0-down_2n5": "retained",
+    "box_s050_h050_m0080_f050-r0-down_10n": "retained",
+    "box_s050_h050_m0080_f050-r0-lateral_2n5": "retained",
+    "cyl_s025_h060_m0050_f100-r0-down_5n": "lost_during_grasp",
+    "cyl_s025_h060_m0050_f100-r0-down_2n5": "invalid_evaluation",
+    "cyl_s025_h060_m0050_f100-r0-down_10n": "lost_during_grasp",
+    "cyl_s025_h060_m0050_f100-r0-lateral_2n5": "lost_during_grasp",
+    "cyl_s040_h060_m0050_f050-r0-down_5n": "retained",
+    "cyl_s040_h060_m0050_f050-r0-down_2n5": "retained",
+    "cyl_s040_h060_m0050_f050-r0-down_10n": "retained",
+    "cyl_s040_h060_m0050_f050-r0-lateral_2n5": "retained",
+    "cyl_s040_h060_m0050_f100-r0-down_5n": "retained",
+    "cyl_s040_h060_m0050_f100-r0-down_2n5": "retained",
+    "cyl_s040_h060_m0050_f100-r0-down_10n": "retained",
+    "cyl_s040_h060_m0050_f100-r0-lateral_2n5": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_5n": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_2n5": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_10n": "retained",
+    "cyl_s040_h060_m0250_f050-r0-lateral_2n5": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_5n": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_2n5": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_10n": "retained",
+    "cyl_s060_h060_m0050_f100-r0-lateral_2n5": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_5n": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_2n5": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_10n": "retained",
+    "cyl_s060_h060_m0250_f100-r0-lateral_2n5": "retained",
+    "cylinder_d30-r0-down_5n": "retained",
+    "cylinder_d30-r0-down_2n5": "retained",
+    "cylinder_d30-r0-down_10n": "retained",
+    "cylinder_d30-r0-lateral_2n5": "retained",
+    "cylinder_d70-r0-down_5n": "retained",
+    "cylinder_d70-r0-down_2n5": "retained",
+    "cylinder_d70-r0-down_10n": "retained",
+    "cylinder_d70-r0-lateral_2n5": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_5n": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_2n5": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_10n": "retained",
+    "diag_s030_h050_m0100_f080-r0-lateral_2n5": "retained",
+    "sph_s040_h040_m0100_f080-r0-down_5n": "excessive_displacement",
+    "sph_s040_h040_m0100_f080-r0-down_2n5": "excessive_displacement",
+    "sph_s040_h040_m0100_f080-r0-down_10n": "excessive_displacement",
+    "sph_s040_h040_m0100_f080-r0-lateral_2n5": "excessive_displacement",
+    "tall_s035_h070_m0150_f070-r0-down_5n": "retained",
+    "tall_s035_h070_m0150_f070-r0-down_2n5": "retained",
+    "tall_s035_h070_m0150_f070-r0-down_10n": "retained",
+    "tall_s035_h070_m0150_f070-r0-lateral_2n5": "retained"
+   }
+  },
+  {
+   "gripper": "robotiq_2f85",
+   "condition": "hold3.5-slow",
+   "config_version": "0.1.0+tuning.robotiq_2f85.hold3.5-slow",
+   "config_status": "seed",
+   "config_sha256": "0ac2d2acdb7cb6690aab59a5eb5c11e955bce388017cf49b35dff188fdacaa8d",
+   "software_commit": "f6bf785299902af2470c1328050ae2dd45be08e8",
+   "scenario_set": "v2",
+   "support": "anchored",
+   "retention_rule": "evaluator-retention/2",
+   "hold_effort": 3.5,
+   "initial_effort": 2.5,
+   "commanded_grasp_efforts": {
+    "2.5": 59
+   },
+   "trials_planned": 60,
+   "application_records": 60,
+   "evaluations": 60,
+   "load_records": 60,
+   "records_complete": true,
+   "criterion_versions": [
+    "evaluator-retention/2"
+   ],
+   "classifications": {
+    "excessive_displacement": 4,
+    "invalid_evaluation": 2,
+    "lost_during_grasp": 1,
+    "lost_during_load": 2,
+    "retained": 51
+   },
+   "invalid_evaluations": 2,
+   "max_trials_per_task": 1,
+   "repetitions": [
+    "r0"
+   ],
+   "declared_context_keys": [
+    [
+     "object_category",
+     "release_after"
+    ]
+   ],
+   "similarity_attributes_in_records": [],
+   "gripper_backend": [
+    [
+     "robotiq_2f85",
+     "trajectory"
+    ]
+   ],
+   "diagnostic_only": [
+    true
+   ],
+   "differs_from_frozen_besides_hold": [
+    "approach.until_margin_m",
+    "contact.speed.value"
+   ],
+   "matches_frozen_besides_hold": false,
+   "controller_fixes_after_run": {
+    "b81415e": "start each adaptive closing command from fingers at rest",
+    "d17010f": "arm stall detection only after closing-direction motion",
+    "6532af6": "count a repeated joint state as missing only once one was due"
+   },
+   "outcomes": {
+    "box_s030_h050_m0080_f100-r0-down_5n": "retained",
+    "box_s030_h050_m0080_f100-r0-down_2n5": "retained",
+    "box_s030_h050_m0080_f100-r0-down_10n": "retained",
+    "box_s030_h050_m0080_f100-r0-lateral_2n5": "retained",
+    "box_s030_h050_m0300_f050-r0-down_5n": "retained",
+    "box_s030_h050_m0300_f050-r0-down_2n5": "retained",
+    "box_s030_h050_m0300_f050-r0-down_10n": "retained",
+    "box_s030_h050_m0300_f050-r0-lateral_2n5": "retained",
+    "box_s030_h050_m0300_f100-r0-down_5n": "retained",
+    "box_s030_h050_m0300_f100-r0-down_2n5": "retained",
+    "box_s030_h050_m0300_f100-r0-down_10n": "retained",
+    "box_s030_h050_m0300_f100-r0-lateral_2n5": "retained",
+    "box_s050_h050_m0080_f050-r0-down_5n": "retained",
+    "box_s050_h050_m0080_f050-r0-down_2n5": "retained",
+    "box_s050_h050_m0080_f050-r0-down_10n": "retained",
+    "box_s050_h050_m0080_f050-r0-lateral_2n5": "retained",
+    "cyl_s025_h060_m0050_f100-r0-down_5n": "lost_during_grasp",
+    "cyl_s025_h060_m0050_f100-r0-down_2n5": "invalid_evaluation",
+    "cyl_s025_h060_m0050_f100-r0-down_10n": "lost_during_load",
+    "cyl_s025_h060_m0050_f100-r0-lateral_2n5": "invalid_evaluation",
+    "cyl_s040_h060_m0050_f050-r0-down_5n": "retained",
+    "cyl_s040_h060_m0050_f050-r0-down_2n5": "retained",
+    "cyl_s040_h060_m0050_f050-r0-down_10n": "retained",
+    "cyl_s040_h060_m0050_f050-r0-lateral_2n5": "retained",
+    "cyl_s040_h060_m0050_f100-r0-down_5n": "lost_during_load",
+    "cyl_s040_h060_m0050_f100-r0-down_2n5": "retained",
+    "cyl_s040_h060_m0050_f100-r0-down_10n": "retained",
+    "cyl_s040_h060_m0050_f100-r0-lateral_2n5": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_5n": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_2n5": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_10n": "retained",
+    "cyl_s040_h060_m0250_f050-r0-lateral_2n5": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_5n": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_2n5": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_10n": "retained",
+    "cyl_s060_h060_m0050_f100-r0-lateral_2n5": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_5n": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_2n5": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_10n": "retained",
+    "cyl_s060_h060_m0250_f100-r0-lateral_2n5": "retained",
+    "cylinder_d30-r0-down_5n": "retained",
+    "cylinder_d30-r0-down_2n5": "retained",
+    "cylinder_d30-r0-down_10n": "retained",
+    "cylinder_d30-r0-lateral_2n5": "retained",
+    "cylinder_d70-r0-down_5n": "retained",
+    "cylinder_d70-r0-down_2n5": "retained",
+    "cylinder_d70-r0-down_10n": "retained",
+    "cylinder_d70-r0-lateral_2n5": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_5n": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_2n5": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_10n": "retained",
+    "diag_s030_h050_m0100_f080-r0-lateral_2n5": "retained",
+    "sph_s040_h040_m0100_f080-r0-down_5n": "excessive_displacement",
+    "sph_s040_h040_m0100_f080-r0-down_2n5": "excessive_displacement",
+    "sph_s040_h040_m0100_f080-r0-down_10n": "excessive_displacement",
+    "sph_s040_h040_m0100_f080-r0-lateral_2n5": "excessive_displacement",
+    "tall_s035_h070_m0150_f070-r0-down_5n": "retained",
+    "tall_s035_h070_m0150_f070-r0-down_2n5": "retained",
+    "tall_s035_h070_m0150_f070-r0-down_10n": "retained",
+    "tall_s035_h070_m0150_f070-r0-lateral_2n5": "retained"
+   }
+  },
+  {
+   "gripper": "robotiq_2f85",
+   "condition": "hold4.5-frozen",
+   "config_version": "0.1.0+tuning.robotiq_2f85.hold4.5-frozen",
+   "config_status": "seed",
+   "config_sha256": "b81a3f94dd1f7e301d984f3365a08e4b1edc4b361aa14aa34d87eb372f195c89",
+   "software_commit": "f6bf785299902af2470c1328050ae2dd45be08e8",
+   "scenario_set": "v2",
+   "support": "anchored",
+   "retention_rule": "evaluator-retention/2",
+   "hold_effort": 4.5,
+   "initial_effort": 2.5,
+   "commanded_grasp_efforts": {
+    "2.5": 60
+   },
+   "trials_planned": 60,
+   "application_records": 60,
+   "evaluations": 60,
+   "load_records": 60,
+   "records_complete": true,
+   "criterion_versions": [
+    "evaluator-retention/2"
+   ],
+   "classifications": {
+    "excessive_displacement": 4,
+    "invalid_evaluation": 4,
+    "retained": 52
+   },
+   "invalid_evaluations": 4,
+   "max_trials_per_task": 1,
+   "repetitions": [
+    "r0"
+   ],
+   "declared_context_keys": [
+    [
+     "object_category",
+     "release_after"
+    ]
+   ],
+   "similarity_attributes_in_records": [],
+   "gripper_backend": [
+    [
+     "robotiq_2f85",
+     "trajectory"
+    ]
+   ],
+   "diagnostic_only": [
+    true
+   ],
+   "differs_from_frozen_besides_hold": [],
+   "matches_frozen_besides_hold": true,
+   "controller_fixes_after_run": {
+    "b81415e": "start each adaptive closing command from fingers at rest",
+    "d17010f": "arm stall detection only after closing-direction motion",
+    "6532af6": "count a repeated joint state as missing only once one was due"
+   },
+   "outcomes": {
+    "box_s030_h050_m0080_f100-r0-down_5n": "retained",
+    "box_s030_h050_m0080_f100-r0-down_2n5": "retained",
+    "box_s030_h050_m0080_f100-r0-down_10n": "retained",
+    "box_s030_h050_m0080_f100-r0-lateral_2n5": "retained",
+    "box_s030_h050_m0300_f050-r0-down_5n": "retained",
+    "box_s030_h050_m0300_f050-r0-down_2n5": "retained",
+    "box_s030_h050_m0300_f050-r0-down_10n": "retained",
+    "box_s030_h050_m0300_f050-r0-lateral_2n5": "retained",
+    "box_s030_h050_m0300_f100-r0-down_5n": "retained",
+    "box_s030_h050_m0300_f100-r0-down_2n5": "retained",
+    "box_s030_h050_m0300_f100-r0-down_10n": "retained",
+    "box_s030_h050_m0300_f100-r0-lateral_2n5": "retained",
+    "box_s050_h050_m0080_f050-r0-down_5n": "retained",
+    "box_s050_h050_m0080_f050-r0-down_2n5": "retained",
+    "box_s050_h050_m0080_f050-r0-down_10n": "retained",
+    "box_s050_h050_m0080_f050-r0-lateral_2n5": "retained",
+    "cyl_s025_h060_m0050_f100-r0-down_5n": "invalid_evaluation",
+    "cyl_s025_h060_m0050_f100-r0-down_2n5": "invalid_evaluation",
+    "cyl_s025_h060_m0050_f100-r0-down_10n": "invalid_evaluation",
+    "cyl_s025_h060_m0050_f100-r0-lateral_2n5": "invalid_evaluation",
+    "cyl_s040_h060_m0050_f050-r0-down_5n": "retained",
+    "cyl_s040_h060_m0050_f050-r0-down_2n5": "retained",
+    "cyl_s040_h060_m0050_f050-r0-down_10n": "retained",
+    "cyl_s040_h060_m0050_f050-r0-lateral_2n5": "retained",
+    "cyl_s040_h060_m0050_f100-r0-down_5n": "retained",
+    "cyl_s040_h060_m0050_f100-r0-down_2n5": "retained",
+    "cyl_s040_h060_m0050_f100-r0-down_10n": "retained",
+    "cyl_s040_h060_m0050_f100-r0-lateral_2n5": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_5n": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_2n5": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_10n": "retained",
+    "cyl_s040_h060_m0250_f050-r0-lateral_2n5": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_5n": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_2n5": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_10n": "retained",
+    "cyl_s060_h060_m0050_f100-r0-lateral_2n5": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_5n": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_2n5": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_10n": "retained",
+    "cyl_s060_h060_m0250_f100-r0-lateral_2n5": "retained",
+    "cylinder_d30-r0-down_5n": "retained",
+    "cylinder_d30-r0-down_2n5": "retained",
+    "cylinder_d30-r0-down_10n": "retained",
+    "cylinder_d30-r0-lateral_2n5": "retained",
+    "cylinder_d70-r0-down_5n": "retained",
+    "cylinder_d70-r0-down_2n5": "retained",
+    "cylinder_d70-r0-down_10n": "retained",
+    "cylinder_d70-r0-lateral_2n5": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_5n": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_2n5": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_10n": "retained",
+    "diag_s030_h050_m0100_f080-r0-lateral_2n5": "retained",
+    "sph_s040_h040_m0100_f080-r0-down_5n": "excessive_displacement",
+    "sph_s040_h040_m0100_f080-r0-down_2n5": "excessive_displacement",
+    "sph_s040_h040_m0100_f080-r0-down_10n": "excessive_displacement",
+    "sph_s040_h040_m0100_f080-r0-lateral_2n5": "excessive_displacement",
+    "tall_s035_h070_m0150_f070-r0-down_5n": "retained",
+    "tall_s035_h070_m0150_f070-r0-down_2n5": "retained",
+    "tall_s035_h070_m0150_f070-r0-down_10n": "retained",
+    "tall_s035_h070_m0150_f070-r0-lateral_2n5": "retained"
+   }
+  },
+  {
+   "gripper": "robotiq_2f85",
+   "condition": "hold4.5-slow",
+   "config_version": "0.1.0+tuning.robotiq_2f85.hold4.5-slow",
+   "config_status": "seed",
+   "config_sha256": "9040a9707ce04b599ba799e46c00208347d6efb47c05f7cb684c9863e3f1405f",
+   "software_commit": "f6bf785299902af2470c1328050ae2dd45be08e8",
+   "scenario_set": "v2",
+   "support": "anchored",
+   "retention_rule": "evaluator-retention/2",
+   "hold_effort": 4.5,
+   "initial_effort": 2.5,
+   "commanded_grasp_efforts": {
+    "2.5": 60
+   },
+   "trials_planned": 60,
+   "application_records": 60,
+   "evaluations": 60,
+   "load_records": 60,
+   "records_complete": true,
+   "criterion_versions": [
+    "evaluator-retention/2"
+   ],
+   "classifications": {
+    "excessive_displacement": 4,
+    "invalid_evaluation": 1,
+    "lost_during_grasp": 3,
+    "retained": 52
+   },
+   "invalid_evaluations": 1,
+   "max_trials_per_task": 1,
+   "repetitions": [
+    "r0"
+   ],
+   "declared_context_keys": [
+    [
+     "object_category",
+     "release_after"
+    ]
+   ],
+   "similarity_attributes_in_records": [],
+   "gripper_backend": [
+    [
+     "robotiq_2f85",
+     "trajectory"
+    ]
+   ],
+   "diagnostic_only": [
+    true
+   ],
+   "differs_from_frozen_besides_hold": [
+    "approach.until_margin_m",
+    "contact.speed.value"
+   ],
+   "matches_frozen_besides_hold": false,
+   "controller_fixes_after_run": {
+    "b81415e": "start each adaptive closing command from fingers at rest",
+    "d17010f": "arm stall detection only after closing-direction motion",
+    "6532af6": "count a repeated joint state as missing only once one was due"
+   },
+   "outcomes": {
+    "box_s030_h050_m0080_f100-r0-down_5n": "retained",
+    "box_s030_h050_m0080_f100-r0-down_2n5": "retained",
+    "box_s030_h050_m0080_f100-r0-down_10n": "retained",
+    "box_s030_h050_m0080_f100-r0-lateral_2n5": "retained",
+    "box_s030_h050_m0300_f050-r0-down_5n": "retained",
+    "box_s030_h050_m0300_f050-r0-down_2n5": "retained",
+    "box_s030_h050_m0300_f050-r0-down_10n": "retained",
+    "box_s030_h050_m0300_f050-r0-lateral_2n5": "retained",
+    "box_s030_h050_m0300_f100-r0-down_5n": "retained",
+    "box_s030_h050_m0300_f100-r0-down_2n5": "retained",
+    "box_s030_h050_m0300_f100-r0-down_10n": "retained",
+    "box_s030_h050_m0300_f100-r0-lateral_2n5": "retained",
+    "box_s050_h050_m0080_f050-r0-down_5n": "retained",
+    "box_s050_h050_m0080_f050-r0-down_2n5": "retained",
+    "box_s050_h050_m0080_f050-r0-down_10n": "retained",
+    "box_s050_h050_m0080_f050-r0-lateral_2n5": "retained",
+    "cyl_s025_h060_m0050_f100-r0-down_5n": "lost_during_grasp",
+    "cyl_s025_h060_m0050_f100-r0-down_2n5": "lost_during_grasp",
+    "cyl_s025_h060_m0050_f100-r0-down_10n": "invalid_evaluation",
+    "cyl_s025_h060_m0050_f100-r0-lateral_2n5": "lost_during_grasp",
+    "cyl_s040_h060_m0050_f050-r0-down_5n": "retained",
+    "cyl_s040_h060_m0050_f050-r0-down_2n5": "retained",
+    "cyl_s040_h060_m0050_f050-r0-down_10n": "retained",
+    "cyl_s040_h060_m0050_f050-r0-lateral_2n5": "retained",
+    "cyl_s040_h060_m0050_f100-r0-down_5n": "retained",
+    "cyl_s040_h060_m0050_f100-r0-down_2n5": "retained",
+    "cyl_s040_h060_m0050_f100-r0-down_10n": "retained",
+    "cyl_s040_h060_m0050_f100-r0-lateral_2n5": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_5n": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_2n5": "retained",
+    "cyl_s040_h060_m0250_f050-r0-down_10n": "retained",
+    "cyl_s040_h060_m0250_f050-r0-lateral_2n5": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_5n": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_2n5": "retained",
+    "cyl_s060_h060_m0050_f100-r0-down_10n": "retained",
+    "cyl_s060_h060_m0050_f100-r0-lateral_2n5": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_5n": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_2n5": "retained",
+    "cyl_s060_h060_m0250_f100-r0-down_10n": "retained",
+    "cyl_s060_h060_m0250_f100-r0-lateral_2n5": "retained",
+    "cylinder_d30-r0-down_5n": "retained",
+    "cylinder_d30-r0-down_2n5": "retained",
+    "cylinder_d30-r0-down_10n": "retained",
+    "cylinder_d30-r0-lateral_2n5": "retained",
+    "cylinder_d70-r0-down_5n": "retained",
+    "cylinder_d70-r0-down_2n5": "retained",
+    "cylinder_d70-r0-down_10n": "retained",
+    "cylinder_d70-r0-lateral_2n5": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_5n": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_2n5": "retained",
+    "diag_s030_h050_m0100_f080-r0-down_10n": "retained",
+    "diag_s030_h050_m0100_f080-r0-lateral_2n5": "retained",
+    "sph_s040_h040_m0100_f080-r0-down_5n": "excessive_displacement",
+    "sph_s040_h040_m0100_f080-r0-down_2n5": "excessive_displacement",
+    "sph_s040_h040_m0100_f080-r0-down_10n": "excessive_displacement",
+    "sph_s040_h040_m0100_f080-r0-lateral_2n5": "excessive_displacement",
+    "tall_s035_h070_m0150_f070-r0-down_5n": "retained",
+    "tall_s035_h070_m0150_f070-r0-down_2n5": "retained",
+    "tall_s035_h070_m0150_f070-r0-down_10n": "retained",
+    "tall_s035_h070_m0150_f070-r0-lateral_2n5": "retained"
+   }
+  }
+ ],
+ "grippers": {
+  "franka_hand": {
+   "conditions": [
+    "hold20-frozen",
+    "hold20-slow",
+    "hold30-frozen",
+    "hold30-slow",
+    "hold40-frozen",
+    "hold40-slow"
+   ],
+   "matching_frozen_besides_hold": [
+    "hold20-slow",
+    "hold30-slow",
+    "hold40-slow"
+   ],
+   "hold_levels_matching_frozen": [
+    20.0,
+    30.0,
+    40.0
+   ],
+   "initial_efforts": [
+    20.0
+   ],
+   "contexts": 60,
+   "trials_per_context_and_hold": [
+    1
+   ],
+   "contexts_by_valid_hold_levels": {
+    "1": 1,
+    "2": 2,
+    "3": 57
+   },
+   "retained_by_hold": {
+    "20": 55,
+    "30": 59,
+    "40": 57
+   },
+   "controller_fixes_after_tuning": [
+    "6532af6",
+    "b81415e",
+    "d17010f"
+   ],
+   "collection_commit": "e628a30c5975dcbc146dfe8b6f66ecce1e774314",
+   "collection_after_fixes": true
+  },
+  "robotiq_2f85": {
+   "conditions": [
+    "hold2.5-frozen",
+    "hold2.5-slow",
+    "hold3.5-frozen",
+    "hold3.5-slow",
+    "hold4.5-frozen",
+    "hold4.5-slow"
+   ],
+   "matching_frozen_besides_hold": [
+    "hold2.5-frozen",
+    "hold3.5-frozen",
+    "hold4.5-frozen"
+   ],
+   "hold_levels_matching_frozen": [
+    2.5,
+    3.5,
+    4.5
+   ],
+   "initial_efforts": [
+    2.5
+   ],
+   "contexts": 60,
+   "trials_per_context_and_hold": [
+    1
+   ],
+   "contexts_by_valid_hold_levels": {
+    "1": 3,
+    "2": 1,
+    "3": 56
+   },
+   "retained_by_hold": {
+    "2.5": 51,
+    "3.5": 52,
+    "4.5": 52
+   },
+   "controller_fixes_after_tuning": [
+    "6532af6",
+    "b81415e",
+    "d17010f"
+   ],
+   "collection_commit": "e628a30c5975dcbc146dfe8b6f66ecce1e774314",
+   "collection_after_fixes": true
+  }
+ }
+}

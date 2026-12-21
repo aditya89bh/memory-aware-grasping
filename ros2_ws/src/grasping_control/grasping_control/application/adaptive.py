@@ -72,7 +72,11 @@ from dataclasses import dataclass, field
 import time
 
 from grasping_control.adjustment import Code
-from grasping_control.application.adaptive_config import AdaptiveConfig, AdaptiveParameters
+from grasping_control.application.adaptive_config import (
+    AdaptiveConfig,
+    AdaptiveParameters,
+    INTERVAL_APPLIED,
+)
 from grasping_control.application.adaptive_state import (
     AdaptiveState,
     AdaptiveStateMachine,
@@ -260,7 +264,8 @@ class _Run:
     last_stamp: float | None = None
     started_monotonic: float = 0.0
     adjustments: int = 0
-    last_adjustment: float | None = None
+    last_adjustment: float | None = None  # when the last adjustment was sent
+    last_applied: float | None = None  # when its answer that it was applied was seen
     adjusting_stopped: str = ''
     loss_reference: float | None = None  # where the fingers settled
 
@@ -599,7 +604,9 @@ class AdaptiveController:
         settled (OBSERVING), and only from a usable current observation.
         Each adjustment moves at most ``max_step`` toward ``hold.effort``,
         within ``effort_range``, at least ``min_interval_s`` after the
-        previous one, at most ``max_adjustments`` times. Nothing else
+        previous one (after it was sent, or, with ``adjustment_interval_from:
+        applied``, after its applied answer was seen), at most
+        ``max_adjustments`` times. Nothing else
         changes the effort: not UNKNOWN retention, not finger motion (which
         is not slip), not an earlier trial.
         """
@@ -624,9 +631,12 @@ class AdaptiveController:
             )
             return
         now = self._clock()
-        if run.last_adjustment is not None and now - run.last_adjustment < (
-            parameters.min_interval_s
-        ):
+        previous = (
+            run.last_applied
+            if parameters.interval_from == INTERVAL_APPLIED
+            else run.last_adjustment
+        )
+        if previous is not None and now - previous < parameters.min_interval_s:
             return
         step = max(-parameters.max_step, min(parameters.max_step, target - current))
         requested = max(parameters.effort_min, min(parameters.effort_max, current + step))
@@ -674,6 +684,9 @@ class AdaptiveController:
             )
         if result.applied:
             # Set, not measured: the force, grip and retention stay unknown.
+            # Seen no earlier than the gateway applied it, so an interval timed
+            # from here is never shorter than the gateway's own.
+            run.last_applied = self._clock()
             self._decide(
                 run,
                 'adjustment_applied',

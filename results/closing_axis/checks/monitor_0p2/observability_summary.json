@@ -1,0 +1,261 @@
+{
+ "schema": "closing-axis-checks/1",
+ "suite": "observability",
+ "cases": 304,
+ "monitor": "closing-axis-retention/0.2",
+ "monitor_parameters_sha256": "74ad50e0f5b625ac7cea22754c1642cfb002278d755a0d796fd58350723857de",
+ "sensor_set": "closing-axis-bench/0.1",
+ "summary": {
+  "candidate": {
+   "all": {
+    "empty_closure->unknown": 4,
+    "failure->failure": 105,
+    "failure->unknown": 1,
+    "invalid_evaluation->failure": 20,
+    "success->success": 73,
+    "success->unknown": 101
+   },
+   "franka_hand": {
+    "empty_closure->unknown": 2,
+    "failure->failure": 75,
+    "failure->unknown": 1,
+    "success->success": 73,
+    "success->unknown": 1
+   },
+   "franka_hand/load": {
+    "closing_+10n": {
+     "success->success": 15
+    },
+    "closing_+30n": {
+     "failure->failure": 3,
+     "success->success": 12
+    },
+    "closing_+50n": {
+     "failure->failure": 15
+    },
+    "closing_-10n": {
+     "success->success": 15
+    },
+    "closing_-30n": {
+     "failure->failure": 3,
+     "success->success": 12
+    },
+    "closing_-50n": {
+     "failure->failure": 15
+    },
+    "combined_15n": {
+     "failure->failure": 9,
+     "failure->unknown": 1,
+     "success->success": 4,
+     "success->unknown": 1
+    },
+    "combined_25n": {
+     "failure->failure": 15
+    },
+    "down_80n": {
+     "failure->failure": 15
+    },
+    "empty": {
+     "empty_closure->unknown": 2
+    },
+    "none": {
+     "success->success": 15
+    }
+   },
+   "franka_hand/fault": {},
+   "robotiq_2f85": {
+    "empty_closure->unknown": 2,
+    "failure->failure": 30,
+    "invalid_evaluation->failure": 20,
+    "success->unknown": 100
+   },
+   "robotiq_2f85/load": {
+    "closing_+10n": {
+     "failure->failure": 1,
+     "invalid_evaluation->failure": 2,
+     "success->unknown": 12
+    },
+    "closing_+30n": {
+     "failure->failure": 1,
+     "invalid_evaluation->failure": 2,
+     "success->unknown": 12
+    },
+    "closing_+50n": {
+     "failure->failure": 1,
+     "invalid_evaluation->failure": 2,
+     "success->unknown": 12
+    },
+    "closing_-10n": {
+     "failure->failure": 1,
+     "invalid_evaluation->failure": 2,
+     "success->unknown": 12
+    },
+    "closing_-30n": {
+     "failure->failure": 1,
+     "invalid_evaluation->failure": 2,
+     "success->unknown": 12
+    },
+    "closing_-50n": {
+     "failure->failure": 1,
+     "invalid_evaluation->failure": 2,
+     "success->unknown": 12
+    },
+    "combined_15n": {
+     "failure->failure": 3,
+     "invalid_evaluation->failure": 2,
+     "success->unknown": 10
+    },
+    "combined_25n": {
+     "failure->failure": 7,
+     "invalid_evaluation->failure": 2,
+     "success->unknown": 6
+    },
+    "down_80n": {
+     "failure->failure": 13,
+     "invalid_evaluation->failure": 2
+    },
+    "empty": {
+     "empty_closure->unknown": 2
+    },
+    "none": {
+     "failure->failure": 1,
+     "invalid_evaluation->failure": 2,
+     "success->unknown": 12
+    }
+   },
+   "robotiq_2f85/fault": {}
+  },
+  "bench_laser_retention_1": {
+   "all": {
+    "empty_closure->unknown": 4,
+    "failure->failure": 102,
+    "failure->success": 3,
+    "failure->unknown": 1,
+    "invalid_evaluation->failure": 20,
+    "success->success": 174
+   },
+   "franka_hand": {
+    "empty_closure->unknown": 2,
+    "failure->failure": 72,
+    "failure->success": 3,
+    "failure->unknown": 1,
+    "success->success": 74
+   },
+   "franka_hand/load": {
+    "closing_+10n": {
+     "success->success": 15
+    },
+    "closing_+30n": {
+     "failure->failure": 3,
+     "success->success": 12
+    },
+    "closing_+50n": {
+     "failure->failure": 13,
+     "failure->success": 2
+    },
+    "closing_-10n": {
+     "success->success": 15
+    },
+    "closing_-30n": {
+     "failure->failure": 3,
+     "success->success": 12
+    },
+    "closing_-50n": {
+     "failure->failure": 13,
+     "failure->success": 1,
+     "failure->unknown": 1
+    },
+    "combined_15n": {
+     "failure->failure": 10,
+     "success->success": 5
+    },
+    "combined_25n": {
+     "failure->failure": 15
+    },
+    "down_80n": {
+     "failure->failure": 15
+    },
+    "empty": {
+     "empty_closure->unknown": 2
+    },
+    "none": {
+     "success->success": 15
+    }
+   },
+   "franka_hand/fault": {},
+   "robotiq_2f85": {
+    "empty_closure->unknown": 2,
+    "failure->failure": 30,
+    "invalid_evaluation->failure": 20,
+    "success->success": 100
+   },
+   "robotiq_2f85/load": {
+    "closing_+10n": {
+     "failure->failure": 1,
+     "invalid_evaluation->failure": 2,
+     "success->success": 12
+    },
+    "closing_+30n": {
+     "failure->failure": 1,
+     "invalid_evaluation->failure": 2,
+     "success->success": 12
+    },
+    "closing_+50n": {
+     "failure->failure": 1,
+     "invalid_evaluation->failure": 2,
+     "success->success": 12
+    },
+    "closing_-10n": {
+     "failure->failure": 1,
+     "invalid_evaluation->failure": 2,
+     "success->success": 12
+    },
+    "closing_-30n": {
+     "failure->failure": 1,
+     "invalid_evaluation->failure": 2,
+     "success->success": 12
+    },
+    "closing_-50n": {
+     "failure->failure": 1,
+     "invalid_evaluation->failure": 2,
+     "success->success": 12
+    },
+    "combined_15n": {
+     "failure->failure": 3,
+     "invalid_evaluation->failure": 2,
+     "success->success": 10
+    },
+    "combined_25n": {
+     "failure->failure": 7,
+     "invalid_evaluation->failure": 2,
+     "success->success": 6
+    },
+    "down_80n": {
+     "failure->failure": 13,
+     "invalid_evaluation->failure": 2
+    },
+    "empty": {
+     "empty_closure->unknown": 2
+    },
+    "none": {
+     "failure->failure": 1,
+     "invalid_evaluation->failure": 2,
+     "success->success": 12
+    }
+   },
+   "robotiq_2f85/fault": {}
+  },
+  "false_successes": {
+   "candidate": [],
+   "bench_laser_retention_1": [
+    "observability/franka_hand/box_s050_h050_m0080_f050/closing_+50n",
+    "observability/franka_hand/box_s050_h050_m0080_f050/closing_-50n",
+    "observability/franka_hand/cyl_s060_h060_m0250_f100/closing_+50n"
+   ]
+  },
+  "false_failures": {
+   "candidate": [],
+   "bench_laser_retention_1": []
+  }
+ }
+}

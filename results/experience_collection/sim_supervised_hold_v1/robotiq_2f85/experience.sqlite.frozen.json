@@ -1,0 +1,166 @@
+{
+  "collection": {
+    "approval": {
+      "reference": "project owner approval of the 06B factorial proposal (memory-decision-authority.md section 3.4), 2026-12-15",
+      "scope": "development split only; repetition 0; no validation or reserved scenarios"
+    },
+    "configuration": "adaptive_controllers.yaml",
+    "configuration_sha256": "fb8678f0ab15beb6400334c7063a1e15862e1541b36378dba96caeebf8dee6f9",
+    "configuration_version": "1.0.0",
+    "expected_trials": 360,
+    "grippers": {
+      "franka_hand": {
+        "baseline": 20.0,
+        "cells": [
+          {
+            "hold_efforts": [
+              20.0,
+              40.0
+            ],
+            "initial_efforts": [
+              20.0
+            ],
+            "loads": null,
+            "stage": "A"
+          },
+          {
+            "hold_efforts": [
+              20.0,
+              40.0
+            ],
+            "initial_efforts": [
+              16.0,
+              24.0
+            ],
+            "loads": [
+              "down_10n"
+            ],
+            "stage": "B"
+          }
+        ],
+        "hold_baseline": 30.0,
+        "initial_efforts": [
+          16.0,
+          20.0,
+          24.0
+        ],
+        "quantity": "actuator_tendon_force_limit",
+        "unit": "N"
+      },
+      "robotiq_2f85": {
+        "baseline": 2.5,
+        "cells": [
+          {
+            "hold_efforts": [
+              2.5,
+              4.5
+            ],
+            "initial_efforts": [
+              2.5
+            ],
+            "loads": null,
+            "stage": "A"
+          },
+          {
+            "hold_efforts": [
+              2.5,
+              4.5
+            ],
+            "initial_efforts": [
+              2.0,
+              3.0
+            ],
+            "loads": [
+              "down_10n"
+            ],
+            "stage": "B"
+          }
+        ],
+        "hold_baseline": 3.5,
+        "initial_efforts": [
+          2.0,
+          2.5,
+          3.0
+        ],
+        "quantity": "driver_torque_limit",
+        "unit": "N*m"
+      }
+    },
+    "mode": "simulation-supervised",
+    "order_seed": 2026,
+    "repetitions": [
+      0
+    ],
+    "scenario_set": "experimental_scenarios_v2.yaml",
+    "schema": "experience-collection-config/2",
+    "sha256": "bf0efa29a91ced7dca4f4e3952988d3bdd5c7f23d22d91b00ea37ae23233fb27",
+    "split": "development",
+    "status": "approved",
+    "supervision": {
+      "criterion_version": "evaluator-retention/2",
+      "label_schema": "offline-supervisory-label/1",
+      "label_source": "offline-mujoco-evaluator",
+      "process": "offline-supervision/1"
+    },
+    "version": "1.0.0"
+  },
+  "confirmation_refusals": 0,
+  "database": "experience.sqlite",
+  "db_schema_version": 6,
+  "evaluation_outcomes": "none: a frozen history receives nothing",
+  "frozen_at": 1797361453.8510454,
+  "schema": "experience-history-freeze/1",
+  "sha256": "6aa481131ed8defedbf3f8073c921a336a03a7c7895787662e833ad437ec6da2",
+  "size_bytes": 1662976,
+  "software_revision": {
+    "commit": "b1f410f79138531f10e8c4e9c6a82890238fa800",
+    "tree_modified": false
+  },
+  "summary": {
+    "cells": {
+      "robotiq_2f85": {
+        "2": {
+          "class:indirect_negative": 4,
+          "class:none": 26,
+          "experiences": 30,
+          "label:unknown": 30,
+          "supervised:failure": 4,
+          "supervised:success": 26
+        },
+        "2.5": {
+          "class:indirect_negative": 11,
+          "class:none": 109,
+          "experiences": 120,
+          "label:unknown": 120,
+          "supervised:failure": 12,
+          "supervised:invalid": 4,
+          "supervised:success": 104
+        },
+        "3": {
+          "class:none": 30,
+          "experiences": 30,
+          "label:unknown": 30,
+          "supervised:failure": 3,
+          "supervised:invalid": 1,
+          "supervised:success": 26
+        }
+      }
+    },
+    "confirmation_sources": {},
+    "confirmations": 0,
+    "experiences": 180,
+    "supervision": {
+      "criterion_versions": [
+        "evaluator-retention/2"
+      ],
+      "hardware_observations": 0,
+      "label_ids_sha256": "328328cbcc22f75a8d94406623bbeba061351baf860bb4e218546410b5eb597b",
+      "label_sources": [
+        "offline-mujoco-evaluator"
+      ],
+      "labels": 180,
+      "last_stored_at": 1797361437.5805843,
+      "usable": 175
+    }
+  }
+}
