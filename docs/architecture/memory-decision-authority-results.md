@@ -12,6 +12,10 @@ parameter. The E1 and E2 results and the frozen histories are unchanged.
 
 ## 1. Summary
 
+This summary covers D06B. Later work enabled memory-selected holding
+effort and evaluated it in D06C: see sections 9 to 11, and 11.8 for what
+that shows and does not show.
+
 - **Evidence quality works as intended.** Under `evidence-quality/1`, no
   invalid evaluation, missing trial or incomplete effort sweep supports a
   recommendation. The four Franka initial-effort changes that 06A E1 made

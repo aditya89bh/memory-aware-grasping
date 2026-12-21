@@ -82,7 +82,10 @@ specifications):
   over both efforts in the controller, assignment 06B.
 - [memory-decision-authority-results.md](memory-decision-authority-results.md):
   the decision and safety tests, the development experiment D06B and
-  the decision analysis (a negative result), assignment 06B.
+  the decision analysis (a negative result), assignment 06B; then the
+  holding-effort factorial, adaptive controller 1.1.0, selection 3.0.0
+  with memory-selected holding effort and the D06C development
+  evaluation (sections 9 to 11).
 
 Experimental protocols (declared before any run; not results):
 
